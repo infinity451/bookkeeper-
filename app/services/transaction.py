@@ -13,7 +13,7 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from app.models import Category, Transaction, UserRule
+from app.models import Category, Transaction, UserRule, CLASSIFICATION_SOURCES
 from app.services.classify import _classify, detect_merchant
 
 
@@ -39,6 +39,7 @@ def create_transaction(
     classification_method: str = "manual",
     category_id: Optional[str] = None,
     fallback_category_id: Optional[str] = None,
+    source_override: Optional[str] = None,
 ) -> Transaction:
     """创建一笔交易：自动分类在入库前完成，classification_source 随记录落库。
 
@@ -46,9 +47,12 @@ def create_transaction(
         amount 金额（分，必为 >0 的整数）；tx_type 'expense'|'income'；tx_date date；
         remark 备注；pay_method 契约固定集；classification_method 'manual'|'auto'；
         category_id —— manual 时必填；auto 命中后由分类结果决定，可为 None；
-        fallback_category_id —— auto 未命中时的兜底类目（用户补选或确认归"其他"）。
+        fallback_category_id —— auto 未命中时的兜底类目（用户补选或确认归"其他"）；
+        source_override —— Stage 3 对话确认入口使用：由调用方显式指定最终分类来源
+            （如规则命中经用户确认→builtin_rule；LLM 候选经确认→manual；选"未分类"→unclassified），
+            覆盖默认计算；取值须在契约枚举内。
     返回：已提交的 Transaction。
-    异常：ValueError —— 金额非法、类目非叶子/类型不一致、auto 未分类且无兜底。
+    异常：ValueError —— 金额非法、类目非叶子/类型不一致、auto 未分类且无兜底、source_override 非法。
     关键原因：自动分类未命中时绝不静默错分类（宁可不确定，不记错）。
     """
     if classification_method == "auto":
@@ -64,6 +68,11 @@ def create_transaction(
             source = "manual"
     else:
         source = "manual"
+
+    if source_override is not None:
+        if source_override not in CLASSIFICATION_SOURCES:
+            raise ValueError(f"非法分类来源: {source_override}")
+        source = source_override
 
     if category_id is None:
         raise ValueError("必须选择叶子类目")

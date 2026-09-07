@@ -487,3 +487,59 @@ async def ai_parse(request: Request):
         result = llm_svc.parse_natural_language(session, text)
     # 日志纪律：不记录请求正文/解析明细，仅计数（FastAPI 访问日志天然只含路径/状态）。
     return JSONResponse(content=result)
+
+
+@app.get("/ai", response_class=HTMLResponse)
+def ai_page(request: Request):
+    """对话记账页（S3-P1）：输入一句记账口语 → 解析候选 → 用户确认后经 /api/ai/confirm 入库。"""
+    return templates.TemplateResponse(request, "ai.html", {"active": "ai"})
+
+
+@app.post("/api/ai/confirm")
+async def ai_confirm(request: Request):
+    """对话记账确认入库：用户确认后才调用 create_transaction()（parse 任何状态本身不落库）。
+
+    输入 JSON：{amount_cents:int, tx_type, tx_date:'YYYY-MM-DD', remark,
+               category_id:str|null, source: builtin_rule|user_rule|manual|unclassified}。
+    category_id 为空 → 落对应方向兜底类目并记 unclassified（宁缺勿错，后续可编辑改分）。
+    """
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400, content={"ok": False, "error": "请求体须为 JSON"})
+    amount = payload.get("amount_cents")
+    tx_type = payload.get("tx_type")
+    tx_date = payload.get("tx_date")
+    remark = payload.get("remark") or ""
+    category_id = payload.get("category_id") or None
+    source = payload.get("source", "manual")
+    if not isinstance(amount, int) or amount <= 0:
+        return JSONResponse(status_code=400, content={"ok": False, "error": "金额非法（须为大于 0 的整数分）"})
+    if tx_type not in ("expense", "income"):
+        return JSONResponse(status_code=400, content={"ok": False, "error": "类型非法"})
+    if source not in ("builtin_rule", "user_rule", "manual", "unclassified"):
+        return JSONResponse(status_code=400, content={"ok": False, "error": "分类来源非法"})
+    try:
+        tx_date_obj = datetime.strptime(tx_date, "%Y-%m-%d").date() if tx_date else None
+        if tx_date_obj is None:
+            return JSONResponse(status_code=400, content={"ok": False, "error": "日期非法"})
+        with SessionLocal() as session:
+            if category_id is None:
+                fb = llm_svc.fallback_leaf(session, tx_type)  # 选"未分类"→ 落方向兜底叶子
+                category_id = fb.id
+                if source != "unclassified":
+                    source = "unclassified"
+            create_transaction(
+                session,
+                amount=amount,
+                tx_type=tx_type,
+                tx_date=tx_date_obj,
+                remark=remark,
+                pay_method="其他",
+                classification_method="manual",
+                category_id=category_id,
+                source_override=source,
+            )
+    except ValueError as exc:
+        return JSONResponse(status_code=400, content={"ok": False, "error": str(exc)})
+    return JSONResponse(content={"ok": True})

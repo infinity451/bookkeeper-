@@ -105,3 +105,20 @@ def test_type_mismatch_rejected(session):
             session, amount=100, tx_type="income", tx_date=date(2026, 1, 1),
             classification_method="manual", category_id=leaf.id,
         )
+
+
+def test_create_with_source_override(session):
+    """source_override（Stage 3 对话确认入口）覆盖最终分类来源；非法取值拒绝。"""
+    leaf = _leaf(session, "三餐", "餐饮")
+    tx = create_transaction(
+        session, amount=1000, tx_type="expense", tx_date=date(2026, 1, 1),
+        remark="对话记账测试", classification_method="manual", category_id=leaf.id,
+        source_override="unclassified",
+    )
+    assert tx.classification_source == "unclassified"
+    with pytest.raises(ValueError):
+        create_transaction(
+            session, amount=1000, tx_type="expense", tx_date=date(2026, 1, 1),
+            remark="非法来源", classification_method="manual", category_id=leaf.id,
+            source_override="llm_guess",
+        )

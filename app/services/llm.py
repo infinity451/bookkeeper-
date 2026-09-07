@@ -310,24 +310,34 @@ def parse_natural_language(
             return _success(text, tx_type, amount_cents, tx_date, date_note, candidates)
 
     # 5) 未命中（expense）或 income → LLM 建议 ≤3 叶子 + 显式未分类候选
+    candidates: List[dict] = []
+    if tx_type == "income":
+        # income 默认候选 = 收入·其他（任务书默认，不依赖 LLM 也可用）
+        fb = fallback_leaf(session, "income")
+        candidates.append({
+            "category_id": fb.id, "category_path": _leaf_path(session, fb),
+            "source": "default", "default": True,
+        })
+    # LLM 增强：支出未命中必须依赖 LLM（失败 → error）；income 失败降级为仅默认候选的 confirm
     try:
         llm_data = _drop_forbidden_fields(llm_call(text))
     except LLMError as exc:
+        if tx_type == "income":
+            return _confirm("category", "请选择类目（默认 收入·其他）", text,
+                            tx_type=tx_type, amount_cents=amount_cents, tx_date=tx_date,
+                            date_note=date_note, candidates=candidates)
         return _error(exc.code, str(exc), text, tx_type=tx_type,
                       amount_cents=amount_cents, tx_date=tx_date, date_note=date_note)
 
     direction = llm_data.get("direction", "unknown")
     if direction == "income" and tx_type == "expense":
         tx_type = "income"  # LLM 明确收入语义 → 以 income 建议候选（仍须确认）
-
-    # income：默认候选 = 收入·其他（任务书默认）+ LLM 收入叶子建议
-    candidates = []
-    if tx_type == "income":
         fb = fallback_leaf(session, "income")
         candidates.append({
             "category_id": fb.id, "category_path": _leaf_path(session, fb),
             "source": "default", "default": True,
         })
+
     for sug in (llm_data.get("suggestions") or [])[:3]:
         leaf = resolve_leaf(session, str(sug), tx_type)
         if leaf is not None:

@@ -107,9 +107,11 @@
 
 - **S3-P0 完成（后端解析服务）**：`app/services/llm.py`——.env 最小配置加载（key 仅后端）、确定性金额解析（唯一才返回；裸整数/超两位/“X块Y”角分口语/多金额→澄清不猜）、确定性日期解析（今天/昨天/显式日期；周几无上下文/多日期→歧义澄清；无日期词默认今天可改）、方向启发、DeepSeek 标准库直调（零新增依赖）、候选校验（仅现有叶子，非法丢弃）、LLM 响应中金额/日期字段服务端丢弃（双保险）、规则优先（命中→success 不调 LLM；未命中→LLM Top≤3+confirm）、三态 success/confirm/error（不写库）、FixedWindowRateLimiter（单机全局窗口、.env 可配、测试不豁免）。
   - `main.py`：`POST /api/ai/parse`（三态 JSON；429 限流；日志不含请求正文）。
-  - **测试**：`tests/self/test_llm.py` **15 用例全过**（金额/日期确定性、三态、规则优先不调 LLM、LLM 丢弃金额/日期字段、非法候选丢弃、unconfigured、限流窗口）；全量 `tests/self` **106 passed**。
+  - **测试**：`tests/self/test_llm.py` **15 用例全过**（金额/日期确定性、三态、规则优先不调 LLM、LLM 丢弃金额/日期字段、非法候选丢弃、unconfigured、限流窗口）；全量 `tests/self` **107 passed**（含 income 无 LLM 降级与 source_override 回归）。
   - **HTTP 冒烟**：规则命中→200 success(餐饮·外卖/3050分/明天)；无金额→confirm amount；未命中无 key→error unconfigured；空文本→empty_text；**第 21 次请求起 429（限流生效，测试不豁免）**。
-- S3-P1（对话记账页：success 直显/confirm 澄清卡 → 确认 → 复用 /add 入库）、S3-P3（50 条自然语言样本评测冻结）待做；S3-P2 语音暂缓（排 Web MVE 后）。
+- **S3-P1 完成（对话记账页 + 确认入库）**：`GET /ai` 页面（输入 → 三态解析卡：金额/日期/类型可改 + 类目 chips 含「未分类」→ 用户确认）；`POST /api/ai/confirm`——**用户确认后才调用 create_transaction()**（复用 Stage 1 函数，新增 `source_override`：规则命中确认→builtin_rule、LLM 建议/手选→manual、选「未分类」→ category 置方向兜底叶 + unclassified）；parse 任何状态本身不落库。
+  - **端到端复核（真实 HTTP）**：规则命中 confirm 入库 amount=3050 / source=builtin_rule / 外卖类目；未分类 confirm → 落兜底“其他” / source=unclassified；income 无 key 降级候选 [其他收入·其他] → confirm 入库 manual；均清理恢复基线。全量 `tests/self` 107 passed。
+- S3-P3（50 条自然语言样本评测冻结）待做；S3-P2 语音暂缓（排 Web MVE 后）。
 
 ## Baseline 固化（REALDATA-GOLD-6M 盲测，2026-09 · commit 6f38fc0）
 

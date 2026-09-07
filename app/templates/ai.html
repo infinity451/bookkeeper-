@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}对话记账 · Bookkeeper{% endblock %}
+{% block content %}
+<h1>对话记账</h1>
+<p style="color:var(--muted);font-size:13px;margin:0 0 12px">
+  说一句像“明天中午美团外卖 30.5 元”的话，系统先本地确定金额/日期，再给类目候选；
+  <b>确认后才会记账</b>。金额/日期无法唯一确定时会先向你确认，绝不乱猜。
+</p>
+
+<div class="card">
+  <div style="display:flex;gap:8px">
+    <input type="text" id="ai-text" placeholder="例如：美团外卖 30.5 元 明天 / 收到工资 10000 元" style="flex:1">
+    <button type="button" class="btn-mini" onclick="sendText()">解析</button>
+  </div>
+  <p id="ai-err" class="msg-error" style="display:none;margin:10px 0 0"></p>
+</div>
+
+<div id="ai-card" style="display:none;margin-top:12px">
+  <div class="card">
+    <div class="row2">
+      <div class="field">
+        <span class="lbl">金额（¥）</span>
+        <input type="text" id="ai-amount" inputmode="decimal" placeholder="最多两位小数">
+      </div>
+      <div class="field">
+        <span class="lbl">日期</span>
+        <input type="date" id="ai-date">
+      </div>
+    </div>
+    <div class="field">
+      <span class="lbl">类型</span>
+      <div class="seg" id="ai-type">
+        <label><input type="radio" name="ai_tx_type" value="expense" checked><span class="exp">支出</span></label>
+        <label><input type="radio" name="ai_tx_type" value="income"><span class="inc">收入</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <span class="lbl">类目</span>
+      <div id="ai-cats" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+    <div class="field">
+      <span class="lbl">备注</span>
+      <input type="text" id="ai-remark">
+    </div>
+    <p id="ai-hint" style="font-size:12px;color:#b26a00;margin:0 0 8px"></p>
+    <button type="button" class="btn-primary" onclick="confirmSave()">确认记账</button>
+  </div>
+</div>
+
+<script>
+  var state = null;
+
+  function paintSeg() {
+    document.querySelectorAll('.seg').forEach(function (seg) {
+      seg.querySelectorAll('label').forEach(function (lb) {
+        var on = lb.querySelector('input') && lb.querySelector('input').checked;
+        lb.classList.toggle('on', !!on);
+      });
+    });
+  }
+  function err(msg) {
+    var e = document.getElementById('ai-err');
+    e.style.display = 'block'; e.textContent = msg;
+  }
+  function yuanText(cents) {
+    if (cents == null) return '';
+    var t = (cents / 100).toFixed(2);
+    return t.replace(/\.?0+$/, '');
+  }
+  function toCents(txt) {
+    txt = (txt || '').trim();
+    if (!/^\d+(\.\d{1,2})?$/.test(txt)) return null;
+    var p = txt.split('.');
+    var cents = parseInt(p[0], 10) * 100 + parseInt((p[1] || '').padEnd(2, '0') || '0', 10);
+    return cents;
+  }
+  function sendText() {
+    var text = document.getElementById('ai-text').value.trim();
+    if (!text) { err('请输入一句话'); return; }
+    document.getElementById('ai-err').style.display = 'none';
+    document.getElementById('ai-card').style.display = 'none';
+    fetch('/api/ai/parse', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: text}),
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.status === 'error') { err('无法解析：' + (d.error || d.error_code)); return; }
+      // success / confirm 都进入可编辑确认卡
+      state = {status: d.status, need: d.need, remark: d.remark || text};
+      document.getElementById('ai-amount').value = yuanText(d.amount_cents);
+      document.getElementById('ai-date').value = d.tx_date || '';
+      var radios = document.querySelectorAll('input[name="ai_tx_type"]');
+      (d.tx_type === 'income' ? radios[1] : radios[0]).checked = true;
+      document.getElementById('ai-remark').value = d.remark || text;
+      // 类目候选 chips（恒含"未分类"）
+      var box = document.getElementById('ai-cats');
+      box.innerHTML = '';
+      var cands = (d.candidates || []).slice();
+      cands.push({category_id: null, category_path: '未分类', source: 'unclassified', _explicit: true});
+      var picked = false;
+      cands.forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = c.category_path;
+        b.style.cssText = 'padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:#fff;cursor:pointer;font-size:13px';
+        b.dataset.id = c.category_id || '';
+        b.dataset.source = c.source;
+        b.onclick = function () {
+          Array.prototype.forEach.call(box.children, function (x) {
+            x.style.borderColor = 'var(--line)'; x.style.background = '#fff'; x.style.fontWeight = '400';
+          });
+          b.style.borderColor = 'var(--accent)'; b.style.background = '#eef3ff'; b.style.fontWeight = '600';
+          state.pick = {id: c.category_id || null, source: c.source};
+        };
+        if (!picked && (c._explicit || c.source !== 'unclassified')) {
+          // 默认选中规则命中项或首个非未分类；若只有未分类则选中未分类
+          if (!c._explicit) { b.onclick(); picked = true; }
+        }
+        box.appendChild(b);
+      });
+      // 提示 need
+      var hint = document.getElementById('ai-hint');
+      if (d.status === 'confirm') {
+        var m = {amount: '金额未能唯一确定，请补充/核对金额', date: '日期无法唯一确定，请核对日期', category: '请选择类目（也可选"未分类"）'}[d.need] || '请核对以下信息';
+        hint.textContent = m + '。核对后可修改再确认记账。';
+      } else {
+        hint.textContent = d.date_note ? ('日期' + d.date_note + '，可修改') : '';
+      }
+      paintSeg();
+      document.getElementById('ai-card').style.display = 'block';
+    }).catch(function () { err('网络错误，请稍后再试'); });
+  }
+  function confirmSave() {
+    if (!state) return;
+    var cents = toCents(document.getElementById('ai-amount').value);
+    if (!cents || cents <= 0) { err('金额非法（最多两位小数且大于 0）'); return; }
+    var dateV = document.getElementById('ai-date').value;
+    if (!dateV) { err('请选择日期'); return; }
+    var type = document.querySelector('input[name="ai_tx_type"]:checked').value;
+    if (!state.pick) {
+      // 未选任何候选 → 走"未分类"（兜底）
+      state.pick = {id: null, source: 'unclassified'};
+    }
+    var body = {
+      amount_cents: cents, tx_type: type, tx_date: dateV,
+      remark: document.getElementById('ai-remark').value.trim(),
+      category_id: state.pick.id, source: state.pick.source,
+    };
+    fetch('/api/ai/confirm', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body),
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.ok) { window.location.href = '/txs?msg=' + encodeURIComponent('已记账'); }
+      else { err('记账失败：' + (d.error || '未知错误')); }
+    }).catch(function () { err('网络错误'); });
+  }
+  document.querySelectorAll('.seg input').forEach(function (i) { i.addEventListener('change', paintSeg); });
+</script>
+{% endblock %}
