@@ -289,3 +289,27 @@ def classify(remark: str, amount: int, tx_type: str) -> dict:
 
     with SessionLocal() as session:
         return _classify(session, remark, amount, tx_type)
+
+
+def detect_merchant(remark: Optional[str]) -> Optional[str]:
+    """从备注中识别命中的内置商户名（纠错学习的"可识别商户"判定，防误学）。
+
+    返回：命中关键词中**最长**的那个所对应的 merchant；若多个等长关键词命中不同商户
+        （歧义）则返回 None；无命中返回 None。
+    用途：仅在"原分类确实来自规则引擎（builtin_rule/user_rule）且被用户改类目推翻"时
+        调用本函数提取商户 token 用于学习——备注中识别不到内置商户则**不学习**（防误学死规矩）。
+    """
+    norm = normalize(remark)
+    if not norm:
+        return None
+    hits: List[Tuple[str, str]] = []  # (命中关键词, merchant)
+    for rule in BUILTIN_RULES:
+        for kw in rule["keywords"]:
+            nk = normalize(kw)
+            if nk and nk in norm:
+                hits.append((nk, rule["merchant"]))
+    if not hits:
+        return None
+    max_len = max(len(k) for k, _ in hits)
+    top_merchants = [m for k, m in hits if len(k) == max_len]
+    return top_merchants[0] if len(set(top_merchants)) == 1 else None

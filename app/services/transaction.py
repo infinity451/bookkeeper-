@@ -13,8 +13,8 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from app.models import Category, Transaction
-from app.services.classify import _classify
+from app.models import Category, Transaction, UserRule
+from app.services.classify import _classify, detect_merchant
 
 
 def _ensure_leaf(session: Session, category_id: str, tx_type: str) -> Category:
@@ -165,8 +165,15 @@ def update_transaction(
         cat = _ensure_leaf(session, category_id, tx.tx_type)
         if cat.id != tx.category_id:
             # 用户在本编辑中改选类目 = 用户决定；原自动来源作废，记 manual。
+            old_source = tx.classification_source
             tx.category_id = cat.id
             tx.classification_source = "manual"
+            # 纠错学习（防误学）：仅"原分类确实来自规则引擎（builtin/user_rule）且被推翻"才学；
+            # 且须能从原备注识别内置商户（此刻 tx.remark 仍是编辑前原值，尚未被下方覆盖）。
+            if old_source in ("builtin_rule", "user_rule"):
+                merchant = detect_merchant(tx.remark or "")
+                if merchant is not None:
+                    upsert_user_rule(session, merchant, cat.id)
         # 类目未变：仅改备注/金额/日期等 → 默认不重分类，两字段保持原样。
 
     tx.amount = amount
@@ -189,3 +196,24 @@ def delete_transaction(session: Session, tx_id: str) -> bool:
     session.delete(tx)
     session.commit()
     return True
+
+
+def upsert_user_rule(session: Session, merchant_token: str, category_id: str) -> UserRule:
+    """写入/覆盖一条用户纠错规则（任务 1.4）。
+
+    防误学约束由调用方保证（仅规则引擎产生过分类且被用户改类目推翻时才调用本函数）。
+    关键约束：merchant_token 唯一——同一商户再次纠正时**覆盖更新**（不新增行），
+    因此"改 A→改回 B"始终保留**最近一次**用户决定。
+    返回：最新 UserRule。
+    """
+    rule = session.query(UserRule).filter(
+        UserRule.merchant_token == merchant_token
+    ).first()
+    if rule is None:
+        rule = UserRule(merchant_token=merchant_token, category_id=category_id)
+        session.add(rule)
+    else:
+        rule.category_id = category_id
+    session.commit()
+    session.refresh(rule)
+    return rule
