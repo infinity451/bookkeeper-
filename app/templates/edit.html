@@ -19,8 +19,8 @@
   {% if error %}<div class="error">{{ error }}</div>{% endif %}
 
   <form method="post" action="/txs/{{ tx.id }}/edit">
-    <label>金额（元，最多两位小数）</label>
-    <input type="text" name="amount" inputmode="decimal" value="{{ amount_text }}" required>
+    <label>金额</label>
+    <input type="text" name="amount" inputmode="decimal" value="{{ amount_text }}" placeholder="最多两位小数" required>
 
     <label>类型（不可修改）</label>
     <input type="text" value="{{ '收入' if tx.tx_type == 'income' else '支出' }}" disabled>

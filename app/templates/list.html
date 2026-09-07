@@ -42,7 +42,7 @@
   </form>
 
   <table>
-    <tr><th>日期</th><th>类型</th><th class="yuan">金额(元)</th><th>类目</th><th>备注</th><th>支付</th><th>来源</th><th>操作</th></tr>
+    <tr><th>日期</th><th>类型</th><th class="yuan">金额</th><th>类目</th><th>备注</th><th>支付</th><th>来源</th><th>操作</th></tr>
     {% if total == 0 %}
     <tr><td colspan="8" style="text-align:center;color:#666">没有符合条件的流水</td></tr>
     {% endif %}
@@ -50,7 +50,7 @@
     <tr>
       <td>{{ r.tx_date }}</td>
       <td class="{{ r.tx_type }}">{{ '收入' if r.tx_type == 'income' else '支出' }}</td>
-      <td class="yuan">{{ r.amount_text }}</td>
+      <td class="yuan">¥{{ r.amount_text }}</td>
       <td>{{ r.category_label }}</td>
       <td>{{ r.remark or '' }}</td>
       <td>{{ r.pay_method }}</td>
