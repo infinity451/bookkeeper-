@@ -1,0 +1,24 @@
+# Python 虚拟环境（项目内独立环境，不入库）
+.venv/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 测试缓存
+.pytest_cache/
+
+# 本地账本数据库（隐私，数据不出本机）
+data/*.db
+
+# 用户个人测试数据（隐私，不入库）
+testdata/
+
+# 配置 / API key（阶段 3 起，只存后端）
+.env
+*.key
+config.local.*
+
+# 系统文件
+Thumbs.db
+.DS_Store
