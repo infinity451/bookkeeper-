@@ -152,13 +152,14 @@ def mark_duplicates(session: Session, records: List[dict]) -> List[bool]:
     """标记与库中已有交易重复、以及记录内部重复的行（任务 2.4 口径）。
 
     口径：金额(分) + 日期完全一致，且备注归一化后相同或互为子串 → 判重。
+    与库比较、本次记录内部比较均须先满足 金额+日期 一致（内部去重不得只看备注）。
     返回与 records 等长的 bool 列表（True=重复，应跳过）。
     """
     flags: List[bool] = []
-    seen_norms: List[str] = []  # 本次记录内部已见（用于内部互斥，保留顺序判首条为准）
+    seen_inner: List[tuple] = []  # (tx_date, amount_cents, remark_norm)
     for rec in records:
         dup = False
-        # 1) 与库中已有交易比较
+        # 1) 与库中已有交易比较（先按金额+日期过滤，再比较备注）
         q = session.query(Transaction).filter(
             Transaction.tx_date == rec["tx_date"],
             Transaction.amount == rec["amount_cents"],
@@ -167,15 +168,15 @@ def mark_duplicates(session: Session, records: List[dict]) -> List[bool]:
             if _dup_remarks(rec["remark"], tx.remark or ""):
                 dup = True
                 break
-        # 2) 与本次记录中前面的行比较
+        # 2) 与本次记录前面的行比较：金额+日期一致才比较备注（口径封死）
         if not dup:
-            rn = normalize(rec["remark"])
-            for prev in seen_norms:
-                if _dup_remarks(rec["remark"], prev) or (rn and rn == prev):
-                    dup = True
-                    break
+            for d, amt, prev_norm in seen_inner:
+                if d == rec["tx_date"] and amt == rec["amount_cents"]:
+                    if _dup_remarks(rec["remark"], prev_norm):
+                        dup = True
+                        break
             if not dup:
-                seen_norms.append(rn)
+                seen_inner.append((rec["tx_date"], rec["amount_cents"], normalize(rec["remark"])))
         flags.append(dup)
     return flags
 

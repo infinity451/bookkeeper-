@@ -80,6 +80,17 @@ def test_empty_remark_never_duplicate(session):
     assert flags == [False, False]
 
 
+def test_same_remark_different_amount_not_duplicate(session):
+    """同备注但金额或日期不同 → 不判重（去重必须先满足金额+日期一致）。"""
+    flags = mark_duplicates(session, [
+        _rec(date(2026, 3, 1), 1000, "收钱码收款"),
+        _rec(date(2026, 3, 1), 2000, "收钱码收款"),   # 金额不同
+        _rec(date(2026, 3, 2), 1000, "收钱码收款"),   # 日期不同
+        _rec(date(2026, 3, 1), 1000, "收钱码收款"),   # 真正重复
+    ])
+    assert flags == [False, False, False, True]
+
+
 # ---- 预览（2.3）----
 
 def test_preview_summary(session):

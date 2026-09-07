@@ -11,6 +11,9 @@ __pycache__/
 # 本地账本数据库（隐私，数据不出本机）
 data/*.db
 
+# 账单导入预览临时数据
+data/tmp_import/
+
 # 用户个人测试数据（隐私，不入库）
 testdata/
 

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}导入账单 · Bookkeeper{% endblock %}
+{% block content %}
+<h1>导入账单</h1>
+{% if msg %}<div class="msg-ok">{{ msg }}</div>{% endif %}
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
+
+<div class="card">
+  <p style="margin:0 0 12px;color:var(--muted);font-size:13px">
+    支持微信账单（.xlsx 导出）与支付宝账单（.csv 导出）。流程：<b>上传 → 预览 → 确认后一次性入库</b>；
+    解析失败或取消都不会写入任何数据。
+  </p>
+  <form method="post" action="/import/upload" enctype="multipart/form-data">
+    <div class="field">
+      <span class="lbl">选择账单文件</span>
+      <input type="file" name="file" accept=".csv,.xlsx" required>
+    </div>
+    <button type="submit" class="btn-primary">上传并预览</button>
+  </form>
+</div>
+{% endblock %}

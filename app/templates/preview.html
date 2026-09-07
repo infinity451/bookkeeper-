@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}导入预览 · Bookkeeper{% endblock %}
+{% block content %}
+<h1>导入预览</h1>
+<p style="color:var(--muted);font-size:13px;margin:0 0 12px">请核对后确认导入；确认前<b>不会写入任何正式交易</b>。取消则丢弃本次预览。</p>
+
+<div class="card" style="padding:14px">
+  <table style="width:100%;font-size:14px">
+    <tr><td style="padding:4px 0;color:var(--muted)">总行数</td><td style="text-align:right;font-weight:600">{{ pv.total }} 笔</td></tr>
+    <tr><td style="padding:4px 0;color:var(--muted)">支出</td><td style="text-align:right">{{ pv.expense_n }} 笔</td></tr>
+    <tr><td style="padding:4px 0;color:var(--muted)">收入</td><td style="text-align:right">{{ pv.income_n }} 笔</td></tr>
+    <tr><td style="padding:4px 0;color:var(--muted)">金额合计</td><td style="text-align:right;font-weight:600">¥{{ amount_sum_text }}</td></tr>
+    <tr><td style="padding:4px 0;color:var(--muted)">重复行（将跳过）</td><td style="text-align:right;color:#b26a00">{{ pv.duplicate_n }} 行</td></tr>
+    <tr><td style="padding:4px 0;color:var(--muted)">无法自动分类（归入"其他"待确认）</td><td style="text-align:right;color:#b26a00">{{ pending_n }} 行</td></tr>
+  </table>
+</div>
+
+<div style="height:12px"></div>
+
+{% for r in rows %}
+<div class="tx">
+  <div class="left">
+    <div class="d">{{ r.tx_date }}</div>
+    <div class="c">{{ '收入' if r.tx_type == 'income' else '支出' }}</div>
+  </div>
+  <div class="mid">
+    <div class="rmk">{{ r.remark or '（无备注）' }}</div>
+    <div class="sub">
+      {% if r.duplicate %}<span class="tag" style="color:#b26a00;border-color:#f3e2c6;background:#fdf6ea">重复·将跳过</span>{% endif %}
+      {% if r.pending and not r.duplicate %}<span class="tag" style="color:#b26a00;border-color:#f3e2c6;background:#fdf6ea">无法自动分类</span>{% endif %}
+      <span class="tag">将归入：{{ r.status }}</span>
+    </div>
+  </div>
+  <div class="amount {{ r.tx_type }}">¥{{ r.amount_text }}</div>
+</div>
+{% endfor %}
+
+<div style="display:flex;gap:10px;margin-top:14px">
+  <form method="post" action="/import/confirm" style="flex:1">
+    <input type="hidden" name="token" value="{{ token }}">
+    <button type="submit" class="btn-primary" {% if pv.total == 0 %}disabled{% endif %}>确认导入（{{ pv.total - pv.duplicate_n }} 笔将入库）</button>
+  </form>
+  <form method="post" action="/import/cancel" style="flex:1">
+    <input type="hidden" name="token" value="{{ token }}">
+    <button type="submit" class="btn-mini" style="width:100%;height:100%">取消</button>
+  </form>
+</div>
+{% endblock %}

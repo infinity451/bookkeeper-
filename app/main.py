@@ -1,30 +1,45 @@
 """Bookkeeper 的 FastAPI 应用入口。
 
-职责：创建 FastAPI 实例，承载 HTTP 入口；阶段 1 挂载记账页与流水页。
+职责：创建 FastAPI 实例，承载 HTTP 入口；阶段 1 挂载记账页与流水页，阶段 2 挂载账单导入。
 主要入口：
 - GET  /                    握手接口（验证服务可启动）。
 - GET  /add、POST /add      记账表单页与提交（自动分类在入库前完成）。
 - GET  /txs                 流水列表页（日期闭区间/类目/类型筛选，每页 20 条）。
 - GET/POST /txs/{id}/edit   编辑流水（默认不自动重新分类）。
 - POST /txs/{id}/delete     删除流水（列表页带确认）。
+- GET/POST /import 等       账单导入：上传 → 解析 → 预览 → 确认 → 单事务入库（阶段 2）。
 依赖边界：仅依赖 FastAPI/Starlette/Jinja2 与服务层；数据访问经 app.db 的 SessionLocal 与会话注入。
 业务链路位置：Web 层最外层，接收请求、调用服务层、返回响应。
-设计要点：应用启动（lifespan）时幂等执行 init_db() + seed_categories()——
-全新环境或删除 data/*.db 后重启即可自动建库与预置类目，页面不会因缺表 500。
+设计要点：
+- 应用启动（lifespan）时幂等执行 init_db() + seed_categories()——全新环境或删除 data/*.db 后
+  重启即可自动建库与预置类目，页面不会因缺表 500。
+- 账单导入复用服务层（importing.py）：解析/去重/分类/事务一律不在此层重实现；
+  预览数据以 token 暂存 data/tmp_import/（用户确认前不写入任何正式交易，取消即丢弃）。
 """
 
+import json
+import re
+import uuid
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from pathlib import Path
 
-from fastapi import FastAPI, Form, Request
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from urllib.parse import quote
 
 from app.db import SessionLocal, init_db
 from app.models import Category, PAY_METHODS
 from app.services.amount import parse_amount_to_cents
 from app.services.category import get_category_tree, seed_categories
+from app.services.classify import _classify
+from app.services.importing import (
+    build_preview,
+    import_records,
+    parse_alipay_csv,
+    parse_wechat_xlsx,
+)
 from app.services.transaction import (
     create_transaction,
     delete_transaction,
@@ -284,3 +299,149 @@ def txs_delete(request: Request, tx_id: str):
         if delete_transaction(session, tx_id):
             return RedirectResponse("/txs?msg=已删除", status_code=303)
     return RedirectResponse("/txs?msg=记录不存在", status_code=303)
+
+
+# ---------------------------------------------------------------------------
+# 阶段 2 · 账单导入 Web 层：上传 → 解析 → 预览 → 确认（单事务入库）/ 取消
+# 复用 importing.py 服务层；确认前只写 data/tmp_import/{token}.json（临时预览数据），
+# 不产生任何正式交易；解析失败/取消/预览过期均不会部分入库。
+# ---------------------------------------------------------------------------
+
+_TMP_IMPORT_DIR = _BASE_DIR.parent / "data" / "tmp_import"
+_TOKEN_RE = re.compile(r"^[0-9a-f]{32}$")
+
+
+def _save_token_records(records) -> str:
+    """预览记录落临时 JSON（含日期序列化），返回 token。"""
+    _TMP_IMPORT_DIR.mkdir(parents=True, exist_ok=True)
+    token = uuid.uuid4().hex
+    payload = json.dumps(records, ensure_ascii=False, default=str)
+    (_TMP_IMPORT_DIR / f"{token}.json").write_text(payload, encoding="utf-8")
+    return token
+
+
+def _load_token_records(token: str | None):
+    """按 token 读取预览记录；token 非法/文件不存在返回 None（预览过期）。"""
+    if not token or not _TOKEN_RE.fullmatch(token):
+        return None
+    p = _TMP_IMPORT_DIR / f"{token}.json"
+    if not p.exists():
+        return None
+    records = json.loads(p.read_text(encoding="utf-8"))
+    for rec in records:
+        rec["tx_date"] = date.fromisoformat(rec["tx_date"])
+    return records
+
+
+def _drop_token(token: str) -> None:
+    """丢弃预览数据（确认/取消后调用）。"""
+    if token and _TOKEN_RE.fullmatch(token):
+        (_TMP_IMPORT_DIR / f"{token}.json").unlink(missing_ok=True)
+
+
+def _detect_platform(filename: str) -> str:
+    """按文件名/扩展名判断平台：微信（xlsx）或支付宝（csv）。"""
+    lower = (filename or "").lower()
+    if lower.endswith(".xlsx") or "微信" in filename:
+        return "wechat"
+    return "alipay"
+
+
+@app.get("/import", response_class=HTMLResponse)
+def import_page(request: Request, error: str = "", msg: str = ""):
+    """导入入口页：上传微信 xlsx / 支付宝 csv（解析成功仅预览，不自动入库）。"""
+    return templates.TemplateResponse(
+        request, "import.html",
+        {"active": "import", "error": error, "msg": msg},
+    )
+
+
+@app.post("/import/upload", response_class=HTMLResponse)
+async def import_upload(request: Request, file: UploadFile = File(...)):
+    """上传并解析：解析失败 → 原页报错（零写入）；成功 → 预览 token。"""
+    content = await file.read()
+    if not content:
+        return import_page(request, error="文件为空，请选择账单文件后上传")
+    platform = _detect_platform(file.filename or "")
+    suffix = ".xlsx" if platform == "wechat" else ".csv"
+    try:
+        _TMP_IMPORT_DIR.mkdir(parents=True, exist_ok=True)
+        tmp_file = _TMP_IMPORT_DIR / f"{uuid.uuid4().hex}{suffix}"
+        tmp_file.write_bytes(content)
+        if platform == "wechat":
+            records = parse_wechat_xlsx(str(tmp_file))
+        else:
+            records = parse_alipay_csv(str(tmp_file))
+    except ValueError as exc:
+        return import_page(request, error=f"解析失败：{exc}。未写入任何数据，请检查文件后重试。")
+    finally:
+        tmp_file.unlink(missing_ok=True)  # 解析完成即删原始上传（后续用 token JSON）
+    if not records:
+        return import_page(request, error="文件中没有可导入的有效收支记录（退款/中性交易等已自动排除）。")
+    token = _save_token_records(records)
+    return RedirectResponse(f"/import/preview?token={token}", status_code=303)
+
+
+@app.get("/import/preview", response_class=HTMLResponse)
+def import_preview(request: Request, token: str = ""):
+    """预览页：总行数/收支笔数与金额/重复行/无法自动分类行；确认前不写正式数据。"""
+    records = _load_token_records(token)
+    if records is None:
+        return import_page(request, error="预览已失效（可能已确认或取消），请重新上传文件。")
+    with SessionLocal() as session:
+        preview = build_preview(session, records)
+        labels = _category_labels(session)
+        rows_out = []
+        for rec, prow in zip(records, preview["rows"]):
+            dup = prow["duplicate"]
+            if rec["tx_type"] == "income":
+                status = "收入·其他"
+                pending = False
+            else:
+                result = _classify(session, rec["remark"], rec["amount_cents"], "expense")
+                if result.get("category_id") and result.get("is_unclassified") is False:
+                    status = labels.get(result["category_id"], "?")
+                    pending = False
+                else:
+                    status = "无法自动分类"
+                    pending = True  # 导入时落"其他"并标 unclassified（待用户确认）
+            rows_out.append({
+                "tx_date": rec["tx_date"].isoformat(),
+                "tx_type": rec["tx_type"],
+                "amount_text": _cents_to_yuan_text(rec["amount_cents"]),
+                "remark": rec["remark"],
+                "duplicate": dup,
+                "status": status,
+                "pending": pending,
+            })
+    amount_sum_text = _cents_to_yuan_text(preview["amount_sum_cents"])
+    pending_n = sum(1 for x in rows_out if x["pending"])
+    return templates.TemplateResponse(
+        request, "preview.html",
+        {"active": "import", "token": token, "pv": preview, "rows": rows_out,
+         "amount_sum_text": amount_sum_text, "pending_n": pending_n},
+    )
+
+
+@app.post("/import/confirm", response_class=HTMLResponse)
+def import_confirm(request: Request, token: str = Form(...)):
+    """用户确认导入：单事务入库（服务层），随后丢弃预览数据。"""
+    records = _load_token_records(token)
+    if records is None:
+        return import_page(request, error="预览已失效，请重新上传文件（本次未写入任何数据）。")
+    try:
+        with SessionLocal() as session:
+            result = import_records(session, records)
+    except ValueError as exc:
+        return import_page(request, error=f"导入失败：{exc}（已整批回滚，未写入任何数据）。")
+    finally:
+        _drop_token(token)
+    msg = f"导入成功 {result['imported']} 笔" + (f"，跳过重复 {result['skipped']} 笔" if result["skipped"] else "")
+    return RedirectResponse(f"/txs?msg={quote(msg)}", status_code=303)
+
+
+@app.post("/import/cancel", response_class=HTMLResponse)
+def import_cancel(request: Request, token: str = Form(...)):
+    """取消导入：仅丢弃预览数据，不写任何交易。"""
+    _drop_token(token)
+    return RedirectResponse("/import?msg=已取消，未写入任何数据", status_code=303)
