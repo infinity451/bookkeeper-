@@ -1,108 +1,77 @@
-# Stage 3 技术方案定稿（STAGE3-TECH-SPEC v1.0 · 2026-09）
+# Stage 3 最终规划与接口契约（STAGE3-TECH-SPEC v2.0 · 2026-09 · 规划层定稿，未编码）
 
-> 依据领导技术决策（本轮）：标准库直调 DeepSeek；.env 管理 key（gitignore，禁止入代码/样本/仓库）；
-> 单机全局窗口限流（测试期不豁免、参数可配置）；规则优先、规则命中不调 LLM；
-> 未命中才 LLM Top-3 + 显式"未分类"候选；语音本期不做（排 Web MVE 后）；
-> 宁缺勿错：LLM 提高覆盖/辅助判断，不强制提升分类率。
-> 本文为最小实现依据；实现范围仅 S3-P0/P1（文本输入 → LLM 候选 → 用户确认 → 走现有入库链）。
+> 总体架构（保留不变）：
+> `文本 → 本地确定性解析(金额/日期/类型启发) → 规则优先 → 未命中才 LLM 商户/场景理解 → Top-3+未分类候选 → 用户确认 → Stage 1 create_transaction() 入库`
+>
+> 本文收紧：日期唯一性、API 三态、金额/日期权威性（LLM 不碰）、评测指标矩阵。
+> 保持不越界：不改 Stage 1 冻结规则库；不改 Gold/BLIND/Baseline；不新增 Merchant/confidence/复杂 ML；
+> 不提前实现语音；不搭建未来 App 架构；不新增运行依赖（标准库直调 DeepSeek）。
 
-## 一、新增依赖清单
+## 一、权威性分工（谁说了算）
 
-**运行期新增依赖：无。**
+| 字段 | 权威来源 | LLM 角色 |
+|---|---|---|
+| **金额 amount_cents** | 本地确定性解析 | **禁止**输出/修改/覆盖；prompt 明令不输出，服务端丢弃其响应中任何 amount/date 字段（防御双保险） |
+| **日期 tx_date** | 本地确定性解析 | 同上（禁止输出） |
+| 类型 tx_type | 本地启发（明确收入词→income 提示）+ LLM 建议 | 仅作建议，最终在确认卡由用户定 |
+| 类目 candidates | 规则命中结果 / LLM 建议 | 建议 ≤3 个**现有叶子类目**，服务端校验后携带 category_id |
 
-- LLM 调用：标准库 `urllib.request` + `json` 直调 DeepSeek `/chat/completions`（OpenAI 兼容），不引入 openai SDK。
-- `.env` 读取：自写最小 loader（约 10 行，项目内 `app/services/llm.py` 私有函数；仅 Key/配置项，不通用化）。
-- 测试：pytest（已有）；LLM 调用层通过依赖注入/函数参数打桩，**单元测试不发外部请求**；
-  端到端"真调 LLM"仅在人工验收时用真实 key 手动跑（限流不豁免）。
-- 若实现中必须新增其它运行依赖 → 先写 BLOCKED 单独裁决。
+**金额/日期规则**：仅在能够**唯一确定**时返回；任何歧义/缺失一律进入澄清（confirm），**不猜**。
 
-## 二、配置（.env，已 gitignore）
+## 二、API 三态（POST /api/ai/parse；任何状态都不直接入库）
 
-```
-DEEPSEEK_API_KEY=sk-xxx            # 必填；仅后端读取；禁止写入代码/测试样本/提交
-DEEPSEEK_BASE_URL=https://api.deepseek.com   # 可配置
-DEEPSEEK_MODEL=deepseek-chat       # 可配置
-AI_RATE_LIMIT_PER_MIN=20           # 限流窗口参数：每分钟最大 /api/ai/parse 请求（单机全局）
-AI_REQUEST_TIMEOUT_SEC=10
-```
+`{"status": "success" | "confirm" | "error", ...}`
 
-- `.env` 已列入 `.gitignore`（阶段 0 起）；测试样本/自测文件禁止包含任何 key 字面量。
-- 启动加载：`app/services/llm.py` 提供 `get_settings()`（读 .env + os.environ，未配 key 时 AI 接口返回
-  `503 llm_unconfigured` 可读错误，其余功能不受影响）。
+1. **success**（少一步：唯一确定 + 候选已定）：amount_cents、tx_date、tx_type、candidates（含 category_id）齐全；
+   仍需用户在 UI 点一次"确认记账"后才走 /add 入库（success ≠ 自动入库）。
+2. **confirm**（需澄清/选择，绝不猜）：
+   - `missing_amount` / `ambiguous_amount`：需用户重述金额；
+   - `ambiguous_date`：日期无法唯一确定（如"过两天/周末/周几无上下文/跨周”）→ 给出可选项或让用户补日期；
+   - `choose_category`：规则未命中 → LLM Top-3 + 显式 `未分类`；用户可直接选「未分类」（无需强制分类）；
+   - `direction`：收入/支出不明确 → 确认卡可切换（默认 expense）。
+   每条带 `need` 字段指明待澄清项与候选（candidates/amount_hint/date_hint）。
+3. **error**（不可恢复或受控失败）：`no_amount|parse_fail|rate_limited(429)|llm_unconfigured|llm_unavailable|timeout` + 可读原因；
+   页面提示可转手动记账；**不落库**。
 
-## 三、接口契约（后端）
+规则优先在 /api/ai/parse 内实现：**规则命中（builtin/user）→ status=success 直接给规则结果，不调用 LLM；
+仅规则未命中才调用 LLM**。
 
-### POST /api/ai/parse（表单/JSON 均可，body: `{"text": str}`）
+## 三、候选协议
 
-只做「理解 → 候选」，**不落库**；入库仍由现有 `/add`（confirm 后跳转或前端带回结构化字段）。
+- `candidates: [{category_path, category_id, source: "builtin"|"user"|"llm"}]`，长度 ≤3，另含显式 `未分类` 候选；
+- 服务端校验：叶子、kind 与方向一致、存在于当前两级树；非法建议丢弃（宁缺勿错）；
+- category_id 由服务端解析携带（确认后前端直接回填 /add，无需前端二次猜 id）。
 
-**请求**：`{"text": "明天中午美团外卖点个午餐，30.5 元"}`
+## 四、评测指标（除总体 ≥90% 外，单独统计；金额 100% 必须）
 
-**响应（成功，需确认）**：
-```json
-{
-  "ok": true,
-  "need_confirm": true,
-  "amount_cents": 3050,
-  "tx_date": "2026-09-08",
-  "tx_type": "expense",
-  "remark": "美团外卖点个午餐",
-  "candidates": [
-    {"category_path": "餐饮·外卖", "source": "builtin"},
-    {"category_path": "未分类", "source": "explicit"}
-  ]
-}
-```
-- `candidates` 规则：**规则命中（builtin/user 高置信）→ 只给该命中 + 显式"未分类"，不调用 LLM**；
-  规则未命中 → LLM 建议 ≤3 个叶子类目候选 + 显式"未分类"（用户可直接选未分类，无需强制分类）。
-- 候选类目服务端校验：必须存在于当前两级树且为叶子、kind 与对话/金额方向一致；非法/越界丢弃。
-- 响应总是包含 `"未分类"` 显式候选。
+自建 50 条自然语言样本（冻结、含 expected 标注；不反哺调优）。指标口径：
 
-**响应（失败/澄清，不记错）**：
-```json
-{"ok": false, "code": "no_amount|no_date_ambiguous|parse_fail|rate_limited|llm_unconfigured|llm_unavailable|timeout", "error": "可读原因"}
-```
-- `no_amount`：文本金额缺失/有歧义 → 让用户重述金额（金额宁缺勿错，**LLM 不生成金额**）。
-- `no_date_ambiguous`：日期缺失用今天；相对/模糊日期（"过两天"）→ 回显确认日期。
-- `rate_limited`（HTTP 429）：超窗口；`llm_*`（HTTP 502/503/504）：降级可读错误，页面提示转手动记账。
+| 指标 | 定义 / 分母 | 目标 |
+|---|---|---|
+| 总体解析准确率 | 样本整体正确（按最终可确认结构判定） | ≥90% |
+| 金额准确率 | amount_cents == expected / 全部样本 | **100%**（歧义样本必须进澄清且澄清后可定） |
+| 日期准确率 | 能唯一确定时 tx_date==expected；不能唯一确定的样本必须进澄清 | ——（统计两类正确率） |
+| 类型准确率 | 确认后 tx_type==expected | —— |
+| 正确类目进入 Top-3 | expected 叶子 ∈ candidates（前3）比例 | —— |
+| 模糊输入正确进澄清 | 标注"应澄清"样本中进入 confirm（而非乱给）的比例 | —— |
+| 错误强行分类率 | 系统给出分类但 Gold=应未分类/应澄清的比例 | 越低越好 |
 
-### 金额/日期：确定性本地解析（先于任何 LLM 调用）
+评测只发生在"无规则命中/规则命中正确样本除外"？不——评测对全部 50 条跑同一链路，按上表分项统计并分类报告（区分规则命中段与 LLM 段表现）。
 
-- 金额：中文（"三十块五"/"30块"/"¥30.5"）+ 数字文本 → 整数分；两位以上小数直接 `parse_fail` 拒绝（复用口径）；
-  多种金额/无金额 → `no_amount`（宁可多问）。
-- 日期：今天/昨天/明天/周几/M月D日/YYYY-MM-DD → date（本地时区）；今天为默认；模糊 → 候选确认。
+## 五、实现顺序（确认后按序，均含自测打桩不联网）
 
-## 四、LLM 调用层（services/llm.py）
+1. `services/llm.py`：.env 最小 loader + 确定性金额解析 + 确定性日期解析（唯一性判定）+ DeepSeek 直调 + 候选校验；
+2. `POST /api/ai/parse`：三态实现 + 限流（单机全局窗口、可配置、测试不豁免）→ HTTP 自测；
+3. 对话记账页：success 直显 / confirm 澄清卡（金额/日期/方向/Top-3+未分类）→ 用户确认 → 复用 /add 入库 → Web 手测；
+4. 50 条自然语言样本评测并冻结（按指标表出报告）。
 
-- 直调：`POST {BASE_URL}/chat/completions`，`Authorization: Bearer {KEY}`；
-  body：`{"model": MODEL, "messages": [{role, content}], "temperature": 0, "response_format": {"type": "json_object"}}`。
-- Prompt 设计（只发本条 text）：要求输出 JSON：
-  `{"direction": "expense|income|unknown", "merchant": "...", "scene": "...", "suggestions": ["一级·二级", ...]}`
-  约束：suggestions ≤3、必须来自给定类目清单（prompt 附全量叶子清单或仅支出叶子+收入根提示）、不编造类目。
-- 服务端把 suggestions 与树交叉校验后产出 candidates；输出非法 JSON/超类目 → 只保留"未分类"候选（不猜）。
-- 日志纪律：不记录请求正文/响应明细，仅计数、耗时、状态；超时/异常按上表返回可读错误。
+## 六、仍需领导裁决的事项（本轮不编码）
 
-## 五、限流（单机全局窗口，测试期不豁免）
+1. **评测样本载体**：任务书 Stage 3 验收的"50 条自然语言样本"由执行者**自建并冻结**（与 1.3/盲测同纪律：中立、定案后不改、不反哺刷分）——是否认可（无判卷注入预期时以此为验收载体）？
+2. **限流默认参数**：默认窗口建议 `20 次/分钟`（.env 可配）——确认数值或另行指定；
+3. **真实 API 验收方式**：单元/CI 全程打桩不发外网；"真调 DeepSeek"仅在**人工验收**执行（需提供/配置真实 key 到本地 .env，不入库不入 git）——是否按此执行；
+4. **success 语义的确认交互**：success 仍需一次 UI 确认（不自动入账）——确认与"宁缺勿错/不自动入账"一致，无异议则按此实现；
+5. 若实现中必须新增任何运行依赖 → 另提 BLOCKED 单独裁决（预期无）。
 
-- 固定窗口计数（进程内，`AI_RATE_LIMIT_PER_MIN` 可配）；超窗 → 429 `rate_limited`；
-  不区分用户（无账号系统，全局窗口即可，参数保持可配置）。
-
-## 六、范围边界（本期不做）
-
-- 语音入口（Web Speech API）→ 排 Web MVE 之后；
-- 不新增 Merchant / confidence 模型 / 复杂 ML；不改 1.3 冻结规则库；Gold/BLIND 不反哺；
-- LLM 输出**不直接覆盖规则命中结果**；不自动入账（任何入库前必须用户确认）。
-
-## 七、验收口径（对齐任务书）
-
-- 自建 50 条自然语言样本（含歧义/缺金额/口语化）→ 金额解析 100% 准确、整体 ≥90%（确定性+候选确认口径）；
-  样本冻结、不据样本调 prompt/代码刷分；
-- 网络流量无 key：实现即保证（key 仅在 urllib 请求头，前端/页面零 key）；
-- 完整闭环手测：文本 → 候选（含未分类）→ 确认 → 走现有记账链入库。
-
-## 八、实现顺序（确认后按序）
-
-1. `services/llm.py`（配置加载 + 确定性金额/日期解析 + DeepSeek 直调 + 候选校验）＋ 自测（打桩不联网）；
-2. `POST /api/ai/parse` 路由 + 限流 → HTTP 自测；
-3. 对话记账页（候选卡 + 未分类 + 确认 → /add 入库）→ Web 手测；
-4. 50 条自然语言样本评测并冻结。
+> 版本记录：v1.0（技术决策定稿）→ v2.0（本次规划层修订：日期唯一性、三态、金额/日期权威、评测指标矩阵）。
+> 本稿提交后**不开始编码**，等领导裁决项回复。
