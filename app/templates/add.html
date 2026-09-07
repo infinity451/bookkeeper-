@@ -1,126 +1,116 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <title>记一笔 - Bookkeeper</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 520px; }
-    label { display: block; margin-top: .8rem; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: .4rem .5rem; box-sizing: border-box; }
-    .row { display: flex; gap: 1rem; }
-    .row > div { flex: 1; }
-    .help { color: #666; font-size: .85rem; font-weight: 400; margin-top: .2rem; }
-    .error { color: #b00020; background: #fdecea; padding: .6rem; border-radius: 4px; }
-    .ok { color: #0a6b2d; background: #e8f7ed; padding: .6rem; border-radius: 4px; }
-    button { margin-top: 1.2rem; padding: .6rem 1.4rem; }
-  </style>
-</head>
-<body>
-  <p><a href="/add">记一笔</a> | <a href="/txs">流水</a></p>
-  <h1>记一笔</h1>
-  {% if ok %}<p class="ok">已保存 ✓</p>{% endif %}
-  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+{% extends "base.html" %}
+{% block title %}记一笔 · Bookkeeper{% endblock %}
+{% block content %}
+<h1>记一笔</h1>
+{% if ok %}<div class="msg-ok">已保存 ✓</div>{% endif %}
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
 
-  <form method="post" action="/add">
-    <label>金额</label>
-    <input type="text" name="amount" inputmode="decimal" value="{{ form.amount }}" placeholder="最多两位小数" required>
+<form method="post" action="/add">
+  <!-- 金额：最显眼的信息 -->
+  <div class="card">
+    <div class="amount-wrap"><span class="cur">¥</span><input type="text" name="amount" inputmode="decimal" value="{{ form.amount }}" placeholder="最多两位小数" required></div>
+  </div>
 
-    <label>类型</label>
-    <div class="row">
-      <label style="font-weight:400"><input type="radio" name="tx_type" value="expense" onchange="syncType()" {% if form.tx_type != 'income' %}checked{% endif %}> 支出</label>
-      <label style="font-weight:400"><input type="radio" name="tx_type" value="income" onchange="syncType()" {% if form.tx_type == 'income' %}checked{% endif %}> 收入</label>
+  <div class="card" style="margin-top:12px">
+    <!-- 支出 / 收入 分段控件 -->
+    <div class="seg" id="type-seg">
+      <label><input type="radio" name="tx_type" value="expense" onchange="syncType()" {% if form.tx_type != 'income' %}checked{% endif %}><span class="exp">支出</span></label>
+      <label><input type="radio" name="tx_type" value="income" onchange="syncType()" {% if form.tx_type == 'income' %}checked{% endif %}><span class="inc">收入</span></label>
     </div>
 
-    <label>分类方式</label>
-    <select name="classification_method" onchange="syncMethod()">
-      <option value="manual" {% if form.classification_method != 'auto' %}selected{% endif %}>手动选择</option>
-      <option value="auto" {% if form.classification_method == 'auto' %}selected{% endif %}>自动分类</option>
-    </select>
+    <div class="field" style="margin-top:14px">
+      <span class="lbl">类目怎么定</span>
+      <div class="seg" data-method>
+        <label><input type="radio" name="classification_method" value="manual" onchange="syncMethod()" {% if form.classification_method != 'auto' %}checked{% endif %}><span>手动选择</span></label>
+        <label><input type="radio" name="classification_method" value="auto" onchange="syncMethod()" {% if form.classification_method == 'auto' %}checked{% endif %}><span>自动分类</span></label>
+      </div>
+    </div>
 
-    <!-- 手动：只展示与当前类型匹配的类目（支出/收入下拉互斥：未显示的那个被禁用，不随表单提交） -->
-    <div id="manual-box">
-      <label>类目</label>
+    <div id="manual-box" class="field">
+      <span class="lbl">类目</span>
       <select id="expense-select" name="category_id" data-kind="expense">
         {% for grp in expense_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
       </select>
-      <!-- 收入默认选中兜底"收入·其他"（其他收入 → 其他） -->
       <select id="income-select" name="category_id" data-kind="income" style="display:none" disabled>
         {% for grp in income_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}" {% if grp.top.name == '其他收入' and c.name == '其他' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
       </select>
     </div>
-
-    <!-- 自动：仅展示兜底类目（未命中时确认归入），可留空；仅支出可用 -->
-    <div id="auto-box" style="display:none">
-      <label>若自动分类未命中，归入（可不选）</label>
+    <div id="auto-box" class="field" style="display:none">
+      <span class="lbl">若自动分类未命中，归入（可不选）</span>
       <select id="fallback-select" name="fallback_category_id" disabled>
         <option value="">-- 请选择兜底类目（未命中时）--</option>
         {% for grp in expense_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
       </select>
-      <p class="help">自动分类仅支出可用；未命中时需你补选类目。</p>
+      <p style="font-size:12px;color:var(--muted);margin:6px 0 0">自动分类仅支出可用，未命中时需你补选类目。</p>
     </div>
 
-    <div class="row">
-      <div><label>日期</label><input type="date" name="tx_date" value="{{ form.tx_date or today }}"></div>
-      <!-- 收入不填写支付方式（保存时后端记"其他"） -->
-      <div id="pay-box"><label>支付方式</label>
+    <div class="row2">
+      <div class="field"><span class="lbl">日期</span><input type="date" name="tx_date" value="{{ form.tx_date or today }}"></div>
+      <div class="field" id="pay-box"><span class="lbl">支付方式</span>
         <select id="pay-select" name="pay_method">
           {% for p in pay_methods %}<option value="{{ p }}" {% if p == form.pay_method %}selected{% endif %}>{{ p }}</option>{% endfor %}
         </select>
       </div>
     </div>
 
-    <label>备注</label>
-    <input type="text" name="remark" value="{{ form.remark }}" placeholder="如 美团外卖 / 工资">
+    <div class="field"><span class="lbl">备注</span>
+      <input type="text" name="remark" value="{{ form.remark }}" placeholder="商户或说明，如：美团外卖">
+    </div>
 
-    <button type="submit">保存</button>
-  </form>
+    <button type="submit" class="btn-primary">保存</button>
+  </div>
+</form>
 
-  <p><a href="/add">去记一笔</a></p>
-
-  <script>
-    function incomeChecked() {
-      return document.querySelector('input[name="tx_type"]:checked').value === 'income';
+<script>
+  function isIncome() {
+    return document.querySelector('input[name="tx_type"]:checked').value === 'income';
+  }
+  // 分段控件高亮（白底当前项）
+  function paintSeg() {
+    document.querySelectorAll('.seg').forEach(function (seg) {
+      seg.querySelectorAll('label').forEach(function (lb) {
+        var on = lb.querySelector('input') && lb.querySelector('input').checked;
+        if (on) { lb.classList.add('on'); } else { lb.classList.remove('on'); }
+      });
+    });
+  }
+  function syncType() {
+    var expenseSel = document.getElementById('expense-select');
+    var incomeSel = document.getElementById('income-select');
+    var payBox = document.getElementById('pay-box');
+    var paySel = document.getElementById('pay-select');
+    var manual = document.getElementById('manual-box');
+    var auto = document.getElementById('auto-box');
+    var autoRadio = document.querySelector('input[name="classification_method"][value="auto"]');
+    var manualRadio = document.querySelector('input[name="classification_method"][value="manual"]');
+    if (isIncome()) {
+      // 收入：只展示收入类目（默认归 收入·其他）；不自动分类；不填支付方式
+      expenseSel.style.display = 'none'; expenseSel.disabled = true;
+      incomeSel.style.display = ''; incomeSel.disabled = false;
+      manual.style.display = ''; auto.style.display = 'none';
+      payBox.style.display = 'none'; paySel.disabled = true;
+      manualRadio.checked = true; autoRadio.disabled = true;
+    } else {
+      expenseSel.style.display = ''; expenseSel.disabled = false;
+      incomeSel.style.display = 'none'; incomeSel.disabled = true;
+      payBox.style.display = ''; paySel.disabled = false;
+      autoRadio.disabled = false;
+      syncMethod();
     }
-    // 类型切换：支出/收入各自展示自己的类目下拉（另一个隐藏且禁用，不随表单提交）；
-    // 收入：不显示自动分类、不填写支付方式（禁用并隐藏），分类方式锁定"手动"。
-    function syncType() {
-      var expenseSel = document.getElementById('expense-select');
-      var incomeSel = document.getElementById('income-select');
-      var methodSel = document.querySelector('select[name="classification_method"]');
-      var payBox = document.getElementById('pay-box');
-      var paySel = document.getElementById('pay-select');
-      var manual = document.getElementById('manual-box');
-      var auto = document.getElementById('auto-box');
-      if (incomeChecked()) {
-        expenseSel.style.display = 'none'; expenseSel.disabled = true;
-        incomeSel.style.display = ''; incomeSel.disabled = false;
-        manual.style.display = ''; auto.style.display = 'none';
-        methodSel.disabled = true; methodSel.value = 'manual';
-        payBox.style.display = 'none'; paySel.disabled = true;
-      } else {
-        expenseSel.style.display = ''; expenseSel.disabled = false;
-        incomeSel.style.display = 'none'; incomeSel.disabled = true;
-        payBox.style.display = ''; paySel.disabled = false;
-        methodSel.disabled = false;
-        syncMethod();
-      }
+    paintSeg();
+  }
+  function syncMethod() {
+    var method = document.querySelector('input[name="classification_method"]:checked').value;
+    var manual = document.getElementById('manual-box');
+    var auto = document.getElementById('auto-box');
+    var fallbackSel = document.getElementById('fallback-select');
+    if (method === 'auto' && !isIncome()) {
+      manual.style.display = 'none'; auto.style.display = ''; fallbackSel.disabled = false;
+    } else {
+      manual.style.display = ''; auto.style.display = 'none'; fallbackSel.disabled = true;
     }
-    // 分类方式切换：手动显示类目选择；自动（仅支出）显示兜底类目下拉并启用。
-    function syncMethod() {
-      if (incomeChecked()) return;
-      var method = document.querySelector('select[name="classification_method"]').value;
-      var manual = document.getElementById('manual-box');
-      var auto = document.getElementById('auto-box');
-      var fallbackSel = document.getElementById('fallback-select');
-      if (method === 'auto') {
-        manual.style.display = 'none'; auto.style.display = '';
-        fallbackSel.disabled = false;
-      } else {
-        manual.style.display = ''; auto.style.display = 'none';
-        fallbackSel.disabled = true;
-      }
-    }
-    document.addEventListener('DOMContentLoaded', syncType);
-  </script>
-</body>
-</html>
+    paintSeg();
+  }
+  document.addEventListener('DOMContentLoaded', syncType);
+</script>
+{% endblock %}

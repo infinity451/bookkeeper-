@@ -1,69 +1,57 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <title>流水 - Bookkeeper</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 880px; }
-    label { font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    th, td { border-bottom: 1px solid #ddd; padding: .45rem .4rem; text-align: left; font-size: .92rem; }
-    .nav { margin-bottom: 1rem; }
-    .filters { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
-    .filters select, .filters input { padding: .3rem; }
-    .income { color: #0a6b2d; }
-    .expense { color: #b00020; }
-    .msg { color: #0a6b2d; background: #e8f7ed; padding: .4rem .6rem; border-radius: 4px; }
-    .pager { margin-top: 1rem; }
-    .yuan { text-align: right; }
-  </style>
-</head>
-<body>
-  <p class="nav"><a href="/add">记一笔</a> | <a href="/txs">流水</a></p>
-  <h1>流水</h1>
-  {% if msg %}<p class="msg">{{ msg }}</p>{% endif %}
+{% extends "base.html" %}
+{% block title %}流水 · Bookkeeper{% endblock %}
+{% block content %}
+<h1>流水</h1>
+{% if msg %}<div class="msg-ok">{{ msg }}</div>{% endif %}
 
-  <form method="get" action="/txs" class="filters">
-    <label>开始</label><input type="date" name="start" value="{{ filters.start }}">
-    <label>结束</label><input type="date" name="end" value="{{ filters.end }}">
-    <label>类型</label>
-    <select name="tx_type">
-      <option value="">全部</option>
-      <option value="expense" {% if filters.tx_type == 'expense' %}selected{% endif %}>支出</option>
-      <option value="income" {% if filters.tx_type == 'income' %}selected{% endif %}>收入</option>
-    </select>
-    <label>类目</label>
-    <select name="category_id">
-      <option value="">全部类目</option>
-      {% for grp in expense_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}" {% if c.id == filters.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
-      {% for grp in income_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}" {% if c.id == filters.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
-    </select>
-    <button type="submit">筛选</button>
+<div class="card" style="padding:12px">
+  <form method="get" action="/txs" class="filters" style="margin:0">
+    <div class="f"><span class="lbl">从</span><input type="date" name="start" value="{{ filters.start }}"></div>
+    <div class="f"><span class="lbl">到</span><input type="date" name="end" value="{{ filters.end }}"></div>
+    <div class="f"><span class="lbl">类型</span>
+      <select name="tx_type">
+        <option value="">全部</option>
+        <option value="expense" {% if filters.tx_type == 'expense' %}selected{% endif %}>支出</option>
+        <option value="income" {% if filters.tx_type == 'income' %}selected{% endif %}>收入</option>
+      </select>
+    </div>
+    <div class="f"><span class="lbl">类目</span>
+      <select name="category_id">
+        <option value="">全部类目</option>
+        {% for grp in expense_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}" {% if c.id == filters.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
+        {% for grp in income_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}" {% if c.id == filters.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-mini">筛选</button>
   </form>
+</div>
 
-  <table>
-    <tr><th>日期</th><th>类型</th><th class="yuan">金额</th><th>类目</th><th>备注</th><th>支付</th><th>来源</th><th>操作</th></tr>
-    {% if total == 0 %}
-    <tr><td colspan="8" style="text-align:center;color:#666">没有符合条件的流水</td></tr>
-    {% endif %}
-    {% for r in rows %}
-    <tr>
-      <td>{{ r.tx_date }}</td>
-      <td class="{{ r.tx_type }}">{{ '收入' if r.tx_type == 'income' else '支出' }}</td>
-      <td class="yuan">¥{{ r.amount_text }}</td>
-      <td>{{ r.category_label }}</td>
-      <td>{{ r.remark or '' }}</td>
-      <td>{{ r.pay_method }}</td>
-      <td>{{ r.source_label }}</td>
-      <td>
+<div style="height:12px"></div>
+
+{% if rows %}
+  {% for r in rows %}
+  <div class="tx">
+    <div class="left">
+      <div class="d">{{ r.tx_date[5:] }}</div>
+      <div class="c">{{ r.category_label }}</div>
+    </div>
+    <div class="mid">
+      <div class="rmk">{{ r.remark or '（无备注）' }}</div>
+      <div class="sub">
+        <span>{{ '收入' if r.tx_type == 'income' else '支出' }}</span>
+        <span> · {{ r.pay_method }}</span>
+        <span class="tag tag-{{ r.source_class }}">{{ r.source_label }}</span>
+      </div>
+      <div class="ops">
         <a href="/txs/{{ r.id }}/edit">编辑</a>
         <form method="post" action="/txs/{{ r.id }}/delete" style="display:inline" onsubmit="return confirm('确认删除这笔记录？')">
           <button type="submit">删除</button>
         </form>
-      </td>
-    </tr>
-    {% endfor %}
-  </table>
+      </div>
+    </div>
+    <div class="amount {{ r.tx_type }}">¥{{ r.amount_text }}</div>
+  </div>
+  {% endfor %}
 
   {% if total > 0 %}
   <p class="pager">共 {{ total }} 笔 · 第 {{ page }}/{{ pages }} 页
@@ -71,5 +59,7 @@
     {% if page < pages %}<a href="/txs?page={{ page+1 }}&start={{ filters.start }}&end={{ filters.end }}&tx_type={{ filters.tx_type }}&category_id={{ filters.category_id }}">下一页</a>{% endif %}
   </p>
   {% endif %}
-</body>
-</html>
+{% else %}
+  <div class="card empty">没有符合条件的流水</div>
+{% endif %}
+{% endblock %}

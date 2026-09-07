@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bookkeeper{% endblock %}</title>
+  <style>
+    /* ===== Bookkeeper 基础视觉语言（UI 优化：统一/极简/现代，无动画渐变毛玻璃） ===== */
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #191c20;
+      --muted: #8a919c;
+      --line: #e9ebef;
+      --danger: #d8433f;   /* 支出/删除 */
+      --income: #1f9d55;   /* 收入 */
+      --accent: #2f6fed;   /* 链接/选中 */
+      --radius: 10px;
+      --radius-sm: 8px;
+      --gap: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page { max-width: 680px; margin: 0 auto; padding: 18px 16px 64px; }
+
+    /* 顶部导航 */
+    .nav {
+      display: flex; align-items: baseline; gap: 18px;
+      padding: 14px 2px 16px; border-bottom: 1px solid var(--line); margin-bottom: 18px;
+    }
+    .nav .brand { font-size: 18px; font-weight: 700; color: var(--text); text-decoration: none; margin-right: 6px; }
+    .nav a.link { color: var(--muted); text-decoration: none; font-size: 15px; }
+    .nav a.link.active { color: var(--text); font-weight: 600; }
+
+    h1 { font-size: 20px; margin: 2px 0 14px; }
+    .msg-ok { background: #e9f7ef; color: #157a42; border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 10px; }
+    .msg-error { background: #fdeeed; color: var(--danger); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 10px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 18px 16px;
+    }
+    .field { margin-bottom: 14px; }
+    .field > .lbl { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%; padding: 10px 12px; font-size: 15px;
+      border: 1px solid var(--line); border-radius: var(--radius-sm);
+      background: #fff; color: var(--text); font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(47,111,237,.25); border-color: var(--accent); }
+    input[type="text"]::placeholder { color: #b6bcc5; }
+    .row2 { display: flex; gap: 12px; }
+    .row2 > div { flex: 1; min-width: 0; }
+
+    /* 金额大输入 */
+    .amount-input {
+      font-size: 30px; font-weight: 600; text-align: left;
+      padding: 14px 14px; letter-spacing: .3px; width: 100%;
+      border: none; border-bottom: 2px solid var(--line); border-radius: 0;
+    }
+    .amount-wrap { display: flex; align-items: center; border-bottom: 2px solid var(--line); }
+    .amount-wrap .cur { font-size: 22px; font-weight: 600; color: var(--text); margin-right: 4px; }
+    .amount-wrap input { border: none; outline: none; font-size: 28px; font-weight: 600; padding: 10px 2px; flex: 1; min-width: 0; }
+    .amount-wrap input:focus { outline: none; border: none; }
+    .amount-wrap input::placeholder { font-weight: 400; color: #c3c9d1; }
+
+    /* 分段控件 Segmented Control */
+    .seg { display: inline-flex; background: #eceef1; border-radius: 10px; padding: 3px; width: 100%; }
+    .seg label { flex: 1; text-align: center; border-radius: 8px; padding: 9px 0; cursor: pointer; color: var(--muted); font-size: 15px; user-select: none; }
+    .seg input { display: none; }
+    .seg input:checked + span { font-weight: 600; }
+    .seg input:checked + span.exp { color: var(--danger); }
+    .seg input:checked + span.inc { color: var(--income); }
+    .seg label.on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .seg label:disabled, .seg input:disabled + span { opacity: .45; cursor: not-allowed; }
+
+    button {
+      font-family: inherit; font-size: 15px; cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%; padding: 12px; margin-top: 6px;
+      background: var(--text); color: #fff; border: none; border-radius: var(--radius-sm);
+      font-weight: 600;
+    }
+    .btn-primary:active { opacity: .85; }
+
+    /* 流水卡片流 */
+    .tx {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 12px 14px; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .tx .left { width: 88px; flex: none; }
+    .tx .left .d { font-size: 12px; color: var(--muted); }
+    .tx .left .c { font-size: 13px; color: var(--text); font-weight: 500; margin-top: 2px; }
+    .tx .mid { flex: 1; min-width: 0; }
+    .tx .mid .rmk { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx .mid .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tx .amount { font-size: 17px; font-weight: 700; white-space: nowrap; text-align: right; }
+    .tx .amount.exp { color: var(--text); }
+    .tx .amount.inc { color: var(--income); }
+    .tx .ops { display: flex; gap: 10px; margin-top: 6px; }
+    .tx .ops a, .tx .ops button {
+      font-size: 12px; color: var(--muted); background: none; border: none; padding: 0; text-decoration: none; cursor: pointer;
+    }
+    .tx .ops button:hover, .tx .ops a:hover { color: var(--danger); }
+
+    .empty { text-align: center; color: var(--muted); padding: 34px 0 20px; }
+    .pager { margin-top: 14px; text-align: center; color: var(--muted); font-size: 14px; }
+    .pager a { color: var(--accent); text-decoration: none; margin: 0 6px; }
+    .btn-mini {
+      background: #fff; border: 1px solid var(--line); color: var(--text);
+      border-radius: var(--radius-sm); padding: 8px 16px; font-size: 14px;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
+    .filters .f { flex: 1; min-width: 90px; }
+    .filters .f .lbl { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .filters input, .filters select { padding: 8px 10px; font-size: 13px; }
+    .tag { display: inline-block; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; padding: 1px 8px; margin-left: 6px; }
+    .tag-rule { color: #8a5cf6; border-color: #e4dcf9; background: #f5f1fd; }
+    .tag-user { color: var(--accent); border-color: #dbe6fb; background: #f2f6fe; }
+    .tag-manual { color: var(--muted); }
+    .tag-unclass { color: #b26a00; border-color: #f3e2c6; background: #fdf6ea; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <nav class="nav">
+      <a class="brand" href="/add">Bookkeeper</a>
+      <a class="link {% if active == 'add' %}active{% endif %}" href="/add">记一笔</a>
+      <a class="link {% if active == 'txs' %}active{% endif %}" href="/txs">流水</a>
+    </nav>
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

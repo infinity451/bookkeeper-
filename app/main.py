@@ -85,6 +85,7 @@ def _render_add(request: Request, error: str | None = None, form: dict | None = 
             "error": error,
             "ok": ok,
             "form": form,
+            "active": "add",
         },
     )
 
@@ -182,6 +183,7 @@ def txs_list(
             "remark": t.remark or "",
             "pay_method": t.pay_method,
             "source_label": _SOURCE_LABELS.get(t.classification_source, t.classification_source),
+            "source_class": t.classification_source,
         }
         for t in items
     ]
@@ -197,6 +199,7 @@ def txs_list(
             "expense_tree": expense_tree,
             "income_tree": income_tree,
             "msg": msg,
+            "active": "txs",
         },
     )
 
@@ -209,7 +212,7 @@ def _render_edit(request: Request, tx, amount_text: str, error: str | None = Non
         request,
         "edit.html",
         {"tx": tx, "amount_text": amount_text, "tree": tree,
-         "pay_methods": sorted(PAY_METHODS), "error": error},
+         "pay_methods": sorted(PAY_METHODS), "error": error, "active": "txs"},
     )
 
 

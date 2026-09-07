@@ -1,46 +1,40 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <title>编辑 - Bookkeeper</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 520px; }
-    label { display: block; margin-top: .8rem; font-weight: 600; }
-    input, select { width: 100%; padding: .4rem .5rem; box-sizing: border-box; }
-    .row { display: flex; gap: 1rem; }
-    .row > div { flex: 1; }
-    .error { color: #b00020; background: #fdecea; padding: .6rem; border-radius: 4px; }
-    .help { color: #666; font-size: .85rem; font-weight: 400; }
-  </style>
-</head>
-<body>
-  <p><a href="/add">记一笔</a> | <a href="/txs">流水</a></p>
-  <h1>编辑流水</h1>
-  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+{% extends "base.html" %}
+{% block title %}编辑 · Bookkeeper{% endblock %}
+{% block content %}
+<h1>编辑流水</h1>
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
 
-  <form method="post" action="/txs/{{ tx.id }}/edit">
-    <label>金额</label>
-    <input type="text" name="amount" inputmode="decimal" value="{{ amount_text }}" placeholder="最多两位小数" required>
+<form method="post" action="/txs/{{ tx.id }}/edit">
+  <div class="card">
+    <div class="amount-wrap"><span class="cur">¥</span><input type="text" name="amount" inputmode="decimal" value="{{ amount_text }}" placeholder="最多两位小数" required></div>
 
-    <label>类型（不可修改）</label>
-    <input type="text" value="{{ '收入' if tx.tx_type == 'income' else '支出' }}" disabled>
+    <div class="field" style="margin-top:12px">
+      <span class="lbl">类型（不可修改）</span>
+      <div class="seg" id="type-seg">
+        <label><input type="radio" name="tx_type_ro" value="expense" {% if tx.tx_type == 'expense' %}checked{% endif %} disabled><span class="{{ tx.tx_type }}">{{ '收入' if tx.tx_type == 'income' else '支出' }}</span></label>
+      </div>
+    </div>
 
-    <label>类目</label>
-    <select name="category_id">
-      {% for grp in tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}" {% if c.id == tx.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
-    </select>
+    <div class="field">
+      <span class="lbl">类目</span>
+      <select name="category_id">
+        {% for grp in tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}" {% if c.id == tx.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select>
+    </div>
 
-    <label>自动分类</label>
-    <select name="classification_method">
-      <option value="manual" selected>手动（默认：不重新分类，仅按所选类目保存）</option>
-      <option value="auto">自动（按备注重新分类）</option>
-    </select>
-    <p class="help">编辑默认不自动重新分类：即使改了备注，原类目与来源保持不变；只有选"自动"才重跑规则并更新两者。</p>
+    <div class="field">
+      <span class="lbl">类目怎么定</span>
+      <div class="seg" data-method>
+        <label><input type="radio" name="classification_method" value="manual" checked><span>保持所选类目</span></label>
+        <label><input type="radio" name="classification_method" value="auto"><span>按备注自动分类</span></label>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:6px 0 0">默认不自动重分类：只改备注时，原类目与来源保持不变；选「按备注自动分类」才会重跑规则并更新两者。</p>
+    </div>
 
-    <div class="row">
-      <div><label>日期</label><input type="date" name="tx_date" value="{{ tx.tx_date }}" required></div>
+    <div class="row2">
+      <div class="field"><span class="lbl">日期</span><input type="date" name="tx_date" value="{{ tx.tx_date }}" required></div>
       {% if tx.tx_type == 'expense' %}
-      <div><label>支付方式</label>
+      <div class="field"><span class="lbl">支付方式</span>
         <select name="pay_method">
           {% for p in pay_methods %}<option value="{{ p }}" {% if p == tx.pay_method %}selected{% endif %}>{{ p }}</option>{% endfor %}
         </select>
@@ -48,10 +42,12 @@
       {% endif %}
     </div>
 
-    <label>备注</label>
-    <input type="text" name="remark" value="{{ tx.remark or '' }}">
+    <div class="field"><span class="lbl">备注</span>
+      <input type="text" name="remark" value="{{ tx.remark or '' }}" placeholder="商户或说明，如：美团外卖">
+    </div>
 
-    <button type="submit" style="margin-top:1.2rem;padding:.6rem 1.4rem">保存</button>
-  </form>
-</body>
-</html>
+    <button type="submit" class="btn-primary">保存</button>
+    <p style="text-align:center;margin:10px 0 0"><a href="/txs" style="color:var(--muted);font-size:13px;text-decoration:none">返回流水</a></p>
+  </div>
+</form>
+{% endblock %}
