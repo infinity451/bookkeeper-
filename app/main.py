@@ -9,8 +9,11 @@
 - POST /txs/{id}/delete     删除流水（列表页带确认）。
 依赖边界：仅依赖 FastAPI/Starlette/Jinja2 与服务层；数据访问经 app.db 的 SessionLocal 与会话注入。
 业务链路位置：Web 层最外层，接收请求、调用服务层、返回响应。
+设计要点：应用启动（lifespan）时幂等执行 init_db() + seed_categories()——
+全新环境或删除 data/*.db 后重启即可自动建库与预置类目，页面不会因缺表 500。
 """
 
+from contextlib import asynccontextmanager
 from datetime import date, datetime
 from pathlib import Path
 
@@ -18,10 +21,10 @@ from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from app.db import SessionLocal
+from app.db import SessionLocal, init_db
 from app.models import Category, PAY_METHODS
 from app.services.amount import parse_amount_to_cents
-from app.services.category import get_category_tree
+from app.services.category import get_category_tree, seed_categories
 from app.services.transaction import (
     create_transaction,
     delete_transaction,
@@ -30,8 +33,23 @@ from app.services.transaction import (
     update_transaction,
 )
 
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    """应用生命周期：启动时自动初始化数据库与预置类目。
+
+    实现思路：init_db() 建表（幂等），再 seed_categories() 补齐预置两级类目（幂等）。
+    关键原因：本地优先应用应"删库即可重置"，全新环境/删除 data 库后重启无需手工建库，
+    否则页面因缺表 500（Review P1 修复项）。
+    """
+    init_db()
+    with SessionLocal() as session:
+        seed_categories(session)
+    yield
+
+
 # FastAPI 应用实例：判卷测试与 uvicorn 均以 app.main:app 作为 ASGI 入口。
-app = FastAPI(title="Bookkeeper", description="AI 记账助手")
+app = FastAPI(title="Bookkeeper", description="AI 记账助手", lifespan=_lifespan)
 
 # 模板目录位于 app/templates。
 _BASE_DIR = Path(__file__).resolve().parent
