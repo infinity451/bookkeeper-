@@ -17,6 +17,12 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import List, Optional
 
+from openpyxl import load_workbook
+from sqlalchemy.orm import Session
+
+from app.models import Category, Transaction
+from app.services.classify import _classify, normalize
+
 
 def _decode_text(raw: bytes) -> str:
     """字节 → 文本：优先 utf-8-sig，其次 gbk（支付宝/微信导出常见 GBK）。"""
@@ -95,6 +101,229 @@ def _parse_alipay_text(text: str) -> List[dict]:
         amount_cents = _parse_amount_to_cents(row[idx["金额"]])
         records.append({
             "source": "alipay",
+            "tx_date": tx_date,
+            "tx_type": "expense" if inout == "支出" else "income",
+            "amount_cents": amount_cents,
+            "counterparty": counterparty,
+            "item": item,
+            "remark": f"{counterparty} {item}".strip(),
+        })
+    return records
+
+
+# ---------------------------------------------------------------------------
+# 通用导入链路：去重判定 → 预览 → 导入即分类入库（批量可回滚）
+# 任务 2.3 / 2.4 / 2.5。输入为规范化记录流（见 parse_* 系列），与平台格式解耦。
+# ---------------------------------------------------------------------------
+
+
+def _dup_remarks(a: str, b: str) -> bool:
+    """备注去重判定：归一化后相同或互为子串（任务 2.4 口径封死）。
+
+    空备注不做子串比较（"" 是任意串的子串，会造成误判：宁可不判重也不错判）。
+    """
+    na, nb = normalize(a), normalize(b)
+    if not na or not nb:
+        return False
+    return na == nb or na in nb or nb in na
+
+
+def _fallback_leaf(session: Session, tx_type: str) -> Category:
+    """导入兜底类目：支出→"其他/其他"，收入→"其他收入/其他"（收入·其他）。
+
+    设计原因：收入默认归"收入·其他"（任务书）；支出规则未命中时落兜底"其他"
+    并以 unclassified 标注（待用户确认，不静默猜类目）。
+    """
+    top_name = "其他" if tx_type == "expense" else "其他收入"
+    top = session.query(Category).filter(
+        Category.name == top_name, Category.parent_id.is_(None), Category.kind == tx_type
+    ).first()
+    if top is None:
+        raise ValueError(f"缺少{tx_type}兜底类目，请先初始化预置类目")
+    leaf = session.query(Category).filter(
+        Category.name == "其他", Category.parent_id == top.id
+    ).first()
+    if leaf is None:
+        raise ValueError(f"缺少{tx_type}兜底叶子类目")
+    return leaf
+
+
+def mark_duplicates(session: Session, records: List[dict]) -> List[bool]:
+    """标记与库中已有交易重复、以及记录内部重复的行（任务 2.4 口径）。
+
+    口径：金额(分) + 日期完全一致，且备注归一化后相同或互为子串 → 判重。
+    返回与 records 等长的 bool 列表（True=重复，应跳过）。
+    """
+    flags: List[bool] = []
+    seen_norms: List[str] = []  # 本次记录内部已见（用于内部互斥，保留顺序判首条为准）
+    for rec in records:
+        dup = False
+        # 1) 与库中已有交易比较
+        q = session.query(Transaction).filter(
+            Transaction.tx_date == rec["tx_date"],
+            Transaction.amount == rec["amount_cents"],
+        )
+        for tx in q.all():
+            if _dup_remarks(rec["remark"], tx.remark or ""):
+                dup = True
+                break
+        # 2) 与本次记录中前面的行比较
+        if not dup:
+            rn = normalize(rec["remark"])
+            for prev in seen_norms:
+                if _dup_remarks(rec["remark"], prev) or (rn and rn == prev):
+                    dup = True
+                    break
+            if not dup:
+                seen_norms.append(rn)
+        flags.append(dup)
+    return flags
+
+
+def build_preview(session: Session, records: List[dict]) -> dict:
+    """导入前预览（任务 2.3）：行数、收支分布、金额合计、重复行标记。"""
+    dup_flags = mark_duplicates(session, records)
+    total_cents = sum(r["amount_cents"] for r in records)
+    rows = []
+    for rec, dup in zip(records, dup_flags):
+        rows.append({
+            "tx_date": rec["tx_date"],
+            "tx_type": rec["tx_type"],
+            "amount_cents": rec["amount_cents"],
+            "remark": rec["remark"],
+            "duplicate": dup,
+        })
+    return {
+        "total": len(records),
+        "expense_n": sum(1 for r in records if r["tx_type"] == "expense"),
+        "income_n": sum(1 for r in records if r["tx_type"] == "income"),
+        "amount_sum_cents": total_cents,
+        "duplicate_n": sum(dup_flags),
+        "rows": rows,
+    }
+
+
+def import_records(
+    session: Session,
+    records: List[dict],
+    skip_duplicates: bool = True,
+) -> dict:
+    """批量导入：去重跳过 → 支出走规则分类（未命中落兜底并标 unclassified）、
+    收入默认归"收入·其他"（source=manual）→ 单事务入库；失败整批回滚。
+
+    参数：records 规范化记录流；skip_duplicates True=跳过重复行。
+    返回：{"imported": 导入数, "skipped": 重复跳过数}。
+    异常：ValueError（金额非法等）→ 整个事务回滚（可回滚死规矩）。
+    设计原因：批量导入要么全成功要么全不落库，避免"部分导入"给用户半对半错的数据；
+        支出未命中绝不静默猜类目（宁缺勿错），落兜底"其他"并以 unclassified 标注待确认。
+    """
+    dup_flags = mark_duplicates(session, records)
+    imported = 0
+    skipped = 0
+    try:
+        for rec, dup in zip(records, dup_flags):
+            if dup and skip_duplicates:
+                skipped += 1
+                continue
+            amount = rec["amount_cents"]
+            if not isinstance(amount, int) or amount <= 0:
+                raise ValueError("导入记录金额非法（必须为大于 0 的整数分）")
+            if rec["tx_type"] == "income":
+                leaf = _fallback_leaf(session, "income")
+                source = "manual"  # 收入行一律 manual（契约，默认归收入·其他）
+            else:
+                result = _classify(session, rec["remark"], amount, "expense")
+                if result.get("category_id") and result.get("is_unclassified") is False:
+                    leaf = session.get(Category, result["category_id"])
+                    if leaf is None or leaf.parent_id is None:
+                        raise ValueError("规则命中的类目不可用")
+                    source = result["source"]
+                else:
+                    # 支出规则未命中 → 落兜底"其他"，标注 unclassified（待用户确认）
+                    leaf = _fallback_leaf(session, "expense")
+                    source = "unclassified"
+            tx = Transaction(
+                amount=amount,
+                tx_type=rec["tx_type"],
+                category_id=leaf.id,
+                tx_date=rec["tx_date"],
+                remark=rec["remark"],
+                pay_method="其他",
+                classification_source=source,
+            )
+            session.add(tx)
+            imported += 1
+        session.commit()
+    except Exception:
+        session.rollback()  # 整批回滚，不留半批数据
+        raise
+    return {"imported": imported, "skipped": skipped}
+
+
+# ---------------------------------------------------------------------------
+# 微信官方账单（任务 2.1）：XLSX 解析（openpyxl）
+# ---------------------------------------------------------------------------
+
+# 微信账单保留组合（收/支, 当前状态）：
+# 支出：支付成功（消费）/ 对方已收钱（转给他人已收）/ 已转账 —— 钱真实流出；
+# 收入：已存入零钱（收款/红包到账）—— 钱真实流入。
+# 剔除：已全额退款（支出与收入均已退）、对方已退还（转出被退回）、
+#       提现已到账（"/" 中性：零钱↔银行卡内部转移）。
+# 依据：testdata 真实微信账单 144 行组合分布；宁缺勿错，不与"内部转账/退款"重复记账。
+_WECHAT_KEEP = {
+    "支出": {"支付成功", "对方已收钱", "已转账"},
+    "收入": {"已存入零钱"},
+}
+_WECHAT_HEADER_NEED = ("交易时间", "交易对方", "商品", "收/支", "金额(元)", "当前状态")
+
+
+def parse_wechat_xlsx(path: str) -> List[dict]:
+    """解析微信「微信支付账单流水文件」导出 XLSX → 规范化记录列表。
+
+    结构说明（真实账单）：首部为导出信息区（昵称/时间/笔数汇总/注意事项），
+    表头行（含"交易时间"与"收/支"）在其后；明细按 收/支 + 当前状态 过滤（见 _WECHAT_KEEP）。
+    返回：与 parse_alipay_csv 相同结构的记录流，source='wechat'。
+    异常：ValueError——找不到表头或缺少必需列。
+    """
+    wb = load_workbook(path, read_only=True, data_only=True)
+    try:
+        ws = wb[wb.sheetnames[0]]
+        rows = [list(row) if row else [] for row in ws.iter_rows(values_only=True)]
+    finally:
+        wb.close()
+
+    header_idx = None
+    for i, row in enumerate(rows):
+        if any("交易时间" in str(c) for c in row) and any("收/支" in str(c) for c in row):
+            header_idx = i
+            break
+    if header_idx is None:
+        raise ValueError("未找到微信账单表头（须含'交易时间'与'收/支'）")
+    header = [str(c).strip() for c in rows[header_idx]]
+    missing = [n for n in _WECHAT_HEADER_NEED if n not in header]
+    if missing:
+        raise ValueError(f"微信表头缺少字段: {missing}")
+    idx = {n: header.index(n) for n in _WECHAT_HEADER_NEED}
+    max_col = max(idx.values())
+
+    records: List[dict] = []
+    for row in rows[header_idx + 1:]:
+        if len(row) <= max_col or not str(row[idx["交易时间"]]).strip():
+            continue
+        inout = str(row[idx["收/支"]]).strip()
+        status = str(row[idx["当前状态"]]).strip()
+        if inout not in _WECHAT_KEEP or status not in _WECHAT_KEEP[inout]:
+            continue  # 中性"/"、退款、提现等不计入账本（宁缺勿错）
+        dstr = str(row[idx["交易时间"]]).strip()[:10]
+        try:
+            tx_date = date.fromisoformat(dstr)
+        except ValueError:
+            continue  # 时间异常行跳过
+        counterparty = str(row[idx["交易对方"]] or "").strip()
+        item = str(row[idx["商品"]] or "").strip()
+        amount_cents = _parse_amount_to_cents(str(row[idx["金额(元)"]]))
+        records.append({
+            "source": "wechat",
             "tx_date": tx_date,
             "tx_type": "expense" if inout == "支出" else "income",
             "amount_cents": amount_cents,
