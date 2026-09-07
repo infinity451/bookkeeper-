@@ -25,12 +25,13 @@ from datetime import date, datetime
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from urllib.parse import quote
 
 from app.db import SessionLocal, init_db
 from app.models import Category, PAY_METHODS
+from app.services import llm as llm_svc
 from app.services.amount import parse_amount_to_cents
 from app.services.category import get_category_tree, seed_categories
 from app.services.classify import _classify
@@ -447,3 +448,42 @@ def import_cancel(request: Request, token: str = Form(...)):
     """取消导入：仅丢弃预览数据，不写任何交易。"""
     _drop_token(token)
     return RedirectResponse("/import?msg=已取消，未写入任何数据", status_code=303)
+
+
+# ---------------------------------------------------------------------------
+# Stage 3 · 对话记账代理（S3-P0）：POST /api/ai/parse
+# 三态 success/confirm/error；任何状态都不直接写 Transaction（确认后走 /add）。
+# key 仅后端 .env；限流单机全局窗口；日志不含请求正文。
+# ---------------------------------------------------------------------------
+
+_AI_LIMITER = llm_svc.FixedWindowRateLimiter(
+    int(llm_svc.load_settings()["AI_RATE_LIMIT_PER_MIN"])
+)
+
+
+@app.post("/api/ai/parse")
+async def ai_parse(request: Request):
+    """自然语言 → 三态解析结果（不落库）。
+
+    输入 JSON：{"text": "..."}；输出见 llm.parse_natural_language 的契约。
+    限流超窗 → HTTP 429（rate_limited）。
+    """
+    if not _AI_LIMITER.allow():
+        return JSONResponse(
+            status_code=429,
+            content={"status": "error", "error_code": "rate_limited",
+                     "error": "请求过于频繁，请稍后再试", "remark": None, "candidates": []},
+        )
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(content={"status": "error", "error_code": "bad_request",
+                                     "error": "请求体须为 JSON", "remark": None, "candidates": []})
+    text = (payload or {}).get("text")
+    if not isinstance(text, str) or not text.strip():
+        return JSONResponse(content={"status": "error", "error_code": "empty_text",
+                                     "error": "text 不能为空", "remark": text, "candidates": []})
+    with SessionLocal() as session:
+        result = llm_svc.parse_natural_language(session, text)
+    # 日志纪律：不记录请求正文/解析明细，仅计数（FastAPI 访问日志天然只含路径/状态）。
+    return JSONResponse(content=result)

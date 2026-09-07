@@ -103,6 +103,14 @@
 ## 判卷注入现状
 - `tests/`、`samples/` 当前均无文件（判卷尚未注入）；自测全部放 `tests/self/`。
 
+## Stage 3（进行中）：对话记账（LLM 轻后端代理）· 依据 STAGE3-TECH-SPEC v2.0
+
+- **S3-P0 完成（后端解析服务）**：`app/services/llm.py`——.env 最小配置加载（key 仅后端）、确定性金额解析（唯一才返回；裸整数/超两位/“X块Y”角分口语/多金额→澄清不猜）、确定性日期解析（今天/昨天/显式日期；周几无上下文/多日期→歧义澄清；无日期词默认今天可改）、方向启发、DeepSeek 标准库直调（零新增依赖）、候选校验（仅现有叶子，非法丢弃）、LLM 响应中金额/日期字段服务端丢弃（双保险）、规则优先（命中→success 不调 LLM；未命中→LLM Top≤3+confirm）、三态 success/confirm/error（不写库）、FixedWindowRateLimiter（单机全局窗口、.env 可配、测试不豁免）。
+  - `main.py`：`POST /api/ai/parse`（三态 JSON；429 限流；日志不含请求正文）。
+  - **测试**：`tests/self/test_llm.py` **15 用例全过**（金额/日期确定性、三态、规则优先不调 LLM、LLM 丢弃金额/日期字段、非法候选丢弃、unconfigured、限流窗口）；全量 `tests/self` **106 passed**。
+  - **HTTP 冒烟**：规则命中→200 success(餐饮·外卖/3050分/明天)；无金额→confirm amount；未命中无 key→error unconfigured；空文本→empty_text；**第 21 次请求起 429（限流生效，测试不豁免）**。
+- S3-P1（对话记账页：success 直显/confirm 澄清卡 → 确认 → 复用 /add 入库）、S3-P3（50 条自然语言样本评测冻结）待做；S3-P2 语音暂缓（排 Web MVE 后）。
+
 ## Baseline 固化（REALDATA-GOLD-6M 盲测，2026-09 · commit 6f38fc0）
 
 - 盲测结果正式固化为**后续迭代 Baseline**（BLIND/GOLD/判卷结果**不再修改**；本轮起不据其反哺冻结规则库）。

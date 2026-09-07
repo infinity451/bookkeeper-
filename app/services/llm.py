@@ -1,0 +1,394 @@
+"""Stage 3 轻后端 LLM 代理（services/llm.py）。
+
+职责：
+- 配置加载（.env：DEEPSEEK_API_KEY / BASE_URL / MODEL / AI_RATE_LIMIT_PER_MIN / TIMEOUT）；
+- 确定性金额 / 日期 / 方向解析（本地权威，LLM 不得生成/修改/覆盖这两个字段，收到即丢弃）；
+- DeepSeek HTTP 直调（标准库 urllib，零新增运行依赖）；
+- 候选校验（仅允许现有叶子类目）+ 三态主流程 parse_natural_language()。
+
+依赖边界：仅标准库 + app.services.classify（规则命中判断）。
+业务链路位置：/api/ai/parse 的服务层；任何状态都不直接写 Transaction，
+入库仍走 Stage 1 create_transaction（用户确认后）。
+关键纪律（STAGE3-TECH-SPEC v2.0）：
+- 规则命中（builtin/user）→ 直接返回规则结果，不调用 LLM；仅未命中才调 LLM；
+- LLM 建议 ≤3 个现有叶子类目，服务端二次校验，非法丢弃；候选恒含显式"未分类"；
+- 金额/日期仅能唯一确定才返回，否则进入 confirm 澄清（不猜）；
+- 单元测试全程打桩不联网；key 不进代码/日志/测试数据/git。
+"""
+
+import json
+import os
+import re
+import threading
+import urllib.error
+import urllib.request
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Dict, List, Optional
+
+from app.models import Category
+from app.services.classify import _classify, normalize
+
+# ---------------- 配置 ----------------
+
+_ENV_PATH = Path(__file__).resolve().parent.parent.parent / ".env"
+_DEFAULTS = {
+    "DEEPSEEK_API_KEY": "",
+    "DEEPSEEK_BASE_URL": "https://api.deepseek.com",
+    "DEEPSEEK_MODEL": "deepseek-chat",
+    "AI_RATE_LIMIT_PER_MIN": "20",
+    "AI_REQUEST_TIMEOUT_SEC": "10",
+}
+
+
+def load_settings() -> Dict[str, str]:
+    """读取 .env（若存在）+ 环境变量覆盖，返回全部配置。key 仅在此读取，绝不写入代码/日志。"""
+    values: Dict[str, str] = dict(_DEFAULTS)
+    if _ENV_PATH.exists():
+        for line in _ENV_PATH.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, _, v = line.partition("=")
+            values[k.strip()] = v.strip()
+    for k in _DEFAULTS:
+        if os.environ.get(k):
+            values[k] = os.environ[k]
+    return values
+
+
+def is_llm_configured() -> bool:
+    """是否已配置 DeepSeek key（未配置时 AI 相关接口返回 llm_unconfigured，其余功能可用）。"""
+    return bool(load_settings()["DEEPSEEK_API_KEY"])
+
+
+class LLMError(Exception):
+    """LLM 调用受控错误：code ∈ {unconfigured, unavailable, timeout, bad_response}。"""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+# ---------------- 确定性金额解析（本地权威） ----------------
+
+# 金额数字 token：前后不得是数字/小数点（防 "30.555" 截出 "555"）；
+# 有效性=带 ¥/￥、含两位内小数、或后跟单位(元/块/块钱/角)；"X块Y(角分口语)" 单位后紧跟数字 → 整句歧义。
+_TOKEN_RE = re.compile(r"(?<![\d.])(¥|￥)?(\d+(?:\.\d{1,2})?)(?!\d)")
+_UNIT_RE = re.compile(r"\s*(元|块|块钱|角)\s*")
+
+
+def parse_amount_from_text(text: str) -> Optional[int]:
+    """从文本解析金额（分）。仅当出现**恰一个唯一金额**才返回；无/歧义/超两位/角分口语返回 None（澄清）。
+
+    设计原因（STAGE3 v2.0）：金额由本地确定性解析权威负责；任何不确定一律进澄清，绝不让模型猜测。
+    """
+    cents_set: set = set()
+    for m in _TOKEN_RE.finditer(text):
+        prefix, num = m.group(1), m.group(2)
+        tail = text[m.end():]
+        um = _UNIT_RE.match(tail)
+        if um and tail[um.end():].lstrip().startswith(tuple("0123456789")):
+            return None  # 单位后紧跟数字（如"30块5"角分口语）→ 无法唯一确定
+        unit = um.group(1) if um else None
+        whole_s, _, frac_s = num.partition(".")
+        if not (prefix or frac_s or unit):
+            continue  # 裸整数（如 "3个人"）不是金额
+        if unit == "角":
+            if frac_s:
+                return None
+            cents_set.add(int(whole_s) * 10)  # 角 → 分
+        else:
+            cents = int(whole_s) * 100 + int((frac_s or "").ljust(2, "0") or "0")
+            cents_set.add(cents)
+    if len(cents_set) == 1:
+        return cents_set.pop()
+    return None  # 无金额 或 多个不同金额（歧义）
+
+
+# ---------------- 确定性日期解析（本地权威，仅唯一确定） ----------------
+
+_DATE_ABS = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})")
+_DATE_CN = re.compile(r"(\d{1,2})[月/](\d{1,2})[日号]?")
+# "周几/星期X/礼拜X" 无"本周/下周"限定即无法唯一确定 → 必须澄清
+_WEEKDAY_RE = re.compile(r"周[一二三四五六日天]|星期[一二三四五六日天]|礼拜[一二三四五六日天]")
+
+
+def parse_date_from_text(text: str, today: Optional[date] = None):
+    """从文本解析日期，返回 (date|None, ambiguous)。
+
+    date：唯一确定的日期；None 表示文本无明确日期（调用方按默认今天处理）。
+    ambiguous=True：出现无法唯一确定的日期表达（周几无上下文/多个不同日期）→ 调用方须澄清，不猜。
+    """
+    today = today or date.today()
+    if _WEEKDAY_RE.search(text):
+        return None, True  # 周几无上下文 → 歧义（宁缺勿错）
+    found: set = set()
+    for m in _DATE_ABS.finditer(text):
+        try:
+            found.add(date(int(m.group(1)), int(m.group(2)), int(m.group(3))))
+        except ValueError:
+            continue
+    for m in _DATE_CN.finditer(text):
+        try:
+            found.add(date(today.year, int(m.group(1)), int(m.group(2))))
+        except ValueError:
+            continue
+
+    rel = {
+        "今天": 0, "今日": 0, "昨天": -1, "昨日": -1, "明天": 1, "明日": 1,
+        "前天": -2, "后天": 2,
+    }
+    for word, delta in rel.items():
+        if word in text:
+            found.add(today + timedelta(days=delta))
+
+    if not found:
+        return None, False  # 无日期词 → 调用方默认今天
+    if len(found) == 1:
+        return found.pop(), False
+    return None, True  # 多个不同日期 → 歧义澄清
+
+
+# ---------------- 方向启发（建议，非权威） ----------------
+
+_INCOME_HINT = ("收到", "收款", "工资", "奖金", "报销到账", "退款到账", "红包到账", "转入到账")
+
+
+def detect_direction(text: str) -> str:
+    """方向启发：命中明确收入语义词 → income，否则 expense（默认，可在确认卡修改）。"""
+    norm = normalize(text)
+    return "income" if any(k in norm for k in _INCOME_HINT) else "expense"
+
+
+# ---------------- LLM 调用（标准库直调，零新依赖） ----------------
+
+_SYSTEM_PROMPT = (
+    "你是本地记账助手。给定用户的一句记账口语，输出 JSON（不要输出任何其他内容），格式："
+    '{"direction":"expense|income|unknown","merchant":"商户或收款方","scene":"一句话场景",'
+    '"suggestions":["一级·二级",...]}。'
+    "约束：suggestions 至多 3 个，必须来自用户所述商户/场景最可能对应的现有类目；"
+    "严禁输出金额、日期、账单号等字段；不确定时 suggestions 给空数组。"
+)
+
+
+def _chat_json(settings: Dict[str, str], user_text: str) -> dict:
+    """调用 DeepSeek /chat/completions（OpenAI 兼容）并返回解析后的 JSON dict。
+
+    失败按 LLMError(code) 抛出（unconfigured/unavailable/timeout/bad_response）。
+    """
+    key = settings["DEEPSEEK_API_KEY"]
+    if not key:
+        raise LLMError("unconfigured", "未配置 DEEPSEEK_API_KEY")
+    body = {
+        "model": settings["DEEPSEEK_MODEL"],
+        "messages": [
+            {"role": "system", "content": _SYSTEM_PROMPT},
+            {"role": "user", "content": user_text},
+        ],
+        "temperature": 0,
+        "response_format": {"type": "json_object"},
+    }
+    req = urllib.request.Request(
+        settings["DEEPSEEK_BASE_URL"].rstrip("/") + "/chat/completions",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=int(settings["AI_REQUEST_TIMEOUT_SEC"])) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise LLMError("unavailable", f"DeepSeek HTTP {exc.code}") from exc
+    except urllib.error.URLError as exc:
+        raise LLMError("unavailable", f"网络错误: {exc.reason}") from exc
+    except TimeoutError as exc:
+        raise LLMError("timeout", "请求超时") from exc
+    try:
+        content = payload["choices"][0]["message"]["content"]
+        data = json.loads(content)
+    except (KeyError, IndexError, json.JSONDecodeError) as exc:
+        raise LLMError("bad_response", "模型返回无法解析") from exc
+    return data
+
+
+def chat_for_suggestions(user_text: str) -> dict:
+    """为给定文本请求方向/商户/场景与类目建议（真实调用；测试打桩替换本函数）。"""
+    return _chat_json(load_settings(), user_text)
+
+
+def _drop_forbidden_fields(llm_data: dict) -> dict:
+    """防御（STAGE3 v2.0）：丢弃 LLM 响应中任何金额/日期字段（LLM 不得生成/修改/覆盖）。"""
+    allowed = {"direction", "merchant", "scene", "suggestions"}
+    return {k: v for k, v in llm_data.items() if k in allowed}
+
+
+# ---------------- 候选校验 ----------------
+
+def resolve_leaf(session, category_path: str, kind: str) -> Optional[Category]:
+    """按 "一级·二级" 路径解析叶子；类目不存在/非叶子/kind 不符 → None（非法丢弃）。"""
+    if not category_path:
+        return None
+    parts = category_path.strip().replace("／", "·").replace("/", "·").split("·")
+    if len(parts) != 2:
+        return None
+    top_name, leaf_name = parts
+    top = session.query(Category).filter(
+        Category.name == top_name, Category.parent_id.is_(None), Category.kind == kind
+    ).first()
+    if top is None:
+        return None
+    leaf = session.query(Category).filter(
+        Category.name == leaf_name, Category.parent_id == top.id
+    ).first()
+    return leaf if leaf is not None else None
+
+
+def fallback_leaf(session, kind: str) -> Category:
+    """兜底叶子：expense → 其他·其他；income → 其他收入·其他（收入默认归"收入·其他"）。"""
+    top_name = "其他" if kind == "expense" else "其他收入"
+    top = session.query(Category).filter(
+        Category.name == top_name, Category.parent_id.is_(None), Category.kind == kind
+    ).first()
+    leaf = session.query(Category).filter(
+        Category.name == "其他", Category.parent_id == top.id
+    ).first()
+    if leaf is None:
+        raise ValueError(f"缺少 {kind} 兜底类目")
+    return leaf
+
+
+# ---------------- 三态主流程 ----------------
+
+def parse_natural_language(
+    session,
+    text: str,
+    today: Optional[date] = None,
+    llm_call=None,
+) -> dict:
+    """解析一句记账口语 → 三态结构（success / confirm / error）。本函数**不写库**。
+
+    参数：llm_call 可注入（默认 chat_for_suggestions；测试打桩不联网）。
+    返回：{"status", "need", "tx_type", "amount_cents", "tx_date", "date_note",
+           "remark", "candidates", "error_code", "error"}
+    """
+    text = (text or "").strip()
+    if not text:
+        return _error("empty_text", "文本为空")
+
+    today = today or date.today()
+    llm_call = llm_call or chat_for_suggestions
+
+    # 1) 金额（权威）：不能唯一确定 → confirm 澄清
+    amount_cents = parse_amount_from_text(text)
+    if amount_cents is None:
+        return _confirm("amount", "未能唯一确定金额，请补充金额（如“30.5 元”）", text)
+
+    # 2) 日期（权威）：歧义（周几/多日期）→ confirm 澄清；无日期词 → 默认今天（产品惯例，可改）
+    tx_date, date_ambiguous = parse_date_from_text(text, today)
+    if date_ambiguous:
+        return _confirm("date", "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）", text)
+    date_note = None
+    if tx_date is None:
+        tx_date = today
+        date_note = "默认今天（可修改）"
+
+    # 3) 方向（本地启发 + LLM 建议，非权威）
+    tx_type = detect_direction(text)
+
+    # 4) 规则优先：expense 命中规则 → success（不调 LLM）
+    if tx_type == "expense":
+        rule_result = _classify(session, text, amount_cents, "expense")
+        if rule_result.get("category_id") and rule_result.get("is_unclassified") is False:
+            leaf = session.get(Category, rule_result["category_id"])
+            candidates = [{
+                "category_id": leaf.id,
+                "category_path": _leaf_path(session, leaf),
+                "source": rule_result["source"],
+                "default": True,
+            }]
+            return _success(text, tx_type, amount_cents, tx_date, date_note, candidates)
+
+    # 5) 未命中（expense）或 income → LLM 建议 ≤3 叶子 + 显式未分类候选
+    try:
+        llm_data = _drop_forbidden_fields(llm_call(text))
+    except LLMError as exc:
+        return _error(exc.code, str(exc), text, tx_type=tx_type,
+                      amount_cents=amount_cents, tx_date=tx_date, date_note=date_note)
+
+    direction = llm_data.get("direction", "unknown")
+    if direction == "income" and tx_type == "expense":
+        tx_type = "income"  # LLM 明确收入语义 → 以 income 建议候选（仍须确认）
+
+    # income：默认候选 = 收入·其他（任务书默认）+ LLM 收入叶子建议
+    candidates = []
+    if tx_type == "income":
+        fb = fallback_leaf(session, "income")
+        candidates.append({
+            "category_id": fb.id, "category_path": _leaf_path(session, fb),
+            "source": "default", "default": True,
+        })
+    for sug in (llm_data.get("suggestions") or [])[:3]:
+        leaf = resolve_leaf(session, str(sug), tx_type)
+        if leaf is not None:
+            candidates.append({
+                "category_id": leaf.id, "category_path": _leaf_path(session, leaf),
+                "source": "llm", "default": False,
+            })
+
+    return _confirm("category", "请选择类目（可直接选“未分类”）", text,
+                    tx_type=tx_type, amount_cents=amount_cents, tx_date=tx_date,
+                    date_note=date_note, candidates=candidates)
+
+
+def _leaf_path(session, leaf: Category) -> str:
+    top = session.get(Category, leaf.parent_id)
+    return f"{top.name}·{leaf.name}" if top else leaf.name
+
+
+def _success(text, tx_type, amount_cents, tx_date, date_note, candidates):
+    return {"status": "success", "need": None, "tx_type": tx_type,
+            "amount_cents": amount_cents, "tx_date": tx_date.isoformat(),
+            "date_note": date_note, "remark": text, "candidates": candidates,
+            "error_code": None, "error": None}
+
+
+def _confirm(need, message, text, tx_type="expense", amount_cents=None,
+             tx_date=None, date_note=None, candidates=None):
+    return {"status": "confirm", "need": need, "tx_type": tx_type,
+            "amount_cents": amount_cents,
+            "tx_date": tx_date.isoformat() if tx_date else None,
+            "date_note": date_note, "remark": text, "candidates": candidates or [],
+            "error_code": None, "error": message}
+
+
+def _error(code, message, text="", tx_type="expense", amount_cents=None,
+           tx_date=None, date_note=None):
+    return {"status": "error", "need": None, "tx_type": tx_type,
+            "amount_cents": amount_cents,
+            "tx_date": tx_date.isoformat() if tx_date else None,
+            "date_note": date_note, "remark": text, "candidates": [],
+            "error_code": code, "error": message}
+
+
+# ---------------- 限流（单机全局固定窗口） ----------------
+
+class FixedWindowRateLimiter:
+    """固定窗口限流：每个分钟窗口最多 max_per_min 次命中；可配置、单机全局、测试不豁免。"""
+
+    def __init__(self, max_per_min: int):
+        self.max_per_min = max(1, int(max_per_min))
+        self._lock = threading.Lock()
+        self._window = 0
+        self._count = 0
+
+    def allow(self) -> bool:
+        now = int(__import__("time").time()) // 60
+        with self._lock:
+            if now != self._window:
+                self._window = now
+                self._count = 0
+            if self._count >= self.max_per_min:
+                return False
+            self._count += 1
+            return True
