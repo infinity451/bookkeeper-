@@ -24,13 +24,15 @@ SAMPLE = """支付宝交易明细表
 2026-01-05 14:00:00,购物,淘宝,tb@x.com,退货退款,支出,50,余额,退款成功,ORD5,,,
 2026-01-06 15:00:00,转账,某人,xxx,转出,支出,10,余额,交易关闭,ORD6,,,
 2026-01-07,超市,沃尔玛,wal@x.com,日用品,支出,88.88,余额,交易成功,ORD7,,,
+2026-01-08 16:00:00,账户存取,支付宝小荷包(买菜钱),bag@x.com,支付宝小荷包-转入,支出,300,余额,交易成功,ORD8,,,
 """
 
 
 def test_parse_valid_rows():
     """过滤噪音后保留有效收支；字段映射正确。"""
     records = _parse_alipay_text(SAMPLE)
-    assert len(records) == 4  # 美团/肯德基/沃尔玛支出成功 + 红包收入成功
+    assert len(records) == 4  # 美团/肯德基/沃尔玛支出成功 + 红包收入成功（账户存取行被滤）
+    assert all("小荷包" not in r["remark"] for r in records)
     r0 = records[0]
     assert r0["tx_date"] == date(2026, 1, 1)
     assert r0["tx_type"] == "expense"
@@ -91,3 +93,27 @@ def test_bad_time_row_skipped():
     text = SAMPLE.replace("2026-01-07,超市", "不是日期,超市")
     records = _parse_alipay_text(text)
     assert len(records) == 3
+
+
+def test_account_storage_filtered():
+    """交易分类='账户存取'（小荷包等内部资金流）不入账。"""
+    records = _parse_alipay_text(SAMPLE)
+    assert len(records) == 4  # 第 8 行账户存取被过滤
+    # 单独构造收入向的账户存取（小荷包转出到余额）也应被过滤
+    text = SAMPLE.replace(
+        "2026-01-08 16:00:00,账户存取,支付宝小荷包(买菜钱),bag@x.com,支付宝小荷包-转入,支出,300,余额,交易成功,ORD8,,,",
+        "2026-01-08 16:00:00,账户存取,支付宝小荷包(买菜钱),bag@x.com,支付宝小荷包-转出到余额,收入,300,余额,交易成功,ORD8,,,",
+    )
+    records2 = _parse_alipay_text(text)
+    assert len(records2) == 4 and all("小荷包" not in r["remark"] for r in records2)
+
+
+def test_missing_category_col_compatible():
+    """精简表头（无'交易分类'列）仍可解析（判卷/精简导出兼容；仅少账户存取过滤层）。"""
+    text = ("交易时间,交易对方,商品说明,收/支,金额,交易状态\n"
+            "2026-02-01 08:00:00,测试商户,买水,支出,5,交易成功\n"
+            "2026-02-02 09:00:00,测试收入方,收款,收入,10,交易成功\n")
+    records = _parse_alipay_text(text)
+    assert len(records) == 2
+    assert records[0]["remark"] == "测试商户 买水" and records[0]["amount_cents"] == 500
+    assert records[1]["tx_type"] == "income"

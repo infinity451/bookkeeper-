@@ -6,8 +6,9 @@
 业务链路位置：阶段 2 导入链路最前端：解析 → 预览 → 去重 → 导入即分类入库（可回滚）。
 关键设计：
 - 编码自适应（utf-8-sig / gbk），兼容平台导出差异。
-- 支付宝账单行有"不计收支/交易关闭/退款成功"等噪音行：仅收/支为 支出|收入 且
-  交易状态为"交易成功"的行才入库（观察 testdata 真实账单 91 行中有效收支 42 行）。
+- 支付宝账单行有"不计收支/交易关闭/退款成功/账户存取"等噪音行：仅收/支为 支出|收入、
+  交易状态为"交易成功"、且交易分类不为"账户存取"（内部资金流，如小荷包转入/转出）的行才入库
+  （观察 testdata 真实账单 91 行中有效收支 40 行——其中小荷包内部流转被排除）。
 - 金额以整数分解析（Decimal 转分，避免浮点误差），方向以平台"收/支"列为准。
 """
 
@@ -89,12 +90,17 @@ def _parse_alipay_text(text: str) -> List[dict]:
     if missing:
         raise ValueError(f"支付宝表头缺少字段: {missing}")
     idx = {n: header.index(n) for n in need}
+    # "交易分类"为可选列：支付宝以"账户存取"标识内部资金进出（小荷包转入/转出等），
+    # 此类不是普通收支，与微信"提现/中性交易"口径对齐后跳过（第二轮真实数据 Review）。
+    cat_idx = header.index("交易分类") if "交易分类" in header else None
     max_col = max(idx.values())
 
     records: List[dict] = []
     for row in rows[header_idx + 1:]:
         if len(row) <= max_col or not row[idx["交易时间"]].strip():
             continue
+        if cat_idx is not None and len(row) > cat_idx and row[cat_idx].strip() == "账户存取":
+            continue  # 内部资金存取（小荷包等资金池移动），不当普通收支入账
         inout = row[idx["收/支"]].strip()
         status = row[idx["交易状态"]].strip()
         # 只收有效收支：不计收支（转账/理财/收钱码等）与未成功交易不重复计入（宁缺勿错）。
