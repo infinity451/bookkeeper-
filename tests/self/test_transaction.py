@@ -34,7 +34,7 @@ def test_create_manual_expense(session):
 
 def test_create_manual_income(session):
     """手动收入入库，classification_source=manual。"""
-    leaf = _leaf(session, "工资奖金", "收入")
+    leaf = _leaf(session, "工资", "工资薪酬")
     tx = create_transaction(
         session, amount=1000000, tx_type="income", tx_date=date(2026, 1, 1),
         remark="工资", pay_method="银行卡", classification_method="manual", category_id=leaf.id,

@@ -135,8 +135,8 @@ def test_delete_category_by_builtin_rule_blocked(session):
 
 
 def test_delete_category_is_system_blocked(session):
-    """系统预置类目（收入·其他收入）应禁删，提示可读。"""
-    leaf = _cat(session, "其他收入")
+    """系统预置类目（收入·其他，即 其他收入→其他）应禁删，提示可读。"""
+    leaf = _cat(session, "其他", "其他收入")
     assert leaf is not None and leaf.is_system is True
     ok, msg = delete_category(session, leaf.id)
     assert ok is False
@@ -181,12 +181,13 @@ def test_seed_idempotent(session):
 
 
 def test_seed_tree_complete(session):
-    """预置树完整：含支出 9 个一级 + 收入 1 个一级；收入分支含二级。"""
+    """预置树完整：支出 9 个一级 + 收入 7 个一级（收入独立、不混用'收入'根）；收入分支含二级。"""
     tops = session.query(Category).filter(Category.parent_id.is_(None)).all()
     top_names = {t.name for t in tops}
-    assert "收入" in top_names
-    assert len(top_names) == 10  # 9 支出 + 1 收入
-    income = _cat(session, "收入")
-    income_leaves = session.query(Category).filter(Category.parent_id == income.id).all()
-    leaf_names = {c.name for c in income_leaves}
-    assert "工资奖金" in leaf_names and "其他收入" in leaf_names
+    assert "收入" not in top_names  # 不再有单一"收入"根节点
+    assert len(top_names) == 16  # 9 支出 + 7 收入
+    for required_top in ("工资薪酬", "兼职经营", "投资理财", "资产收入", "退款报销", "红包礼金", "其他收入"):
+        assert required_top in top_names
+    salary = _cat(session, "工资薪酬")
+    salary_leaves = {c.name for c in session.query(Category).filter(Category.parent_id == salary.id).all()}
+    assert "工资" in salary_leaves and "津贴补贴" in salary_leaves
