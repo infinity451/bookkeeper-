@@ -20,9 +20,15 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 # 内置规则库：每条规则 = {"keywords": 命中关键词列表, "category_path": [一级类目名, 二级(叶子)类目名]}
 # 阶段 0/1.1 提供基础集（供记账页自动分类与删除保护引用）；阶段 1.3 按要求扩充别名/平台/品牌词并校正准确率。
+# 每条规则：merchant=商户名（识别维度），keywords=匹配该商户的具体关键词/别名，
+# category_path=[一级类目名, 二级(叶子)类目名]（分类维度）。商户与分类在此显式分离。
 BUILTIN_RULES: List[Dict[str, Any]] = [
-    {"keywords": ["美团", "饿了么"], "category_path": ["餐饮", "外卖"]},
-    {"keywords": ["滴滴", "高德打车"], "category_path": ["交通", "打车"]},
+    {"merchant": "美团", "keywords": ["美团", "美团外卖"], "category_path": ["餐饮", "外卖"]},
+    {"merchant": "饿了么", "keywords": ["饿了么"], "category_path": ["餐饮", "外卖"]},
+    {"merchant": "星巴克", "keywords": ["星巴克"], "category_path": ["餐饮", "咖啡奶茶"]},
+    {"merchant": "滴滴", "keywords": ["滴滴", "滴滴出行", "滴滴打车"], "category_path": ["交通出行", "打车"]},
+    {"merchant": "高德打车", "keywords": ["高德打车"], "category_path": ["交通出行", "打车"]},
+    {"merchant": "京东", "keywords": ["京东"], "category_path": ["购物消费", "数码家电"]},
 ]
 
 

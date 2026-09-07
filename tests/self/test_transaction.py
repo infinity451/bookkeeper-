@@ -22,7 +22,7 @@ def _leaf(session, name, parent_name):
 
 def test_create_manual_expense(session):
     """手动支出入库，classification_source=manual。"""
-    leaf = _leaf(session, "早餐", "餐饮")
+    leaf = _leaf(session, "三餐", "餐饮")
     tx = create_transaction(
         session, amount=1200, tx_type="expense", tx_date=date(2026, 1, 1),
         remark="食堂", pay_method="微信", classification_method="manual", category_id=leaf.id,
@@ -77,7 +77,7 @@ def test_auto_unclassified_with_fallback(session):
 
 def test_amount_invalid(session):
     """金额非法（<=0）→ 报错而非静默。"""
-    leaf = _leaf(session, "早餐", "餐饮")
+    leaf = _leaf(session, "三餐", "餐饮")
     with pytest.raises(ValueError):
         create_transaction(
             session, amount=-100, tx_type="expense", tx_date=date(2026, 1, 1),
@@ -99,7 +99,7 @@ def test_non_leaf_rejected(session):
 
 def test_type_mismatch_rejected(session):
     """类目类型与交易类型不一致 → 拒绝。"""
-    leaf = _leaf(session, "早餐", "餐饮")  # expense 类目
+    leaf = _leaf(session, "三餐", "餐饮")  # expense 类目
     with pytest.raises(ValueError):
         create_transaction(
             session, amount=100, tx_type="income", tx_date=date(2026, 1, 1),

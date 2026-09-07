@@ -61,7 +61,7 @@ def test_income_contract(session):
 
 def test_user_rule_priority(session):
     """user_rule 优先于 builtin_rule。"""
-    breakfast = _leaf(session, "早餐", "餐饮")
+    breakfast = _leaf(session, "三餐", "餐饮")
     session.add(UserRule(merchant_token="美团", category_id=breakfast.id))
     session.commit()
     result = classify._classify(session, "美团外卖", 1000, "expense")
@@ -72,8 +72,8 @@ def test_user_rule_priority(session):
 
 def test_user_rule_ambiguity(session):
     """多条用户规则命中不同类目 → 歧义未分类，不随机。"""
-    breakfast = _leaf(session, "早餐", "餐饮")
-    taxi = _leaf(session, "打车", "交通")
+    breakfast = _leaf(session, "三餐", "餐饮")
+    taxi = _leaf(session, "打车", "交通出行")
     session.add_all([
         UserRule(merchant_token="商户A", category_id=breakfast.id),
         UserRule(merchant_token="商户B", category_id=taxi.id),
@@ -87,10 +87,10 @@ def test_user_rule_ambiguity(session):
 def test_longer_keyword_priority(session, monkeypatch):
     """内置规则更长关键词优先。"""
     takeout = _leaf(session, "外卖", "餐饮")
-    taxi = _leaf(session, "打车", "交通")
+    taxi = _leaf(session, "打车", "交通出行")
     monkeypatch.setattr(classify, "BUILTIN_RULES", [
         {"keywords": ["长词外卖"], "category_path": ["餐饮", "外卖"]},
-        {"keywords": ["短"], "category_path": ["交通", "打车"]},
+        {"keywords": ["短"], "category_path": ["交通出行", "打车"]},
     ])
     result = classify._classify(session, "长词外卖", 1000, "expense")
     assert result["category_id"] == takeout.id
@@ -100,10 +100,10 @@ def test_longer_keyword_priority(session, monkeypatch):
 def test_equal_length_ambiguity(session, monkeypatch):
     """等长关键词命中不同类目 → 歧义未分类，不随机。"""
     takeout = _leaf(session, "外卖", "餐饮")
-    taxi = _leaf(session, "打车", "交通")
+    taxi = _leaf(session, "打车", "交通出行")
     monkeypatch.setattr(classify, "BUILTIN_RULES", [
         {"keywords": ["甲乙"], "category_path": ["餐饮", "外卖"]},
-        {"keywords": ["丙丁"], "category_path": ["交通", "打车"]},
+        {"keywords": ["丙丁"], "category_path": ["交通出行", "打车"]},
     ])
     result = classify._classify(session, "甲乙丙丁", 1000, "expense")
     assert result["is_unclassified"] is True

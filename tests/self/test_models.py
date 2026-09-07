@@ -41,11 +41,11 @@ def test_create_leaf_category(session):
 
 def test_category_crud_rename(session):
     """重命名类目生效。"""
-    leaf = _cat(session, "早餐")
-    leaf.name = "早餐(改名)"
+    leaf = _cat(session, "三餐")
+    leaf.name = "三餐(改名)"
     session.commit()
     session.refresh(leaf)
-    assert leaf.name == "早餐(改名)"
+    assert leaf.name == "三餐(改名)"
 
 
 def test_query_children_by_parent(session):
@@ -53,7 +53,7 @@ def test_query_children_by_parent(session):
     top = _cat(session, "餐饮")
     children = session.query(Category).filter(Category.parent_id == top.id).all()
     names = {c.name for c in children}
-    assert "外卖" in names and "早餐" in names
+    assert "外卖" in names and "三餐" in names
     # 交通下的"打车"不应出现在餐饮下
     assert "打车" not in names
 
@@ -62,7 +62,7 @@ def test_query_children_by_parent(session):
 
 def test_invalid_pay_method_rejected(session):
     """非法支付方式应拒绝（契约固定集）。"""
-    leaf = _cat(session, "早餐")
+    leaf = _cat(session, "三餐")
     with pytest.raises(ValueError):
         Transaction(amount=100, tx_type="expense", category_id=leaf.id,
                     pay_method="信用卡", classification_source="manual", tx_date=date(2026, 1, 1))
@@ -70,7 +70,7 @@ def test_invalid_pay_method_rejected(session):
 
 def test_invalid_tx_type_rejected(session):
     """非法交易类型应拒绝。"""
-    leaf = _cat(session, "早餐")
+    leaf = _cat(session, "三餐")
     with pytest.raises(ValueError):
         Transaction(amount=100, tx_type="transfer", category_id=leaf.id,
                     pay_method="现金", classification_source="manual", tx_date=date(2026, 1, 1))
@@ -78,7 +78,7 @@ def test_invalid_tx_type_rejected(session):
 
 def test_invalid_classification_source_rejected(session):
     """非法分类来源应拒绝（契约枚举）。"""
-    leaf = _cat(session, "早餐")
+    leaf = _cat(session, "三餐")
     with pytest.raises(ValueError):
         Transaction(amount=100, tx_type="expense", category_id=leaf.id,
                     pay_method="现金", classification_source="auto", tx_date=date(2026, 1, 1))
@@ -105,7 +105,7 @@ def test_transaction_category_foreign_key(session):
 
 def test_delete_category_by_transaction_blocked(session):
     """被交易引用的类目应禁删，提示可读。"""
-    leaf = _cat(session, "早餐")
+    leaf = _cat(session, "三餐")
     session.add(Transaction(amount=100, tx_type="expense", category_id=leaf.id,
                             pay_method="现金", classification_source="manual", tx_date=date(2026, 1, 1)))
     session.commit()
@@ -118,7 +118,7 @@ def test_delete_category_by_transaction_blocked(session):
 
 def test_delete_category_by_user_rule_blocked(session):
     """被用户规则引用的类目应禁删，提示可读。"""
-    leaf = _cat(session, "早餐")
+    leaf = _cat(session, "三餐")
     session.add(UserRule(merchant_token="某商户", category_id=leaf.id))
     session.commit()
     ok, msg = delete_category(session, leaf.id)
