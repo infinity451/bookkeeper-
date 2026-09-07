@@ -25,3 +25,6 @@ config.local.*
 # 系统文件
 Thumbs.db
 .DS_Store
+
+# 判卷样本目录（判卷注入，只读管理，不入库）
+/samples/
