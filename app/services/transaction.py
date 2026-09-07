@@ -85,3 +85,107 @@ def create_transaction(
     session.commit()
     session.refresh(tx)
     return tx
+
+
+def get_transaction(session: Session, tx_id: str) -> Optional[Transaction]:
+    """按 id 取单笔交易；不存在返回 None。"""
+    return session.get(Transaction, tx_id)
+
+
+def list_transactions(
+    session: Session,
+    start: Optional[date] = None,
+    end: Optional[date] = None,
+    category_id: Optional[str] = None,
+    tx_type: Optional[str] = None,
+    page: int = 1,
+    page_size: int = 20,
+):
+    """分页查询交易流水（任务 1.2）。
+
+    参数：start/end——日期范围，**闭区间**（>=start 且 <=end，首尾日期都包含）；
+        category_id——叶子类目筛选；tx_type——'expense'|'income'；
+        page 从 1 起；page_size 每页条数（任务书固定每页 20 条）。
+    返回：(items, total, page, pages)——items 按 tx_date 倒序（新→旧），total 为筛选后总数。
+    """
+    q = session.query(Transaction)
+    if start is not None:
+        q = q.filter(Transaction.tx_date >= start)
+    if end is not None:
+        q = q.filter(Transaction.tx_date <= end)
+    if category_id:
+        q = q.filter(Transaction.category_id == category_id)
+    if tx_type in ("expense", "income"):
+        q = q.filter(Transaction.tx_type == tx_type)
+    total = q.count()
+    pages = max(1, (total + page_size - 1) // page_size)
+    page = max(1, min(page, pages))
+    items = (
+        q.order_by(Transaction.tx_date.desc(), Transaction.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
+    return items, total, page, pages
+
+
+def update_transaction(
+    session: Session,
+    tx_id: str,
+    amount: int,
+    tx_date: date,
+    remark: Optional[str] = None,
+    pay_method: str = "其他",
+    category_id: Optional[str] = None,
+    classification_method: str = "manual",
+) -> Transaction:
+    """编辑一笔交易（任务 1.2「编辑重分类规则」封死）。
+
+    规则：编辑**默认不自动重新分类**——即使改了备注，原 category_id 与 classification_source 保持不变；
+        仅当 classification_method='auto'（本编辑中用户明确选择"自动分类"）才重跑规则并更新两字段
+        （未命中时保留原两字段，不静默改变，宁可不改也不错改）；
+        manual 且用户改选了类目 → 采用新类目并把来源记 manual（用户决定覆盖原规则/来源）。
+    返回：更新后的 Transaction。
+    异常：ValueError——交易不存在、金额非法、类目非叶子/类型不一致。
+    """
+    tx = session.get(Transaction, tx_id)
+    if tx is None:
+        raise ValueError("交易不存在")
+    if not isinstance(amount, int) or amount <= 0:
+        raise ValueError("金额必须为大于 0 的整数（分）")
+
+    if classification_method == "auto":
+        # 明确选择"自动分类"：重跑规则；命中则更新类目与来源，未命中保持原分类（不静默改变）。
+        result = _classify(session, remark or "", amount, tx.tx_type)
+        if result.get("category_id") and result.get("is_unclassified") is False:
+            _ensure_leaf(session, result["category_id"], tx.tx_type)
+            tx.category_id = result["category_id"]
+            tx.classification_source = result["source"]
+    elif category_id is not None:
+        cat = _ensure_leaf(session, category_id, tx.tx_type)
+        if cat.id != tx.category_id:
+            # 用户在本编辑中改选类目 = 用户决定；原自动来源作废，记 manual。
+            tx.category_id = cat.id
+            tx.classification_source = "manual"
+        # 类目未变：仅改备注/金额/日期等 → 默认不重分类，两字段保持原样。
+
+    tx.amount = amount
+    tx.tx_date = tx_date
+    tx.remark = remark
+    tx.pay_method = pay_method
+    session.commit()
+    session.refresh(tx)
+    return tx
+
+
+def delete_transaction(session: Session, tx_id: str) -> bool:
+    """删除一笔交易。
+
+    返回：True=删除成功；False=交易不存在（调用方给出可读提示）。
+    """
+    tx = session.get(Transaction, tx_id)
+    if tx is None:
+        return False
+    session.delete(tx)
+    session.commit()
+    return True

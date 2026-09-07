@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>编辑 - Bookkeeper</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 520px; }
+    label { display: block; margin-top: .8rem; font-weight: 600; }
+    input, select { width: 100%; padding: .4rem .5rem; box-sizing: border-box; }
+    .row { display: flex; gap: 1rem; }
+    .row > div { flex: 1; }
+    .error { color: #b00020; background: #fdecea; padding: .6rem; border-radius: 4px; }
+    .help { color: #666; font-size: .85rem; font-weight: 400; }
+  </style>
+</head>
+<body>
+  <p><a href="/add">记一笔</a> | <a href="/txs">流水</a></p>
+  <h1>编辑流水</h1>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/txs/{{ tx.id }}/edit">
+    <label>金额（元，最多两位小数）</label>
+    <input type="text" name="amount" inputmode="decimal" value="{{ amount_text }}" required>
+
+    <label>类型（不可修改）</label>
+    <input type="text" value="{{ '收入' if tx.tx_type == 'income' else '支出' }}" disabled>
+
+    <label>类目</label>
+    <select name="category_id">
+      {% for grp in tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}" {% if c.id == tx.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
+    </select>
+
+    <label>自动分类</label>
+    <select name="classification_method">
+      <option value="manual" selected>手动（默认：不重新分类，仅按所选类目保存）</option>
+      <option value="auto">自动（按备注重新分类）</option>
+    </select>
+    <p class="help">编辑默认不自动重新分类：即使改了备注，原类目与来源保持不变；只有选"自动"才重跑规则并更新两者。</p>
+
+    <div class="row">
+      <div><label>日期</label><input type="date" name="tx_date" value="{{ tx.tx_date }}" required></div>
+      {% if tx.tx_type == 'expense' %}
+      <div><label>支付方式</label>
+        <select name="pay_method">
+          {% for p in pay_methods %}<option value="{{ p }}" {% if p == tx.pay_method %}selected{% endif %}>{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+      {% endif %}
+    </div>
+
+    <label>备注</label>
+    <input type="text" name="remark" value="{{ tx.remark or '' }}">
+
+    <button type="submit" style="margin-top:1.2rem;padding:.6rem 1.4rem">保存</button>
+  </form>
+</body>
+</html>
