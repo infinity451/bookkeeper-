@@ -28,11 +28,19 @@
 - `app/services/amount.py: parse_amount_to_cents()`：金额转分，最多两位小数、>0，非法即 ValueError（不四舍五入）。
 - **测试：`tests/self/test_amount.py` 11 用例全部通过。**
 
+### 任务 1.1 记账页
+- `app/services/classify.py`：实现 `classify()` 基础匹配（归一化/子串/user_rule>builtin/等长歧义→未分类）；`classify()` 契约入口（内部 SessionLocal）+ `_classify(session,...)`（供记账同事务复用）。
+- `app/services/transaction.py`：`create_transaction()` 承载入库校验 + 自动分类前置（手动/自动分类/未命中兜底或报错）。
+- `app/services/category.py`：新增 `get_category_tree()`（两级类目树，供表单级联）。
+- `app/main.py` + `app/templates/add.html`：`GET/POST /add` 记账页（金额/类型/叶子类目/日期默认今天/备注/支付方式/分类方式，类型与分类方式联动，失败回填错误）。
+- **验收通过**：Web 录入 10 笔（含收入 2、自动分类 3）全部入库正确，`classification_source` 正确（3×builtin_rule、5×manual 支出、2×manual 收入），金额正确转分（已贴实际输出）。
+- 小 bug 修复：POST 成功后 `?ok=1` 的保存成功提示（GET 路由读取 query 参数）。
+
 ## 判卷注入现状
 - `tests/`、`samples/` 当前均无文件（判卷尚未注入）；自测全部放 `tests/self/`。
 
 ## 注意 / 待办
-- 阶段 1 待做：任务 1.1 记账页、1.2 流水列表、1.3 规则分类引擎（`classify()` 完整实现）、1.4 纠错学习。
-- 内置规则库当前为**最小骨架**（供删除保护引用）；阶段 1.3 按要求充实并测准确率（冻结前 git commit 基线）。
-- `classify()` 的支出方向现为 `NotImplementedError` 占位（阶段 1.3 实现）；income 返回符合契约的占位结果。
+- 阶段 1 待做：任务 1.2 流水列表（分页/筛选/编辑/删除、闭区间日期、每页 20 条、编辑默认不重分类）、1.3 规则分类引擎（充实内置规则库并确认准确率 ≥85%）、1.4 纠错学习（防误学）。
+- 内置规则库当前为**基础集**（含美团/饿了么→外卖、滴滴/高德打车→打车，供记账页自动分类 + 删除保护引用）；阶段 1.3 按要求扩充别名/平台/品牌词并测准确率（冻结前 git commit 基线；不以 samples/ 为输入）。
+- `classify()` 支出方向已实现基础匹配（归一化/子串/优先级/歧义），user_rule 优先级与歧义已测。
 - `BLOCKED.md`：当前无阻塞。

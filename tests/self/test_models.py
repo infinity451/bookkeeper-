@@ -8,41 +8,10 @@ seed 幂等、两级树查询。
 from datetime import date
 
 import pytest
-from sqlalchemy import create_engine, event
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
-from app.models import Base, Category, Transaction, UserRule
+from app.models import Category, Transaction, UserRule
 from app.services.category import delete_category, seed_categories
-
-
-@pytest.fixture
-def session():
-    """每个测试独立的 SQLite 内存会话（StaticPool 固定单连接共享同一内存库）。
-
-    先 create_all 建表，再 seed 预置类目，保证测试在固定预置类目基线下执行。
-    """
-    engine = create_engine(
-        "sqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-
-    @event.listens_for(engine, "connect")
-    def _enable_fk(dbapi_connection, _record):
-        # 与 app.db 一致：SQLite 需显式开启外键，删除保护依赖外键一致性。
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
-
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine)
-    s = Session()
-    seed_categories(s)
-    yield s
-    s.close()
-    engine.dispose()
 
 
 def _cat(session, name, parent_name=None):

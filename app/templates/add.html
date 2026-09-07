@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>记一笔 - Bookkeeper</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 520px; }
+    label { display: block; margin-top: .8rem; font-weight: 600; }
+    input, select, textarea { width: 100%; padding: .4rem .5rem; box-sizing: border-box; }
+    .row { display: flex; gap: 1rem; }
+    .row > div { flex: 1; }
+    .help { color: #666; font-size: .85rem; font-weight: 400; margin-top: .2rem; }
+    .error { color: #b00020; background: #fdecea; padding: .6rem; border-radius: 4px; }
+    .ok { color: #0a6b2d; background: #e8f7ed; padding: .6rem; border-radius: 4px; }
+    button { margin-top: 1.2rem; padding: .6rem 1.4rem; }
+  </style>
+</head>
+<body>
+  <h1>记一笔</h1>
+  {% if ok %}<p class="ok">已保存 ✓</p>{% endif %}
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/add">
+    <label>金额（元，最多两位小数）</label>
+    <input type="text" name="amount" inputmode="decimal" value="{{ form.amount }}" required>
+
+    <label>类型</label>
+    <div class="row">
+      <label style="font-weight:400"><input type="radio" name="tx_type" value="expense" onchange="syncType()" {% if form.tx_type != 'income' %}checked{% endif %}> 支出</label>
+      <label style="font-weight:400"><input type="radio" name="tx_type" value="income" onchange="syncType()" {% if form.tx_type == 'income' %}checked{% endif %}> 收入</label>
+    </div>
+
+    <label>分类方式</label>
+    <select name="classification_method" onchange="syncMethod()">
+      <option value="manual" {% if form.classification_method != 'auto' %}selected{% endif %}>手动选择</option>
+      <option value="auto" {% if form.classification_method == 'auto' %}selected{% endif %}>自动分类</option>
+    </select>
+
+    <!-- 手动：选择类型对应的叶子类目（级联按一级分组） -->
+    <div id="manual-box">
+      <label>类目</label>
+      <select id="expense-select" name="category_id" data-kind="expense">
+        {% for grp in expense_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select>
+      <select id="income-select" name="category_id" data-kind="income" style="display:none">
+        {% for grp in income_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select>
+    </div>
+
+    <!-- 自动：仅展示兜底类目（未命中时确认归入），可留空 -->
+    <div id="auto-box" style="display:none">
+      <label>若自动分类未命中，归入（可不选）</label>
+      <select name="fallback_category_id">
+        <option value="">-- 请选择兜底类目（未命中时）--</option>
+        {% for grp in expense_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
+        {% for grp in income_tree %}<optgroup label="{{ grp.top.name }}">{% for c in grp.children %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select>
+      <p class="help">收入不支持自动分类；未命中时需你补选类目。</p>
+    </div>
+
+    <div class="row">
+      <div><label>日期</label><input type="date" name="tx_date" value="{{ form.tx_date or today }}"></div>
+      <div><label>支付方式</label>
+        <select name="pay_method">
+          {% for p in pay_methods %}<option value="{{ p }}" {% if p == form.pay_method %}selected{% endif %}>{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <label>备注</label>
+    <input type="text" name="remark" value="{{ form.remark }}" placeholder="如 美团外卖 / 工资">
+
+    <button type="submit">保存</button>
+  </form>
+
+  <p><a href="/add">去记一笔</a></p>
+
+  <script>
+    // 类型切换：支出显示支出类目，收入显示收入类目；收入不允许自动分类。
+    function syncType() {
+      var type = document.querySelector('input[name="tx_type"]:checked').value;
+      document.getElementById('auto-box').style.display = (type === 'income') ? 'none' : '';
+      syncMethod();
+    }
+    // 分类方式切换：手动显示类目选择，自动显示兜底类目。
+    function syncMethod() {
+      var method = document.querySelector('select[name="classification_method"]').value;
+      var type = document.querySelector('input[name="tx_type"]:checked').value;
+      var manual = document.getElementById('manual-box');
+      var auto = document.getElementById('auto-box');
+      if (type === 'income') {
+        manual.style.display = ''; auto.style.display = 'none';
+      } else if (method === 'auto') {
+        manual.style.display = 'none'; auto.style.display = '';
+      } else {
+        manual.style.display = ''; auto.style.display = 'none';
+      }
+    }
+    document.addEventListener('DOMContentLoaded', syncType);
+  </script>
+</body>
+</html>

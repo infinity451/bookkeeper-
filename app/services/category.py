@@ -6,7 +6,7 @@
 关键约束：删除保护规则契约封死（五类阻止）；seed 幂等、类目 kind 二级继承一级。
 """
 
-from typing import List, Set, Tuple
+from typing import List, Optional, Set, Tuple
 
 from sqlalchemy.orm import Session
 
@@ -101,3 +101,26 @@ def delete_category(session: Session, category_id: str) -> Tuple[bool, str]:
     session.delete(category)
     session.commit()
     return True, "删除成功"
+
+
+def get_category_tree(session: Session, kind: Optional[str] = None) -> List[dict]:
+    """返回两级类目树，供记账/导入表单做级联下拉。
+
+    参数：kind 可选，按 'expense'/'income' 过滤一级。
+    返回：list of {"top": 一级类目对象, "children": [二级叶子类目对象]}，按 sort_order 排序。
+    设计：交易只挂叶子（二级），因此表单按一级分组展示其二级供选择。
+    """
+    q = session.query(Category).filter(Category.parent_id.is_(None))
+    if kind in ("expense", "income"):
+        q = q.filter(Category.kind == kind)
+    tops = q.order_by(Category.sort_order).all()
+    tree: List[dict] = []
+    for top in tops:
+        children = (
+            session.query(Category)
+            .filter(Category.parent_id == top.id)
+            .order_by(Category.sort_order)
+            .all()
+        )
+        tree.append({"top": top, "children": children})
+    return tree
