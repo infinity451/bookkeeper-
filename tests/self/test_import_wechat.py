@@ -75,3 +75,12 @@ def test_wechat_header_missing_raises(tmp_path):
     wb.close()
     with pytest.raises(ValueError):
         parse_wechat_xlsx(str(f))
+
+
+def test_wechat_corrupted_file_raises_valueerror(tmp_path):
+    """损坏/非 xlsx 文件 → 抛 ValueError（可读错误，不 500、零写入）。"""
+    f = tmp_path / "corrupt.xlsx"
+    f.write_bytes(b"this is not a real xlsx file content")
+    with pytest.raises(ValueError) as ei:
+        parse_wechat_xlsx(str(f))
+    assert "无法读取微信账单文件" in str(ei.value)

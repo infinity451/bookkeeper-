@@ -7,10 +7,9 @@
 <div class="card" style="padding:14px">
   <table style="width:100%;font-size:14px">
     <tr><td style="padding:4px 0;color:var(--muted)">总行数</td><td style="text-align:right;font-weight:600">{{ pv.total }} 笔</td></tr>
-    <tr><td style="padding:4px 0;color:var(--muted)">支出</td><td style="text-align:right">{{ pv.expense_n }} 笔</td></tr>
-    <tr><td style="padding:4px 0;color:var(--muted)">收入</td><td style="text-align:right">{{ pv.income_n }} 笔</td></tr>
-    <tr><td style="padding:4px 0;color:var(--muted)">金额合计</td><td style="text-align:right;font-weight:600">¥{{ amount_sum_text }}</td></tr>
-    <tr><td style="padding:4px 0;color:var(--muted)">重复行（将跳过）</td><td style="text-align:right;color:#b26a00">{{ pv.duplicate_n }} 行</td></tr>
+    <tr><td style="padding:4px 0;color:var(--muted)">支出（将入库）</td><td style="text-align:right">{{ pv.expense_n }} 笔 · ¥{{ expense_sum_text }}</td></tr>
+    <tr><td style="padding:4px 0;color:var(--muted)">收入（将入库）</td><td style="text-align:right">{{ pv.income_n }} 笔 · ¥{{ income_sum_text }}</td></tr>
+    <tr><td style="padding:4px 0;color:var(--muted)">重复行（将跳过，金额不计入）</td><td style="text-align:right;color:#b26a00">{{ pv.duplicate_n }} 行 · ¥{{ duplicate_sum_text }}</td></tr>
     <tr><td style="padding:4px 0;color:var(--muted)">无法自动分类（归入"其他"待确认）</td><td style="text-align:right;color:#b26a00">{{ pending_n }} 行</td></tr>
   </table>
 </div>

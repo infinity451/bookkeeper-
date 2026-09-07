@@ -98,11 +98,15 @@ def test_preview_summary(session):
         _rec(date(2026, 3, 1), 1000, "a"),
         _rec(date(2026, 3, 1), 1000, "a"),   # 内部重复
         _rec(date(2026, 3, 2), 200000, "b", tx_type="income"),
+        _rec(date(2026, 3, 3), 500, "c"),
     ])
-    assert pv["total"] == 3
-    assert pv["expense_n"] == 2 and pv["income_n"] == 1
-    assert pv["amount_sum_cents"] == 202000
+    assert pv["total"] == 4
+    assert pv["expense_n"] == 3 and pv["income_n"] == 1
+    # 收支分列且不含重复行金额；重复行金额单列
+    assert pv["expense_sum_cents"] == 1500   # 1000(首条) + 500，重复的 1000 不计入
+    assert pv["income_sum_cents"] == 200000
     assert pv["duplicate_n"] == 1
+    assert pv["duplicate_sum_cents"] == 1000
 
 
 # ---- 导入即分类（2.5）----

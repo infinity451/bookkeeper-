@@ -52,6 +52,11 @@ def test_invalid_amount_rejected():
         _parse_amount_to_cents("abc")
     with pytest.raises(ValueError):
         _parse_amount_to_cents("")
+    # Review 修复：超过两位小数直接拒绝，不自动四舍五入（防静默差 1 分）
+    with pytest.raises(ValueError):
+        _parse_amount_to_cents("12.345")
+    with pytest.raises(ValueError):
+        _parse_amount_to_cents("0.005")
 
 
 def test_header_missing_raises():

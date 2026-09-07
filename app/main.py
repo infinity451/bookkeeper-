@@ -414,12 +414,14 @@ def import_preview(request: Request, token: str = ""):
                 "status": status,
                 "pending": pending,
             })
-    amount_sum_text = _cents_to_yuan_text(preview["amount_sum_cents"])
     pending_n = sum(1 for x in rows_out if x["pending"])
     return templates.TemplateResponse(
         request, "preview.html",
         {"active": "import", "token": token, "pv": preview, "rows": rows_out,
-         "amount_sum_text": amount_sum_text, "pending_n": pending_n},
+         "expense_sum_text": _cents_to_yuan_text(preview["expense_sum_cents"]),
+         "income_sum_text": _cents_to_yuan_text(preview["income_sum_cents"]),
+         "duplicate_sum_text": _cents_to_yuan_text(preview["duplicate_sum_cents"]),
+         "pending_n": pending_n},
     )
 
 

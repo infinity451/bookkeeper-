@@ -12,6 +12,7 @@
 """
 
 import csv
+import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -34,15 +35,23 @@ def _decode_text(raw: bytes) -> str:
     return raw.decode("gbk", errors="replace")
 
 
+# 平台金额允许形式：可选正负号 + 整数 + 最多两位小数（与手动入口口径一致）
+_AMOUNT_RE = re.compile(r"^[+-]?\d+(\.\d{1,2})?$")
+
+
 def _parse_amount_to_cents(text: str) -> int:
     """金额文本（'12' / '-12.34' / '1,200.5'）→ 整数分。
 
     返回绝对值（方向由收/支列决定）；非法为空或非数字抛 ValueError。
     设计原因：避免浮点累计误差；方向字段为准，符号仅兼容处理。
+    关键约束（Review 修复）：**超过两位小数直接拒绝，不自动四舍五入**
+    （平台正常导出两位小数；防御 12.345→静默差 1 分的脏数据，宁缺勿错）。
     """
     cleaned = text.strip().replace(",", "")
     if not cleaned:
         raise ValueError("金额为空")
+    if not _AMOUNT_RE.fullmatch(cleaned):
+        raise ValueError(f"金额格式非法（须为数字且最多两位小数）: {text!r}")
     try:
         cents = int((Decimal(cleaned) * 100).to_integral_value())
     except (InvalidOperation, ValueError):
@@ -182,10 +191,14 @@ def mark_duplicates(session: Session, records: List[dict]) -> List[bool]:
 
 
 def build_preview(session: Session, records: List[dict]) -> dict:
-    """导入前预览（任务 2.3）：行数、收支分布、金额合计、重复行标记。"""
+    """导入前预览（任务 2.3）：行数、收支分列金额、重复行数与金额、逐行标记。
+
+    金额口径（Review 优化）：支出/收入金额**分列**且**不含将被跳过的重复行**；
+    重复行金额单列展示，避免"合计混算收支与不会入账行"误导。
+    """
     dup_flags = mark_duplicates(session, records)
-    total_cents = sum(r["amount_cents"] for r in records)
     rows = []
+    expense_sum = income_sum = dup_sum = 0
     for rec, dup in zip(records, dup_flags):
         rows.append({
             "tx_date": rec["tx_date"],
@@ -194,12 +207,20 @@ def build_preview(session: Session, records: List[dict]) -> dict:
             "remark": rec["remark"],
             "duplicate": dup,
         })
+        if dup:
+            dup_sum += rec["amount_cents"]
+        elif rec["tx_type"] == "expense":
+            expense_sum += rec["amount_cents"]
+        else:
+            income_sum += rec["amount_cents"]
     return {
         "total": len(records),
         "expense_n": sum(1 for r in records if r["tx_type"] == "expense"),
         "income_n": sum(1 for r in records if r["tx_type"] == "income"),
-        "amount_sum_cents": total_cents,
+        "expense_sum_cents": expense_sum,
+        "income_sum_cents": income_sum,
         "duplicate_n": sum(dup_flags),
+        "duplicate_sum_cents": dup_sum,
         "rows": rows,
     }
 
@@ -286,10 +307,16 @@ def parse_wechat_xlsx(path: str) -> List[dict]:
     返回：与 parse_alipay_csv 相同结构的记录流，source='wechat'。
     异常：ValueError——找不到表头或缺少必需列。
     """
-    wb = load_workbook(path, read_only=True, data_only=True)
+    records: List[dict] = []
+    try:
+        wb = load_workbook(path, read_only=True, data_only=True)
+    except Exception as exc:  # 损坏/加密/非 xlsx（如 zipfile.BadZipFile）→ 统一可读 ValueError
+        raise ValueError(f"无法读取微信账单文件（可能损坏、加密或不是有效的 xlsx）：{type(exc).__name__}") from exc
     try:
         ws = wb[wb.sheetnames[0]]
         rows = [list(row) if row else [] for row in ws.iter_rows(values_only=True)]
+    except Exception as exc:  # 结构损坏等
+        raise ValueError(f"微信账单文件内容无法解析：{type(exc).__name__}") from exc
     finally:
         wb.close()
 
