@@ -103,22 +103,25 @@
 ## 判卷注入现状
 - `tests/`、`samples/` 当前均无文件（判卷尚未注入）；自测全部放 `tests/self/`。
 
-## Stage 3（进行中）：对话记账（LLM 轻后端代理）· 依据 STAGE3-TECH-SPEC v2.0
+## Stage 3（完成）：对话记账（LLM 轻后端代理）· 依据 STAGE3-TECH-SPEC v2.0 · 经 Reviewer 独立复核通过
 
 - **S3-P0 完成（后端解析服务）**：`app/services/llm.py`——.env 最小配置加载（key 仅后端）、确定性金额解析（唯一才返回；裸整数/超两位/“X块Y”角分口语/多金额→澄清不猜）、确定性日期解析（今天/昨天/显式日期；周几无上下文/多日期→歧义澄清；无日期词默认今天可改）、方向启发、DeepSeek 标准库直调（零新增依赖）、候选校验（仅现有叶子，非法丢弃）、LLM 响应中金额/日期字段服务端丢弃（双保险）、规则优先（命中→success 不调 LLM；未命中→LLM Top≤3+confirm）、三态 success/confirm/error（不写库）、FixedWindowRateLimiter（单机全局窗口、.env 可配、测试不豁免）。
   - `main.py`：`POST /api/ai/parse`（三态 JSON；429 限流；日志不含请求正文）。
-  - **测试**：`tests/self/test_llm.py` **15 用例全过**（金额/日期确定性、三态、规则优先不调 LLM、LLM 丢弃金额/日期字段、非法候选丢弃、unconfigured、限流窗口）；全量 `tests/self` **107 passed**（含 income 无 LLM 降级与 source_override 回归）。
-  - **HTTP 冒烟**：规则命中→200 success(餐饮·外卖/3050分/明天)；无金额→confirm amount；未命中无 key→error unconfigured；空文本→empty_text；**第 21 次请求起 429（限流生效，测试不豁免）**。
-- **S3-P1 完成（对话记账页 + 确认入库）**：`GET /ai` 页面（输入 → 三态解析卡：金额/日期/类型可改 + 类目 chips 含「未分类」→ 用户确认）；`POST /api/ai/confirm`——**用户确认后才调用 create_transaction()**（复用 Stage 1 函数，新增 `source_override`：规则命中确认→builtin_rule、LLM 建议/手选→manual、选「未分类」→ category 置方向兜底叶 + unclassified）；parse 任何状态本身不落库。
-  - **端到端复核（真实 HTTP）**：规则命中 confirm 入库 amount=3050 / source=builtin_rule / 外卖类目；未分类 confirm → 落兜底“其他” / source=unclassified；income 无 key 降级候选 [其他收入·其他] → confirm 入库 manual；均清理恢复基线。全量 `tests/self` 107 passed。
-- S3-P3（50 条自然语言样本评测冻结）待做；S3-P2 语音暂缓（排 Web MVE 后）。
+  - **测试**：`tests/self/test_llm.py` 用例全过；全量 `tests/self`（各里程碑后 107→114 passed）。
+- **S3-P1 完成（对话记账页 + 确认入库）**：`GET /ai` + `POST /api/ai/confirm`（复用 `create_transaction` 的 `source_override`：规则命中→builtin_rule、LLM/手选→manual、未分类→兜底叶+unclassified）；parse 任何状态不落库；P1 修复（候选 source 语义归一、跨日测试注入固定 today）经 Reviewer 二轮通过。
+- **S3-P3 完成（50 条自然语言评测集冻结 + REAL 正式跑分）**：
+  - 评测集 `tests/self/nl_eval_data.py`（50 条，11 类场景）+ 口径 `NL-EVAL-50.md`；运行器 `tests/self/eval_runner.py`；评测基线记录 `S3-EVAL-BASELINE.md`。
+  - **最终结果：Overall 46/50 = 92%**（Report-3，`S3-EVAL-REPORT-3.md`/RAW-SCOPE）；**vocabulary mismatch 17→0**（最小修复：默认真实 LLM 调用注入冻结树叶子清单，commit 382cca6）；Rule/确定性段 27/27、amount/date/type 100%、正确未分类 4/4、error 0。
+  - **Reviewer 已独立复核通过，Stage 3 正式收口**：不再修改代码/Prompt/评测答案/Stage 1 规则或继续调优。
+  - **后续候选（非 Stage 3 阻塞项，仅记录）**：L06/N02/G01/I03 四条模型叶子语义差异（电影→娱乐活动 vs 影视音乐、水果→零食饮料 vs 买菜、歧义样本单候选、闲鱼→未含兼职收入）；I03 边界观察（模型建议命中默认叶致候选重复；树内含 `/` 叶子名如 资产收入·设备/物品出租 被建议时服务端 format 拒绝）。均留待后续单独 Review，不在 Stage 3 处理。
+  - S3-P2 语音暂缓（排 Web MVE 后）。
 
 ## Baseline 固化（REALDATA-GOLD-6M 盲测，2026-09 · commit 6f38fc0）
 
 - 盲测结果正式固化为**后续迭代 Baseline**（BLIND/GOLD/判卷结果**不再修改**；本轮起不据其反哺冻结规则库）。
 - 指标：Overall Agreement **46.84%** ｜ Gold classified 正确分类覆盖率 **18.04%** ｜ 命中后分类准确率 **79.31%** ｜ Gold unclassified 错误自动分类率 **0.71%** ｜ 正确保持未分类 **99.29%**；verdict = 一致 **185** / 漏分类 **197** / 错分类 **12** / 过度分类 **1**。
 - 文档：`BLIND-REPORT-6M.md`（盲测与归因）、`BASELINE-ALIGN-REVIEW.md`（对齐审阅复算）；Gold v2（testdata/，395 支出：classified 255 / unclassified 140）。
-- 状态：**Stage 1-2 + 真实数据基线完成**；下一阶段先做 **Stage 3 规划（对话记账）**，暂不实现。
+- 状态：**Stage 1 ✅、真实数据基线 ✅、Stage 2 开发 ✅（Final Acceptance 待补证）、Stage 3 ✅（92%，Reviewer 通过）**；下一步进入 **Stage 2 Final Acceptance**（判卷/真实样本解析证据补齐，属已约定待办）。
 
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
