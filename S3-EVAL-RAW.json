@@ -1,0 +1,1394 @@
+{
+ "meta": {
+  "commit": "unknown",
+  "time": "2026-09-08T10:58:26",
+  "today": "2026-09-07",
+  "model": "deepseek-chat",
+  "llm_configured": true
+ },
+ "results": [
+  {
+   "id": "R01",
+   "text": "美团外卖 30.5元 明天",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 3050,
+    "tx_date": "2026-09-08",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "7a397c3719b64ac786ca2bdc8e9550f4",
+      "category_path": "餐饮·外卖",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 3050,
+    "date_mode": "tomorrow",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·外卖",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "R02",
+   "text": "滴滴打车 18元 昨天",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 1800,
+    "tx_date": "2026-09-06",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "4bc33dc6dda24a2f86192592288792a1",
+      "category_path": "交通出行·打车",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 1800,
+    "date_mode": "yesterday",
+    "date": "",
+    "type": "expense",
+    "category": "交通出行·打车",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "R03",
+   "text": "星巴克咖啡 35元 2026-09-05",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 3500,
+    "tx_date": "2026-09-05",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "0dc343e482d549f7a36871b31bd49039",
+      "category_path": "餐饮·咖啡奶茶",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 3500,
+    "date_mode": "exact",
+    "date": "2026-09-05",
+    "type": "expense",
+    "category": "餐饮·咖啡奶茶",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "R04",
+   "text": "交中国联通话费 50元",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 5000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "71fac6350d9b49c9955a5922c35b9a70",
+      "category_path": "居住缴费·网络通信",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 5000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "居住缴费·网络通信",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "R05",
+   "text": "铁路12306买票 300元 昨天",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 30000,
+    "tx_date": "2026-09-06",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "1b38ab8a9baa4eed93dd89f93d4a9df5",
+      "category_path": "交通出行·火车飞机",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 30000,
+    "date_mode": "yesterday",
+    "date": "",
+    "type": "expense",
+    "category": "交通出行·火车飞机",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "R06",
+   "text": "中石化加油 200元 今天",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 20000,
+    "tx_date": "2026-09-07",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "bd6d0f7215a34e6c85ed3d82f4b7c6fb",
+      "category_path": "交通出行·加油",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 20000,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": "交通出行·加油",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "R07",
+   "text": "肯德基套餐 40元 明天",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 4000,
+    "tx_date": "2026-09-08",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "9f559475b910469ab6c2dd3d7323c5b6",
+      "category_path": "餐饮·三餐",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 4000,
+    "date_mode": "tomorrow",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·三餐",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "R08",
+   "text": "优衣库买件衣服 199元 昨天",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 19900,
+    "tx_date": "2026-09-06",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "ae40384e4ba04213a970248cd8744bb8",
+      "category_path": "购物消费·服装鞋包",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 19900,
+    "date_mode": "yesterday",
+    "date": "",
+    "type": "expense",
+    "category": "购物消费·服装鞋包",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "R09",
+   "text": "京东买配件 58元 今天",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 5800,
+    "tx_date": "2026-09-07",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "8dc50b67d59e423f83c98d299729abf8",
+      "category_path": "购物消费·数码家电",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 5800,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": "购物消费·数码家电",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "L01",
+   "text": "楼下便利店买日用品 23元 今天",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 2300,
+    "tx_date": "2026-09-07",
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 2300,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": "购物消费·日用品",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "L02",
+   "text": "房租到期交房租 2500元 昨天",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 250000,
+    "tx_date": "2026-09-06",
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 250000,
+    "date_mode": "yesterday",
+    "date": "",
+    "type": "expense",
+    "category": "居住缴费·房租房贷",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "L03",
+   "text": "请了保洁打扫卫生 150元 今天",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 15000,
+    "tx_date": "2026-09-07",
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 15000,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": "居住缴费·家居维修",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "L04",
+   "text": "充了 50元 话费",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 5000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 5000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "居住缴费·网络通信",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "L05",
+   "text": "打车去机场 60元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 6000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 6000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "交通出行·打车",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "L06",
+   "text": "和朋友看了场电影 45元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 4500,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 4500,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "娱乐休闲·影视音乐",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "L07",
+   "text": "买感冒药 25元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 2500,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "812036ef0a4f43a3a7a3cc41abc44adf",
+      "category_path": "医疗健康·药品",
+      "source": "manual",
+      "default": false
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 2500,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "医疗健康·药品",
+    "status": "confirm_category"
+   },
+   "pass": true
+  },
+  {
+   "id": "L08",
+   "text": "宠物店买猫粮 120元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 12000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 12000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "购物消费·其他购物",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "L09",
+   "text": "买了双运动鞋 300元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 30000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 30000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "购物消费·服装鞋包",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "L10",
+   "text": "开了个视频会员 25元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 2500,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 2500,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "娱乐休闲·会员订阅",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "L11",
+   "text": "周末去游乐园玩 180元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 18000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 18000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "娱乐休闲·娱乐活动",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "I01",
+   "text": "收到工资 10000元 今天",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "income",
+    "amount_cents": 1000000,
+    "tx_date": "2026-09-07",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "ec3709d325184b17bbbbc20054dabf2a",
+      "category_path": "其他收入·其他",
+      "source": "manual",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 1000000,
+    "date_mode": "today",
+    "date": "",
+    "type": "income",
+    "category": "工资薪酬·工资",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "I02",
+   "text": "微信红包收到 100元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "income",
+    "amount_cents": 10000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "ec3709d325184b17bbbbc20054dabf2a",
+      "category_path": "其他收入·其他",
+      "source": "manual",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 10000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "income",
+    "category": "红包礼金·红包",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "I03",
+   "text": "闲鱼卖出收款 800元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "income",
+    "amount_cents": 80000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "ec3709d325184b17bbbbc20054dabf2a",
+      "category_path": "其他收入·其他",
+      "source": "manual",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 80000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "income",
+    "category": "兼职经营·兼职收入",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "I04",
+   "text": "报销到账 300元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "income",
+    "amount_cents": 30000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "ec3709d325184b17bbbbc20054dabf2a",
+      "category_path": "其他收入·其他",
+      "source": "manual",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 30000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "income",
+    "category": "退款报销·消费报销",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "I05",
+   "text": "收到退款 88元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "income",
+    "amount_cents": 8800,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "ec3709d325184b17bbbbc20054dabf2a",
+      "category_path": "其他收入·其他",
+      "source": "manual",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 8800,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "income",
+    "category": "退款报销·其他退款报销",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "M01",
+   "text": "楼下超市买了点东西 今天",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   },
+   "pass": true
+  },
+  {
+   "id": "M02",
+   "text": "打车去公司 昨天",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "yesterday",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   },
+   "pass": true
+  },
+  {
+   "id": "M03",
+   "text": "买了杯咖啡",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   },
+   "pass": true
+  },
+  {
+   "id": "M04",
+   "text": "三十块钱的早餐",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   },
+   "pass": true
+  },
+  {
+   "id": "A01",
+   "text": "美团外卖 30.5元 和 18元 今天",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   },
+   "pass": true
+  },
+  {
+   "id": "A02",
+   "text": "超市买了 30块5 的东西",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   },
+   "pass": true
+  },
+  {
+   "id": "A03",
+   "text": "打车 30.555元",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   },
+   "pass": true
+  },
+  {
+   "id": "A04",
+   "text": "咖啡 15元 蛋糕 20元",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   },
+   "pass": true
+  },
+  {
+   "id": "D01",
+   "text": "周五和朋友吃饭 100元",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "date",
+    "tx_type": "expense",
+    "amount_cents": 10000,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）"
+   },
+   "expected": {
+    "amount": 10000,
+    "date_mode": "clarify",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_date"
+   },
+   "pass": true
+  },
+  {
+   "id": "D02",
+   "text": "今天和明天各一笔 50元",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "date",
+    "tx_type": "expense",
+    "amount_cents": 5000,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）"
+   },
+   "expected": {
+    "amount": 5000,
+    "date_mode": "clarify",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_date"
+   },
+   "pass": true
+  },
+  {
+   "id": "D03",
+   "text": "星期三充话费 50元",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "date",
+    "tx_type": "expense",
+    "amount_cents": 5000,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）"
+   },
+   "expected": {
+    "amount": 5000,
+    "date_mode": "clarify",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_date"
+   },
+   "pass": true
+  },
+  {
+   "id": "D04",
+   "text": "昨天和前天都买了咖啡 20元",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "date",
+    "tx_type": "expense",
+    "amount_cents": 2000,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）"
+   },
+   "expected": {
+    "amount": 2000,
+    "date_mode": "clarify",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_date"
+   },
+   "pass": true
+  },
+  {
+   "id": "D05",
+   "text": "周六去学车 100元",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "date",
+    "tx_type": "expense",
+    "amount_cents": 10000,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）"
+   },
+   "expected": {
+    "amount": 10000,
+    "date_mode": "clarify",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_date"
+   },
+   "pass": true
+  },
+  {
+   "id": "N01",
+   "text": "美团外卖 20元",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 2000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "7a397c3719b64ac786ca2bdc8e9550f4",
+      "category_path": "餐饮·外卖",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 2000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·外卖",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "N02",
+   "text": "楼下水果店买水果 15元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 1500,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 1500,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·买菜",
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "N03",
+   "text": "给朋友还钱 100元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 10000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 10000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "unclassified",
+    "status": "confirm_category"
+   },
+   "pass": true
+  },
+  {
+   "id": "C01",
+   "text": "中午在沙县小吃点了个套餐 22块",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 2200,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "9f559475b910469ab6c2dd3d7323c5b6",
+      "category_path": "餐饮·三餐",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 2200,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·三餐",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "C02",
+   "text": "下班买杯蜜雪冰城 6元",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 600,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "0dc343e482d549f7a36871b31bd49039",
+      "category_path": "餐饮·咖啡奶茶",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 600,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·咖啡奶茶",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "C03",
+   "text": "早上买了杯瑞幸 28.5",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 2850,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "0dc343e482d549f7a36871b31bd49039",
+      "category_path": "餐饮·咖啡奶茶",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 2850,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·咖啡奶茶",
+    "status": "success"
+   },
+   "pass": true
+  },
+  {
+   "id": "U01",
+   "text": "拼多多下单 45元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 4500,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 4500,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "unclassified",
+    "status": "confirm_category"
+   },
+   "pass": true
+  },
+  {
+   "id": "U02",
+   "text": "转账给同学 100元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 10000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 10000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "unclassified",
+    "status": "confirm_category"
+   },
+   "pass": true
+  },
+  {
+   "id": "U03",
+   "text": "App Store 消费 30元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 3000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 3000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "unclassified",
+    "status": "confirm_category"
+   },
+   "pass": true
+  },
+  {
+   "id": "G01",
+   "text": "小卖部买了点零食 12元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 1200,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 1200,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "G02",
+   "text": "超市买米买菜 80元",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 8000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）"
+   },
+   "expected": {
+    "amount": 8000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_category"
+   },
+   "pass": false
+  },
+  {
+   "id": "B01",
+   "text": "请帮我记一笔",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   },
+   "pass": true
+  }
+ ]
+}
