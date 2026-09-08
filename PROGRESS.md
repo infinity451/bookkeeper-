@@ -167,6 +167,21 @@
 - **真实评测（ASK-EVAL-1.md + ASK-EVAL-RAW.json）**：主样本 **10/10 = 100%（≥80% 达标）**、澄清正例 Q11/Q12 2/2；金额逐条分精确；LLM 全程未生成账务数字。
 - 测试输出：`tests/self` 全量 **169 passed**（138 + 31 新增），1.3 准确率 50/50 保持。**待 Reviewer 独立复核后**再做 /ask 页面与 /api/ask 路由。
 
+## Stage 4.3 /ask 页面 + /api/ask（页面层完成，2026-09 · commit 7aadcd5）
+
+- 复用已 Review 的 `ask_ledger`（服务层/口径**零改动**）；不做扩展/预算/预测；未据评测调优。
+- `GET /ask`（app/templates/ask.html + nav「查账」）：输入问句 → POST /api/ask → 结果卡展示四态：
+  ok（金额大字/笔数 + 指标 + 时间范围/类目，**数字全来自服务层**，仅分→元文本格式化，前端零账务计算）、
+  clarify（澄清原因醒目提示）、unsupported（明确说明预算/预测暂不支持）、error（含限流提示）。
+- `POST /api/ask`（app/main.py）：{text} → `ask_ledger`（不写库）；请求体非 JSON 对象/空 text → 400
+  （bad_request / empty_text）；**限流复用 Stage 3 同一 `_AI_LIMITER` 全局固定窗口**（429=rate_limited）；
+  key 仅 .env；模型不可用 → error+error_code（服务层 LLMError 语义）；日志不含问句正文。
+- 冒烟（真实 uvicorn，开发库，真实 DeepSeek）：GET /ask 200 结构齐全无 Traceback；ok 本月支出
+  194669 分（period 2026-09-01~09-08）/ 收入 2595969 / 餐饮 112565（真实识别）；clarify / unsupported
+  正常；空 text 400；修复一处 Web 层健壮性：非对象 JSON（字符串/数组）原会 500 → 现 400 bad_request。
+- 测试输出：`tests/self` 全量 **169 passed** 保持。**待 Reviewer 独立复核**（Stage 4.1/4.2/4.3 服务层与
+  /report、/ask 页面均已完成，等待 Stage 4 整体收口意见）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
