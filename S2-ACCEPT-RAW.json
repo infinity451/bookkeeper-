@@ -1,0 +1,178 @@
+{
+ "meta": {
+  "time": "2026-09-08T13:26:10",
+  "wx_source": "微信支付账单流水文件(20240901-20250831)_20260907200446.xlsx",
+  "ali_source": "支付宝交易明细(20240901-20250831).csv",
+  "wx_total": 1735,
+  "ali_total": 315
+ },
+ "wx_batches": [
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B01",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B02",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B03",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B04",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B05",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B06",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B07",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B08",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B09",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B10",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B11",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B12",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B13",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B14",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B15",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B16",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B17",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-WX-B18",
+   "pass": 35,
+   "total": 35,
+   "accuracy": 1.0,
+   "fails": []
+  }
+ ],
+ "ali_batches": [
+  {
+   "batch": "STAGE2-PARSE-BLIND-ALI-B01",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-ALI-B02",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-ALI-B03",
+   "pass": 100,
+   "total": 100,
+   "accuracy": 1.0,
+   "fails": []
+  },
+  {
+   "batch": "STAGE2-PARSE-BLIND-ALI-B04",
+   "pass": 15,
+   "total": 15,
+   "accuracy": 1.0,
+   "fails": []
+  }
+ ],
+ "wx_summary": {
+  "pass": 1735,
+  "total": 1735,
+  "acc": 1.0
+ },
+ "ali_summary": {
+  "pass": 315,
+  "total": 315,
+  "acc": 1.0
+ },
+ "all_fails": []
+}
