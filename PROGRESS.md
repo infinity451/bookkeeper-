@@ -157,6 +157,16 @@
 - 页面冒烟（真实 uvicorn + HTTP，开发库 57 行）：`GET /report` 200 且含全部区块与 echarts CDN 引用；默认选中月份 = 最近已完成自然月（2026-08）；`month=2026-13` → 200 + 错误回显回退默认；部分月 2026-09 / 未来月 2026-12 → 200 + 状态提示；2026-08 渲染合计 支出 ¥10957.53 / 收入 ¥25959.69、环比 -31.45%、提醒 notes「医疗健康：该类近 3 月无支出，暂不预警」、13 行分类行；全程无 Traceback。临时冒烟脚本已删。
 - 测试输出：`tests/self` 全量 **138 passed** 保持（服务层未动）。**待 Reviewer 独立复核**（页面冒烟为真实运行证据，未引入 httpx 等新依赖）。
 
+## Stage 4.3 自然语言查账（服务层 + 测试/评测完成，2026-09 · commit 7cad921）
+
+- 规划依据：`STAGE4-PLAN.md` v0.2。本轮做**服务层 + 测试/真实评测**；/ask 页面与 /api/ask 下一轮；未做预算/预测/建议等扩展；未改 Stage 1-3/任务书/冻结口径/Gold/BLIND/Baseline；评测后未据结果调 prompt 刷分。
+- 新增 `app/services/ask.py`：`ask_ledger(session, text, today=None, llm_call=None, trace=False)`——LLM 输出仅 {intent,time_type} 枚举校验 → 原句本地解析 N/日期端点/类目（映射校验冻结树）→ 确定性 SQL 聚合。返回契约：ok（金额分精确/count）/ clarify / unsupported / error（复用 Stage 3 LLMError 语义）。
+- `app/services/llm.py`：提取通用底层 `_chat_completions`（`_chat_json` 委托不变，Stage 3 行为保持）+ `chat_for_ask_intent`（4.3 专用意图识别，仅枚举、不见账务数字）。
+- 本地解析覆盖：本月/上月/今天/近 N 天（阿拉伯+汉字数字+近一周）/指定月（YYYY-M、YYYY年M月、bare M月）/起止 range（绝对日期、中文月日、右端 N 日、今天词）；多时间表达/无 N/端点不可解析/LLM 时间类型与本地不一致 → clarify（不猜）。
+- 测试：`tests/self/test_ask.py` 31 用例（固定 today=2026-09-05 + 固定库，stub LLM）——冻结 Q01-Q12 全链路 + 空文本/非法枚举/通道错误/多时间/无 N/类目方向矛盾/叶子与一级粒度/跨方向同名/汉字 N/range/bare 月/窗口截断等。
+- **真实评测（ASK-EVAL-1.md + ASK-EVAL-RAW.json）**：主样本 **10/10 = 100%（≥80% 达标）**、澄清正例 Q11/Q12 2/2；金额逐条分精确；LLM 全程未生成账务数字。
+- 测试输出：`tests/self` 全量 **169 passed**（138 + 31 新增），1.3 准确率 50/50 保持。**待 Reviewer 独立复核后**再做 /ask 页面与 /api/ask 路由。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
