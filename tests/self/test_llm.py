@@ -239,6 +239,24 @@ def test_build_system_prompt_scope():
     assert p0 == llm_svc._SYSTEM_TEMPLATE
 
 
+def test_default_call_injects_scope(monkeypatch, session):
+    """默认真实调用（llm_call=None）必须注入冻结树 scope；注入 stub 则不加。"""
+    seen = {}
+
+    def fake_chat(_settings, text, scope=""):
+        seen["scope"] = scope
+        return {"direction": "expense", "suggestions": []}
+
+    monkeypatch.setattr(llm_svc, "_chat_json", fake_chat)
+    llm_svc.parse_natural_language(session, "小卖部买了点零食 12元")  # llm_call=None → 默认带 scope
+    assert seen.get("scope") and "购物消费·日用品" in seen["scope"]
+
+    seen2 = {}
+    monkeypatch.setattr(llm_svc, "_chat_json", lambda _s, t, scope="": seen2.setdefault("scope", scope) or {})
+    llm_svc.parse_natural_language(session, "小卖部买了点零食 12元", llm_call=_llm_stub({"suggestions": []}))
+    assert not seen2  # 外部注入的 llm_call 不会触达 _chat_json（保持其单参语义，不注入 scope）
+
+
 # ---------- 限流 ----------
 
 def test_rate_limiter_window():

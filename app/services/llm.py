@@ -346,7 +346,8 @@ def parse_natural_language(
         return _error("empty_text", "文本为空")
 
     today = today or date.today()
-    llm_call = llm_call or chat_for_suggestions
+    # 注意：llm_call 为 None 时不在此处替换为默认——LLM 段会按 tx_type 构造"带冻结树 scope"的默认真实调用；
+    # 外部注入（测试 stub / 显式调用）保持其原语义。
 
     # 1) 金额（权威）：不能唯一确定 → confirm 澄清
     amount_cents = parse_amount_from_text(text)
