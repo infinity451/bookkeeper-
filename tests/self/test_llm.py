@@ -63,7 +63,9 @@ def test_rule_hit_success_no_llm(session):
         called["n"] += 1
         return {"direction": "expense", "suggestions": ["餐饮·咖啡奶茶"]}
 
-    result = llm_svc.parse_natural_language(session, "美团外卖 30.5元 明天", llm_call=stub)
+    result = llm_svc.parse_natural_language(
+        session, "美团外卖 30.5元 明天", today=date(2026, 9, 7), llm_call=stub,
+    )
     assert result["status"] == "success"
     assert result["amount_cents"] == 3050
     assert result["tx_date"] == "2026-09-08"
@@ -145,6 +147,33 @@ def test_empty_text_error(session):
     result = llm_svc.parse_natural_language(session, "   ", llm_call=_llm_stub({}))
     assert result["status"] == "error"
     assert result["error_code"] == "empty_text"
+
+
+def test_candidate_sources_are_confirm_semantics(session):
+    """候选 source 契约（P1-1 修复）：income 默认与 LLM 建议均归 manual；
+    任何候选 source 都属于可提交 confirm 的入库语义（无 default/llm）。"""
+    confirmable = {"builtin_rule", "user_rule", "manual", "unclassified"}
+    from app.services.llm import LLMError
+
+    def unconf(_text):
+        raise LLMError("unconfigured", "no key")
+
+    # income 无 LLM（降级）：默认候选 其他收入·其他 → source=manual
+    r = llm_svc.parse_natural_language(session, "收到工资 10000元", llm_call=unconf)
+    assert r["status"] == "confirm" and r["tx_type"] == "income"
+    assert r["candidates"][0]["source"] == "manual"
+    assert r["candidates"][0]["category_path"] == "其他收入·其他"
+
+    # LLM 建议（expense）→ source=manual
+    r2 = llm_svc.parse_natural_language(
+        session, "同事还我吃饭钱 200元 昨天",
+        llm_call=_llm_stub({"direction": "expense", "suggestions": ["人情往来·红包礼金"]}),
+    )
+    assert r2["candidates"][0]["source"] == "manual"
+
+    for r3 in (r, r2):
+        for c in r3["candidates"]:
+            assert c["source"] in confirmable, c["source"]
 
 
 # ---------- 限流 ----------

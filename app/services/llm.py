@@ -310,13 +310,15 @@ def parse_natural_language(
             return _success(text, tx_type, amount_cents, tx_date, date_note, candidates)
 
     # 5) 未命中（expense）或 income → LLM 建议 ≤3 叶子 + 显式未分类候选
+    #    候选 source 一律为"可直接提交 confirm 的入库语义"（builtin_rule/user_rule/manual/unclassified）：
+    #    收入默认候选与 LLM 建议经用户确认 → 记 manual（用户决定）；规则命中走 success（见步骤 4）。
     candidates: List[dict] = []
     if tx_type == "income":
-        # income 默认候选 = 收入·其他（任务书默认，不依赖 LLM 也可用）
+        # income 默认候选 = 收入·其他（任务书默认，不依赖 LLM 也可用；确认后语义 manual）
         fb = fallback_leaf(session, "income")
         candidates.append({
             "category_id": fb.id, "category_path": _leaf_path(session, fb),
-            "source": "default", "default": True,
+            "source": "manual", "default": True,
         })
     # LLM 增强：支出未命中必须依赖 LLM（失败 → error）；income 失败降级为仅默认候选的 confirm
     try:
@@ -335,7 +337,7 @@ def parse_natural_language(
         fb = fallback_leaf(session, "income")
         candidates.append({
             "category_id": fb.id, "category_path": _leaf_path(session, fb),
-            "source": "default", "default": True,
+            "source": "manual", "default": True,
         })
 
     for sug in (llm_data.get("suggestions") or [])[:3]:
@@ -343,7 +345,8 @@ def parse_natural_language(
         if leaf is not None:
             candidates.append({
                 "category_id": leaf.id, "category_path": _leaf_path(session, leaf),
-                "source": "llm", "default": False,
+                "source": "manual",  # LLM 建议经用户确认 → manual（用户决定）
+                "default": False,
             })
 
     return _confirm("category", "请选择类目（可直接选“未分类”）", text,
