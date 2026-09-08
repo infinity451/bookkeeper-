@@ -260,6 +260,32 @@ def fallback_leaf(session, kind: str) -> Category:
     return leaf
 
 
+def _suggestion_reason(session, raw: str, kind: str) -> Optional[str]:
+    """判定一条 LLM 原始建议被丢弃的原因（仅观测/诊断用，与 resolve_leaf 同一判定路径）。
+
+    返回 None=可通过；否则原因 ∈ {format_invalid, not_in_tree, kind_mismatch}。
+    """
+    text = (raw or "").strip()
+    if not text:
+        return "format_invalid"
+    parts = [p.strip() for p in re.split(r"[·/／]", text)]
+    if len(parts) != 2 or not all(parts):
+        return "format_invalid"
+    top = session.query(Category).filter(
+        Category.name == parts[0], Category.parent_id.is_(None)
+    ).first()
+    if top is None:
+        return "not_in_tree"
+    if top.kind != kind:
+        return "kind_mismatch"
+    leaf = session.query(Category).filter(
+        Category.name == parts[1], Category.parent_id == top.id
+    ).first()
+    if leaf is None:
+        return "not_in_tree"
+    return None
+
+
 # ---------------- 三态主流程 ----------------
 
 def parse_natural_language(
@@ -267,10 +293,13 @@ def parse_natural_language(
     text: str,
     today: Optional[date] = None,
     llm_call=None,
+    trace_llm: bool = False,
 ) -> dict:
     """解析一句记账口语 → 三态结构（success / confirm / error）。本函数**不写库**。
 
-    参数：llm_call 可注入（默认 chat_for_suggestions；测试打桩不联网）。
+    参数：llm_call 可注入（默认 chat_for_suggestions；测试打桩不联网）；
+        trace_llm=True 时在返回 dict 附 "_trace"（仅 LLM 候选可观测性诊断用：原始建议/标准化/丢弃原因/最终，
+        不含请求正文与 key），默认关闭，不影响既有接口与行为。
     返回：{"status", "need", "tx_type", "amount_cents", "tx_date", "date_note",
            "remark", "candidates", "error_code", "error"}
     """
@@ -343,18 +372,35 @@ def parse_natural_language(
             "source": "manual", "default": True,
         })
 
-    for sug in (llm_data.get("suggestions") or [])[:3]:
-        leaf = resolve_leaf(session, str(sug), tx_type)
-        if leaf is not None:
-            candidates.append({
-                "category_id": leaf.id, "category_path": _leaf_path(session, leaf),
-                "source": "manual",  # LLM 建议经用户确认 → manual（用户决定）
-                "default": False,
-            })
+    trace = None
+    if trace_llm:
+        trace = {"raw": list(llm_data.get("suggestions") or []),
+                 "standardized": [], "dropped": [], "final": []}
 
-    return _confirm("category", "请选择类目（可直接选“未分类”）", text,
-                    tx_type=tx_type, amount_cents=amount_cents, tx_date=tx_date,
-                    date_note=date_note, candidates=candidates)
+    for sug in (llm_data.get("suggestions") or [])[:3]:
+        raw_sug = str(sug)
+        reason = _suggestion_reason(session, raw_sug, tx_type) if trace is not None else None
+        leaf = None if reason is not None else resolve_leaf(session, raw_sug, tx_type)
+        if leaf is None:
+            if trace is not None:
+                trace["dropped"].append({"suggestion": raw_sug,
+                                         "reason": reason if reason is not None else "service_reject"})
+            continue
+        candidates.append({
+            "category_id": leaf.id, "category_path": _leaf_path(session, leaf),
+            "source": "manual",  # LLM 建议经用户确认 → manual（用户决定）
+            "default": False,
+        })
+        if trace is not None:
+            trace["standardized"].append({"suggestion": raw_sug, "category_path": _leaf_path(session, leaf)})
+            trace["final"].append(_leaf_path(session, leaf))
+
+    result = _confirm("category", "请选择类目（可直接选“未分类”）", text,
+                      tx_type=tx_type, amount_cents=amount_cents, tx_date=tx_date,
+                      date_note=date_note, candidates=candidates)
+    if trace is not None:
+        result["_trace"] = trace
+    return result
 
 
 def _leaf_path(session, leaf: Category) -> str:

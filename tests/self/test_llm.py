@@ -173,8 +173,7 @@ def test_empty_text_error(session):
 
 
 def test_candidate_sources_are_confirm_semantics(session):
-    """候选 source 契约（P1-1 修复）：income 默认与 LLM 建议均归 manual；
-    任何候选 source 都属于可提交 confirm 的入库语义（无 default/llm）。"""
+    """候选 source 契约：income 默认与 LLM 建议均归 manual；候选 source 均可提交 confirm。"""
     confirmable = {"builtin_rule", "user_rule", "manual", "unclassified"}
     from app.services.llm import LLMError
 
@@ -199,6 +198,30 @@ def test_candidate_sources_are_confirm_semantics(session):
             assert c["source"] in confirmable, c["source"]
 
 
+def test_trace_llm_records_drops_and_final(session):
+    """trace_llm=True（默认关闭）：记录原始建议、丢弃原因（不含请求正文/key）、最终候选；不影响业务行为。"""
+    r = llm_svc.parse_natural_language(
+        session, "小卖部买了点零食 12元",
+        llm_call=_llm_stub({"direction": "expense",
+                            "suggestions": ["不存在·叶子", "餐饮·快餐简餐", "购物消费·日用品"]}),
+        trace_llm=True,
+    )
+    assert "_trace" in r
+    tr = r["_trace"]
+    assert tr["raw"] == ["不存在·叶子", "餐饮·快餐简餐", "购物消费·日用品"]
+    reasons = {d["suggestion"]: d["reason"] for d in tr["dropped"]}
+    assert reasons.get("不存在·叶子") == "not_in_tree"      # 一级不存在
+    assert reasons.get("餐饮·快餐简餐") == "not_in_tree"     # 一级存在但该叶子不存在
+    assert tr["standardized"] == [{"suggestion": "购物消费·日用品", "category_path": "购物消费·日用品"}]
+    assert tr["final"] == ["购物消费·日用品"]
+    assert [c["category_path"] for c in r["candidates"]] == ["购物消费·日用品"]
+
+    # 默认关闭时无 _trace
+    r2 = llm_svc.parse_natural_language(
+        session, "小卖部买了点零食 12元",
+        llm_call=_llm_stub({"direction": "expense", "suggestions": ["购物消费·日用品"]}),
+    )
+    assert "_trace" not in r2
 # ---------- 限流 ----------
 
 def test_rate_limiter_window():

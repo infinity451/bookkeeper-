@@ -1,0 +1,1673 @@
+{
+ "meta": {
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "http_status": "200(ok)",
+  "n_calls": 23,
+  "avg_latency_ms": 1020
+ },
+ "rows": [
+  {
+   "id": "R01",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 3050,
+    "tx_date": "2026-09-08",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "a713de855c3a49d69bcb72196b68f611",
+      "category_path": "餐饮·外卖",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 3050,
+    "date_mode": "tomorrow",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·外卖",
+    "status": "success"
+   }
+  },
+  {
+   "id": "R02",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 1800,
+    "tx_date": "2026-09-06",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "b1745b9abbf9490f964d754b52d7467a",
+      "category_path": "交通出行·打车",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 1800,
+    "date_mode": "yesterday",
+    "date": "",
+    "type": "expense",
+    "category": "交通出行·打车",
+    "status": "success"
+   }
+  },
+  {
+   "id": "R03",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 3500,
+    "tx_date": "2026-09-05",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "bef85053f70b41618f339b3f06601688",
+      "category_path": "餐饮·咖啡奶茶",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 3500,
+    "date_mode": "exact",
+    "date": "2026-09-05",
+    "type": "expense",
+    "category": "餐饮·咖啡奶茶",
+    "status": "success"
+   }
+  },
+  {
+   "id": "R04",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 5000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "8ff5cb1ddb0c424492654c013c0ed565",
+      "category_path": "居住缴费·网络通信",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 5000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "居住缴费·网络通信",
+    "status": "success"
+   }
+  },
+  {
+   "id": "R05",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 30000,
+    "tx_date": "2026-09-06",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "7d5bed82f28b4e8f883fa3184d07415c",
+      "category_path": "交通出行·火车飞机",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 30000,
+    "date_mode": "yesterday",
+    "date": "",
+    "type": "expense",
+    "category": "交通出行·火车飞机",
+    "status": "success"
+   }
+  },
+  {
+   "id": "R06",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 20000,
+    "tx_date": "2026-09-07",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "a84661e6f7644b67a39ef170d82b4ca0",
+      "category_path": "交通出行·加油",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 20000,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": "交通出行·加油",
+    "status": "success"
+   }
+  },
+  {
+   "id": "R07",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 4000,
+    "tx_date": "2026-09-08",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "3a9bf75edc4e432e80c278a9e7e15921",
+      "category_path": "餐饮·三餐",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 4000,
+    "date_mode": "tomorrow",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·三餐",
+    "status": "success"
+   }
+  },
+  {
+   "id": "R08",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 19900,
+    "tx_date": "2026-09-06",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "73c932c816214b33a0e883f238cc3d8c",
+      "category_path": "购物消费·服装鞋包",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 19900,
+    "date_mode": "yesterday",
+    "date": "",
+    "type": "expense",
+    "category": "购物消费·服装鞋包",
+    "status": "success"
+   }
+  },
+  {
+   "id": "R09",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 5800,
+    "tx_date": "2026-09-07",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "dd2de7de6e6e4cc39e6b13fc6724f8a3",
+      "category_path": "购物消费·数码家电",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 5800,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": "购物消费·数码家电",
+    "status": "success"
+   }
+  },
+  {
+   "id": "L01",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 2300,
+    "tx_date": "2026-09-07",
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "购物·日用百货",
+      "食品·零食"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "购物·日用百货",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "食品·零食",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 2300,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": "购物消费·日用品",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "L02",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 250000,
+    "tx_date": "2026-09-06",
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "居住·房租"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "居住·房租",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 250000,
+    "date_mode": "yesterday",
+    "date": "",
+    "type": "expense",
+    "category": "居住缴费·房租房贷",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "L03",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 15000,
+    "tx_date": "2026-09-07",
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "生活服务·家政保洁"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "生活服务·家政保洁",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 15000,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": "居住缴费·家居维修",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "L04",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 5000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "通讯·话费"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "通讯·话费",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 5000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "居住缴费·网络通信",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "L05",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 6000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "交通·出租车",
+      "交通·机场"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "交通·出租车",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "交通·机场",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 6000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "交通出行·打车",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "L06",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 4500,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "娱乐·电影",
+      "休闲·观影"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "娱乐·电影",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "休闲·观影",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 4500,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "娱乐休闲·影视音乐",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "L07",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 2500,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "a08563e3806f4c34bef8b65bf0b8e3b8",
+      "category_path": "医疗健康·药品",
+      "source": "manual",
+      "default": false
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "医疗健康·药品"
+     ],
+     "standardized": [
+      {
+       "suggestion": "医疗健康·药品",
+       "category_path": "医疗健康·药品"
+      }
+     ],
+     "dropped": [],
+     "final": [
+      "医疗健康·药品"
+     ]
+    }
+   },
+   "expected": {
+    "amount": 2500,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "医疗健康·药品",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "L08",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 12000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "宠物·宠物用品",
+      "生活·日常消费"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "宠物·宠物用品",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "生活·日常消费",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 12000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "购物消费·其他购物",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "L09",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 30000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "服饰·鞋靴",
+      "购物·百货"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "服饰·鞋靴",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "购物·百货",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 30000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "购物消费·服装鞋包",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "L10",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 2500,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "娱乐·会员订阅",
+      "日常消费·线上消费"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "娱乐·会员订阅",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "日常消费·线上消费",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 2500,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "娱乐休闲·会员订阅",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "L11",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 18000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "娱乐·游乐场",
+      "休闲·景点门票",
+      "亲子·游乐"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "娱乐·游乐场",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "休闲·景点门票",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "亲子·游乐",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 18000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "娱乐休闲·娱乐活动",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "I01",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "income",
+    "amount_cents": 1000000,
+    "tx_date": "2026-09-07",
+    "date_note": null,
+    "candidates": [
+     {
+      "category_id": "c36a7f35ab344e1ba0df3e3885379518",
+      "category_path": "其他收入·其他",
+      "source": "manual",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "收入·工资"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "收入·工资",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 1000000,
+    "date_mode": "today",
+    "date": "",
+    "type": "income",
+    "category": "工资薪酬·工资",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "I02",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "income",
+    "amount_cents": 10000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "c36a7f35ab344e1ba0df3e3885379518",
+      "category_path": "其他收入·其他",
+      "source": "manual",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "社交·红包"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "社交·红包",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 10000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "income",
+    "category": "红包礼金·红包",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "I03",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "income",
+    "amount_cents": 80000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "c36a7f35ab344e1ba0df3e3885379518",
+      "category_path": "其他收入·其他",
+      "source": "manual",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "收入·二手交易",
+      "收入·其他"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "收入·二手交易",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "收入·其他",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 80000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "income",
+    "category": "兼职经营·兼职收入",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "I04",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "income",
+    "amount_cents": 30000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "c36a7f35ab344e1ba0df3e3885379518",
+      "category_path": "其他收入·其他",
+      "source": "manual",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "收入·报销"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "收入·报销",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 30000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "income",
+    "category": "退款报销·消费报销",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "I05",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "income",
+    "amount_cents": 8800,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "c36a7f35ab344e1ba0df3e3885379518",
+      "category_path": "其他收入·其他",
+      "source": "manual",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [],
+     "standardized": [],
+     "dropped": [],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 8800,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "income",
+    "category": "退款报销·其他退款报销",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "M01",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   }
+  },
+  {
+   "id": "M02",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "yesterday",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   }
+  },
+  {
+   "id": "M03",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   }
+  },
+  {
+   "id": "M04",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   }
+  },
+  {
+   "id": "A01",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   }
+  },
+  {
+   "id": "A02",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   }
+  },
+  {
+   "id": "A03",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   }
+  },
+  {
+   "id": "A04",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   }
+  },
+  {
+   "id": "D01",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "date",
+    "tx_type": "expense",
+    "amount_cents": 10000,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）"
+   },
+   "expected": {
+    "amount": 10000,
+    "date_mode": "clarify",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_date"
+   }
+  },
+  {
+   "id": "D02",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "date",
+    "tx_type": "expense",
+    "amount_cents": 5000,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）"
+   },
+   "expected": {
+    "amount": 5000,
+    "date_mode": "clarify",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_date"
+   }
+  },
+  {
+   "id": "D03",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "date",
+    "tx_type": "expense",
+    "amount_cents": 5000,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）"
+   },
+   "expected": {
+    "amount": 5000,
+    "date_mode": "clarify",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_date"
+   }
+  },
+  {
+   "id": "D04",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "date",
+    "tx_type": "expense",
+    "amount_cents": 2000,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）"
+   },
+   "expected": {
+    "amount": 2000,
+    "date_mode": "clarify",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_date"
+   }
+  },
+  {
+   "id": "D05",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "date",
+    "tx_type": "expense",
+    "amount_cents": 10000,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）"
+   },
+   "expected": {
+    "amount": 10000,
+    "date_mode": "clarify",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_date"
+   }
+  },
+  {
+   "id": "N01",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 2000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "a713de855c3a49d69bcb72196b68f611",
+      "category_path": "餐饮·外卖",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 2000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·外卖",
+    "status": "success"
+   }
+  },
+  {
+   "id": "N02",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 1500,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "食品·水果"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "食品·水果",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 1500,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·买菜",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "N03",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 10000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "转账·还款",
+      "人情往来·还款",
+      "其他·转账"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "转账·还款",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "人情往来·还款",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "其他·转账",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 10000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "unclassified",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "C01",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 2200,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "3a9bf75edc4e432e80c278a9e7e15921",
+      "category_path": "餐饮·三餐",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 2200,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·三餐",
+    "status": "success"
+   }
+  },
+  {
+   "id": "C02",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 600,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "bef85053f70b41618f339b3f06601688",
+      "category_path": "餐饮·咖啡奶茶",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 600,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·咖啡奶茶",
+    "status": "success"
+   }
+  },
+  {
+   "id": "C03",
+   "llm_called": false,
+   "result": {
+    "status": "success",
+    "need": null,
+    "tx_type": "expense",
+    "amount_cents": 2850,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [
+     {
+      "category_id": "bef85053f70b41618f339b3f06601688",
+      "category_path": "餐饮·咖啡奶茶",
+      "source": "builtin_rule",
+      "default": true
+     }
+    ],
+    "error_code": null,
+    "error": null
+   },
+   "expected": {
+    "amount": 2850,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "餐饮·咖啡奶茶",
+    "status": "success"
+   }
+  },
+  {
+   "id": "U01",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 4500,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "购物·电商平台",
+      "日用百货·网购",
+      "食品酒水·零食"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "购物·电商平台",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "日用百货·网购",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "食品酒水·零食",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 4500,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "unclassified",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "U02",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 10000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "转账·个人转账"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "转账·个人转账",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 10000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "unclassified",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "U03",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 3000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "娱乐·数字消费",
+      "购物·线上购物",
+      "其他·其他支出"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "娱乐·数字消费",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "购物·线上购物",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "其他·其他支出",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 3000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": "unclassified",
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "G01",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 1200,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "食品烟酒·休闲食品",
+      "食品烟酒·其他食品"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "食品烟酒·休闲食品",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "食品烟酒·其他食品",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 1200,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "G02",
+   "llm_called": true,
+   "result": {
+    "status": "confirm",
+    "need": "category",
+    "tx_type": "expense",
+    "amount_cents": 8000,
+    "tx_date": "2026-09-07",
+    "date_note": "默认今天（可修改）",
+    "candidates": [],
+    "error_code": null,
+    "error": "请选择类目（可直接选“未分类”）",
+    "_trace": {
+     "raw": [
+      "食品·粮油副食",
+      "食品·蔬菜水果"
+     ],
+     "standardized": [],
+     "dropped": [
+      {
+       "suggestion": "食品·粮油副食",
+       "reason": "not_in_tree"
+      },
+      {
+       "suggestion": "食品·蔬菜水果",
+       "reason": "not_in_tree"
+      }
+     ],
+     "final": []
+    }
+   },
+   "expected": {
+    "amount": 8000,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_category"
+   }
+  },
+  {
+   "id": "B01",
+   "llm_called": false,
+   "result": {
+    "status": "confirm",
+    "need": "amount",
+    "tx_type": "expense",
+    "amount_cents": null,
+    "tx_date": null,
+    "date_note": null,
+    "candidates": [],
+    "error_code": null,
+    "error": "未能唯一确定金额，请补充金额（如“30.5 元”）"
+   },
+   "expected": {
+    "amount": null,
+    "date_mode": "today_default",
+    "date": "",
+    "type": "expense",
+    "category": null,
+    "status": "confirm_amount"
+   }
+  }
+ ]
+}
