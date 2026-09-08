@@ -75,7 +75,7 @@ class LLMError(Exception):
 # 金额数字 token：前后不得是数字/小数点（防 "30.555" 截出 "555"）；
 # 有效性=带 ¥/￥、含两位内小数、或后跟单位(元/块/块钱/角)；"X块Y(角分口语)" 单位后紧跟数字 → 整句歧义。
 _TOKEN_RE = re.compile(r"(?<![\d.])(¥|￥)?(\d+(?:\.\d{1,2})?)(?!\d)")
-_UNIT_RE = re.compile(r"\s*(元|块|块钱|角)\s*")
+_UNIT_RE = re.compile(r"\s*(元|块|块钱|角)")  # 单位本身（尾随空格不吞入，供"紧邻数字"判定）
 
 
 def parse_amount_from_text(text: str) -> Optional[int]:
@@ -88,8 +88,10 @@ def parse_amount_from_text(text: str) -> Optional[int]:
         prefix, num = m.group(1), m.group(2)
         tail = text[m.end():]
         um = _UNIT_RE.match(tail)
-        if um and tail[um.end():].lstrip().startswith(tuple("0123456789")):
-            return None  # 单位后紧跟数字（如"30块5"角分口语）→ 无法唯一确定
+        # 角分口语仅指单位后**无空格紧邻**数字（如 "30块5"）；"35元 2026-09-05" 中空格分隔的
+        # 独立数字串是其它信息（日期），不构成金额歧义。
+        if um and tail[um.end():].startswith(tuple("0123456789")):
+            return None  # 单位后紧跟数字（角分口语）→ 无法唯一确定
         unit = um.group(1) if um else None
         whole_s, _, frac_s = num.partition(".")
         if not (prefix or frac_s or unit):
@@ -284,17 +286,18 @@ def parse_natural_language(
     if amount_cents is None:
         return _confirm("amount", "未能唯一确定金额，请补充金额（如“30.5 元”）", text)
 
-    # 2) 日期（权威）：歧义（周几/多日期）→ confirm 澄清；无日期词 → 默认今天（产品惯例，可改）
+    # 2) 方向（本地启发，先于日期：澄清返回须携带已确定的金额与类型）
+    tx_type = detect_direction(text)
+
+    # 3) 日期（权威）：歧义（周几/多日期）→ confirm 澄清，但保留已确定的金额与类型
     tx_date, date_ambiguous = parse_date_from_text(text, today)
     if date_ambiguous:
-        return _confirm("date", "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）", text)
+        return _confirm("date", "日期无法唯一确定，请明确日期（如 9 月 8 日 / 2026-09-08）",
+                        text, tx_type=tx_type, amount_cents=amount_cents)
     date_note = None
     if tx_date is None:
         tx_date = today
         date_note = "默认今天（可修改）"
-
-    # 3) 方向（本地启发 + LLM 建议，非权威）
-    tx_type = detect_direction(text)
 
     # 4) 规则优先：expense 命中规则 → success（不调 LLM）
     if tx_type == "expense":

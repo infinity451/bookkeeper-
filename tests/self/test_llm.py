@@ -32,6 +32,14 @@ def test_amount_three_decimals_rejected():
     assert llm_svc.parse_amount_from_text("30块5") is None
 
 
+def test_amount_unit_then_space_number_not_ambiguous():
+    """P1-1 回归：单位后空格分隔的独立数字串（如日期）不构成金额歧义。"""
+    assert llm_svc.parse_amount_from_text("星巴克咖啡 35元 2026-09-05") == 3500
+    # 真正的角分口语（单位紧邻数字）仍歧义；多金额仍歧义
+    assert llm_svc.parse_amount_from_text("30块5") is None
+    assert llm_svc.parse_amount_from_text("35元 和 20元") is None
+
+
 # ---------- 日期 ----------
 
 def test_date_relative_and_explicit():
@@ -53,6 +61,21 @@ def test_date_ambiguous_or_absent():
 
 def _llm_stub(data):
     return lambda text: data
+
+
+def test_date_confirm_keeps_determined_amount(session):
+    """P1-2 回归：金额已唯一确定但日期需澄清时，confirm 保留 amount_cents 与 tx_type。"""
+    def boom(_text):  # 日期澄清应在 LLM 之前返回，此 stub 不应被调用
+        raise AssertionError("日期澄清不应触发 LLM")
+
+    result = llm_svc.parse_natural_language(
+        session, "周五和朋友吃饭 100元", today=date(2026, 9, 7), llm_call=boom,
+    )
+    assert result["status"] == "confirm"
+    assert result["need"] == "date"
+    assert result["amount_cents"] == 10000  # 保留已确定金额
+    assert result["tx_type"] == "expense"
+    assert result["tx_date"] is None
 
 
 def test_rule_hit_success_no_llm(session):

@@ -60,3 +60,22 @@ expected 状态分布：success 13 / confirm_category 23 / confirm_amount 9 / co
 2. `llm_fixture` stub 评测方案是否可接受（无 key 环境复现 LLM 段）；real 模式人工验收时是否按"50 条全真调"执行；
 3. 指标判定口径是否有歧义或漏项；
 4. 是否同意冻结该评测集（冻结后不可据结果调优刷分）。
+
+## 六、评测口径固化（Reviewer 建议落地 · 2026-09）
+
+**单样本 pass 公式**：`amount pass` 且 `date pass` 且 `category/状态 pass` 三者皆过（类型错误单计，不直接否决 category）。
+- amount pass：expected.amount=None → 系统 amount_cents=None 且 status=confirm_amount；否则系统 amount_cents == expected.amount（金额 100%）。
+- date pass：date_mode=clarify → 系统 status=confirm_date；today_default → 系统 tx_date == 运行日（允许默认今天）；today/yesterday/tomorrow/exact → 系统 tx_date == 基准日换算值。
+- type pass：系统 tx_type == expected.type。
+- category/状态 pass：
+  - expected.status=success → 系统 success 且唯一候选路径 == expected.category；
+  - confirm_amount/confirm_date → 系统同态；
+  - confirm_category + 路径 → 路径出现在系统 candidates；
+  - confirm_category + "unclassified" → 系统 confirm_category（显式未分类可保留）且系统未 success；
+  - confirm_category + None（类目歧义）→ 系统 confirm_category 且候选数 ≥2。
+- **overall** = 全 50 条中单样本 pass 占比。
+- **错误强行分类率** = 分母=「应澄清（missing/ambiguous/date-clarify/类目歧义/应保持未分类）」样本数；分子=其中系统给 success（强分类）数。
+- **正确澄清** = 分母=各 confirm_* 期望样本；分子=进入对应 confirm_* 态。
+- **rule-hit 子集**：R*/N01/N02/N03/C01-C03 等**不依赖 LLM 段**即可达期望的样本（系统在文本上命中规则或确定性可完成）；**llm-hit 子集**：L*/I*/U*/G* 等**必须经 LLM 建议段**才能形成候选的样本。两子集分别统计 overall/amount/type/Top-3/错误强分类。
+- **stub 与 real 定位**：stub 模式（llm_fixture 注入）仅用于**管线回归**，其 LLM/overall 数字**不作为正式准确率**；正式 LLM 段与 overall 结果**仅以 real DeepSeek 模式**（50 条 HTTP 真调，人工验收执行）为准并报告。
+- **相对日期基准**：服务层/回归评测统一注入固定 `today=2026-09-07`；HTTP real 模式以服务端运行日为基准换算相对期望并记录运行日；today_default 恒允许默认今天。

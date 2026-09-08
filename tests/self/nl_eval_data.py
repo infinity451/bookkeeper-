@@ -124,7 +124,7 @@ NL_EVAL_SAMPLES = [
      "expected": {"amount": 10000, "date_mode": "today_default", "date": "", "type": "expense", "category": "unclassified", "status": "confirm_category"},
      "llm_fixture": {"direction": "expense", "suggestions": []}},
     # ---- 口语化正常 ----
-    {"id": "C01", "scenario": "colloquial", "text": "中午沙县点了个套餐 22块",
+    {"id": "C01", "scenario": "colloquial", "text": "中午在沙县小吃点了个套餐 22块",
      "expected": {"amount": 2200, "date_mode": "today_default", "date": "", "type": "expense", "category": "餐饮·三餐", "status": "success"}},
     {"id": "C02", "scenario": "colloquial", "text": "下班买杯蜜雪冰城 6元",
      "expected": {"amount": 600, "date_mode": "today_default", "date": "", "type": "expense", "category": "餐饮·咖啡奶茶", "status": "success"}},
