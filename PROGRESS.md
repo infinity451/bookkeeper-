@@ -140,6 +140,14 @@
 - 新增 `tests/self/test_report.py`：12 用例，全部固定注入 `today=2026-09-05`（保证确定性）；覆盖分列/汇总/占比/趋势/环比/部分月截断/未来月/非法参数/整数分。
 - 测试输出：`tests/self` 全量 **126 passed**（114 基线 + 12 新增），1.3 准确率 50/50 保持。**待 Reviewer 独立复核后**再做 /report 页与 4.2/4.3。
 
+## Stage 4.2 异常提醒（服务层完成，2026-09 · commit 2f3a273）
+
+- 规划依据：`STAGE4-PLAN.md` v0.2。本轮**只做 4.2 服务层 + pytest，不做 /report、4.3、/ask**；不顺手修复 4.1 遗留 P3 观察项。
+- `app/services/report.py` 追加 `alert_monthly_categories(session, month=None, today=None, n=2.0)`：输出 `{month, is_partial, threshold_n, evaluated, reason, alerts[], notes[]}`；alerts 每项 `{category_id, category_name, month_total, baseline_avg, ratio, n}`（按 ratio 降序）。
+- 冻结口径落地：目标月与报告同月（默认最近已完成月）；**只检查支出一级类目**（收入不参与）；基线 = 前 3 个完整自然月月均值；N 默认 2 参数化；触发判定用整数比较 `month×3 > n×base_total`（无浮点除法误差，ratio/月均仅展示 round）；**历史不足 3 个完整自然月**（账本最早交易晚于基线首月）/ 部分月 / 未来月 / 无交易 → `evaluated=False` + reason；**基线均值为 0** → notes 提示「近 3 月无支出，暂不预警」不触发；**当月为 0** → 不报；不产出误导性百分比/阈值。
+- 新增 `tests/self/test_alerts.py`：12 用例，固定注入 `today=2026-09-05`（默认目标月 2026-08，基线月 2026-05/06/07）；覆盖触发/精确阈值不触发（严格大于，+1 分即触发）/N 参数化与非法 N/历史不足与恰足/基线 0/当月 0/部分月/未来月/无数据/收入不参与/整数分无浮点漂移。
+- 测试输出：`tests/self` 全量 **138 passed**（126 + 12 新增），1.3 准确率 50/50 保持。**待 Reviewer 独立复核后**再做 /report 页与 4.3/4.2 提醒展示。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
