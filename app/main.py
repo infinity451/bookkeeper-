@@ -41,6 +41,7 @@ from app.services.importing import (
     parse_alipay_csv,
     parse_wechat_xlsx,
 )
+from app.services.report import alert_monthly_categories, build_monthly_report
 from app.services.transaction import (
     create_transaction,
     delete_transaction,
@@ -83,6 +84,21 @@ _SOURCE_LABELS = {
 def _cents_to_yuan_text(cents: int) -> str:
     """分 → 元展示文本（去无意义尾零：1200→'12'、1255→'12.55'）。仅用于展示，存储仍为整数分。"""
     return f"{cents / 100:.2f}".rstrip("0").rstrip(".")
+
+
+def _cents_f_to_yuan_text(cents_float: float) -> str:
+    """服务层 round 后的浮点分（如月均 11111.33 分）→ 元展示文本；仅格式化，不重算。"""
+    return f"{cents_float / 100:.2f}".rstrip("0").rstrip(".")
+
+
+def _fmt_pct_change(pct: float | None) -> str | None:
+    """环比百分比 → 展示文本：+50% / -12.5% / 持平；None → None。仅格式化服务层 pct。"""
+    if pct is None:
+        return None
+    if pct == 0:
+        return "持平"
+    text = f"{pct:.2f}".rstrip("0").rstrip(".")
+    return ("+" if not text.startswith("-") else "") + text + "%"
 
 
 def _category_labels(session) -> dict:
@@ -300,6 +316,106 @@ def txs_delete(request: Request, tx_id: str):
         if delete_transaction(session, tx_id):
             return RedirectResponse("/txs?msg=已删除", status_code=303)
     return RedirectResponse("/txs?msg=记录不存在", status_code=303)
+
+
+# ---------------------------------------------------------------------------
+# 阶段 4 · 月度报告页：月份选择/收支合计/一级类目汇总/近 12 月趋势/环比/异常提醒
+# 展示纪律：页面只展示 build_monthly_report / alert_monthly_categories 服务层返回的数字；
+# 金额一律由服务层给整数分，此处仅做"分 → 元文本"格式化（_cents_to_yuan_text 等），
+# 环比/占比/月均/倍数等账务数字不在页面层重新计算（服务层是唯一事实来源）。
+# ---------------------------------------------------------------------------
+
+def _report_view(report: dict, alerts: dict) -> dict:
+    """报告/提醒服务层返回 → 页面展示视图（仅文本格式化与结构整理，不重算任何账务数字）。"""
+    comparison = report["comparison"]
+
+    def side(name: str, side_dict: dict) -> dict:
+        """单侧环比展示：涨跌颜色按类目方向（支出涨=红、收入涨=绿），仅展示样式。"""
+        comparable = side_dict["comparable"]
+        pct = side_dict["pct"] if comparable else None
+        cls = None
+        if comparable and pct != 0:
+            rising = pct > 0
+            cls = ("red" if rising else "green") if name == "支出" else ("green" if rising else "red")
+        return {
+            "name": name,
+            "this_text": _cents_to_yuan_text(side_dict["this"]),
+            "last_text": _cents_to_yuan_text(side_dict["last"]),
+            "change": _fmt_pct_change(pct),
+            "cls": cls,
+            "note": None if comparable else side_dict["reason"],
+        }
+
+    def cats(items: list) -> list:
+        return [
+            {
+                "name": it["name"],
+                "amount_text": _cents_to_yuan_text(it["amount"]),
+                "share": it["share_pct"],
+                "share_text": f"{it['share_pct']:g}%",
+            }
+            for it in items
+        ]
+
+    # 部分月/未来月状态提示（依据服务层 is_partial 与 comparison reason，文本服务层来源）。
+    status_note = None
+    if report["is_partial"]:
+        status_note = f"部分月：数据截至 {report['as_of']}，本页未做环比与异常提醒"
+    elif not comparison["applicable"] and "尚未开始" in (comparison["reason"] or ""):
+        status_note = "该月尚未开始，暂无账务数据"
+
+    alert_items = [
+        {
+            "name": a["category_name"],
+            "month_text": _cents_to_yuan_text(a["month_total"]),
+            "avg_text": _cents_f_to_yuan_text(a["baseline_avg"]),
+            "ratio_text": f"{a['ratio']:g} 倍",
+        }
+        for a in alerts["alerts"]
+    ]
+    alert_notes = [{"name": n["category_name"], "reason": n["reason"]} for n in alerts["notes"]]
+
+    return {
+        "active": "report",
+        "month": report["month"],
+        "is_partial": report["is_partial"],
+        "status_note": status_note,
+        "expense_total_text": _cents_to_yuan_text(report["expense_total"]),
+        "income_total_text": _cents_to_yuan_text(report["income_total"]),
+        "expense_cats": cats(report["expense_by_category"]),
+        "income_cats": cats(report["income_by_category"]),
+        "trend_json": json.dumps(report["trend"], ensure_ascii=False),
+        "comp_note": None if comparison["applicable"] else comparison["reason"],
+        "comp_expense": side("支出", comparison["expense"]),
+        "comp_income": side("收入", comparison["income"]),
+        "alert_view": {
+            "evaluated": alerts["evaluated"],
+            "reason": alerts["reason"],
+            "n": f"{alerts['threshold_n']:g}",
+            "rows": alert_items,
+            "notes": alert_notes,
+        },
+    }
+
+
+@app.get("/report", response_class=HTMLResponse)
+def report_page(request: Request, month: str = ""):
+    """月度报告页（Stage 4）：月份选择 + 收支合计 + 一级汇总 + 12 月趋势 + 环比 + 异常提醒。
+
+    默认展示最近已完成自然月（服务层口径）；显式 month 查看部分月/未来月 → 页面状态提示。
+    month 格式非法 → 顶部提示并回退最近已完成自然月（不 500）。
+    """
+    error = ""
+    with SessionLocal() as session:
+        try:
+            report = build_monthly_report(session, month=month or None)
+        except ValueError as exc:
+            error = str(exc)
+            report = build_monthly_report(session)  # 非法月份回退默认（最近已完成自然月）
+        alerts = alert_monthly_categories(session, month=report["month"])
+    view = _report_view(report, alerts)
+    view["error"] = error or None
+    return templates.TemplateResponse(request, "report.html", view)
 
 
 # ---------------------------------------------------------------------------

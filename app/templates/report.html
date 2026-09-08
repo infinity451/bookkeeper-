@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}月报 · Bookkeeper{% endblock %}
+{% block content %}
+<style>
+  /* 月报页局部样式（数字只读展示；所有账务数字由服务层计算，此处不做任何计算） */
+  .rep-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .rep-month { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .rep-form { display: flex; gap: 8px; align-items: center; }
+  .rep-form input[type="month"] { width: 170px; padding: 8px 10px; font-size: 14px; }
+  .rep-form .btn-mini { padding: 8px 14px; }
+  .rep-form a { font-size: 13px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+  .status-note { background: #fff8e6; color: #8a6d1a; border: 1px solid #f0e2b8; border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 12px; font-size: 14px; }
+  .totals { display: flex; gap: 12px; margin-bottom: 14px; }
+  .totals .card { flex: 1; margin: 0; }
+  .totals .lbl { font-size: 13px; color: var(--muted); }
+  .totals .num { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .num.exp { color: var(--danger); }
+  .num.inc { color: var(--income); }
+  .cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .card-title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+  .sub-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: -4px; margin-bottom: 10px; }
+  .sub-total .txt { font-size: 13px; color: var(--muted); }
+  .cat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .cat-row .nm { width: 84px; flex: none; font-size: 14px; }
+  .cat-row .track { flex: 1; height: 8px; background: #eef0f3; border-radius: 6px; overflow: hidden; min-width: 0; }
+  .cat-row .track .fill { height: 100%; border-radius: 6px; }
+  .fill.exp { background: var(--danger); }
+  .fill.inc { background: var(--income); }
+  .cat-row .am { width: 92px; flex: none; text-align: right; font-size: 14px; font-weight: 600; }
+  .cat-row .sh { width: 52px; flex: none; text-align: right; font-size: 12px; color: var(--muted); }
+  .side-row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .side-row:last-child { border-bottom: none; }
+  .side-row .l { font-size: 14px; }
+  .side-row .r { font-size: 14px; font-weight: 600; }
+  .side-row .note { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .red { color: var(--danger); }    /* 支出上涨 / 收入下跌 */
+  .green { color: var(--income); }  /* 支出下跌 / 收入上涨 */
+  .alert-item { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 12px; margin-bottom: 8px; background: #fdf1f0; border: 1px solid #f6d4d1; border-radius: var(--radius-sm); }
+  .alert-item .l { font-size: 14px; font-weight: 600; color: var(--danger); }
+  .alert-item .r { text-align: right; font-size: 13px; color: var(--text); line-height: 1.5; }
+  .alert-item .r .small { color: var(--muted); font-size: 12px; }
+  .alert-note { padding: 8px 12px; margin-bottom: 8px; background: #fff8e6; border: 1px solid #f0e2b8; border-radius: var(--radius-sm); font-size: 13px; color: #8a6d1a; }
+  .ok-line { font-size: 14px; color: var(--muted); }
+  #trendChart { width: 100%; height: 250px; }
+  details.fallback { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  details.fallback table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+  details.fallback td, details.fallback th { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: right; }
+  details.fallback td:first-child, details.fallback th:first-child { text-align: left; }
+</style>
+
+<div class="rep-meta">
+  <h1 style="margin:0">月报</h1>
+  <form method="get" action="/report" class="rep-form">
+    <input type="month" name="month" value="{{ month }}" aria-label="选择月份">
+    <button type="submit" class="btn-mini">查看</button>
+    <a href="/report">最近已完成月</a>
+  </form>
+</div>
+<div class="rep-month">{{ month }} · 默认展示最近已完成自然月；当月未完时请显式选择查看</div>
+
+{% if error %}<div class="msg-error" style="margin-top:10px">{{ error }}</div>{% endif %}
+{% if status_note %}<div class="status-note" style="margin-top:10px">{{ status_note }}</div>{% endif %}
+
+<div class="totals" style="margin-top:14px">
+  <div class="card">
+    <div class="lbl">本月支出</div>
+    <div class="num exp">¥{{ expense_total_text }}</div>
+  </div>
+  <div class="card">
+    <div class="lbl">本月收入</div>
+    <div class="num inc">¥{{ income_total_text }}</div>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <p class="card-title">支出分类</p>
+    {% if expense_cats %}
+      {% for c in expense_cats %}
+      <div class="cat-row">
+        <span class="nm">{{ c.name }}</span>
+        <span class="track"><span class="fill exp" style="width:{{ c.share }}%"></span></span>
+        <span class="sh">{{ c.share_text }}</span>
+        <span class="am">¥{{ c.amount_text }}</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="ok-line">本月无支出</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <p class="card-title">收入分类</p>
+    {% if income_cats %}
+      {% for c in income_cats %}
+      <div class="cat-row">
+        <span class="nm">{{ c.name }}</span>
+        <span class="track"><span class="fill inc" style="width:{{ c.share }}%"></span></span>
+        <span class="sh">{{ c.share_text }}</span>
+        <span class="am">¥{{ c.amount_text }}</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="ok-line">本月无收入</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <p class="card-title">近 12 个月收支趋势</p>
+    <div id="trendChart"></div>
+    <details class="fallback" id="trendFallback"><summary>以数字查看（图表不可用时）</summary></details>
+  </div>
+
+  <div class="card">
+    <p class="card-title">环比（本月 vs 上月）</p>
+    {% if comp_note %}<div class="alert-note">{{ comp_note }}</div>{% endif %}
+    <div class="side-row">
+      <span class="l">支出合计</span>
+      <span class="r">¥{{ comp_expense.this_text }}
+        {% if comp_expense.change %}<span class="{{ comp_expense.cls or '' }}">{{ comp_expense.change }} <span class="note">上月 ¥{{ comp_expense.last_text }}</span></span>
+        {% elif comp_expense.note %}<span class="note">{{ comp_expense.note }}</span>
+        {% endif %}
+      </span>
+    </div>
+    <div class="side-row">
+      <span class="l">收入合计</span>
+      <span class="r">¥{{ comp_income.this_text }}
+        {% if comp_income.change %}<span class="{{ comp_income.cls or '' }}">{{ comp_income.change }} <span class="note">上月 ¥{{ comp_income.last_text }}</span></span>
+        {% elif comp_income.note %}<span class="note">{{ comp_income.note }}</span>
+        {% endif %}
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">本月异常提醒（支出一级类目 &gt; {{ alert_view.n }}× 前 3 月均值）</p>
+    {% if not alert_view.evaluated %}
+      <div class="alert-note">{{ alert_view.reason }}</div>
+    {% elif alert_view.rows %}
+      {% for a in alert_view.rows %}
+      <div class="alert-item">
+        <span class="l">{{ a.name }}</span>
+        <span class="r">本月 ¥{{ a.month_text }} · 近 3 月月均 ¥{{ a.avg_text }}<br><span class="small">超均值 {{ a.ratio_text }}</span></span>
+      </div>
+      {% endfor %}
+    {% elif alert_view.notes %}
+      {% for n in alert_view.notes %}
+      <div class="alert-note">{{ n.name }}：{{ n.reason }}</div>
+      {% endfor %}
+    {% else %}
+      <div class="ok-line">本月支出一级类目无异常</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"
+        onerror="document.getElementById('trendFallback').open = true;"></script>
+<script>
+  // 趋势图仅做展示：数据(TREND)完全来自服务层 build_monthly_report，此处不重算任何账务数字。
+  const TREND = {{ trend_json|safe }};
+  window.addEventListener('load', function () {
+    const fallback = document.getElementById('trendFallback');
+    const rows = TREND.map(function (t) {
+      return '<tr><td>' + t.month + '</td><td>支出 ¥' + (t.expense / 100).toFixed(2) +
+             '</td><td>收入 ¥' + (t.income / 100).toFixed(2) + '</td></tr>';
+    }).join('');
+    fallback.innerHTML = '<table><tr><th>月份</th><th>支出</th><th>收入</th></tr>' + rows + '</table>';
+
+    const el = document.getElementById('trendChart');
+    if (typeof echarts === 'undefined' || !el) { fallback.open = true; return; }
+    const months = TREND.map(function (t) { return t.month; });
+    const exp = TREND.map(function (t) { return t.expense; });
+    const inc = TREND.map(function (t) { return t.income; });
+    const chart = echarts.init(el);
+    chart.setOption({
+      tooltip: {
+        trigger: 'axis',
+        valueFormatter: function (v) { return '¥' + (v / 100).toFixed(2); }
+      },
+      legend: { data: ['支出', '收入'], top: 0 },
+      grid: { left: 8, right: 12, top: 28, bottom: 4, containLabel: true },
+      xAxis: { type: 'category', data: months, axisLabel: { interval: 0, rotate: 30, fontSize: 11 } },
+      yAxis: { type: 'value', axisLabel: { formatter: function (v) { return v === 0 ? '0' : (v / 100).toFixed(0); } } },
+      series: [
+        { name: '支出', type: 'line', smooth: true, data: exp, itemStyle: { color: '#d8433f' }, lineStyle: { width: 2 } },
+        { name: '收入', type: 'line', smooth: true, data: inc, itemStyle: { color: '#1f9d55' }, lineStyle: { width: 2 } }
+      ]
+    });
+    window.addEventListener('resize', function () { chart.resize(); });
+  });
+</script>
+{% endblock %}
