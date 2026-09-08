@@ -1,15 +1,18 @@
-"""月度报告业务服务（Stage 4.1）：确定性聚合月度收支统计。
+"""月度报告与异常提醒业务服务（Stage 4.1/4.2）：确定性聚合月度收支统计。
 
-职责：按自然月聚合账本交易，输出收支分列合计、一级类目汇总（含其下二级金额）、
+职责：4.1 按自然月聚合账本交易，输出收支分列合计、一级类目汇总（含其下二级金额）、
 近 12 个自然月趋势与"目标月 vs 上月"环比；提供最近已完成自然月默认口径与"部分月"语义。
+4.2 对支出一级类目做异常提醒：当月合计 > N × 前 3 个完整自然月月均值 → 提醒。
 依赖边界：依赖 app.models（Transaction/Category）与 SQLAlchemy Session；不依赖页面层。
-业务链路位置：阶段 4 月度报告数据源（/report 页展示调用；本轮只落服务层，页面后做）。
+业务链路位置：阶段 4 月度报告/异常提醒数据源（/report 页展示调用；本轮只落服务层，页面后做）。
 关键约束（口径见 STAGE4-PLAN.md v0.2）：
-- 金额一律整数（分），本服务只做整数累加，不做浮点换算（占比/环比为展示衍生值）；
+- 金额一律整数（分），本服务只做整数累加，不做浮点换算（占比/环比/均值为展示衍生值）；
 - 月份 = tx_date 所在自然月；默认月 = 最近已完成自然月（当前自然月的上一月，当月未完不默认）；
-- 显式查看未完成当月 → is_partial=True，统计上界截到 today（"数据截至今日"），不做环比；
+- 显式查看未完成当月 → is_partial=True，统计上界截到 today（"数据截至今日"），不做环比/异常提醒；
 - 环比 = (本月 − 上月)/上月；上月为 0 或不存在 → comparable=False（不可比，不产出误导百分比）；
-- 趋势 = 近 12 个自然月（含目标月）收支合计序列，无交易月记 0。
+- 趋势 = 近 12 个自然月（含目标月）收支合计序列，无交易月记 0；
+- 异常提醒仅对已完成月评估；基线 = 前 3 个完整自然月月均值；历史不足 3 月 → 不评估；
+  基线均值为 0 或当月为 0 → 不触发（不产出误导性阈值）。
 """
 
 import re
@@ -17,6 +20,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 from typing import Dict, List, Optional, Tuple
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import Category, Transaction
@@ -219,4 +223,137 @@ def build_monthly_report(
             "expense": _side_comparison(expense_total, last_expense, "支出"),
             "income": _side_comparison(income_total, last_income, "收入"),
         },
+    }
+
+
+def alert_monthly_categories(
+    session: Session,
+    month: Optional[str] = None,
+    today: Optional[date] = None,
+    n: float = 2.0,
+) -> dict:
+    """月度异常提醒（Stage 4.2）：支出一级类目当月合计 > N × 前 3 个完整自然月月均值 → 提醒。
+
+    参数：
+        session 数据库会话；month 'YYYY-MM'（None → 默认最近已完成自然月，与报告同月）；
+        today 参考日期（测试注入固定值保证确定性；None → 真实当天）；
+        n 倍数阈值（默认 2.0，参数化保持）。
+    返回：
+        {
+          month, is_partial, threshold_n, evaluated, reason,
+          alerts: [ {category_id, category_name, month_total, baseline_avg, ratio, n} ],
+          notes:  [ {category_id, category_name, reason} ],
+        }
+    异常：ValueError —— month 格式非法、n 非正数。
+    关键语义（口径 v0.2，冻结）：
+        - 目标月 = 报告同月；仅**已完成自然月**评估；部分月/未来月 → evaluated=False + reason；
+        - 只检查支出一级类目（收入不参与）；
+        - 基线 = 前 3 个完整自然月该一级类目合计 / 3（月均值）；
+        - 历史不足：账本最早交易月晚于基线首月 → 不足 3 个完整历史月 → 不评估（全局）；
+        - 当月合计为 0 → 不报（无提醒价值，也不提示）；
+        - 基线均值为 0（前 3 月该类无支出）但当月 > 0 → 不触发，notes 提示（宁缺勿错）；
+        - 触发判定用整数比较 month_total×3 > n×base_total，避免浮点除法误差；
+        - ratio/baseline_avg 为展示衍生值（round），不产出误导性百分比/阈值。
+    """
+    today = today or date.today()
+    current = (today.year, today.month)
+    month = month or default_month_key(today)
+    year, mon = _parse_month(month)
+    target = (year, mon)
+    if not (isinstance(n, (int, float)) and n > 0):
+        raise ValueError("N 必须为正数")
+
+    def _skip(reason: str) -> dict:
+        """不评估的返回骨架（evaluated=False，alerts/notes 恒空）。"""
+        return {
+            "month": month_key(year, mon),
+            "is_partial": target == current,
+            "threshold_n": float(n),
+            "evaluated": False,
+            "reason": reason,
+            "alerts": [],
+            "notes": [],
+        }
+
+    if target > current:
+        return _skip("目标月尚未开始，不做异常提醒")
+    if target == current:
+        return _skip("目标月为部分月（数据截至今日），不做异常提醒")
+
+    # 历史充分性（账本起点）：目标月往前须有 3 个完整的账本自然月（基线首月 = 目标月 − 3）。
+    earliest = session.query(func.min(Transaction.tx_date)).scalar()
+    if earliest is None:
+        return _skip("账本无交易数据，暂不预警")
+    base_first_y, base_first_m = month_add(year, mon, -3)
+    if (earliest.year, earliest.month) > (base_first_y, base_first_m):
+        return _skip("账本历史不足 3 个完整自然月，暂不预警")
+
+    # 一次窗口查询：基线首月 1 日 .. 目标月末（目标为已完成月，其末日必早于 today），
+    # 只取支出，按 (年,月) × 一级类目聚合。
+    leaf_to_top, tops = _top_index(session)
+    expense_tops = [
+        c for c in tops.values() if c.parent_id is None and c.kind == "expense"
+    ]
+    expense_tops.sort(key=lambda c: c.sort_order)
+
+    win_start = date(base_first_y, base_first_m, 1)
+    win_end = _last_day(year, mon)
+    agg: Dict[Tuple[int, int], Dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    rows = (
+        session.query(Transaction)
+        .filter(Transaction.tx_date >= win_start, Transaction.tx_date <= win_end)
+        .all()
+    )
+    for tx in rows:
+        if tx.tx_type != "expense":
+            continue
+        top = leaf_to_top[tx.category_id]
+        agg[(tx.tx_date.year, tx.tx_date.month)][top.id] += tx.amount
+
+    base_keys = []
+    yy, mm = base_first_y, base_first_m
+    for _ in range(3):
+        base_keys.append((yy, mm))
+        yy, mm = month_add(yy, mm, 1)
+    target_key = (year, mon)
+
+    alerts: List[dict] = []
+    notes: List[dict] = []
+    for top in expense_tops:
+        month_amount = agg[target_key].get(top.id, 0)
+        if month_amount == 0:
+            continue  # 当月为 0 → 不报
+        base_total = sum(agg[k].get(top.id, 0) for k in base_keys)
+        if base_total == 0:
+            # 基线均值为 0：历史无该类支出，除零无意义 → 不触发，提示而非猜测阈值。
+            notes.append(
+                {
+                    "category_id": top.id,
+                    "category_name": top.name,
+                    "reason": "该类近 3 月无支出，暂不预警",
+                }
+            )
+            continue
+        # 触发判定：month_amount > n × (base_total/3) ⇔ month_amount×3 > n×base_total（整数侧，无浮点误差）。
+        if month_amount * 3 > n * base_total:
+            alerts.append(
+                {
+                    "category_id": top.id,
+                    "category_name": top.name,
+                    "month_total": month_amount,
+                    "baseline_avg": round(base_total / 3, 2),
+                    "ratio": round(month_amount * 3 / base_total, 2),
+                    "n": float(n),
+                }
+            )
+    alerts.sort(key=lambda a: a["ratio"], reverse=True)  # 最异常在前
+
+    return {
+        "month": month_key(year, mon),
+        "is_partial": False,
+        "threshold_n": float(n),
+        "evaluated": True,
+        "reason": None,
+        "alerts": alerts,
+        "notes": notes,
     }
