@@ -1,0 +1,347 @@
+{
+ "today": "2026-09-05",
+ "llm": "real chat_for_ask_intent",
+ "main_accuracy": [
+  10,
+  10
+ ],
+ "clarify_positive": [
+  2,
+  2
+ ],
+ "rows": [
+  {
+   "id": "Q01",
+   "text": "这个月花了多少钱",
+   "expected": {
+    "status": "ok",
+    "metric": "expense_total",
+    "amount_cents": 1000
+   },
+   "result": {
+    "status": "ok",
+    "kind": "ask",
+    "intent": "expense_total",
+    "period_from": "2026-09-01",
+    "period_to": "2026-09-05",
+    "category_name": null,
+    "amount_cents": 1000,
+    "count": null,
+    "_trace": {
+     "llm": {
+      "intent": "expense_total",
+      "time_type": "this_month"
+     },
+     "time": {
+      "type": "this_month",
+      "from": "2026-09-01",
+      "to": "2026-09-05"
+     },
+     "category": null
+    }
+   },
+   "pass": true
+  },
+  {
+   "id": "Q02",
+   "text": "上个月支出了多少",
+   "expected": {
+    "status": "ok",
+    "metric": "expense_total",
+    "amount_cents": 2500
+   },
+   "result": {
+    "status": "ok",
+    "kind": "ask",
+    "intent": "expense_total",
+    "period_from": "2026-08-01",
+    "period_to": "2026-08-31",
+    "category_name": null,
+    "amount_cents": 2500,
+    "count": null,
+    "_trace": {
+     "llm": {
+      "intent": "expense_total",
+      "time_type": "last_month"
+     },
+     "time": {
+      "type": "last_month",
+      "from": "2026-08-01",
+      "to": "2026-08-31"
+     },
+     "category": null
+    }
+   },
+   "pass": true
+  },
+  {
+   "id": "Q03",
+   "text": "本月收入多少",
+   "expected": {
+    "status": "ok",
+    "metric": "income_total",
+    "amount_cents": 80000
+   },
+   "result": {
+    "status": "ok",
+    "kind": "ask",
+    "intent": "income_total",
+    "period_from": "2026-09-01",
+    "period_to": "2026-09-05",
+    "category_name": null,
+    "amount_cents": 80000,
+    "count": null,
+    "_trace": {
+     "llm": {
+      "intent": "income_total",
+      "time_type": "this_month"
+     },
+     "time": {
+      "type": "this_month",
+      "from": "2026-09-01",
+      "to": "2026-09-05"
+     },
+     "category": null
+    }
+   },
+   "pass": true
+  },
+  {
+   "id": "Q04",
+   "text": "上个月收入是多少",
+   "expected": {
+    "status": "ok",
+    "metric": "income_total",
+    "amount_cents": 500000
+   },
+   "result": {
+    "status": "ok",
+    "kind": "ask",
+    "intent": "income_total",
+    "period_from": "2026-08-01",
+    "period_to": "2026-08-31",
+    "category_name": null,
+    "amount_cents": 500000,
+    "count": null,
+    "_trace": {
+     "llm": {
+      "intent": "income_total",
+      "time_type": "last_month"
+     },
+     "time": {
+      "type": "last_month",
+      "from": "2026-08-01",
+      "to": "2026-08-31"
+     },
+     "category": null
+    }
+   },
+   "pass": true
+  },
+  {
+   "id": "Q05",
+   "text": "这个月餐饮花了多少",
+   "expected": {
+    "status": "ok",
+    "metric": "expense_total",
+    "amount_cents": 400,
+    "category": "餐饮"
+   },
+   "result": {
+    "status": "ok",
+    "kind": "ask",
+    "intent": "expense_total",
+    "period_from": "2026-09-01",
+    "period_to": "2026-09-05",
+    "category_name": "餐饮",
+    "amount_cents": 400,
+    "count": null,
+    "_trace": {
+     "llm": {
+      "intent": "expense_total",
+      "time_type": "this_month"
+     },
+     "time": {
+      "type": "this_month",
+      "from": "2026-09-01",
+      "to": "2026-09-05"
+     },
+     "category": "餐饮"
+    }
+   },
+   "pass": true
+  },
+  {
+   "id": "Q06",
+   "text": "近 7 天支出多少",
+   "expected": {
+    "status": "ok",
+    "metric": "expense_total",
+    "amount_cents": 1000
+   },
+   "result": {
+    "status": "ok",
+    "kind": "ask",
+    "intent": "expense_total",
+    "period_from": "2026-08-30",
+    "period_to": "2026-09-05",
+    "category_name": null,
+    "amount_cents": 1000,
+    "count": null,
+    "_trace": {
+     "llm": {
+      "intent": "expense_total",
+      "time_type": "recent_days"
+     },
+     "time": {
+      "type": "recent_days",
+      "from": "2026-08-30",
+      "to": "2026-09-05"
+     },
+     "category": null
+    }
+   },
+   "pass": true
+  },
+  {
+   "id": "Q07",
+   "text": "2026-03 月支出合计",
+   "expected": {
+    "status": "ok",
+    "metric": "expense_total",
+    "amount_cents": 400
+   },
+   "result": {
+    "status": "ok",
+    "kind": "ask",
+    "intent": "expense_total",
+    "period_from": "2026-03-01",
+    "period_to": "2026-03-31",
+    "category_name": null,
+    "amount_cents": 400,
+    "count": null,
+    "_trace": {
+     "llm": {
+      "intent": "expense_total",
+      "time_type": "month"
+     },
+     "time": {
+      "type": "month",
+      "from": "2026-03-01",
+      "to": "2026-03-31"
+     },
+     "category": null
+    }
+   },
+   "pass": true
+  },
+  {
+   "id": "Q08",
+   "text": "这个月共记了几笔账",
+   "expected": {
+    "status": "ok",
+    "metric": "count",
+    "count": 4
+   },
+   "result": {
+    "status": "ok",
+    "kind": "ask",
+    "intent": "count",
+    "period_from": "2026-09-01",
+    "period_to": "2026-09-05",
+    "category_name": null,
+    "amount_cents": null,
+    "count": 4,
+    "_trace": {
+     "llm": {
+      "intent": "count",
+      "time_type": "this_month"
+     },
+     "time": {
+      "type": "this_month",
+      "from": "2026-09-01",
+      "to": "2026-09-05"
+     },
+     "category": null
+    }
+   },
+   "pass": true
+  },
+  {
+   "id": "Q09",
+   "text": "这个月结余多少",
+   "expected": {
+    "status": "ok",
+    "metric": "balance",
+    "amount_cents": 79000
+   },
+   "result": {
+    "status": "ok",
+    "kind": "ask",
+    "intent": "balance",
+    "period_from": "2026-09-01",
+    "period_to": "2026-09-05",
+    "category_name": null,
+    "amount_cents": 79000,
+    "count": null,
+    "_trace": {
+     "llm": {
+      "intent": "balance",
+      "time_type": "this_month"
+     },
+     "time": {
+      "type": "this_month",
+      "from": "2026-09-01",
+      "to": "2026-09-05"
+     },
+     "category": null
+    }
+   },
+   "pass": true
+  },
+  {
+   "id": "Q10",
+   "text": "我预算还剩多少",
+   "expected": {
+    "status": "unsupported"
+   },
+   "result": {
+    "status": "unsupported",
+    "kind": "ask",
+    "reason": "预算/预测/建议类问题暂不支持（预算属后续阶段），仅支持查账事实",
+    "intent": "unsupported"
+   },
+   "pass": true
+  },
+  {
+   "id": "Q11",
+   "text": "从上次发工资到现在花了多少",
+   "expected": {
+    "status": "clarify"
+   },
+   "result": {
+    "status": "clarify",
+    "kind": "ask",
+    "question": "没能确定查询的时间范围，请说明（如：本月 / 上月 / 近 7 天 / 2026-03）",
+    "intent": "expense_total",
+    "time_type": "range"
+   },
+   "pass": true
+  },
+  {
+   "id": "Q12",
+   "text": "这阵子开销多少",
+   "expected": {
+    "status": "clarify"
+   },
+   "result": {
+    "status": "clarify",
+    "kind": "ask",
+    "question": "没能确定查询的时间范围，请说明（如：本月 / 上月 / 近 7 天 / 2026-03）",
+    "intent": "expense_total",
+    "time_type": "recent_days"
+   },
+   "pass": true
+  }
+ ]
+}

@@ -213,6 +213,17 @@ def _chat_json(settings: Dict[str, str], user_text: str, scope: str = "") -> dic
 
     scope：本树叶子清单（可选）；非空时要求 suggestions 只从清单中选择（vocabulary 对齐）。
     失败按 LLMError(code) 抛出（unconfigured/unavailable/timeout/bad_response）。
+    实现：委托通用底层 _chat_completions（记账候选专用 system 模板），签名与行为保持兼容。
+    """
+    return _chat_completions(settings, _build_system_prompt(scope), user_text)
+
+
+def _chat_completions(settings: Dict[str, str], system_content: str, user_text: str) -> dict:
+    """DeepSeek JSON 对话通用底层：自定义 system、temperature=0、强制 JSON 对象输出。
+
+    失败按 LLMError(code) 抛出（unconfigured/unavailable/timeout/bad_response）。
+    Stage 3 记账候选（_chat_json）与 Stage 4.3 查询意图（chat_for_ask_intent）共用本底层；
+    key 仅来自 settings（.env），绝不写入代码/日志。
     """
     key = settings["DEEPSEEK_API_KEY"]
     if not key:
@@ -220,7 +231,7 @@ def _chat_json(settings: Dict[str, str], user_text: str, scope: str = "") -> dic
     body = {
         "model": settings["DEEPSEEK_MODEL"],
         "messages": [
-            {"role": "system", "content": _build_system_prompt(scope)},
+            {"role": "system", "content": system_content},
             {"role": "user", "content": user_text},
         ],
         "temperature": 0,
@@ -255,6 +266,30 @@ def chat_for_suggestions(user_text: str, scope: str = "") -> dict:
     测试打桩替换本函数（单参文本即可，scope 缺省为空保持兼容）。
     """
     return _chat_json(load_settings(), user_text, scope=scope)
+
+
+# ---------------- Stage 4.3 · 查询意图识别（仅意图枚举，不见账务数字） ----------------
+
+_ASK_INTENT_TEMPLATE = (
+    "你是本地记账助手的查询意图识别器。给定用户一句中文查账问句，输出 JSON（只输出 JSON，无其他内容），"
+    '格式：{"intent": "...", "time_type": "..."}。'
+    "intent 取值与含义：expense_total=问支出合计；income_total=问收入合计；balance=问结余（收入-支出）；"
+    "count=问交易笔数；unsupported=预算/预测/建议/比较他人等本系统不支持的问题。"
+    "time_type 取值与含义：this_month=本月；last_month=上月；today=今天；recent_days=近 N 天；"
+    "month=指定某月（某年某月）；range=起止日期范围；unsupported=配合 intent=unsupported。"
+    "约束：严禁输出任何数字、金额、日期；N、具体年月日、类目等一律不识别，由系统自行从原句解析；"
+    "不确定时 intent 用 unsupported。"
+    '示例：问“这个月花了多少”→ {"intent":"expense_total","time_type":"this_month"}；'
+    '问“我预算还剩多少”→ {"intent":"unsupported","time_type":"unsupported"}。'
+)
+
+
+def chat_for_ask_intent(user_text: str) -> dict:
+    """Stage 4.3 真实调用：识别查账问句的 {intent, time_type}（输出仅意图枚举，不含账务数字）。
+
+    测试打桩替换本函数（单参文本）。
+    """
+    return _chat_completions(load_settings(), _ASK_INTENT_TEMPLATE, user_text)
 
 
 def _drop_forbidden_fields(llm_data: dict) -> dict:
