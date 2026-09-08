@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}查账 · Bookkeeper{% endblock %}
+{% block content %}
+<style>
+  /* 查账页局部样式：结果卡只展示服务层返回；数字由服务层给分，页面仅文本格式化 */
+  .ask-sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .ask-num { font-size: 30px; font-weight: 700; margin: 6px 0 2px; }
+  .ask-num.exp { color: var(--danger); }
+  .ask-num.inc { color: var(--income); }
+  .ask-num.neutral { color: var(--text); }
+  .ask-meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .ask-title { font-size: 14px; font-weight: 600; margin: 0; }
+  .ask-note { background: #fff8e6; color: #8a6d1a; border: 1px solid #f0e2b8; border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14px; }
+  .ask-note strong { color: #6b5410; }
+  .ask-unsupported { background: #f2f3f5; color: var(--muted); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14px; }
+  .ask-tag { display: inline-block; font-size: 12px; color: var(--accent); background: #f2f6fe; border: 1px solid #dbe6fb; border-radius: 20px; padding: 2px 10px; margin-right: 6px; }
+</style>
+
+<h1>查账</h1>
+<p class="ask-sub">
+  用一句自然语言查<b>本机账本</b>的事实：支出 / 收入 / 结余 / 笔数（可带时间与类目，如“本月”“近 7 天”“2026-03”“餐饮”）。
+  数字只由系统按账本确定计算；问得含糊会先请你澄清，预算/预测等暂不支持。
+</p>
+
+<div class="card">
+  <div style="display:flex;gap:8px">
+    <input type="text" id="ask-text"
+           placeholder="例如：这个月花了多少 / 上月收入多少 / 近 7 天支出 / 这个月餐饮花了多少"
+           style="flex:1" onkeydown="if(event.key==='Enter')sendAsk()">
+    <button type="button" class="btn-mini" onclick="sendAsk()">查询</button>
+  </div>
+  <p id="ask-err" class="msg-error" style="display:none;margin:10px 0 0"></p>
+</div>
+
+<div id="ask-result" style="display:none;margin-top:12px"></div>
+
+<script>
+  // 展示纪律：只格式化展示服务层返回（分→元文本 / 拼时间范围文案），不做任何账务计算。
+  var LABELS = {
+    expense_total: '支出合计',
+    income_total: '收入合计',
+    balance: '结余（收入 - 支出）',
+    count: '交易笔数',
+  };
+  var KIND_CLS = { expense_total: 'exp', income_total: 'inc', balance: 'neutral', count: 'neutral' };
+  function err(msg) {
+    var e = document.getElementById('ask-err');
+    e.style.display = 'block'; e.textContent = msg;
+  }
+  function yuanText(cents) {
+    if (cents == null) return '';
+    var t = (cents / 100).toFixed(2);   // 仅展示格式化：分 → 元文本
+    return t.replace(/\.?0+$/, '');
+  }
+  function clearErr() { document.getElementById('ask-err').style.display = 'none'; }
+  function el(tag, text, cls) {
+    var n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function render(d) {
+    var box = document.getElementById('ask-result');
+    box.innerHTML = '';
+    var st = d.status;
+    if (st === 'ok') {
+      var card = el('div', null, 'card');
+      card.appendChild(el('div', (LABELS[d.intent] || d.intent) + '（查账结果）', 'ask-title'));
+      if (d.amount_cents != null) {
+        var num = el('div', '¥' + yuanText(d.amount_cents), 'ask-num ' + (KIND_CLS[d.intent] || 'neutral'));
+        card.appendChild(num);
+      }
+      if (d.count != null) {
+        card.appendChild(el('div', d.count + ' 笔', 'ask-num neutral'));
+      }
+      var meta = '时间：' + (d.period_from === d.period_to ? d.period_from : d.period_from + ' ~ ' + d.period_to);
+      if (d.category_name) meta += '　类目：' + d.category_name;
+      card.appendChild(el('div', meta, 'ask-meta'));
+      box.appendChild(card);
+    } else if (st === 'clarify') {
+      var note = el('div', null, 'ask-note');
+      note.appendChild(el('span', '请补充信息：'));
+      note.appendChild(el('strong', d.question || '请换一种说法'));
+      box.appendChild(note);
+    } else if (st === 'unsupported') {
+      var uns = el('div', null, 'ask-unsupported');
+      uns.appendChild(el('strong', '暂不支持该问题。'));
+      uns.appendChild(el('span', (d.reason || '') + '。可换一种查账事实问法，如“这个月花了多少”。'));
+      box.appendChild(uns);
+    } else {
+      var em = el('div', null, 'msg-error');
+      em.textContent = (d.error || (d.error_code === 'rate_limited' ? '请求过于频繁，请稍后再试' : '查询失败'));
+      box.appendChild(em);
+    }
+    box.style.display = 'block';
+  }
+  function sendAsk() {
+    var text = document.getElementById('ask-text').value.trim();
+    if (!text) { err('请输入要查的问题'); return; }
+    clearErr();
+    document.getElementById('ask-result').style.display = 'none';
+    fetch('/api/ask', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text }),
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok && !res.d.status) { err('查询失败：' + (res.d.error || res.d.error_code || '未知错误')); return; }
+        render(res.d);
+      }).catch(function () { err('网络错误，请稍后再试'); });
+  }
+</script>
+{% endblock %}

@@ -33,6 +33,7 @@ from app.db import SessionLocal, init_db
 from app.models import Category, PAY_METHODS
 from app.services import llm as llm_svc
 from app.services.amount import parse_amount_to_cents
+from app.services.ask import ask_ledger
 from app.services.category import get_category_tree, seed_categories
 from app.services.classify import _classify
 from app.services.importing import (
@@ -659,3 +660,49 @@ async def ai_confirm(request: Request):
     except ValueError as exc:
         return JSONResponse(status_code=400, content={"ok": False, "error": str(exc)})
     return JSONResponse(content={"ok": True})
+
+# ---------------------------------------------------------------------------
+# 阶段 4.3 · 自然语言查账：GET /ask 页 + POST /api/ask
+# 展示纪律：结果卡只展示 ask_ledger 服务层返回（ok 的金额为分、count 为整数、period 为服务层区间）；
+# 页面仅做"分→元"文本格式化与文案，不进行任何账务聚合/换算/比较；LLM 不生成账务数字。
+# 限流/key/不可用语义沿用 Stage 3：同一 _AI_LIMITER 全局固定窗口；key 仅 .env；日志不含正文。
+# ---------------------------------------------------------------------------
+
+@app.get("/ask", response_class=HTMLResponse)
+def ask_page(request: Request):
+    """自然语言查账页：输入问句 → /api/ask 返回 ok/clarify/unsupported/error 并展示。"""
+    return templates.TemplateResponse(request, "ask.html", {"active": "ask"})
+
+
+@app.post("/api/ask")
+async def api_ask(request: Request):
+    """查账接口：{text} → ask_ledger 确定性结果（不写库）。
+
+    限流超窗 → 429（error_code=rate_limited）；模型不可用/未配置 key → error + error_code
+    （服务层 ask_ledger 复用 Stage 3 LLMError 语义，不降级编数字）。
+    """
+    if not _AI_LIMITER.allow():
+        return JSONResponse(
+            status_code=429,
+            content={"status": "error", "error_code": "rate_limited",
+                     "error": "请求过于频繁，请稍后再试"},
+        )
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400,
+                            content={"status": "error", "error_code": "bad_request",
+                                     "error": "请求体须为 JSON"})
+    if not isinstance(payload, dict):
+        return JSONResponse(status_code=400,
+                            content={"status": "error", "error_code": "bad_request",
+                                     "error": "请求体须为 JSON 对象"})
+    text = payload.get("text")
+    if not isinstance(text, str) or not text.strip():
+        return JSONResponse(status_code=400,
+                            content={"status": "error", "error_code": "empty_text",
+                                     "error": "text 不能为空"})
+    with SessionLocal() as session:
+        result = ask_ledger(session, text)
+    # 日志纪律：不记录问句正文/查询明细，仅计数（FastAPI 访问日志只含路径/状态）。
+    return JSONResponse(content=result)
