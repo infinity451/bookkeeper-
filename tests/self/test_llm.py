@@ -222,6 +222,23 @@ def test_trace_llm_records_drops_and_final(session):
         llm_call=_llm_stub({"direction": "expense", "suggestions": ["购物消费·日用品"]}),
     )
     assert "_trace" not in r2
+def test_category_scope_lists_tree_leaves(session):
+    """vocabulary 对齐：scope 列出对应 kind 的叶子（不扩树）；expense 不含收入叶、income 反之。"""
+    escope = llm_svc._category_scope(session, "expense")
+    iscope = llm_svc._category_scope(session, "income")
+    assert "餐饮·外卖" in escope and "其他收入·其他" not in escope
+    assert "工资薪酬·工资" in iscope and "其他收入·其他" in iscope
+    assert "餐饮·外卖" not in iscope
+
+
+def test_build_system_prompt_scope():
+    """有 scope 时提示词要求从清单选择；无 scope 走原模板。"""
+    p1 = llm_svc._build_system_prompt("餐饮·外卖、餐饮·三餐")
+    assert "餐饮·外卖、餐饮·三餐" in p1 and "只从该清单中选择" in p1
+    p0 = llm_svc._build_system_prompt("")
+    assert p0 == llm_svc._SYSTEM_TEMPLATE
+
+
 # ---------- 限流 ----------
 
 def test_rate_limiter_window():

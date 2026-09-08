@@ -165,18 +165,53 @@ def detect_direction(text: str) -> str:
 
 # ---------------- LLM 调用（标准库直调，零新依赖） ----------------
 
-_SYSTEM_PROMPT = (
+_SYSTEM_TEMPLATE = (
     "你是本地记账助手。给定用户的一句记账口语，输出 JSON（不要输出任何其他内容），格式："
     '{"direction":"expense|income|unknown","merchant":"商户或收款方","scene":"一句话场景",'
     '"suggestions":["一级·二级",...]}。'
-    "约束：suggestions 至多 3 个，必须来自用户所述商户/场景最可能对应的现有类目；"
-    "严禁输出金额、日期、账单号等字段；不确定时 suggestions 给空数组。"
+    "约束：suggestions 至多 3 个；严禁输出金额、日期、账单号等字段；不确定时 suggestions 给空数组。"
+)
+# vocabulary 对齐（最小修复，2026-09）：给出清单时，suggestions 必须只从中选择、名称一字不差。
+_SCOPE_HINT = (
+    "\n可选类目清单（若给出，suggestions 必须只从该清单中选择，格式与名称一字不差，形如“一级·二级”；"
+    "清单内无合适项时 suggestions 给空数组）：\n{scope}"
 )
 
 
-def _chat_json(settings: Dict[str, str], user_text: str) -> dict:
+def _category_scope(session, kind: str) -> str:
+    """当前冻结类目树中某 kind（expense/income）的全部叶子路径清单（不扩树，仅读取）。
+
+    供默认真实 LLM 调用注入，用于对齐模型输出 vocabulary 与本树叶子命名。
+    """
+    parts: List[str] = []
+    tops = (
+        session.query(Category)
+        .filter(Category.parent_id.is_(None), Category.kind == kind)
+        .order_by(Category.sort_order)
+        .all()
+    )
+    for top in tops:
+        leaves = (
+            session.query(Category)
+            .filter(Category.parent_id == top.id)
+            .order_by(Category.sort_order)
+            .all()
+        )
+        for leaf in leaves:
+            parts.append(f"{top.name}·{leaf.name}")
+    return "、".join(parts)
+
+
+def _build_system_prompt(scope: str) -> str:
+    if not scope:
+        return _SYSTEM_TEMPLATE
+    return _SYSTEM_TEMPLATE + _SCOPE_HINT.format(scope=scope)
+
+
+def _chat_json(settings: Dict[str, str], user_text: str, scope: str = "") -> dict:
     """调用 DeepSeek /chat/completions（OpenAI 兼容）并返回解析后的 JSON dict。
 
+    scope：本树叶子清单（可选）；非空时要求 suggestions 只从清单中选择（vocabulary 对齐）。
     失败按 LLMError(code) 抛出（unconfigured/unavailable/timeout/bad_response）。
     """
     key = settings["DEEPSEEK_API_KEY"]
@@ -185,7 +220,7 @@ def _chat_json(settings: Dict[str, str], user_text: str) -> dict:
     body = {
         "model": settings["DEEPSEEK_MODEL"],
         "messages": [
-            {"role": "system", "content": _SYSTEM_PROMPT},
+            {"role": "system", "content": _build_system_prompt(scope)},
             {"role": "user", "content": user_text},
         ],
         "temperature": 0,
@@ -214,9 +249,12 @@ def _chat_json(settings: Dict[str, str], user_text: str) -> dict:
     return data
 
 
-def chat_for_suggestions(user_text: str) -> dict:
-    """为给定文本请求方向/商户/场景与类目建议（真实调用；测试打桩替换本函数）。"""
-    return _chat_json(load_settings(), user_text)
+def chat_for_suggestions(user_text: str, scope: str = "") -> dict:
+    """为给定文本请求方向/商户/场景与类目建议（真实调用；scope=本树清单，可选）。
+
+    测试打桩替换本函数（单参文本即可，scope 缺省为空保持兼容）。
+    """
+    return _chat_json(load_settings(), user_text, scope=scope)
 
 
 def _drop_forbidden_fields(llm_data: dict) -> dict:
@@ -352,6 +390,12 @@ def parse_natural_language(
             "category_id": fb.id, "category_path": _leaf_path(session, fb),
             "source": "manual", "default": True,
         })
+    # vocabulary 对齐（最小修复）：默认真实调用注入当前 kind 的冻结树叶子清单；
+    # 若外部注入 llm_call（测试 stub / 旧调用），保持其单参语义不加清单。
+    if llm_call is None:
+        _scope = _category_scope(session, tx_type)
+        llm_call = lambda _t, __scope=_scope: _chat_json(load_settings(), _t, scope=__scope)  # noqa: E731
+
     # LLM 增强：支出未命中必须依赖 LLM（失败 → error）；income 失败降级为仅默认候选的 confirm
     try:
         llm_data = _drop_forbidden_fields(llm_call(text))
