@@ -62,3 +62,52 @@
 
 - 基准与检查清单已确认并固化哈希；6.0 **未修改**任何 Stage 1-5 冻结材料。
 - 跨端一致性**尚未执行**，是 6.1 起的硬验收项，不因 6.0 完成而视为已通过。
+
+## 六、6.1 执行结果（2026-09 · commit 待填）
+
+### 6.1.1 Web 基准源文件哈希（金标生成时校验，Android 测试断言一致）
+
+| 文件 | SHA-256 |
+|---|---|
+| `app/services/amount.py` | `c6cc59c7e43b20cc5e52bc94754cb1803a710907af24a01e21edfd45c7f02dde` |
+| `app/services/classify.py` | `5f00aa3add0422c5d9d6ecd0567a7c12f1b55978d4760b5ad6ef8f7fc49ab4d7` |
+| `app/services/category.py` | `cce4d27ca5a6c981eb3942e7dcb6fe0974d1e3dc5def78825ac1709e84c48360` |
+| `app/services/importing.py` | `2599ec6cb368cd815deb21f9f115844a98db1a82a076f1a6c406574fd0482de7` |
+| `app/services/llm.py` | `ab5c1c333125f8055253bfe02521c2c24c62eb54dd73b46ddae821a525b36143` |
+| `app/models.py` | `101c78f66a3d457eea30fd473efdc7c5d675a4be63c06023ab176dd1b989e61f` |
+| `tests/self/accuracy_data.py` | `5191373d399f9f6d8a6c7fe68813de2bc18f872a21d94b2a3d6dcbbe9c8d292a` |
+
+### 6.1.2 金标与规则资产（机器生成、可复现）
+
+- `android/app/src/test/resources/crossend/golden.json`：SHA-256
+  `EEBB8E32B30123E00841069F915FC1772A6F5615741E59993C144329C2C0418F`；
+  由 `tests/self/stage6_crossend_export.py` 只读调用 Web 冻结实现生成，**连续两次重跑字节一致**。
+- `android/app/src/main/assets/builtin_rules.json`：SHA-256
+  `893027BC25E6F0159C0A05BC7417D2B07A062B686022D7745F22E2464FCFAA27`；
+  **116 条**冻结规则，`_meta.source_sha256` = `classify.py` 冻结哈希。
+
+### 6.1.3 跨端一致性结果（Android JVM + Robolectric：26 tests / 0 failures）
+
+| 项目 | 用例数 | 结果 |
+|---|---|---|
+| 金额-表单（含 0 元、超两位、全角、千分位、非法输入） | 27 | 逐项相等 |
+| 金额-自然语言（含 30块5/30块５、1,234.56 元、0 元等边界） | 29 | 逐项相等 |
+| 日期（周几歧义、多日期、非法日期、全角数字、2026/09/05 不解析） | 37 | 逐项相等 |
+| 类目树（16 一级 + 75 二级 = 91 节点；纯 seed 与 DB seed） | 16 + 75 | 逐节点相等 |
+| 分类（冻结 50 支出 + 5 收入 + 37 额外） | 92 | 逐项相等 |
+| 分类（全部 116 条规则的关键词/上下文） | 344 | 逐项相等 |
+| user_rule（优先级/歧义/覆盖更新） | 7 | 逐项相等 |
+| detect_merchant | 10 | 逐项相等 |
+| normalize | 5 | 逐项相等 |
+| 去重（含空备注、批内重复、金额/日期前提、跨收支方向、归一化子串） | 10 | 逐项相等（另 3 例真实 SQLite 读回复验） |
+| 字段语义（枚举/金额/叶子/kind） | 31 | 逐项相等 |
+| 删除保护（is_system/非叶子/交易/用户规则/内置规则/可删/不存在） | 7 | 逐项相等 |
+
+### 6.1.4 数据库与冻结纪律
+
+- schema v1→v2 显式迁移、seed 幂等（91 节点）、每连接外键 ON、`merchant_token` 唯一且覆盖更新：均通过。
+- 冻结材料零改动：`classify.py` / `accuracy_data` / `nl_eval_data` / `ask_eval_data` /
+  `REALDATA-GOLD-6M` / `REALDATA-BLIND-6M` 哈希与 6.0 基线一致。
+- **文档口径更正（不改代码）**：PROGRESS 早期写“内置规则库 100 条”，实际冻结代码为 **116 条**
+  （`5a0307d` 冻结时即 116 条）；预置树“91 类目”= 16 一级 + 75 二级。均以代码冻结基线为准。
+- 6.1 **未新增任何依赖**；未接 AI 网关（Q1 未决）；未实现 6.2 及以后。

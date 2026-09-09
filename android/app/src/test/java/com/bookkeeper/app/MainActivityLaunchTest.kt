@@ -1,6 +1,7 @@
 package com.bookkeeper.app
 
 import android.widget.TextView
+import com.bookkeeper.app.data.db.LedgerDatabaseHelper
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -31,7 +32,10 @@ class MainActivityLaunchTest {
         val status = activity.findViewById<TextView>(R.id.db_status)
         assertNotNull(status)
         val text = status.text.toString()
-        assertTrue("启动自检应显示 schema v1，实际: $text", text.contains("schema v1"))
+        assertTrue(
+            "启动自检应显示 schema v${LedgerDatabaseHelper.DATABASE_VERSION}，实际: $text",
+            text.contains("schema v${LedgerDatabaseHelper.DATABASE_VERSION}"),
+        )
         assertTrue("启动自检应显示外键 ON，实际: $text", text.contains("外键 ON"))
 
         controller.pause().stop().destroy()

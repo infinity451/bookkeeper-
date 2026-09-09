@@ -1,0 +1,243 @@
+package com.bookkeeper.app.data.db
+
+import android.content.ContentValues
+import android.database.sqlite.SQLiteDatabase
+import com.bookkeeper.app.core.category.CategoryCatalog
+import com.bookkeeper.app.core.classify.BuiltinRule
+import com.bookkeeper.app.core.model.CategoryKind
+import com.bookkeeper.app.core.model.CategoryNode
+import com.bookkeeper.app.core.model.ClassificationSource
+import com.bookkeeper.app.core.model.DeleteBlockReason
+import com.bookkeeper.app.core.model.DeleteResult
+import com.bookkeeper.app.core.model.ExistingTransaction
+import com.bookkeeper.app.core.model.PayMethod
+import com.bookkeeper.app.core.model.TransactionRecord
+import com.bookkeeper.app.core.model.TxType
+import com.bookkeeper.app.core.model.UserRuleRecord
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+
+/**
+ * 账本本地数据访问（Stage 6.1 最小集：类目读取/seed 后读取、交易读写、用户规则 upsert、
+ * 删除保护）。所有 SQL 使用参数绑定；批量写由调用方开事务（6.3 导入时）。
+ */
+class LedgerDao(private val helper: LedgerDatabaseHelper) {
+
+    private val db: SQLiteDatabase get() = helper.writableDatabase
+
+    fun categories(): List<CategoryNode> {
+        val result = mutableListOf<CategoryNode>()
+        db.query(
+            "categories",
+            arrayOf("id", "name", "parent_id", "sort_order", "kind", "is_system"),
+            null, null, null, null, "sort_order ASC",
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                result.add(
+                    CategoryNode(
+                        id = cursor.getString(0),
+                        name = cursor.getString(1),
+                        parentId = if (cursor.isNull(2)) null else cursor.getString(2),
+                        sortOrder = cursor.getInt(3),
+                        kind = CategoryKind.fromWire(cursor.getString(4)) ?: CategoryKind.EXPENSE,
+                        isSystem = cursor.getInt(5) != 0,
+                    )
+                )
+            }
+        }
+        return result
+    }
+
+    fun catalog(): CategoryCatalog = CategoryCatalog(categories())
+
+    fun insertCategory(
+        name: String,
+        parentId: String?,
+        sortOrder: Int,
+        kind: CategoryKind,
+        isSystem: Boolean,
+    ): String {
+        val id = LedgerSchema.newId()
+        val values = ContentValues().apply {
+            put("id", id)
+            put("name", name)
+            if (parentId == null) putNull("parent_id") else put("parent_id", parentId)
+            put("sort_order", sortOrder)
+            put("kind", kind.wire)
+            put("is_system", if (isSystem) 1 else 0)
+        }
+        db.insertOrThrow("categories", null, values)
+        return id
+    }
+
+    fun insertTransaction(
+        txType: TxType,
+        amountCents: Long,
+        categoryId: String,
+        txDate: LocalDate,
+        remark: String?,
+        payMethod: PayMethod = PayMethod.OTHER,
+        classificationSource: ClassificationSource = ClassificationSource.MANUAL,
+    ): String {
+        val id = LedgerSchema.newId()
+        val now = utcNow()
+        val values = ContentValues().apply {
+            put("id", id)
+            put("amount", amountCents)
+            put("tx_type", txType.wire)
+            put("category_id", categoryId)
+            put("tx_date", txDate.toString())
+            if (remark == null) putNull("remark") else put("remark", remark)
+            put("pay_method", payMethod.wire)
+            put("classification_source", classificationSource.wire)
+            put("created_at", now)
+            put("updated_at", now)
+        }
+        db.insertOrThrow("transactions", null, values)
+        return id
+    }
+
+    fun transactions(): List<TransactionRecord> {
+        val result = mutableListOf<TransactionRecord>()
+        db.query(
+            "transactions",
+            arrayOf(
+                "id", "amount", "tx_type", "category_id", "tx_date", "remark",
+                "pay_method", "classification_source", "created_at", "updated_at",
+            ),
+            null, null, null, null, "tx_date DESC, id DESC",
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                result.add(
+                    TransactionRecord(
+                        id = cursor.getString(0),
+                        amountCents = cursor.getLong(1),
+                        txType = TxType.fromWire(cursor.getString(2)) ?: TxType.EXPENSE,
+                        categoryId = cursor.getString(3),
+                        txDate = LocalDate.parse(cursor.getString(4)),
+                        remark = if (cursor.isNull(5)) null else cursor.getString(5),
+                        payMethod = PayMethod.fromWire(cursor.getString(6)) ?: PayMethod.OTHER,
+                        classificationSource =
+                            ClassificationSource.fromWire(cursor.getString(7))
+                                ?: ClassificationSource.MANUAL,
+                        createdAtUtc = cursor.getString(8),
+                        updatedAtUtc = cursor.getString(9),
+                    )
+                )
+            }
+        }
+        return result
+    }
+
+    fun existingTransactions(): List<ExistingTransaction> = transactions().map {
+        ExistingTransaction(
+            txDate = it.txDate,
+            amountCents = it.amountCents,
+            txType = it.txType,
+            remark = it.remark,
+        )
+    }
+
+    fun upsertUserRule(merchantToken: String, categoryId: String): String {
+        val existingId = db.query(
+            "user_rules", arrayOf("id"), "merchant_token=?", arrayOf(merchantToken),
+            null, null, null,
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        val now = utcNow()
+        return if (existingId == null) {
+            val id = LedgerSchema.newId()
+            val values = ContentValues().apply {
+                put("id", id)
+                put("merchant_token", merchantToken)
+                put("category_id", categoryId)
+                put("created_at", now)
+                put("updated_at", now)
+            }
+            db.insertOrThrow("user_rules", null, values)
+            id
+        } else {
+            val values = ContentValues().apply {
+                put("category_id", categoryId)
+                put("updated_at", now)
+            }
+            db.update("user_rules", values, "id=?", arrayOf(existingId))
+            existingId
+        }
+    }
+
+    fun userRules(): List<UserRuleRecord> {
+        val result = mutableListOf<UserRuleRecord>()
+        db.query(
+            "user_rules",
+            arrayOf("id", "merchant_token", "category_id", "created_at", "updated_at"),
+            null, null, null, null, "created_at ASC",
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                result.add(
+                    UserRuleRecord(
+                        id = cursor.getString(0),
+                        merchantToken = cursor.getString(1),
+                        categoryId = cursor.getString(2),
+                        createdAtUtc = cursor.getString(3),
+                        updatedAtUtc = cursor.getString(4),
+                    )
+                )
+            }
+        }
+        return result
+    }
+
+    /**
+     * 删除类目（对齐 Web `delete_category` 五类阻止）。
+     * 返回原因分类（不比较中文文案）；成功时 reason=NONE。
+     */
+    fun deleteCategory(categoryId: String, rules: List<BuiltinRule>): DeleteResult {
+        val node = categories().firstOrNull { it.id == categoryId }
+            ?: return DeleteResult(false, DeleteBlockReason.NOT_FOUND, "类目不存在")
+        if (node.isSystem) {
+            return DeleteResult(false, DeleteBlockReason.SYSTEM, "系统预置类目不可删除")
+        }
+        if (count("categories", "parent_id=?", arrayOf(categoryId)) > 0) {
+            return DeleteResult(
+                false, DeleteBlockReason.NON_LEAF,
+                "该类目下仍有二级类目，请先删除或迁移其全部二级类目",
+            )
+        }
+        if (count("transactions", "category_id=?", arrayOf(categoryId)) > 0) {
+            return DeleteResult(false, DeleteBlockReason.TRANSACTION, "该类目已被交易引用，不可删除")
+        }
+        if (count("user_rules", "category_id=?", arrayOf(categoryId)) > 0) {
+            return DeleteResult(false, DeleteBlockReason.USER_RULE, "该类目已被用户规则引用，不可删除")
+        }
+        val catalog = catalog()
+        val builtinReferenced = rules.mapNotNull { rule ->
+            if (rule.categoryPath.size == 2) {
+                catalog.leafByName(rule.categoryPath[0], rule.categoryPath[1])?.id
+            } else {
+                null
+            }
+        }.toSet()
+        if (categoryId in builtinReferenced) {
+            return DeleteResult(false, DeleteBlockReason.BUILTIN_RULE, "该类目被内置规则库引用，不可删除")
+        }
+        val deleted = db.delete("categories", "id=?", arrayOf(categoryId))
+        return if (deleted > 0) {
+            DeleteResult(true, DeleteBlockReason.NONE, "删除成功")
+        } else {
+            DeleteResult(false, DeleteBlockReason.NOT_FOUND, "类目不存在")
+        }
+    }
+
+    private fun count(table: String, selection: String, args: Array<String>): Int {
+        db.query(table, arrayOf("COUNT(*)"), selection, args, null, null, null).use { cursor ->
+            return if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+    }
+
+    private fun utcNow(): String =
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+            .withZone(ZoneOffset.UTC)
+            .format(Instant.now())
+}

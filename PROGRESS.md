@@ -377,6 +377,39 @@
   6.3 起的真机证据与 6.8 门禁 A/B 需真机（若无设备按 BLOCKED 上报，不降级）。`UI-notes.md` 已建（暂无意见）。
 - 下一步：**6.1 确定性账务核心 + 跨端一致性**（金额/日期/类目/分类规则冻结/去重，逐项与 Web 基准相等）。
 
+## Stage 6.1 确定性账务核心 + 跨端一致性（完成，2026-09 · commit 待填）
+
+- 范围：**仅 6.1**；未实现 6.2 及以后；未接 AI 网关（Q1 未决）；**未新增任何依赖**。
+- **Android 原生重写（D2；Web 仅冻结基准）**：
+  - 数据模型/枚举：`CategoryKind/TxType/PayMethod/ClassificationSource` + Category/Transaction/UserRule 字段语义
+    （金额 Long 整数分；交易只引用叶子；kind 由一级继承；枚举非法即拒绝）。
+  - 金额：`AmountParser`（表单：全角/千分位/最多两位小数；0/负数/超位拒绝，不静默舍入）+
+    `NaturalLanguageAmountParser`（仅唯一金额才返回；歧义/超两位/角分口语 → null）。
+  - 日期：`DateParser`（今天/昨天/明天/前天/后天、显式日期、中文月日；周几/多日期 → 歧义；无日期词 → 默认今天由调用方处理）。
+  - 类目树：`CategorySeed` 16 一级 + 75 二级（91 节点；is_system 仅“其他/其他”“其他收入/其他”及对应一级）+
+    `CategoryCatalog`（叶子解析/路径/一级含二级）。
+  - 分类：`Normalizer`（NFKC/小写/标点/空白）+ **116 条冻结规则**（`assets/builtin_rules.json` 只读加载）+
+    user_rule > builtin、更长关键词优先、等长歧义 → 未分类、收入不处理、`detectMerchant`。
+  - 去重：`DuplicateDetector`（金额+日期一致且备注归一化相同/互为子串；空备注不判；批内/库内一致；不按收支方向过滤）。
+  - 字段校验：`LedgerValidators`（枚举/金额/叶子/kind）。
+  - 存储：`LedgerSchema` v2（categories/transactions/user_rules + 契约索引 + seed 幂等）、
+    `LedgerDatabaseHelper` v1→v2 显式迁移、`LedgerDao`（读写/用户规则 upsert/删除保护）。
+- **跨端一致性证据（Web 为唯一基准；金标机器生成、重跑字节一致）**：
+  - 生成器 `tests/self/stage6_crossend_export.py` 只读调用 Web 冻结实现，产出
+    `android/app/src/test/resources/crossend/golden.json`（SHA-256 `EEBB8E32…C0418F`）与
+    `android/app/src/main/assets/builtin_rules.json`（SHA-256 `893027BC…FCFAA27`，116 条）。
+  - Android JVM + Robolectric **26 tests / 0 failures**；逐项覆盖：金额表单 27 + 自然语言 29、日期 37、
+    类目树 16 一级 + 75 二级、分类 92、**全部 116 条规则的 344 个关键词/上下文用例**、user_rule 7、
+    detect_merchant 10、normalize 5、去重 10（另 3 例真实 SQLite 读回复验）、字段语义 31、删除保护 7。
+  - 金标完整性：Android 测试断言金标 `_meta` 中 7 个冻结 Web 源文件 SHA-256 与冻结基线一致，
+    防止“用被改过的 Web 代码生成金标”。
+  - 回归：Web `tests/self` **227 passed**；`assembleDebug` 成功（app-debug.apk 3.12MB）；
+    冻结材料（classify/accuracy_data/nl_eval_data/ask_eval_data/Gold/Blind）哈希零改动。
+- **文档口径更正（不改代码）**：PROGRESS 早期写“内置规则库 100 条”，实际冻结代码为 **116 条**
+  （`5a0307d` 冻结时即 116）；“91 类目”= 16 一级 + 75 二级。均以代码冻结基线为准。
+- **未决/后续**：Q1（网关鉴权）仅阻塞 6.2 网关接入；本机无模拟器/真机，6.1 用 Robolectric 验证，
+  6.3 起真机证据与 6.8 门禁 A/B 需真机。下一步：6.2（本地确定性部分可做，网关接入待 Q1 拍板）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

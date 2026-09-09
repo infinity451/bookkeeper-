@@ -1,0 +1,6497 @@
+{
+ "_meta": {
+  "generated_by": "tests/self/stage6_crossend_export.py",
+  "today": "2026-09-07",
+  "web_source_sha256": {
+   "app/services/amount.py": "c6cc59c7e43b20cc5e52bc94754cb1803a710907af24a01e21edfd45c7f02dde",
+   "app/services/classify.py": "5f00aa3add0422c5d9d6ecd0567a7c12f1b55978d4760b5ad6ef8f7fc49ab4d7",
+   "app/services/category.py": "cce4d27ca5a6c981eb3942e7dcb6fe0974d1e3dc5def78825ac1709e84c48360",
+   "app/services/importing.py": "2599ec6cb368cd815deb21f9f115844a98db1a82a076f1a6c406574fd0482de7",
+   "app/services/llm.py": "ab5c1c333125f8055253bfe02521c2c24c62eb54dd73b46ddae821a525b36143",
+   "app/models.py": "101c78f66a3d457eea30fd473efdc7c5d675a4be63c06023ab176dd1b989e61f",
+   "tests/self/accuracy_data.py": "5191373d399f9f6d8a6c7fe68813de2bc18f872a21d94b2a3d6dcbbe9c8d292a"
+  },
+  "builtin_rules_count": 116
+ },
+ "normalize": [
+  {
+   "input": "  ＭＥＩＴＵＡＮ 美团 ",
+   "expected": "meituan 美团"
+  },
+  {
+   "input": "美团，外卖；",
+   "expected": "美团 外卖"
+  },
+  {
+   "input": "ＡＢＣ－１２３",
+   "expected": "abc 123"
+  },
+  {
+   "input": "  多个   空格  ",
+   "expected": "多个 空格"
+  },
+  {
+   "input": "",
+   "expected": ""
+  }
+ ],
+ "amount_form": [
+  {
+   "value_type": "str",
+   "value": "10",
+   "cents": 1000,
+   "error": false
+  },
+  {
+   "value_type": "str",
+   "value": "10.5",
+   "cents": 1050,
+   "error": false
+  },
+  {
+   "value_type": "str",
+   "value": "10.55",
+   "cents": 1055,
+   "error": false
+  },
+  {
+   "value_type": "str",
+   "value": "0.01",
+   "cents": 1,
+   "error": false
+  },
+  {
+   "value_type": "double",
+   "value": 12.34,
+   "cents": 1234,
+   "error": false
+  },
+  {
+   "value_type": "str",
+   "value": "１，２３４.５",
+   "cents": 123450,
+   "error": false
+  },
+  {
+   "value_type": "str",
+   "value": "-5",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": "10.555",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": "abc",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": "",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": "0",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": "+5",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": "10.",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": ".5",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": " 10.55 ",
+   "cents": 1055,
+   "error": false
+  },
+  {
+   "value_type": "str",
+   "value": "1,234.56",
+   "cents": 123456,
+   "error": false
+  },
+  {
+   "value_type": "str",
+   "value": "0.00",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": "0001",
+   "cents": 100,
+   "error": false
+  },
+  {
+   "value_type": "str",
+   "value": "１0",
+   "cents": 1000,
+   "error": false
+  },
+  {
+   "value_type": "str",
+   "value": "10，55",
+   "cents": 105500,
+   "error": false
+  },
+  {
+   "value_type": "str",
+   "value": "1e3",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": "   ",
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "str",
+   "value": "10,000",
+   "cents": 1000000,
+   "error": false
+  },
+  {
+   "value_type": "int",
+   "value": 0,
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "double",
+   "value": 0.0,
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "bool",
+   "value": true,
+   "cents": null,
+   "error": true
+  },
+  {
+   "value_type": "null",
+   "value": null,
+   "cents": null,
+   "error": true
+  }
+ ],
+ "amount_nl": [
+  {
+   "input": "美团外卖 30.5元",
+   "cents": 3050
+  },
+  {
+   "input": "今天打车 ¥18",
+   "cents": 1800
+  },
+  {
+   "input": "买了 200 元的东西",
+   "cents": 20000
+  },
+  {
+   "input": "在楼下便利店买了东西",
+   "cents": null
+  },
+  {
+   "input": "两笔 30.5元 和 20元",
+   "cents": null
+  },
+  {
+   "input": "30.555元",
+   "cents": null
+  },
+  {
+   "input": "30块5",
+   "cents": null
+  },
+  {
+   "input": "星巴克咖啡 35元 2026-09-05",
+   "cents": 3500
+  },
+  {
+   "input": "35元 和 20元",
+   "cents": null
+  },
+  {
+   "input": "30元",
+   "cents": 3000
+  },
+  {
+   "input": "30块",
+   "cents": 3000
+  },
+  {
+   "input": "30块钱",
+   "cents": 3000
+  },
+  {
+   "input": "5角",
+   "cents": 50
+  },
+  {
+   "input": "5角5",
+   "cents": null
+  },
+  {
+   "input": "3个人",
+   "cents": null
+  },
+  {
+   "input": "¥30",
+   "cents": 3000
+  },
+  {
+   "input": "￥30",
+   "cents": 3000
+  },
+  {
+   "input": "30.5",
+   "cents": 3050
+  },
+  {
+   "input": "30.",
+   "cents": null
+  },
+  {
+   "input": "0元",
+   "cents": 0
+  },
+  {
+   "input": "0.00元",
+   "cents": 0
+  },
+  {
+   "input": "1,234.56元",
+   "cents": 23456
+  },
+  {
+   "input": "30元30",
+   "cents": null
+  },
+  {
+   "input": "30 元",
+   "cents": 3000
+  },
+  {
+   "input": "30 块 5",
+   "cents": 3000
+  },
+  {
+   "input": "30块 5",
+   "cents": 3000
+  },
+  {
+   "input": "30元 2026-09-05",
+   "cents": 3000
+  },
+  {
+   "input": "３０元",
+   "cents": 3000
+  },
+  {
+   "input": "30块５",
+   "cents": 3000
+  }
+ ],
+ "date": [
+  {
+   "input": "昨天吃饭",
+   "date": "2026-09-06",
+   "ambiguous": false
+  },
+  {
+   "input": "明天坐车",
+   "date": "2026-09-08",
+   "ambiguous": false
+  },
+  {
+   "input": "2026-09-01 的订单",
+   "date": "2026-09-01",
+   "ambiguous": false
+  },
+  {
+   "input": "9月5日聚餐",
+   "date": "2026-09-05",
+   "ambiguous": false
+  },
+  {
+   "input": "周五和朋友吃饭",
+   "date": null,
+   "ambiguous": true
+  },
+  {
+   "input": "今天和明天各一笔",
+   "date": null,
+   "ambiguous": true
+  },
+  {
+   "input": "中午吃饭",
+   "date": null,
+   "ambiguous": false
+  },
+  {
+   "input": "今天",
+   "date": "2026-09-07",
+   "ambiguous": false
+  },
+  {
+   "input": "今日",
+   "date": "2026-09-07",
+   "ambiguous": false
+  },
+  {
+   "input": "前天",
+   "date": "2026-09-05",
+   "ambiguous": false
+  },
+  {
+   "input": "后天",
+   "date": "2026-09-09",
+   "ambiguous": false
+  },
+  {
+   "input": "昨日",
+   "date": "2026-09-06",
+   "ambiguous": false
+  },
+  {
+   "input": "明日",
+   "date": "2026-09-08",
+   "ambiguous": false
+  },
+  {
+   "input": "9/5",
+   "date": "2026-09-05",
+   "ambiguous": false
+  },
+  {
+   "input": "2026/09/05",
+   "date": null,
+   "ambiguous": false
+  },
+  {
+   "input": "2026-13-01",
+   "date": null,
+   "ambiguous": false
+  },
+  {
+   "input": "13月1日",
+   "date": null,
+   "ambiguous": false
+  },
+  {
+   "input": "2月30日",
+   "date": null,
+   "ambiguous": false
+  },
+  {
+   "input": "2026-09-08 昨天",
+   "date": null,
+   "ambiguous": true
+  },
+  {
+   "input": "9月5日和9月6日",
+   "date": null,
+   "ambiguous": true
+  },
+  {
+   "input": "下周三",
+   "date": null,
+   "ambiguous": true
+  },
+  {
+   "input": "星期六",
+   "date": null,
+   "ambiguous": true
+  },
+  {
+   "input": "礼拜天",
+   "date": null,
+   "ambiguous": true
+  },
+  {
+   "input": "2026年9月5日",
+   "date": "2026-09-05",
+   "ambiguous": false
+  },
+  {
+   "input": "2026-09-05 2026-09-05",
+   "date": "2026-09-05",
+   "ambiguous": false
+  },
+  {
+   "input": "1月1日",
+   "date": "2026-01-01",
+   "ambiguous": false
+  },
+  {
+   "input": "12/31",
+   "date": "2026-12-31",
+   "ambiguous": false
+  },
+  {
+   "input": "",
+   "date": null,
+   "ambiguous": false
+  },
+  {
+   "input": "周",
+   "date": null,
+   "ambiguous": false
+  },
+  {
+   "input": "周日",
+   "date": null,
+   "ambiguous": true
+  },
+  {
+   "input": "2026-02-30",
+   "date": null,
+   "ambiguous": false
+  },
+  {
+   "input": "09-05",
+   "date": null,
+   "ambiguous": false
+  },
+  {
+   "input": "9月5号",
+   "date": "2026-09-05",
+   "ambiguous": false
+  },
+  {
+   "input": "９月５日",
+   "date": "2026-09-05",
+   "ambiguous": false
+  },
+  {
+   "input": "２０２６-０９-０５",
+   "date": "2026-09-05",
+   "ambiguous": false
+  },
+  {
+   "input": "今天昨天",
+   "date": null,
+   "ambiguous": true
+  },
+  {
+   "input": "今天今天",
+   "date": "2026-09-07",
+   "ambiguous": false
+  }
+ ],
+ "category_tree": [
+  {
+   "name": "餐饮",
+   "kind": "expense",
+   "is_system": false,
+   "sort_order": 0,
+   "leaves": [
+    {
+     "name": "三餐",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "外卖",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "零食饮料",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "咖啡奶茶",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 3
+    },
+    {
+     "name": "买菜",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 4
+    },
+    {
+     "name": "聚餐",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 5
+    }
+   ]
+  },
+  {
+   "name": "交通出行",
+   "kind": "expense",
+   "is_system": false,
+   "sort_order": 1,
+   "leaves": [
+    {
+     "name": "公共交通",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "打车",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "加油",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "停车",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 3
+    },
+    {
+     "name": "车辆",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 4
+    },
+    {
+     "name": "火车飞机",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 5
+    }
+   ]
+  },
+  {
+   "name": "购物消费",
+   "kind": "expense",
+   "is_system": false,
+   "sort_order": 2,
+   "leaves": [
+    {
+     "name": "日用品",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "服装鞋包",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "数码家电",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "美妆",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 3
+    },
+    {
+     "name": "母婴",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 4
+    },
+    {
+     "name": "其他购物",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 5
+    }
+   ]
+  },
+  {
+   "name": "居住缴费",
+   "kind": "expense",
+   "is_system": false,
+   "sort_order": 3,
+   "leaves": [
+    {
+     "name": "房租房贷",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "水电燃气",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "物业",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "网络通信",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 3
+    },
+    {
+     "name": "家居维修",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 4
+    }
+   ]
+  },
+  {
+   "name": "娱乐休闲",
+   "kind": "expense",
+   "is_system": false,
+   "sort_order": 4,
+   "leaves": [
+    {
+     "name": "游戏",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "影视音乐",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "会员订阅",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "娱乐活动",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 3
+    },
+    {
+     "name": "旅游",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 4
+    }
+   ]
+  },
+  {
+   "name": "医疗健康",
+   "kind": "expense",
+   "is_system": false,
+   "sort_order": 5,
+   "leaves": [
+    {
+     "name": "医疗",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "药品",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "牙科眼科",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "保险",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 3
+    },
+    {
+     "name": "健身运动",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 4
+    }
+   ]
+  },
+  {
+   "name": "学习工作",
+   "kind": "expense",
+   "is_system": false,
+   "sort_order": 6,
+   "leaves": [
+    {
+     "name": "教育培训",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "书籍",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "办公",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "软件服务",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 3
+    },
+    {
+     "name": "职业发展",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 4
+    }
+   ]
+  },
+  {
+   "name": "人情往来",
+   "kind": "expense",
+   "is_system": false,
+   "sort_order": 7,
+   "leaves": [
+    {
+     "name": "红包礼金",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "礼物",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "请客聚会",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "慈善",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 3
+    }
+   ]
+  },
+  {
+   "name": "其他",
+   "kind": "expense",
+   "is_system": true,
+   "sort_order": 8,
+   "leaves": [
+    {
+     "name": "税费手续费",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "罚款",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "无法分类",
+     "kind": "expense",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "其他",
+     "kind": "expense",
+     "is_system": true,
+     "sort_order": 3
+    }
+   ]
+  },
+  {
+   "name": "工资薪酬",
+   "kind": "income",
+   "is_system": false,
+   "sort_order": 9,
+   "leaves": [
+    {
+     "name": "工资",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "加班工资",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "奖金",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "津贴补贴",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 3
+    }
+   ]
+  },
+  {
+   "name": "兼职经营",
+   "kind": "income",
+   "is_system": false,
+   "sort_order": 10,
+   "leaves": [
+    {
+     "name": "兼职收入",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "自由职业",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "生意经营",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "内容创作",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 3
+    }
+   ]
+  },
+  {
+   "name": "投资理财",
+   "kind": "income",
+   "is_system": false,
+   "sort_order": 11,
+   "leaves": [
+    {
+     "name": "股票收益",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "基金收益",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "银行利息",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "债券收益",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 3
+    },
+    {
+     "name": "其他投资收益",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 4
+    }
+   ]
+  },
+  {
+   "name": "资产收入",
+   "kind": "income",
+   "is_system": false,
+   "sort_order": 12,
+   "leaves": [
+    {
+     "name": "房租",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "车位租金",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "设备/物品出租",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "其他租赁收入",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 3
+    }
+   ]
+  },
+  {
+   "name": "退款报销",
+   "kind": "income",
+   "is_system": false,
+   "sort_order": 13,
+   "leaves": [
+    {
+     "name": "商品退款",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "服务退款",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "消费报销",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "其他退款报销",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 3
+    }
+   ]
+  },
+  {
+   "name": "红包礼金",
+   "kind": "income",
+   "is_system": false,
+   "sort_order": 14,
+   "leaves": [
+    {
+     "name": "红包",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "礼金",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "长辈赠与",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "其他赠与",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 3
+    }
+   ]
+  },
+  {
+   "name": "其他收入",
+   "kind": "income",
+   "is_system": true,
+   "sort_order": 15,
+   "leaves": [
+    {
+     "name": "意外收入",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 0
+    },
+    {
+     "name": "奖励",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 1
+    },
+    {
+     "name": "返利优惠",
+     "kind": "income",
+     "is_system": false,
+     "sort_order": 2
+    },
+    {
+     "name": "其他",
+     "kind": "income",
+     "is_system": true,
+     "sort_order": 3
+    }
+   ]
+  }
+ ],
+ "classify": [
+  {
+   "id": "frozen-expense-01",
+   "remark": "美团外卖",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "美团外卖",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-02",
+   "remark": "饿了么订餐",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "饿了么",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-03",
+   "remark": "肯德基",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "肯德基",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-04",
+   "remark": "麦当劳甜品站",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "麦当劳",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-05",
+   "remark": "沙县小吃",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "沙县小吃",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-06",
+   "remark": "兰州拉面馆",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "兰州拉面",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-07",
+   "remark": "瑞幸咖啡",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "瑞幸",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-08",
+   "remark": "蜜雪冰城",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "蜜雪冰城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-09",
+   "remark": "海底捞火锅",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·聚餐",
+    "source": "builtin_rule",
+    "hit_rule": "海底捞",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-10",
+   "remark": "叮咚买菜",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·买菜",
+    "source": "builtin_rule",
+    "hit_rule": "叮咚买菜",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-11",
+   "remark": "三只松鼠零食",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·零食饮料",
+    "source": "builtin_rule",
+    "hit_rule": "三只松鼠",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-12",
+   "remark": "滴滴出行",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "滴滴出行",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-13",
+   "remark": "高德打车",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "高德打车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-14",
+   "remark": "哈啰单车骑行",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "哈啰单车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-15",
+   "remark": "铁路12306购票",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "铁路12306",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-16",
+   "remark": "春秋航空机票",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "春秋航空",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-17",
+   "remark": "中石化加油",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "中石化",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-18",
+   "remark": "途虎养车保养",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·车辆",
+    "source": "builtin_rule",
+    "hit_rule": "途虎",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-19",
+   "remark": "京东买电脑配件",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "京东",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-20",
+   "remark": "优衣库买衣服",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "优衣库",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-21",
+   "remark": "耐克专卖店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "耐克",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-22",
+   "remark": "名创优品",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "名创优品",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-23",
+   "remark": "沃尔玛超市",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "沃尔玛",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-24",
+   "remark": "屈臣氏",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "购物消费·美妆",
+    "source": "builtin_rule",
+    "hit_rule": "屈臣氏",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-25",
+   "remark": "孩子王母婴店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "购物消费·母婴",
+    "source": "builtin_rule",
+    "hit_rule": "孩子王",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-26",
+   "remark": "自如房租",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "居住缴费·房租房贷",
+    "source": "builtin_rule",
+    "hit_rule": "自如",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-27",
+   "remark": "电费缴费",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "居住缴费·水电燃气",
+    "source": "builtin_rule",
+    "hit_rule": "电费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-28",
+   "remark": "物业费缴纳",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "居住缴费·物业",
+    "source": "builtin_rule",
+    "hit_rule": "物业费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-29",
+   "remark": "中国移动话费",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "中国移动",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-30",
+   "remark": "电信宽带续费",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "电信宽带",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-31",
+   "remark": "steam 买游戏",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "steam",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-32",
+   "remark": "爱奇艺会员",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "爱奇艺",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-33",
+   "remark": "b站大会员",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "b站",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-34",
+   "remark": "网易云音乐会员",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "网易云音乐",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-35",
+   "remark": "淘票票电影",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "淘票票",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-36",
+   "remark": "剧本杀",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "娱乐休闲·娱乐活动",
+    "source": "builtin_rule",
+    "hit_rule": "剧本杀",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-37",
+   "remark": "携程订酒店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "携程",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-38",
+   "remark": "人民医院挂号",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "医疗健康·医疗",
+    "source": "builtin_rule",
+    "hit_rule": "人民医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-39",
+   "remark": "老百姓大药房",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "医疗健康·药品",
+    "source": "builtin_rule",
+    "hit_rule": "大药房",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-40",
+   "remark": "口腔医院洗牙",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "医疗健康·牙科眼科",
+    "source": "builtin_rule",
+    "hit_rule": "口腔医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-41",
+   "remark": "健身房月卡",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "医疗健康·健身运动",
+    "source": "builtin_rule",
+    "hit_rule": "健身房",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-42",
+   "remark": "新东方课程",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "学习工作·教育培训",
+    "source": "builtin_rule",
+    "hit_rule": "新东方",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-43",
+   "remark": "当当买书",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "学习工作·书籍",
+    "source": "builtin_rule",
+    "hit_rule": "当当",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-44",
+   "remark": "印象笔记会员",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "学习工作·软件服务",
+    "source": "builtin_rule",
+    "hit_rule": "印象笔记",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-45",
+   "remark": "微信红包",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "人情往来·红包礼金",
+    "source": "builtin_rule",
+    "hit_rule": "微信红包",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-46",
+   "remark": "手续费扣款",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "其他·税费手续费",
+    "source": "builtin_rule",
+    "hit_rule": "手续费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-expense-47",
+   "remark": "红枫便利店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": true
+   }
+  },
+  {
+   "id": "frozen-expense-48",
+   "remark": "青云理发店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": true
+   }
+  },
+  {
+   "id": "frozen-expense-49",
+   "remark": "老王五金店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": true
+   }
+  },
+  {
+   "id": "frozen-expense-50",
+   "remark": "街角水果店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": true
+   }
+  },
+  {
+   "id": "frozen-income-01",
+   "remark": "美团退款到账",
+   "tx_type": "income",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-income-02",
+   "remark": "京东返利",
+   "tx_type": "income",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-income-03",
+   "remark": "滴滴活动奖励",
+   "tx_type": "income",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-income-04",
+   "remark": "闲鱼卖二手收款",
+   "tx_type": "income",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "frozen-income-05",
+   "remark": "工资到账",
+   "tx_type": "income",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-01",
+   "remark": "美团",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "美团",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-02",
+   "remark": "美团外卖",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "美团外卖",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-03",
+   "remark": "美团单车",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "美团单车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-04",
+   "remark": "某某便利店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": true
+   }
+  },
+  {
+   "id": "extra-05",
+   "remark": "",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": true
+   }
+  },
+  {
+   "id": "extra-06",
+   "remark": "  ＭＥＩＴＵＡＮ 美团 ",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "美团",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-07",
+   "remark": "美团，外卖；",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "美团",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-08",
+   "remark": "医院",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "医疗健康·医疗",
+    "source": "builtin_rule",
+    "hit_rule": "医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-09",
+   "remark": "云大医院美宜佳便利店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "医疗健康·医疗",
+    "source": "builtin_rule",
+    "hit_rule": "医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-10",
+   "remark": "沃尔玛",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "沃尔玛",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-11",
+   "remark": "零食很忙沃尔玛店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "沃尔玛",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-12",
+   "remark": "steam 买游戏",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "steam",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-13",
+   "remark": "STEAM",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "steam",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-14",
+   "remark": "b站大会员",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "b站",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-15",
+   "remark": "KFC",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "kfc",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-16",
+   "remark": "12306",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "12306",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-17",
+   "remark": "中石化",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "中石化",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-18",
+   "remark": "微信红包",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "人情往来·红包礼金",
+    "source": "builtin_rule",
+    "hit_rule": "微信红包",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-19",
+   "remark": "发红包",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "人情往来·红包礼金",
+    "source": "builtin_rule",
+    "hit_rule": "发红包",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-20",
+   "remark": "手续费扣款",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "其他·税费手续费",
+    "source": "builtin_rule",
+    "hit_rule": "手续费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-21",
+   "remark": "服务费",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "其他·税费手续费",
+    "source": "builtin_rule",
+    "hit_rule": "服务费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-22",
+   "remark": "罚款",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "其他·罚款",
+    "source": "builtin_rule",
+    "hit_rule": "罚款",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-23",
+   "remark": "违章罚款",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "其他·罚款",
+    "source": "builtin_rule",
+    "hit_rule": "违章罚款",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-24",
+   "remark": "聚餐",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "人情往来·请客聚会",
+    "source": "builtin_rule",
+    "hit_rule": "聚餐",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-25",
+   "remark": "海底捞",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·聚餐",
+    "source": "builtin_rule",
+    "hit_rule": "海底捞",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-26",
+   "remark": "医院药店",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": true
+   }
+  },
+  {
+   "id": "extra-27",
+   "remark": "美团滴滴",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": true
+   }
+  },
+  {
+   "id": "extra-28",
+   "remark": "京东苏宁",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "京东",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-29",
+   "remark": "中国联通",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "中国联通",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-30",
+   "remark": "中国移动",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "中国移动",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-31",
+   "remark": "高德打车",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "高德打车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-32",
+   "remark": "沙县小吃",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "沙县小吃",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-33",
+   "remark": "肯德基",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "肯德基",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-34",
+   "remark": "星巴克",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "星巴克",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-35",
+   "remark": "瑞幸咖啡",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "瑞幸",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-36",
+   "remark": "蜜雪冰城",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "蜜雪冰城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "id": "extra-37",
+   "remark": "叮咚买菜",
+   "tx_type": "expense",
+   "expected": {
+    "category_path": "餐饮·买菜",
+    "source": "builtin_rule",
+    "hit_rule": "叮咚买菜",
+    "is_unclassified": false
+   }
+  }
+ ],
+ "classify_keywords": [
+  {
+   "keyword": "美团外卖",
+   "style": "bare",
+   "remark": "美团外卖",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "美团外卖",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "美团外卖",
+   "style": "context",
+   "remark": "xq 美团外卖 zt",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "美团外卖",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "美团",
+   "style": "bare",
+   "remark": "美团",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "美团",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "美团",
+   "style": "context",
+   "remark": "xq 美团 zt",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "美团",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "饿了么",
+   "style": "bare",
+   "remark": "饿了么",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "饿了么",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "饿了么",
+   "style": "context",
+   "remark": "xq 饿了么 zt",
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "饿了么",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "肯德基",
+   "style": "bare",
+   "remark": "肯德基",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "肯德基",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "肯德基",
+   "style": "context",
+   "remark": "xq 肯德基 zt",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "肯德基",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "kfc",
+   "style": "bare",
+   "remark": "kfc",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "kfc",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "kfc",
+   "style": "context",
+   "remark": "xq kfc zt",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "kfc",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "麦当劳",
+   "style": "bare",
+   "remark": "麦当劳",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "麦当劳",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "麦当劳",
+   "style": "context",
+   "remark": "xq 麦当劳 zt",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "麦当劳",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "金拱门",
+   "style": "bare",
+   "remark": "金拱门",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "金拱门",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "金拱门",
+   "style": "context",
+   "remark": "xq 金拱门 zt",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "金拱门",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "汉堡王",
+   "style": "bare",
+   "remark": "汉堡王",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "汉堡王",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "汉堡王",
+   "style": "context",
+   "remark": "xq 汉堡王 zt",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "汉堡王",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "沙县小吃",
+   "style": "bare",
+   "remark": "沙县小吃",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "沙县小吃",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "沙县小吃",
+   "style": "context",
+   "remark": "xq 沙县小吃 zt",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "沙县小吃",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "兰州拉面",
+   "style": "bare",
+   "remark": "兰州拉面",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "兰州拉面",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "兰州拉面",
+   "style": "context",
+   "remark": "xq 兰州拉面 zt",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "兰州拉面",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "老乡鸡",
+   "style": "bare",
+   "remark": "老乡鸡",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "老乡鸡",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "老乡鸡",
+   "style": "context",
+   "remark": "xq 老乡鸡 zt",
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "builtin_rule",
+    "hit_rule": "老乡鸡",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "星巴克",
+   "style": "bare",
+   "remark": "星巴克",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "星巴克",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "星巴克",
+   "style": "context",
+   "remark": "xq 星巴克 zt",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "星巴克",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "starbucks",
+   "style": "bare",
+   "remark": "starbucks",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "starbucks",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "starbucks",
+   "style": "context",
+   "remark": "xq starbucks zt",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "starbucks",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "瑞幸",
+   "style": "bare",
+   "remark": "瑞幸",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "瑞幸",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "瑞幸",
+   "style": "context",
+   "remark": "xq 瑞幸 zt",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "瑞幸",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "喜茶",
+   "style": "bare",
+   "remark": "喜茶",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "喜茶",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "喜茶",
+   "style": "context",
+   "remark": "xq 喜茶 zt",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "喜茶",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "奈雪",
+   "style": "bare",
+   "remark": "奈雪",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "奈雪",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "奈雪",
+   "style": "context",
+   "remark": "xq 奈雪 zt",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "奈雪",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "蜜雪冰城",
+   "style": "bare",
+   "remark": "蜜雪冰城",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "蜜雪冰城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "蜜雪冰城",
+   "style": "context",
+   "remark": "xq 蜜雪冰城 zt",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "蜜雪冰城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "古茗",
+   "style": "bare",
+   "remark": "古茗",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "古茗",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "古茗",
+   "style": "context",
+   "remark": "xq 古茗 zt",
+   "expected": {
+    "category_path": "餐饮·咖啡奶茶",
+    "source": "builtin_rule",
+    "hit_rule": "古茗",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "海底捞",
+   "style": "bare",
+   "remark": "海底捞",
+   "expected": {
+    "category_path": "餐饮·聚餐",
+    "source": "builtin_rule",
+    "hit_rule": "海底捞",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "海底捞",
+   "style": "context",
+   "remark": "xq 海底捞 zt",
+   "expected": {
+    "category_path": "餐饮·聚餐",
+    "source": "builtin_rule",
+    "hit_rule": "海底捞",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "小龙坎",
+   "style": "bare",
+   "remark": "小龙坎",
+   "expected": {
+    "category_path": "餐饮·聚餐",
+    "source": "builtin_rule",
+    "hit_rule": "小龙坎",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "小龙坎",
+   "style": "context",
+   "remark": "xq 小龙坎 zt",
+   "expected": {
+    "category_path": "餐饮·聚餐",
+    "source": "builtin_rule",
+    "hit_rule": "小龙坎",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "巴奴",
+   "style": "bare",
+   "remark": "巴奴",
+   "expected": {
+    "category_path": "餐饮·聚餐",
+    "source": "builtin_rule",
+    "hit_rule": "巴奴",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "巴奴",
+   "style": "context",
+   "remark": "xq 巴奴 zt",
+   "expected": {
+    "category_path": "餐饮·聚餐",
+    "source": "builtin_rule",
+    "hit_rule": "巴奴",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "外婆家",
+   "style": "bare",
+   "remark": "外婆家",
+   "expected": {
+    "category_path": "餐饮·聚餐",
+    "source": "builtin_rule",
+    "hit_rule": "外婆家",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "外婆家",
+   "style": "context",
+   "remark": "xq 外婆家 zt",
+   "expected": {
+    "category_path": "餐饮·聚餐",
+    "source": "builtin_rule",
+    "hit_rule": "外婆家",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "叮咚买菜",
+   "style": "bare",
+   "remark": "叮咚买菜",
+   "expected": {
+    "category_path": "餐饮·买菜",
+    "source": "builtin_rule",
+    "hit_rule": "叮咚买菜",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "叮咚买菜",
+   "style": "context",
+   "remark": "xq 叮咚买菜 zt",
+   "expected": {
+    "category_path": "餐饮·买菜",
+    "source": "builtin_rule",
+    "hit_rule": "叮咚买菜",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "盒马",
+   "style": "bare",
+   "remark": "盒马",
+   "expected": {
+    "category_path": "餐饮·买菜",
+    "source": "builtin_rule",
+    "hit_rule": "盒马",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "盒马",
+   "style": "context",
+   "remark": "xq 盒马 zt",
+   "expected": {
+    "category_path": "餐饮·买菜",
+    "source": "builtin_rule",
+    "hit_rule": "盒马",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "朴朴",
+   "style": "bare",
+   "remark": "朴朴",
+   "expected": {
+    "category_path": "餐饮·买菜",
+    "source": "builtin_rule",
+    "hit_rule": "朴朴",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "朴朴",
+   "style": "context",
+   "remark": "xq 朴朴 zt",
+   "expected": {
+    "category_path": "餐饮·买菜",
+    "source": "builtin_rule",
+    "hit_rule": "朴朴",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "良品铺子",
+   "style": "bare",
+   "remark": "良品铺子",
+   "expected": {
+    "category_path": "餐饮·零食饮料",
+    "source": "builtin_rule",
+    "hit_rule": "良品铺子",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "良品铺子",
+   "style": "context",
+   "remark": "xq 良品铺子 zt",
+   "expected": {
+    "category_path": "餐饮·零食饮料",
+    "source": "builtin_rule",
+    "hit_rule": "良品铺子",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "三只松鼠",
+   "style": "bare",
+   "remark": "三只松鼠",
+   "expected": {
+    "category_path": "餐饮·零食饮料",
+    "source": "builtin_rule",
+    "hit_rule": "三只松鼠",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "三只松鼠",
+   "style": "context",
+   "remark": "xq 三只松鼠 zt",
+   "expected": {
+    "category_path": "餐饮·零食饮料",
+    "source": "builtin_rule",
+    "hit_rule": "三只松鼠",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "百草味",
+   "style": "bare",
+   "remark": "百草味",
+   "expected": {
+    "category_path": "餐饮·零食饮料",
+    "source": "builtin_rule",
+    "hit_rule": "百草味",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "百草味",
+   "style": "context",
+   "remark": "xq 百草味 zt",
+   "expected": {
+    "category_path": "餐饮·零食饮料",
+    "source": "builtin_rule",
+    "hit_rule": "百草味",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "滴滴出行",
+   "style": "bare",
+   "remark": "滴滴出行",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "滴滴出行",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "滴滴出行",
+   "style": "context",
+   "remark": "xq 滴滴出行 zt",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "滴滴出行",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "滴滴打车",
+   "style": "bare",
+   "remark": "滴滴打车",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "滴滴打车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "滴滴打车",
+   "style": "context",
+   "remark": "xq 滴滴打车 zt",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "滴滴打车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "滴滴",
+   "style": "bare",
+   "remark": "滴滴",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "滴滴",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "滴滴",
+   "style": "context",
+   "remark": "xq 滴滴 zt",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "滴滴",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "高德打车",
+   "style": "bare",
+   "remark": "高德打车",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "高德打车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "高德打车",
+   "style": "context",
+   "remark": "xq 高德打车 zt",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "高德打车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "t3出行",
+   "style": "bare",
+   "remark": "t3出行",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "t3出行",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "t3出行",
+   "style": "context",
+   "remark": "xq t3出行 zt",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "t3出行",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "曹操出行",
+   "style": "bare",
+   "remark": "曹操出行",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "曹操出行",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "曹操出行",
+   "style": "context",
+   "remark": "xq 曹操出行 zt",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "曹操出行",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "花小猪",
+   "style": "bare",
+   "remark": "花小猪",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "花小猪",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "花小猪",
+   "style": "context",
+   "remark": "xq 花小猪 zt",
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "builtin_rule",
+    "hit_rule": "花小猪",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "哈啰单车",
+   "style": "bare",
+   "remark": "哈啰单车",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "哈啰单车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "哈啰单车",
+   "style": "context",
+   "remark": "xq 哈啰单车 zt",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "哈啰单车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "哈啰出行",
+   "style": "bare",
+   "remark": "哈啰出行",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "哈啰出行",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "哈啰出行",
+   "style": "context",
+   "remark": "xq 哈啰出行 zt",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "哈啰出行",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "青桔单车",
+   "style": "bare",
+   "remark": "青桔单车",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "青桔单车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "青桔单车",
+   "style": "context",
+   "remark": "xq 青桔单车 zt",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "青桔单车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "美团单车",
+   "style": "bare",
+   "remark": "美团单车",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "美团单车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "美团单车",
+   "style": "context",
+   "remark": "xq 美团单车 zt",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "美团单车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "地铁",
+   "style": "bare",
+   "remark": "地铁",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "地铁",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "地铁",
+   "style": "context",
+   "remark": "xq 地铁 zt",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "地铁",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "公交车",
+   "style": "bare",
+   "remark": "公交车",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "公交车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "公交车",
+   "style": "context",
+   "remark": "xq 公交车 zt",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "公交车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "公交",
+   "style": "bare",
+   "remark": "公交",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "公交",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "公交",
+   "style": "context",
+   "remark": "xq 公交 zt",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "公交",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "有轨电车",
+   "style": "bare",
+   "remark": "有轨电车",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "有轨电车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "有轨电车",
+   "style": "context",
+   "remark": "xq 有轨电车 zt",
+   "expected": {
+    "category_path": "交通出行·公共交通",
+    "source": "builtin_rule",
+    "hit_rule": "有轨电车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "12306",
+   "style": "bare",
+   "remark": "12306",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "12306",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "12306",
+   "style": "context",
+   "remark": "xq 12306 zt",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "12306",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "铁路12306",
+   "style": "bare",
+   "remark": "铁路12306",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "铁路12306",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "铁路12306",
+   "style": "context",
+   "remark": "xq 铁路12306 zt",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "铁路12306",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国国航",
+   "style": "bare",
+   "remark": "中国国航",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "中国国航",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国国航",
+   "style": "context",
+   "remark": "xq 中国国航 zt",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "中国国航",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "国航",
+   "style": "bare",
+   "remark": "国航",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "国航",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "国航",
+   "style": "context",
+   "remark": "xq 国航 zt",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "国航",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "南方航空",
+   "style": "bare",
+   "remark": "南方航空",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "南方航空",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "南方航空",
+   "style": "context",
+   "remark": "xq 南方航空 zt",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "南方航空",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "南航",
+   "style": "bare",
+   "remark": "南航",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "南航",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "南航",
+   "style": "context",
+   "remark": "xq 南航 zt",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "南航",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "东方航空",
+   "style": "bare",
+   "remark": "东方航空",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "东方航空",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "东方航空",
+   "style": "context",
+   "remark": "xq 东方航空 zt",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "东方航空",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "东航",
+   "style": "bare",
+   "remark": "东航",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "东航",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "东航",
+   "style": "context",
+   "remark": "xq 东航 zt",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "东航",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "春秋航空",
+   "style": "bare",
+   "remark": "春秋航空",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "春秋航空",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "春秋航空",
+   "style": "context",
+   "remark": "xq 春秋航空 zt",
+   "expected": {
+    "category_path": "交通出行·火车飞机",
+    "source": "builtin_rule",
+    "hit_rule": "春秋航空",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中石化",
+   "style": "bare",
+   "remark": "中石化",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "中石化",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中石化",
+   "style": "context",
+   "remark": "xq 中石化 zt",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "中石化",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国石化",
+   "style": "bare",
+   "remark": "中国石化",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "中国石化",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国石化",
+   "style": "context",
+   "remark": "xq 中国石化 zt",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "中国石化",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中石油",
+   "style": "bare",
+   "remark": "中石油",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "中石油",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中石油",
+   "style": "context",
+   "remark": "xq 中石油 zt",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "中石油",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国石油",
+   "style": "bare",
+   "remark": "中国石油",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "中国石油",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国石油",
+   "style": "context",
+   "remark": "xq 中国石油 zt",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "中国石油",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "壳牌",
+   "style": "bare",
+   "remark": "壳牌",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "壳牌",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "壳牌",
+   "style": "context",
+   "remark": "xq 壳牌 zt",
+   "expected": {
+    "category_path": "交通出行·加油",
+    "source": "builtin_rule",
+    "hit_rule": "壳牌",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "途虎",
+   "style": "bare",
+   "remark": "途虎",
+   "expected": {
+    "category_path": "交通出行·车辆",
+    "source": "builtin_rule",
+    "hit_rule": "途虎",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "途虎",
+   "style": "context",
+   "remark": "xq 途虎 zt",
+   "expected": {
+    "category_path": "交通出行·车辆",
+    "source": "builtin_rule",
+    "hit_rule": "途虎",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "洗车",
+   "style": "bare",
+   "remark": "洗车",
+   "expected": {
+    "category_path": "交通出行·车辆",
+    "source": "builtin_rule",
+    "hit_rule": "洗车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "洗车",
+   "style": "context",
+   "remark": "xq 洗车 zt",
+   "expected": {
+    "category_path": "交通出行·车辆",
+    "source": "builtin_rule",
+    "hit_rule": "洗车",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "停车费",
+   "style": "bare",
+   "remark": "停车费",
+   "expected": {
+    "category_path": "交通出行·停车",
+    "source": "builtin_rule",
+    "hit_rule": "停车费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "停车费",
+   "style": "context",
+   "remark": "xq 停车费 zt",
+   "expected": {
+    "category_path": "交通出行·停车",
+    "source": "builtin_rule",
+    "hit_rule": "停车费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "停车缴费",
+   "style": "bare",
+   "remark": "停车缴费",
+   "expected": {
+    "category_path": "交通出行·停车",
+    "source": "builtin_rule",
+    "hit_rule": "停车缴费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "停车缴费",
+   "style": "context",
+   "remark": "xq 停车缴费 zt",
+   "expected": {
+    "category_path": "交通出行·停车",
+    "source": "builtin_rule",
+    "hit_rule": "停车缴费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "停车场",
+   "style": "bare",
+   "remark": "停车场",
+   "expected": {
+    "category_path": "交通出行·停车",
+    "source": "builtin_rule",
+    "hit_rule": "停车场",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "停车场",
+   "style": "context",
+   "remark": "xq 停车场 zt",
+   "expected": {
+    "category_path": "交通出行·停车",
+    "source": "builtin_rule",
+    "hit_rule": "停车场",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "京东商城",
+   "style": "bare",
+   "remark": "京东商城",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "京东商城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "京东商城",
+   "style": "context",
+   "remark": "xq 京东商城 zt",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "京东商城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "京东",
+   "style": "bare",
+   "remark": "京东",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "京东",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "京东",
+   "style": "context",
+   "remark": "xq 京东 zt",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "京东",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "华为商城",
+   "style": "bare",
+   "remark": "华为商城",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "华为商城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "华为商城",
+   "style": "context",
+   "remark": "xq 华为商城 zt",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "华为商城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "华为官网",
+   "style": "bare",
+   "remark": "华为官网",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "华为官网",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "华为官网",
+   "style": "context",
+   "remark": "xq 华为官网 zt",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "华为官网",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "小米商城",
+   "style": "bare",
+   "remark": "小米商城",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "小米商城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "小米商城",
+   "style": "context",
+   "remark": "xq 小米商城 zt",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "小米商城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "小米官网",
+   "style": "bare",
+   "remark": "小米官网",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "小米官网",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "小米官网",
+   "style": "context",
+   "remark": "xq 小米官网 zt",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "小米官网",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "苏宁",
+   "style": "bare",
+   "remark": "苏宁",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "苏宁",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "苏宁",
+   "style": "context",
+   "remark": "xq 苏宁 zt",
+   "expected": {
+    "category_path": "购物消费·数码家电",
+    "source": "builtin_rule",
+    "hit_rule": "苏宁",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "优衣库",
+   "style": "bare",
+   "remark": "优衣库",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "优衣库",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "优衣库",
+   "style": "context",
+   "remark": "xq 优衣库 zt",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "优衣库",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "uniqlo",
+   "style": "bare",
+   "remark": "uniqlo",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "uniqlo",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "uniqlo",
+   "style": "context",
+   "remark": "xq uniqlo zt",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "uniqlo",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "zara",
+   "style": "bare",
+   "remark": "zara",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "zara",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "zara",
+   "style": "context",
+   "remark": "xq zara zt",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "zara",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "耐克",
+   "style": "bare",
+   "remark": "耐克",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "耐克",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "耐克",
+   "style": "context",
+   "remark": "xq 耐克 zt",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "耐克",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "nike",
+   "style": "bare",
+   "remark": "nike",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "nike",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "nike",
+   "style": "context",
+   "remark": "xq nike zt",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "nike",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "阿迪达斯",
+   "style": "bare",
+   "remark": "阿迪达斯",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "阿迪达斯",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "阿迪达斯",
+   "style": "context",
+   "remark": "xq 阿迪达斯 zt",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "阿迪达斯",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "adidas",
+   "style": "bare",
+   "remark": "adidas",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "adidas",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "adidas",
+   "style": "context",
+   "remark": "xq adidas zt",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "adidas",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "李宁",
+   "style": "bare",
+   "remark": "李宁",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "李宁",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "李宁",
+   "style": "context",
+   "remark": "xq 李宁 zt",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "李宁",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "海澜之家",
+   "style": "bare",
+   "remark": "海澜之家",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "海澜之家",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "海澜之家",
+   "style": "context",
+   "remark": "xq 海澜之家 zt",
+   "expected": {
+    "category_path": "购物消费·服装鞋包",
+    "source": "builtin_rule",
+    "hit_rule": "海澜之家",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "名创优品",
+   "style": "bare",
+   "remark": "名创优品",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "名创优品",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "名创优品",
+   "style": "context",
+   "remark": "xq 名创优品 zt",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "名创优品",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "无印良品",
+   "style": "bare",
+   "remark": "无印良品",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "无印良品",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "无印良品",
+   "style": "context",
+   "remark": "xq 无印良品 zt",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "无印良品",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "沃尔玛",
+   "style": "bare",
+   "remark": "沃尔玛",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "沃尔玛",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "沃尔玛",
+   "style": "context",
+   "remark": "xq 沃尔玛 zt",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "沃尔玛",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "大润发",
+   "style": "bare",
+   "remark": "大润发",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "大润发",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "大润发",
+   "style": "context",
+   "remark": "xq 大润发 zt",
+   "expected": {
+    "category_path": "购物消费·日用品",
+    "source": "builtin_rule",
+    "hit_rule": "大润发",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "丝芙兰",
+   "style": "bare",
+   "remark": "丝芙兰",
+   "expected": {
+    "category_path": "购物消费·美妆",
+    "source": "builtin_rule",
+    "hit_rule": "丝芙兰",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "丝芙兰",
+   "style": "context",
+   "remark": "xq 丝芙兰 zt",
+   "expected": {
+    "category_path": "购物消费·美妆",
+    "source": "builtin_rule",
+    "hit_rule": "丝芙兰",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "屈臣氏",
+   "style": "bare",
+   "remark": "屈臣氏",
+   "expected": {
+    "category_path": "购物消费·美妆",
+    "source": "builtin_rule",
+    "hit_rule": "屈臣氏",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "屈臣氏",
+   "style": "context",
+   "remark": "xq 屈臣氏 zt",
+   "expected": {
+    "category_path": "购物消费·美妆",
+    "source": "builtin_rule",
+    "hit_rule": "屈臣氏",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "完美日记",
+   "style": "bare",
+   "remark": "完美日记",
+   "expected": {
+    "category_path": "购物消费·美妆",
+    "source": "builtin_rule",
+    "hit_rule": "完美日记",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "完美日记",
+   "style": "context",
+   "remark": "xq 完美日记 zt",
+   "expected": {
+    "category_path": "购物消费·美妆",
+    "source": "builtin_rule",
+    "hit_rule": "完美日记",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "孩子王",
+   "style": "bare",
+   "remark": "孩子王",
+   "expected": {
+    "category_path": "购物消费·母婴",
+    "source": "builtin_rule",
+    "hit_rule": "孩子王",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "孩子王",
+   "style": "context",
+   "remark": "xq 孩子王 zt",
+   "expected": {
+    "category_path": "购物消费·母婴",
+    "source": "builtin_rule",
+    "hit_rule": "孩子王",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "自如",
+   "style": "bare",
+   "remark": "自如",
+   "expected": {
+    "category_path": "居住缴费·房租房贷",
+    "source": "builtin_rule",
+    "hit_rule": "自如",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "自如",
+   "style": "context",
+   "remark": "xq 自如 zt",
+   "expected": {
+    "category_path": "居住缴费·房租房贷",
+    "source": "builtin_rule",
+    "hit_rule": "自如",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "贝壳找房",
+   "style": "bare",
+   "remark": "贝壳找房",
+   "expected": {
+    "category_path": "居住缴费·房租房贷",
+    "source": "builtin_rule",
+    "hit_rule": "贝壳找房",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "贝壳找房",
+   "style": "context",
+   "remark": "xq 贝壳找房 zt",
+   "expected": {
+    "category_path": "居住缴费·房租房贷",
+    "source": "builtin_rule",
+    "hit_rule": "贝壳找房",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "链家",
+   "style": "bare",
+   "remark": "链家",
+   "expected": {
+    "category_path": "居住缴费·房租房贷",
+    "source": "builtin_rule",
+    "hit_rule": "链家",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "链家",
+   "style": "context",
+   "remark": "xq 链家 zt",
+   "expected": {
+    "category_path": "居住缴费·房租房贷",
+    "source": "builtin_rule",
+    "hit_rule": "链家",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "电费",
+   "style": "bare",
+   "remark": "电费",
+   "expected": {
+    "category_path": "居住缴费·水电燃气",
+    "source": "builtin_rule",
+    "hit_rule": "电费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "电费",
+   "style": "context",
+   "remark": "xq 电费 zt",
+   "expected": {
+    "category_path": "居住缴费·水电燃气",
+    "source": "builtin_rule",
+    "hit_rule": "电费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "水费",
+   "style": "bare",
+   "remark": "水费",
+   "expected": {
+    "category_path": "居住缴费·水电燃气",
+    "source": "builtin_rule",
+    "hit_rule": "水费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "水费",
+   "style": "context",
+   "remark": "xq 水费 zt",
+   "expected": {
+    "category_path": "居住缴费·水电燃气",
+    "source": "builtin_rule",
+    "hit_rule": "水费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "燃气费",
+   "style": "bare",
+   "remark": "燃气费",
+   "expected": {
+    "category_path": "居住缴费·水电燃气",
+    "source": "builtin_rule",
+    "hit_rule": "燃气费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "燃气费",
+   "style": "context",
+   "remark": "xq 燃气费 zt",
+   "expected": {
+    "category_path": "居住缴费·水电燃气",
+    "source": "builtin_rule",
+    "hit_rule": "燃气费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "天然气费",
+   "style": "bare",
+   "remark": "天然气费",
+   "expected": {
+    "category_path": "居住缴费·水电燃气",
+    "source": "builtin_rule",
+    "hit_rule": "天然气费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "天然气费",
+   "style": "context",
+   "remark": "xq 天然气费 zt",
+   "expected": {
+    "category_path": "居住缴费·水电燃气",
+    "source": "builtin_rule",
+    "hit_rule": "天然气费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "物业费",
+   "style": "bare",
+   "remark": "物业费",
+   "expected": {
+    "category_path": "居住缴费·物业",
+    "source": "builtin_rule",
+    "hit_rule": "物业费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "物业费",
+   "style": "context",
+   "remark": "xq 物业费 zt",
+   "expected": {
+    "category_path": "居住缴费·物业",
+    "source": "builtin_rule",
+    "hit_rule": "物业费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国移动",
+   "style": "bare",
+   "remark": "中国移动",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "中国移动",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国移动",
+   "style": "context",
+   "remark": "xq 中国移动 zt",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "中国移动",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "移动话费",
+   "style": "bare",
+   "remark": "移动话费",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "移动话费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "移动话费",
+   "style": "context",
+   "remark": "xq 移动话费 zt",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "移动话费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国联通",
+   "style": "bare",
+   "remark": "中国联通",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "中国联通",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国联通",
+   "style": "context",
+   "remark": "xq 中国联通 zt",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "中国联通",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "联通话费",
+   "style": "bare",
+   "remark": "联通话费",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "联通话费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "联通话费",
+   "style": "context",
+   "remark": "xq 联通话费 zt",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "联通话费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国电信",
+   "style": "bare",
+   "remark": "中国电信",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "中国电信",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中国电信",
+   "style": "context",
+   "remark": "xq 中国电信 zt",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "中国电信",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "电信宽带",
+   "style": "bare",
+   "remark": "电信宽带",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "电信宽带",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "电信宽带",
+   "style": "context",
+   "remark": "xq 电信宽带 zt",
+   "expected": {
+    "category_path": "居住缴费·网络通信",
+    "source": "builtin_rule",
+    "hit_rule": "电信宽带",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "steam",
+   "style": "bare",
+   "remark": "steam",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "steam",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "steam",
+   "style": "context",
+   "remark": "xq steam zt",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "steam",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "王者荣耀",
+   "style": "bare",
+   "remark": "王者荣耀",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "王者荣耀",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "王者荣耀",
+   "style": "context",
+   "remark": "xq 王者荣耀 zt",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "王者荣耀",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "米哈游",
+   "style": "bare",
+   "remark": "米哈游",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "米哈游",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "米哈游",
+   "style": "context",
+   "remark": "xq 米哈游 zt",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "米哈游",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "原神",
+   "style": "bare",
+   "remark": "原神",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "原神",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "原神",
+   "style": "context",
+   "remark": "xq 原神 zt",
+   "expected": {
+    "category_path": "娱乐休闲·游戏",
+    "source": "builtin_rule",
+    "hit_rule": "原神",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "腾讯视频",
+   "style": "bare",
+   "remark": "腾讯视频",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "腾讯视频",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "腾讯视频",
+   "style": "context",
+   "remark": "xq 腾讯视频 zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "腾讯视频",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "爱奇艺",
+   "style": "bare",
+   "remark": "爱奇艺",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "爱奇艺",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "爱奇艺",
+   "style": "context",
+   "remark": "xq 爱奇艺 zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "爱奇艺",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "优酷",
+   "style": "bare",
+   "remark": "优酷",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "优酷",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "优酷",
+   "style": "context",
+   "remark": "xq 优酷 zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "优酷",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "哔哩哔哩",
+   "style": "bare",
+   "remark": "哔哩哔哩",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "哔哩哔哩",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "哔哩哔哩",
+   "style": "context",
+   "remark": "xq 哔哩哔哩 zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "哔哩哔哩",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "b站",
+   "style": "bare",
+   "remark": "b站",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "b站",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "b站",
+   "style": "context",
+   "remark": "xq b站 zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "b站",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "芒果tv",
+   "style": "bare",
+   "remark": "芒果tv",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "芒果tv",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "芒果tv",
+   "style": "context",
+   "remark": "xq 芒果tv zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "芒果tv",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "网易云音乐",
+   "style": "bare",
+   "remark": "网易云音乐",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "网易云音乐",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "网易云音乐",
+   "style": "context",
+   "remark": "xq 网易云音乐 zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "网易云音乐",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "qq音乐",
+   "style": "bare",
+   "remark": "qq音乐",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "qq音乐",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "qq音乐",
+   "style": "context",
+   "remark": "xq qq音乐 zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "qq音乐",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "影城",
+   "style": "bare",
+   "remark": "影城",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "影城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "影城",
+   "style": "context",
+   "remark": "xq 影城 zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "影城",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "电影院",
+   "style": "bare",
+   "remark": "电影院",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "电影院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "电影院",
+   "style": "context",
+   "remark": "xq 电影院 zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "电影院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "淘票票",
+   "style": "bare",
+   "remark": "淘票票",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "淘票票",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "淘票票",
+   "style": "context",
+   "remark": "xq 淘票票 zt",
+   "expected": {
+    "category_path": "娱乐休闲·影视音乐",
+    "source": "builtin_rule",
+    "hit_rule": "淘票票",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "百度网盘",
+   "style": "bare",
+   "remark": "百度网盘",
+   "expected": {
+    "category_path": "娱乐休闲·会员订阅",
+    "source": "builtin_rule",
+    "hit_rule": "百度网盘",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "百度网盘",
+   "style": "context",
+   "remark": "xq 百度网盘 zt",
+   "expected": {
+    "category_path": "娱乐休闲·会员订阅",
+    "source": "builtin_rule",
+    "hit_rule": "百度网盘",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "wps",
+   "style": "bare",
+   "remark": "wps",
+   "expected": {
+    "category_path": "娱乐休闲·会员订阅",
+    "source": "builtin_rule",
+    "hit_rule": "wps",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "wps",
+   "style": "context",
+   "remark": "xq wps zt",
+   "expected": {
+    "category_path": "娱乐休闲·会员订阅",
+    "source": "builtin_rule",
+    "hit_rule": "wps",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "知乎盐选",
+   "style": "bare",
+   "remark": "知乎盐选",
+   "expected": {
+    "category_path": "娱乐休闲·会员订阅",
+    "source": "builtin_rule",
+    "hit_rule": "知乎盐选",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "知乎盐选",
+   "style": "context",
+   "remark": "xq 知乎盐选 zt",
+   "expected": {
+    "category_path": "娱乐休闲·会员订阅",
+    "source": "builtin_rule",
+    "hit_rule": "知乎盐选",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "盐选会员",
+   "style": "bare",
+   "remark": "盐选会员",
+   "expected": {
+    "category_path": "娱乐休闲·会员订阅",
+    "source": "builtin_rule",
+    "hit_rule": "盐选会员",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "盐选会员",
+   "style": "context",
+   "remark": "xq 盐选会员 zt",
+   "expected": {
+    "category_path": "娱乐休闲·会员订阅",
+    "source": "builtin_rule",
+    "hit_rule": "盐选会员",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "ktv",
+   "style": "bare",
+   "remark": "ktv",
+   "expected": {
+    "category_path": "娱乐休闲·娱乐活动",
+    "source": "builtin_rule",
+    "hit_rule": "ktv",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "ktv",
+   "style": "context",
+   "remark": "xq ktv zt",
+   "expected": {
+    "category_path": "娱乐休闲·娱乐活动",
+    "source": "builtin_rule",
+    "hit_rule": "ktv",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "剧本杀",
+   "style": "bare",
+   "remark": "剧本杀",
+   "expected": {
+    "category_path": "娱乐休闲·娱乐活动",
+    "source": "builtin_rule",
+    "hit_rule": "剧本杀",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "剧本杀",
+   "style": "context",
+   "remark": "xq 剧本杀 zt",
+   "expected": {
+    "category_path": "娱乐休闲·娱乐活动",
+    "source": "builtin_rule",
+    "hit_rule": "剧本杀",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "密室逃脱",
+   "style": "bare",
+   "remark": "密室逃脱",
+   "expected": {
+    "category_path": "娱乐休闲·娱乐活动",
+    "source": "builtin_rule",
+    "hit_rule": "密室逃脱",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "密室逃脱",
+   "style": "context",
+   "remark": "xq 密室逃脱 zt",
+   "expected": {
+    "category_path": "娱乐休闲·娱乐活动",
+    "source": "builtin_rule",
+    "hit_rule": "密室逃脱",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "携程",
+   "style": "bare",
+   "remark": "携程",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "携程",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "携程",
+   "style": "context",
+   "remark": "xq 携程 zt",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "携程",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "去哪儿",
+   "style": "bare",
+   "remark": "去哪儿",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "去哪儿",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "去哪儿",
+   "style": "context",
+   "remark": "xq 去哪儿 zt",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "去哪儿",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "同程",
+   "style": "bare",
+   "remark": "同程",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "同程",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "同程",
+   "style": "context",
+   "remark": "xq 同程 zt",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "同程",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "飞猪",
+   "style": "bare",
+   "remark": "飞猪",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "飞猪",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "飞猪",
+   "style": "context",
+   "remark": "xq 飞猪 zt",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "飞猪",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "华住",
+   "style": "bare",
+   "remark": "华住",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "华住",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "华住",
+   "style": "context",
+   "remark": "xq 华住 zt",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "华住",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "如家",
+   "style": "bare",
+   "remark": "如家",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "如家",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "如家",
+   "style": "context",
+   "remark": "xq 如家 zt",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "如家",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "汉庭",
+   "style": "bare",
+   "remark": "汉庭",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "汉庭",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "汉庭",
+   "style": "context",
+   "remark": "xq 汉庭 zt",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "汉庭",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "亚朵",
+   "style": "bare",
+   "remark": "亚朵",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "亚朵",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "亚朵",
+   "style": "context",
+   "remark": "xq 亚朵 zt",
+   "expected": {
+    "category_path": "娱乐休闲·旅游",
+    "source": "builtin_rule",
+    "hit_rule": "亚朵",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "人民医院",
+   "style": "bare",
+   "remark": "人民医院",
+   "expected": {
+    "category_path": "医疗健康·医疗",
+    "source": "builtin_rule",
+    "hit_rule": "人民医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "人民医院",
+   "style": "context",
+   "remark": "xq 人民医院 zt",
+   "expected": {
+    "category_path": "医疗健康·医疗",
+    "source": "builtin_rule",
+    "hit_rule": "人民医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中心医院",
+   "style": "bare",
+   "remark": "中心医院",
+   "expected": {
+    "category_path": "医疗健康·医疗",
+    "source": "builtin_rule",
+    "hit_rule": "中心医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "中心医院",
+   "style": "context",
+   "remark": "xq 中心医院 zt",
+   "expected": {
+    "category_path": "医疗健康·医疗",
+    "source": "builtin_rule",
+    "hit_rule": "中心医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "医院",
+   "style": "bare",
+   "remark": "医院",
+   "expected": {
+    "category_path": "医疗健康·医疗",
+    "source": "builtin_rule",
+    "hit_rule": "医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "医院",
+   "style": "context",
+   "remark": "xq 医院 zt",
+   "expected": {
+    "category_path": "医疗健康·医疗",
+    "source": "builtin_rule",
+    "hit_rule": "医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "大药房",
+   "style": "bare",
+   "remark": "大药房",
+   "expected": {
+    "category_path": "医疗健康·药品",
+    "source": "builtin_rule",
+    "hit_rule": "大药房",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "大药房",
+   "style": "context",
+   "remark": "xq 大药房 zt",
+   "expected": {
+    "category_path": "医疗健康·药品",
+    "source": "builtin_rule",
+    "hit_rule": "大药房",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "叮当快药",
+   "style": "bare",
+   "remark": "叮当快药",
+   "expected": {
+    "category_path": "医疗健康·药品",
+    "source": "builtin_rule",
+    "hit_rule": "叮当快药",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "叮当快药",
+   "style": "context",
+   "remark": "xq 叮当快药 zt",
+   "expected": {
+    "category_path": "医疗健康·药品",
+    "source": "builtin_rule",
+    "hit_rule": "叮当快药",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "药店",
+   "style": "bare",
+   "remark": "药店",
+   "expected": {
+    "category_path": "医疗健康·药品",
+    "source": "builtin_rule",
+    "hit_rule": "药店",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "药店",
+   "style": "context",
+   "remark": "xq 药店 zt",
+   "expected": {
+    "category_path": "医疗健康·药品",
+    "source": "builtin_rule",
+    "hit_rule": "药店",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "口腔医院",
+   "style": "bare",
+   "remark": "口腔医院",
+   "expected": {
+    "category_path": "医疗健康·牙科眼科",
+    "source": "builtin_rule",
+    "hit_rule": "口腔医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "口腔医院",
+   "style": "context",
+   "remark": "xq 口腔医院 zt",
+   "expected": {
+    "category_path": "医疗健康·牙科眼科",
+    "source": "builtin_rule",
+    "hit_rule": "口腔医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "牙科",
+   "style": "bare",
+   "remark": "牙科",
+   "expected": {
+    "category_path": "医疗健康·牙科眼科",
+    "source": "builtin_rule",
+    "hit_rule": "牙科",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "牙科",
+   "style": "context",
+   "remark": "xq 牙科 zt",
+   "expected": {
+    "category_path": "医疗健康·牙科眼科",
+    "source": "builtin_rule",
+    "hit_rule": "牙科",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "眼科医院",
+   "style": "bare",
+   "remark": "眼科医院",
+   "expected": {
+    "category_path": "医疗健康·牙科眼科",
+    "source": "builtin_rule",
+    "hit_rule": "眼科医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "眼科医院",
+   "style": "context",
+   "remark": "xq 眼科医院 zt",
+   "expected": {
+    "category_path": "医疗健康·牙科眼科",
+    "source": "builtin_rule",
+    "hit_rule": "眼科医院",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "保险费",
+   "style": "bare",
+   "remark": "保险费",
+   "expected": {
+    "category_path": "医疗健康·保险",
+    "source": "builtin_rule",
+    "hit_rule": "保险费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "保险费",
+   "style": "context",
+   "remark": "xq 保险费 zt",
+   "expected": {
+    "category_path": "医疗健康·保险",
+    "source": "builtin_rule",
+    "hit_rule": "保险费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "保费",
+   "style": "bare",
+   "remark": "保费",
+   "expected": {
+    "category_path": "医疗健康·保险",
+    "source": "builtin_rule",
+    "hit_rule": "保费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "保费",
+   "style": "context",
+   "remark": "xq 保费 zt",
+   "expected": {
+    "category_path": "医疗健康·保险",
+    "source": "builtin_rule",
+    "hit_rule": "保费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "超级猩猩",
+   "style": "bare",
+   "remark": "超级猩猩",
+   "expected": {
+    "category_path": "医疗健康·健身运动",
+    "source": "builtin_rule",
+    "hit_rule": "超级猩猩",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "超级猩猩",
+   "style": "context",
+   "remark": "xq 超级猩猩 zt",
+   "expected": {
+    "category_path": "医疗健康·健身运动",
+    "source": "builtin_rule",
+    "hit_rule": "超级猩猩",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "乐刻",
+   "style": "bare",
+   "remark": "乐刻",
+   "expected": {
+    "category_path": "医疗健康·健身运动",
+    "source": "builtin_rule",
+    "hit_rule": "乐刻",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "乐刻",
+   "style": "context",
+   "remark": "xq 乐刻 zt",
+   "expected": {
+    "category_path": "医疗健康·健身运动",
+    "source": "builtin_rule",
+    "hit_rule": "乐刻",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "健身房",
+   "style": "bare",
+   "remark": "健身房",
+   "expected": {
+    "category_path": "医疗健康·健身运动",
+    "source": "builtin_rule",
+    "hit_rule": "健身房",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "健身房",
+   "style": "context",
+   "remark": "xq 健身房 zt",
+   "expected": {
+    "category_path": "医疗健康·健身运动",
+    "source": "builtin_rule",
+    "hit_rule": "健身房",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "新东方",
+   "style": "bare",
+   "remark": "新东方",
+   "expected": {
+    "category_path": "学习工作·教育培训",
+    "source": "builtin_rule",
+    "hit_rule": "新东方",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "新东方",
+   "style": "context",
+   "remark": "xq 新东方 zt",
+   "expected": {
+    "category_path": "学习工作·教育培训",
+    "source": "builtin_rule",
+    "hit_rule": "新东方",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "学而思",
+   "style": "bare",
+   "remark": "学而思",
+   "expected": {
+    "category_path": "学习工作·教育培训",
+    "source": "builtin_rule",
+    "hit_rule": "学而思",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "学而思",
+   "style": "context",
+   "remark": "xq 学而思 zt",
+   "expected": {
+    "category_path": "学习工作·教育培训",
+    "source": "builtin_rule",
+    "hit_rule": "学而思",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "猿辅导",
+   "style": "bare",
+   "remark": "猿辅导",
+   "expected": {
+    "category_path": "学习工作·教育培训",
+    "source": "builtin_rule",
+    "hit_rule": "猿辅导",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "猿辅导",
+   "style": "context",
+   "remark": "xq 猿辅导 zt",
+   "expected": {
+    "category_path": "学习工作·教育培训",
+    "source": "builtin_rule",
+    "hit_rule": "猿辅导",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "驾校",
+   "style": "bare",
+   "remark": "驾校",
+   "expected": {
+    "category_path": "学习工作·教育培训",
+    "source": "builtin_rule",
+    "hit_rule": "驾校",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "驾校",
+   "style": "context",
+   "remark": "xq 驾校 zt",
+   "expected": {
+    "category_path": "学习工作·教育培训",
+    "source": "builtin_rule",
+    "hit_rule": "驾校",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "当当",
+   "style": "bare",
+   "remark": "当当",
+   "expected": {
+    "category_path": "学习工作·书籍",
+    "source": "builtin_rule",
+    "hit_rule": "当当",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "当当",
+   "style": "context",
+   "remark": "xq 当当 zt",
+   "expected": {
+    "category_path": "学习工作·书籍",
+    "source": "builtin_rule",
+    "hit_rule": "当当",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "西西弗",
+   "style": "bare",
+   "remark": "西西弗",
+   "expected": {
+    "category_path": "学习工作·书籍",
+    "source": "builtin_rule",
+    "hit_rule": "西西弗",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "西西弗",
+   "style": "context",
+   "remark": "xq 西西弗 zt",
+   "expected": {
+    "category_path": "学习工作·书籍",
+    "source": "builtin_rule",
+    "hit_rule": "西西弗",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "办公用品",
+   "style": "bare",
+   "remark": "办公用品",
+   "expected": {
+    "category_path": "学习工作·办公",
+    "source": "builtin_rule",
+    "hit_rule": "办公用品",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "办公用品",
+   "style": "context",
+   "remark": "xq 办公用品 zt",
+   "expected": {
+    "category_path": "学习工作·办公",
+    "source": "builtin_rule",
+    "hit_rule": "办公用品",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "文具店",
+   "style": "bare",
+   "remark": "文具店",
+   "expected": {
+    "category_path": "学习工作·办公",
+    "source": "builtin_rule",
+    "hit_rule": "文具店",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "文具店",
+   "style": "context",
+   "remark": "xq 文具店 zt",
+   "expected": {
+    "category_path": "学习工作·办公",
+    "source": "builtin_rule",
+    "hit_rule": "文具店",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "得力",
+   "style": "bare",
+   "remark": "得力",
+   "expected": {
+    "category_path": "学习工作·办公",
+    "source": "builtin_rule",
+    "hit_rule": "得力",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "得力",
+   "style": "context",
+   "remark": "xq 得力 zt",
+   "expected": {
+    "category_path": "学习工作·办公",
+    "source": "builtin_rule",
+    "hit_rule": "得力",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "印象笔记",
+   "style": "bare",
+   "remark": "印象笔记",
+   "expected": {
+    "category_path": "学习工作·软件服务",
+    "source": "builtin_rule",
+    "hit_rule": "印象笔记",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "印象笔记",
+   "style": "context",
+   "remark": "xq 印象笔记 zt",
+   "expected": {
+    "category_path": "学习工作·软件服务",
+    "source": "builtin_rule",
+    "hit_rule": "印象笔记",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "adobe",
+   "style": "bare",
+   "remark": "adobe",
+   "expected": {
+    "category_path": "学习工作·软件服务",
+    "source": "builtin_rule",
+    "hit_rule": "adobe",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "adobe",
+   "style": "context",
+   "remark": "xq adobe zt",
+   "expected": {
+    "category_path": "学习工作·软件服务",
+    "source": "builtin_rule",
+    "hit_rule": "adobe",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "语雀",
+   "style": "bare",
+   "remark": "语雀",
+   "expected": {
+    "category_path": "学习工作·软件服务",
+    "source": "builtin_rule",
+    "hit_rule": "语雀",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "语雀",
+   "style": "context",
+   "remark": "xq 语雀 zt",
+   "expected": {
+    "category_path": "学习工作·软件服务",
+    "source": "builtin_rule",
+    "hit_rule": "语雀",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "微信红包",
+   "style": "bare",
+   "remark": "微信红包",
+   "expected": {
+    "category_path": "人情往来·红包礼金",
+    "source": "builtin_rule",
+    "hit_rule": "微信红包",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "微信红包",
+   "style": "context",
+   "remark": "xq 微信红包 zt",
+   "expected": {
+    "category_path": "人情往来·红包礼金",
+    "source": "builtin_rule",
+    "hit_rule": "微信红包",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "发红包",
+   "style": "bare",
+   "remark": "发红包",
+   "expected": {
+    "category_path": "人情往来·红包礼金",
+    "source": "builtin_rule",
+    "hit_rule": "发红包",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "发红包",
+   "style": "context",
+   "remark": "xq 发红包 zt",
+   "expected": {
+    "category_path": "人情往来·红包礼金",
+    "source": "builtin_rule",
+    "hit_rule": "发红包",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "野兽派",
+   "style": "bare",
+   "remark": "野兽派",
+   "expected": {
+    "category_path": "人情往来·礼物",
+    "source": "builtin_rule",
+    "hit_rule": "野兽派",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "野兽派",
+   "style": "context",
+   "remark": "xq 野兽派 zt",
+   "expected": {
+    "category_path": "人情往来·礼物",
+    "source": "builtin_rule",
+    "hit_rule": "野兽派",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "鲜花",
+   "style": "bare",
+   "remark": "鲜花",
+   "expected": {
+    "category_path": "人情往来·礼物",
+    "source": "builtin_rule",
+    "hit_rule": "鲜花",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "鲜花",
+   "style": "context",
+   "remark": "xq 鲜花 zt",
+   "expected": {
+    "category_path": "人情往来·礼物",
+    "source": "builtin_rule",
+    "hit_rule": "鲜花",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "花店",
+   "style": "bare",
+   "remark": "花店",
+   "expected": {
+    "category_path": "人情往来·礼物",
+    "source": "builtin_rule",
+    "hit_rule": "花店",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "花店",
+   "style": "context",
+   "remark": "xq 花店 zt",
+   "expected": {
+    "category_path": "人情往来·礼物",
+    "source": "builtin_rule",
+    "hit_rule": "花店",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "请客",
+   "style": "bare",
+   "remark": "请客",
+   "expected": {
+    "category_path": "人情往来·请客聚会",
+    "source": "builtin_rule",
+    "hit_rule": "请客",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "请客",
+   "style": "context",
+   "remark": "xq 请客 zt",
+   "expected": {
+    "category_path": "人情往来·请客聚会",
+    "source": "builtin_rule",
+    "hit_rule": "请客",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "聚餐",
+   "style": "bare",
+   "remark": "聚餐",
+   "expected": {
+    "category_path": "人情往来·请客聚会",
+    "source": "builtin_rule",
+    "hit_rule": "聚餐",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "聚餐",
+   "style": "context",
+   "remark": "xq 聚餐 zt",
+   "expected": {
+    "category_path": "人情往来·请客聚会",
+    "source": "builtin_rule",
+    "hit_rule": "聚餐",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "聚会",
+   "style": "bare",
+   "remark": "聚会",
+   "expected": {
+    "category_path": "人情往来·请客聚会",
+    "source": "builtin_rule",
+    "hit_rule": "聚会",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "聚会",
+   "style": "context",
+   "remark": "xq 聚会 zt",
+   "expected": {
+    "category_path": "人情往来·请客聚会",
+    "source": "builtin_rule",
+    "hit_rule": "聚会",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "腾讯公益",
+   "style": "bare",
+   "remark": "腾讯公益",
+   "expected": {
+    "category_path": "人情往来·慈善",
+    "source": "builtin_rule",
+    "hit_rule": "腾讯公益",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "腾讯公益",
+   "style": "context",
+   "remark": "xq 腾讯公益 zt",
+   "expected": {
+    "category_path": "人情往来·慈善",
+    "source": "builtin_rule",
+    "hit_rule": "腾讯公益",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "水滴筹",
+   "style": "bare",
+   "remark": "水滴筹",
+   "expected": {
+    "category_path": "人情往来·慈善",
+    "source": "builtin_rule",
+    "hit_rule": "水滴筹",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "水滴筹",
+   "style": "context",
+   "remark": "xq 水滴筹 zt",
+   "expected": {
+    "category_path": "人情往来·慈善",
+    "source": "builtin_rule",
+    "hit_rule": "水滴筹",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "轻松筹",
+   "style": "bare",
+   "remark": "轻松筹",
+   "expected": {
+    "category_path": "人情往来·慈善",
+    "source": "builtin_rule",
+    "hit_rule": "轻松筹",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "轻松筹",
+   "style": "context",
+   "remark": "xq 轻松筹 zt",
+   "expected": {
+    "category_path": "人情往来·慈善",
+    "source": "builtin_rule",
+    "hit_rule": "轻松筹",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "手续费",
+   "style": "bare",
+   "remark": "手续费",
+   "expected": {
+    "category_path": "其他·税费手续费",
+    "source": "builtin_rule",
+    "hit_rule": "手续费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "手续费",
+   "style": "context",
+   "remark": "xq 手续费 zt",
+   "expected": {
+    "category_path": "其他·税费手续费",
+    "source": "builtin_rule",
+    "hit_rule": "手续费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "服务费",
+   "style": "bare",
+   "remark": "服务费",
+   "expected": {
+    "category_path": "其他·税费手续费",
+    "source": "builtin_rule",
+    "hit_rule": "服务费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "服务费",
+   "style": "context",
+   "remark": "xq 服务费 zt",
+   "expected": {
+    "category_path": "其他·税费手续费",
+    "source": "builtin_rule",
+    "hit_rule": "服务费",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "违章罚款",
+   "style": "bare",
+   "remark": "违章罚款",
+   "expected": {
+    "category_path": "其他·罚款",
+    "source": "builtin_rule",
+    "hit_rule": "违章罚款",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "违章罚款",
+   "style": "context",
+   "remark": "xq 违章罚款 zt",
+   "expected": {
+    "category_path": "其他·罚款",
+    "source": "builtin_rule",
+    "hit_rule": "违章罚款",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "交通罚单",
+   "style": "bare",
+   "remark": "交通罚单",
+   "expected": {
+    "category_path": "其他·罚款",
+    "source": "builtin_rule",
+    "hit_rule": "交通罚单",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "交通罚单",
+   "style": "context",
+   "remark": "xq 交通罚单 zt",
+   "expected": {
+    "category_path": "其他·罚款",
+    "source": "builtin_rule",
+    "hit_rule": "交通罚单",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "罚款",
+   "style": "bare",
+   "remark": "罚款",
+   "expected": {
+    "category_path": "其他·罚款",
+    "source": "builtin_rule",
+    "hit_rule": "罚款",
+    "is_unclassified": false
+   }
+  },
+  {
+   "keyword": "罚款",
+   "style": "context",
+   "remark": "xq 罚款 zt",
+   "expected": {
+    "category_path": "其他·罚款",
+    "source": "builtin_rule",
+    "hit_rule": "罚款",
+    "is_unclassified": false
+   }
+  }
+ ],
+ "classify_user_rules": [
+  {
+   "remark": "美团外卖",
+   "user_rules": [
+    {
+     "token": "美团",
+     "category_path": "餐饮·三餐"
+    }
+   ],
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "user_rule",
+    "hit_rule": "美团",
+    "is_unclassified": false
+   }
+  },
+  {
+   "remark": "美团外卖",
+   "user_rules": [
+    {
+     "token": "美团外卖",
+     "category_path": "餐饮·三餐"
+    }
+   ],
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "user_rule",
+    "hit_rule": "美团外卖",
+    "is_unclassified": false
+   }
+  },
+  {
+   "remark": "美团外卖",
+   "user_rules": [
+    {
+     "token": "MEITUAN",
+     "category_path": "餐饮·三餐"
+    }
+   ],
+   "expected": {
+    "category_path": "餐饮·外卖",
+    "source": "builtin_rule",
+    "hit_rule": "美团外卖",
+    "is_unclassified": false
+   }
+  },
+  {
+   "remark": "商户A商户B",
+   "user_rules": [
+    {
+     "token": "商户A",
+     "category_path": "餐饮·三餐"
+    },
+    {
+     "token": "商户B",
+     "category_path": "交通出行·打车"
+    }
+   ],
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": true
+   }
+  },
+  {
+   "remark": "商户A",
+   "user_rules": [
+    {
+     "token": "商户A",
+     "category_path": "餐饮·三餐"
+    }
+   ],
+   "expected": {
+    "category_path": "餐饮·三餐",
+    "source": "user_rule",
+    "hit_rule": "商户a",
+    "is_unclassified": false
+   }
+  },
+  {
+   "remark": "某小店",
+   "user_rules": [
+    {
+     "token": "不存在商户",
+     "category_path": "餐饮·三餐"
+    }
+   ],
+   "expected": {
+    "category_path": null,
+    "source": "unclassified",
+    "hit_rule": null,
+    "is_unclassified": true
+   }
+  },
+  {
+   "remark": "美团外卖",
+   "user_rules": [
+    {
+     "token": "美团",
+     "category_path": "交通出行·打车",
+     "note": "覆盖更新后"
+    }
+   ],
+   "expected": {
+    "category_path": "交通出行·打车",
+    "source": "user_rule",
+    "hit_rule": "美团",
+    "is_unclassified": false
+   }
+  }
+ ],
+ "detect_merchant": [
+  {
+   "remark": "美团外卖",
+   "expected": "美团"
+  },
+  {
+   "remark": "美团单车",
+   "expected": "共享单车"
+  },
+  {
+   "remark": "医院药店",
+   "expected": null
+  },
+  {
+   "remark": "某某",
+   "expected": null
+  },
+  {
+   "remark": "kfc",
+   "expected": "肯德基"
+  },
+  {
+   "remark": "STEAM",
+   "expected": "Steam"
+  },
+  {
+   "remark": "微信红包",
+   "expected": "红包"
+  },
+  {
+   "remark": "违章罚款",
+   "expected": "罚款"
+  },
+  {
+   "remark": "中国联通",
+   "expected": "联通通信"
+  },
+  {
+   "remark": "b站大会员",
+   "expected": "哔哩哔哩"
+  }
+ ],
+ "dedupe": [
+  {
+   "id": "same-remark",
+   "existing": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 3000,
+     "remark": "美团外卖 午餐"
+    }
+   ],
+   "records": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 3000,
+     "remark": "美团外卖 午餐",
+     "tx_type": "expense"
+    }
+   ],
+   "flags": [
+    true
+   ]
+  },
+  {
+   "id": "substring",
+   "existing": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 3000,
+     "remark": "美团外卖"
+    }
+   ],
+   "records": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 3000,
+     "remark": "美团外卖 午餐订单",
+     "tx_type": "expense"
+    }
+   ],
+   "flags": [
+    true
+   ]
+  },
+  {
+   "id": "different-amount-or-date",
+   "existing": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 3000,
+     "remark": "美团外卖"
+    }
+   ],
+   "records": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 3100,
+     "remark": "美团外卖",
+     "tx_type": "expense"
+    },
+    {
+     "date": "2026-03-02",
+     "amount_cents": 3000,
+     "remark": "美团外卖",
+     "tx_type": "expense"
+    }
+   ],
+   "flags": [
+    false,
+    false
+   ]
+  },
+  {
+   "id": "inner-duplicate",
+   "existing": [],
+   "records": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "同一笔",
+     "tx_type": "expense"
+    },
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "同一笔",
+     "tx_type": "expense"
+    },
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "另一笔",
+     "tx_type": "expense"
+    }
+   ],
+   "flags": [
+    false,
+    true,
+    false
+   ]
+  },
+  {
+   "id": "empty-remark",
+   "existing": [],
+   "records": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "",
+     "tx_type": "expense"
+    },
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "",
+     "tx_type": "expense"
+    }
+   ],
+   "flags": [
+    false,
+    false
+   ]
+  },
+  {
+   "id": "same-remark-different-amount",
+   "existing": [],
+   "records": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "收钱码收款",
+     "tx_type": "expense"
+    },
+    {
+     "date": "2026-03-01",
+     "amount_cents": 2000,
+     "remark": "收钱码收款",
+     "tx_type": "expense"
+    },
+    {
+     "date": "2026-03-02",
+     "amount_cents": 1000,
+     "remark": "收钱码收款",
+     "tx_type": "expense"
+    },
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "收钱码收款",
+     "tx_type": "expense"
+    }
+   ],
+   "flags": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "id": "existing-empty-remark",
+   "existing": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": ""
+    }
+   ],
+   "records": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "",
+     "tx_type": "expense"
+    }
+   ],
+   "flags": [
+    false
+   ]
+  },
+  {
+   "id": "normalization",
+   "existing": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "美团，外卖"
+    }
+   ],
+   "records": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "美团 外卖",
+     "tx_type": "expense"
+    }
+   ],
+   "flags": [
+    true
+   ]
+  },
+  {
+   "id": "substring-after-normalization",
+   "existing": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "ＭＥＩＴＵＡＮ 美团"
+    }
+   ],
+   "records": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "meituan 美团 午餐",
+     "tx_type": "expense"
+    }
+   ],
+   "flags": [
+    true
+   ]
+  },
+  {
+   "id": "cross-type-ignored",
+   "existing": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "a",
+     "tx_type": "income"
+    }
+   ],
+   "records": [
+    {
+     "date": "2026-03-01",
+     "amount_cents": 1000,
+     "remark": "a",
+     "tx_type": "expense"
+    }
+   ],
+   "flags": [
+    true
+   ]
+  }
+ ],
+ "model_semantics": [
+  {
+   "check": "pay_method",
+   "value": "现金",
+   "expected": "ok"
+  },
+  {
+   "check": "pay_method",
+   "value": "微信",
+   "expected": "ok"
+  },
+  {
+   "check": "pay_method",
+   "value": "支付宝",
+   "expected": "ok"
+  },
+  {
+   "check": "pay_method",
+   "value": "银行卡",
+   "expected": "ok"
+  },
+  {
+   "check": "pay_method",
+   "value": "其他",
+   "expected": "ok"
+  },
+  {
+   "check": "pay_method",
+   "value": "信用卡",
+   "expected": "error"
+  },
+  {
+   "check": "pay_method",
+   "value": "",
+   "expected": "error"
+  },
+  {
+   "check": "tx_type",
+   "value": "expense",
+   "expected": "ok"
+  },
+  {
+   "check": "tx_type",
+   "value": "income",
+   "expected": "ok"
+  },
+  {
+   "check": "tx_type",
+   "value": "transfer",
+   "expected": "error"
+  },
+  {
+   "check": "tx_type",
+   "value": "",
+   "expected": "error"
+  },
+  {
+   "check": "classification_source",
+   "value": "manual",
+   "expected": "ok"
+  },
+  {
+   "check": "classification_source",
+   "value": "builtin_rule",
+   "expected": "ok"
+  },
+  {
+   "check": "classification_source",
+   "value": "user_rule",
+   "expected": "ok"
+  },
+  {
+   "check": "classification_source",
+   "value": "unclassified",
+   "expected": "ok"
+  },
+  {
+   "check": "classification_source",
+   "value": "auto",
+   "expected": "error"
+  },
+  {
+   "check": "classification_source",
+   "value": "",
+   "expected": "error"
+  },
+  {
+   "check": "kind",
+   "value": "expense",
+   "expected": "ok"
+  },
+  {
+   "check": "kind",
+   "value": "income",
+   "expected": "ok"
+  },
+  {
+   "check": "kind",
+   "value": "balance",
+   "expected": "error"
+  },
+  {
+   "check": "kind",
+   "value": "",
+   "expected": "error"
+  },
+  {
+   "check": "amount",
+   "value": 100,
+   "expected": "ok"
+  },
+  {
+   "check": "amount",
+   "value": 1,
+   "expected": "ok"
+  },
+  {
+   "check": "amount",
+   "value": 0,
+   "expected": "error"
+  },
+  {
+   "check": "amount",
+   "value": -1,
+   "expected": "error"
+  },
+  {
+   "check": "amount",
+   "value": 1.5,
+   "expected": "error"
+  },
+  {
+   "check": "amount",
+   "value": "100",
+   "expected": "error"
+  },
+  {
+   "check": "ensure_leaf",
+   "category_path": "餐饮·三餐",
+   "tx_type": "expense",
+   "expected": "ok"
+  },
+  {
+   "check": "ensure_leaf",
+   "category_path": "餐饮",
+   "tx_type": "expense",
+   "expected": "error"
+  },
+  {
+   "check": "ensure_leaf",
+   "category_path": "工资薪酬·工资",
+   "tx_type": "expense",
+   "expected": "error"
+  },
+  {
+   "check": "ensure_leaf",
+   "category_path": "餐饮·不存在",
+   "tx_type": "expense",
+   "expected": "error"
+  }
+ ],
+ "delete_protection": [
+  {
+   "id": "is_system",
+   "expected": {
+    "ok": false,
+    "reason": "system"
+   }
+  },
+  {
+   "id": "non_leaf",
+   "expected": {
+    "ok": false,
+    "reason": "non_leaf"
+   }
+  },
+  {
+   "id": "referenced_by_transaction",
+   "expected": {
+    "ok": false,
+    "reason": "transaction"
+   }
+  },
+  {
+   "id": "referenced_by_user_rule",
+   "expected": {
+    "ok": false,
+    "reason": "user_rule"
+   }
+  },
+  {
+   "id": "referenced_by_builtin_rule",
+   "expected": {
+    "ok": false,
+    "reason": "builtin_rule"
+   }
+  },
+  {
+   "id": "unreferenced_leaf",
+   "expected": {
+    "ok": true,
+    "reason": "none"
+   }
+  },
+  {
+   "id": "not_found",
+   "expected": {
+    "ok": false,
+    "reason": "not_found"
+   }
+  }
+ ]
+}
