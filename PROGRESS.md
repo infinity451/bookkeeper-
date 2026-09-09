@@ -345,6 +345,38 @@
 - `TASKBOOK.md`：Stage 6 历史决策段增加「**已由 STAGE6-TASKBOOK v1.1 覆盖**」注记（**未改 Stage 1-5 内容与冻结契约**）。
 - 未写代码；未改冻结材料（规则库/Gold/BLIND/Baseline/评测样本）。
 
+## Stage 6.0 前置与工程骨架（完成，2026-09 · commit c135cc0）
+
+- 范围：**仅 6.0**（前置与工程骨架）；未实现 6.1 起的账务核心、未接 AI 网关（Q1 未决）、未做语音/导入/UI。
+- **裁决落地**：D1 Android 单平台、D2 Android 原生重写（Web 仅冻结基准）、D3 SQLite、D4 纯本地、D5 AI 经现有服务器网关、
+  D6 不做语音、D10 依赖白名单——均按 `STAGE6-TASKBOOK.md` v1.2 执行，未自行扩展。
+- **最小工具链（领导批准选项 1，2026-09-09）**：JDK **17.0.16**（`C:\Program Files\Java\jdk-17`）、Gradle **8.7**（wrapper 固定，
+  装在 `.toolchain/gradle-8.7`）、Android SDK Command-line Tools **12.0**（包 11076708）、Platform **android-34**（rev3 / ext7）、
+  Build-Tools **34.0.0**、Platform-Tools **37.0.1**；AGP **8.5.2**、Kotlin **1.9.24**；运行时最小 AndroidX：
+  core-ktx 1.13.1 / appcompat 1.7.0 / activity-ktx 1.9.0；测试：JUnit 4.13.2 + Robolectric 4.12.2（仅测试）。
+  全部逐项登记在 `STAGE6-DEPENDENCIES.md`（D10）；工具链与 Gradle 缓存装在项目内 `.toolchain/`、`.gradle-home/`（gitignored），
+  未安装模拟器/系统镜像/Room/Material/Compose/统计广告社交 SDK（记录为“未引入”）。
+- **工程骨架**：`android/`（Gradle root + `:app`）——`MainActivity` 启动后打开本地 SQLite 基础库并显示启动自检；
+  `LedgerDatabaseHelper`（每连接 `PRAGMA foreign_keys=ON`、schema v1、`app_meta`、未实现迁移必须抛错、降级抛错）；
+  `DatabaseHealth` 只读自检；`AndroidManifest` `allowBackup=false`（账本不出设备）。账本四表留 6.1 按冻结契约创建。
+- **依赖白名单**：`STAGE6-DEPENDENCIES.md`（工具链/插件/运行时/仅测试/明确未引入/镜像说明/变更规则）。
+- **与 Web 基准的验证边界**：`STAGE6-CROSSEND-VALIDATION-BOUNDARY.md`——11 项跨端一致性检查清单（金额/日期/分类/去重/导入解析/
+  导入预览/月报/异常提醒/预算/查账/AI 三态）+ 冻结材料 **SHA-256 基线**（classify.py、accuracy_data、nl_eval_data、ask_eval_data、
+  Gold/Blind/Baseline 报告等），供 6.9 零改动比对；6.0 只固化边界，一致性用例 6.1 起执行。
+- **验证（实际输出）**：
+  - `gradlew :app:assembleDebug` **BUILD SUCCESSFUL**（35 tasks）；APK `android/app/build/outputs/apk/debug/app-debug.apk` **3.06MB**；
+    `aapt2 dump badging`：`package=com.bookkeeper.app`、`sdkVersion=26`、`targetSdkVersion=34`、`compileSdk=34`、
+    `launchable-activity=com.bookkeeper.app.MainActivity`。
+  - `gradlew :app:testDebugUnitTest` **5/5 通过、0 失败**：`MainActivityLaunchTest` 真实启动 Activity 并断言自检渲染
+    （schema v1 / 外键 ON）；`LedgerDatabaseHelperTest` 4 项（外键 ON、schema v1 落库、库文件名、未实现迁移必须失败）。复跑 20s（缓存后）。
+  - **Web 基线未回归**：`tests/self` **227 passed**（1.3 准确率 50/50 输出保持）；Stage 1-5 代码/口径/冻结材料零改动。
+- **环境问题（非项目缺陷，已记录）**：Windows 下首次构建 `:app:checkDebugAarMetadata` 报
+  `Could not move temporary workspace ... AccessDeniedException`（Gradle transform 缓存目录被句柄/安全软件占用，手动改名同一目录可成功）；
+  处理方式与复现说明已写入 `android/README.md`“已知环境问题”。不影响源码、口径与验收。
+- **未决/后续**：Q1（AI 网关鉴权）仍待领导裁决，**仅阻塞 6.2 网关接入**；本机无模拟器/真机，6.0 用 Robolectric 验证启动，
+  6.3 起的真机证据与 6.8 门禁 A/B 需真机（若无设备按 BLOCKED 上报，不降级）。`UI-notes.md` 已建（暂无意见）。
+- 下一步：**6.1 确定性账务核心 + 跨端一致性**（金额/日期/类目/分类规则冻结/去重，逐项与 Web 基准相等）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
