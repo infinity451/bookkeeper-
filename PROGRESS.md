@@ -243,6 +243,24 @@
   索引 `ix_budgets_category_id` 就位（临时校验脚本已删）。
 - 测试输出：`tests/self` 全量 **195 passed**（169 + 26 新增），1.3 准确率 50/50 保持。**待 Reviewer 独立复核后**再做 5.2。
 
+## Stage 5.2 预算进度服务层（完成，2026-09 · commit 2cffc51）
+
+- 范围：**仅 5.2 服务层 + pytest**；未做 5.3 页面、5.4 LLM；未改 Stage 1-4/任务书/冻结内容。
+- `app/services/budget.py` 追加 **`budget_progress(session, today=None)`**（复用 5.1 `get_budgets`，5.1 口径零改动）：
+  返回 `{month, as_of, total, categories[], orphans[]}`；item = `{scope_type, category_id, category_name,
+  budget_cents, spent_cents, remaining_cents, usage_pct, over, level}`。
+- 口径落地（v0.3）：窗口 = **当月 1 日 .. today**（未来日期不入账）；**只统计支出**（收入不参与）；
+  已支出 `total` = 全部支出、分类 = 该一级**含其全部二级叶子**；金额整数分确定性累加；
+  剩余 = 预算 − 已支出（可负）；使用率 = 已支出÷预算×100%（round 1 位，预算 ≤0 → None，仅展示衍生值）；
+  **超支 = 已支出严格大于预算**；`level` 仅展示（over 超支 / near 使用率 ≥80% 未超支 / normal 其余）；
+  未设置预算 → 不计算不预警；orphan 记录保留但**不参与正常分类预算计算**（只标记 `category_deleted`）。
+- 新增 `tests/self/test_budget_progress.py`：**15 用例**覆盖任务清单——总预算、分类（含二级叶子汇总）、
+  总与分类并存/仅分类、无预算、当月无支出、刚好用完（不超支、剩余 0、使用率 100%）、超支（剩余负、使用率 >100%）、
+  超 1 分即超支、部分月窗口（today 后与上月均不入账、today 前移后口径同步）、类目汇总（total 含未设预算类目）、
+  收入不参与、orphan 不参与计算、5.1 预算 >0 规则保持。
+- 测试输出：`tests/self` 全量 **210 passed**（195 + 15 新增），1.3 准确率 50/50 保持。
+  **待 Reviewer 独立复核后**再做 5.4 LLM 建议与 5.3 `/budget` 页面。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
