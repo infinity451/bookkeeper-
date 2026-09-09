@@ -410,6 +410,16 @@
 - **未决/后续**：Q1（网关鉴权）仅阻塞 6.2 网关接入；本机无模拟器/真机，6.1 用 Robolectric 验证，
   6.3 起真机证据与 6.8 门禁 A/B 需真机。下一步：6.2（本地确定性部分可做，网关接入待 Q1 拍板）。
 
+## Stage 6.1 测试证据归档（完成，2026-09 · commit 33f73e1）
+
+- 按 Reviewer 要求，在 **JDK 17.0.16** 环境用 Git Bash **实际运行**
+  `./gradlew :app:testDebugUnitTest --rerun-tasks --no-daemon --max-workers=1`：
+  `BUILD SUCCESSFUL in 1m 2s`，`27 actionable tasks: 27 executed`（强制重跑，非缓存/UP-TO-DATE）。
+- 结果：**26 tests / 0 failures / 0 errors**（11 个测试套件逐项 0 失败）。
+- 证据归档：`STAGE6-6.1-TEST-EVIDENCE.md` + `evidence/stage6-6.1/gradle-test-output.txt`
+  （SHA-256 `381C0D85…CA0568`）+ `evidence/stage6-6.1/test-results/*.xml`（11 个 XML，逐套件 SHA-256 见证据文档）。
+- 纪律：**未修改** 6.1 业务实现、**未修改** Stage 1-5 冻结材料、**未处理** Reviewer P3 边界问题。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
