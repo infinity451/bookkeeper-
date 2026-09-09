@@ -1,12 +1,14 @@
-"""SQLAlchemy 模型：Category / Transaction / UserRule。
+"""SQLAlchemy 模型：Category / Transaction / UserRule / Budget。
 
-职责：定义三类账本核心业务对象对应的数据库模型，类名/字段名/类型严格遵循任务书公共契约。
+职责：定义账本核心业务对象对应的数据库模型，类名/字段名/类型严格遵循任务书公共契约
+（Budget 为阶段 5 经领导裁决新增的契约扩展，见 BLOCKED.md 归档记录）。
 依赖边界：依赖 SQLAlchemy；被 app.db（建表）、服务层/页面层（读写）引用。
 业务链路位置：数据模型层，账本领域核心实体；多处业务规则（枚举约束、叶子引用、金额整数分）在此落地。
 关键设计约束：
 - 金额用整数（分）存储：避免浮点累计误差，拒绝而非静默四舍五入，防止账务在用户未察觉时变化。
 - 时间字段统一 UTC 存储（naive，去掉 tzinfo），保证跨时区一致。
 - 类目 kind 由一级决定、二级继承；交易与用户规则只引用叶子类目（二级）。
+- Budget.category_id 采用 FK + ON DELETE SET NULL：类目删除后记录保留并置 NULL（不扩展删除保护）。
 """
 
 from datetime import datetime, timezone
@@ -21,6 +23,7 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import declarative_base, relationship, validates
 
@@ -32,6 +35,9 @@ PAY_METHODS = {"现金", "微信", "支付宝", "银行卡", "其他"}
 KINDS = {"expense", "income"}
 TX_TYPES = {"expense", "income"}
 CLASSIFICATION_SOURCES = {"manual", "builtin_rule", "user_rule", "unclassified"}
+
+# 预算范围枚举（阶段 5）：total=总预算（全局 1 条）｜category=一级支出类目预算。
+BUDGET_SCOPES = {"total", "category"}
 
 
 def _uuid() -> str:
@@ -150,3 +156,53 @@ class UserRule(Base):
 
     def __repr__(self) -> str:
         return f"<UserRule token={self.merchant_token!r} category_id={self.category_id}>"
+
+
+class Budget(Base):
+    """预算实体（阶段 5，经领导裁决新增的契约扩展）。
+
+    代表一条月度额度：总预算（scope_type='total'）或某一级支出类目预算（scope_type='category'）。
+    负责：承载 scope、类目引用、额度（整数分）与时间戳。
+    不负责：进度计算/超支判定（在 services.budget）、类目层级判断。
+    关键约束：
+    - scope_type 限契约枚举 {total, category}；
+    - total 预算恒 category_id=NULL 且全局仅 1 条（由服务层 upsert 保证）；
+    - category 预算正常状态必须引用现有 expense 一级类目；
+    - amount_cents 为整数分且必须 > 0；
+    - category_id 外键 ON DELETE SET NULL：被引用类目删除后记录保留、category_id 置 NULL
+      （不扩展删除保护；读取时标记"类目已删除"并跳过该分类预算计算）。
+    """
+
+    __tablename__ = "budgets"
+
+    id = Column(String(32), primary_key=True, default=_uuid)
+    scope_type = Column(String(10), nullable=False)  # 'total' | 'category'
+    category_id = Column(
+        String(32), ForeignKey("categories.id", ondelete="SET NULL"), nullable=True
+    )
+    amount_cents = Column(Integer, nullable=False)  # 单位：分，整数存储，必须 > 0
+    created_at = Column(DateTime, nullable=False, default=_utcnow)
+    updated_at = Column(DateTime, nullable=False, default=_utcnow, onupdate=_utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("scope_type", "category_id", name="uq_budgets_scope_category"),
+        Index("ix_budgets_category_id", "category_id"),
+    )
+
+    @validates("scope_type")
+    def _validate_scope_type(self, _key: str, value: str) -> str:
+        """校验预算范围枚举；超出契约枚举则拒绝。"""
+        if value not in BUDGET_SCOPES:
+            raise ValueError("scope_type 必须为 total 或 category")
+        return value
+
+    @validates("amount_cents")
+    def _validate_amount_cents(self, _key: str, value: int) -> int:
+        """校验额度为大于 0 的整数（分），防止 0/负数/浮点入库。"""
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise ValueError("amount_cents 必须为大于 0 的整数（分）")
+        return value
+
+    def __repr__(self) -> str:
+        return (f"<Budget id={self.id} scope={self.scope_type!r} "
+                f"category_id={self.category_id} amount={self.amount_cents}>")
