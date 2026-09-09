@@ -261,6 +261,29 @@
 - 测试输出：`tests/self` 全量 **210 passed**（195 + 15 新增），1.3 准确率 50/50 保持。
   **待 Reviewer 独立复核后**再做 5.4 LLM 建议与 5.3 `/budget` 页面。
 
+## Stage 5.4 预算调整建议（服务层完成，2026-09 · commit 027f5d9）
+
+- 范围：**仅 5.4 服务层 + pytest**；未做 5.3 页面；不评估建议文本质量；未改 Stage 1-4/任务书/冻结内容。
+- `app/services/llm.py` 新增 **`chat_for_budget_advice(summary_text)`**：prompt 硬约束（只用摘要中已给数字、
+  不得声称修改预算/账务、调整须用户自行操作、只输出 JSON `{"advice": "..."}`）。
+- `app/services/budget.py` 新增：
+  - `build_advice_summary(progress, top_n=5)`——**服务端确定性构造**聚合摘要：`month/as_of/days_left` +
+    `total`（预算/已支出/剩余/使用率/是否超支）+ `top_categories`（**超支优先、使用率降序，最多 5 项**）；
+    **不含**备注、商户、单笔明细、支付方式、原始账单文本；未设预算分类与 orphan 不出现。
+  - `format_advice_summary_text()`——摘要 → 中文文本（金额服务端换元文本）。
+  - `budget_advice(session, today, llm_call)`——由调用方在**用户显式点击**时触发；返回
+    `{status: ok|empty|error, advice, summary, summary_text, error_code, error}`；**服务端不解析建议中的数字**；
+    **全程无写库路径**（不改预算/交易）；未设任何预算 → `empty` 且**不调用 LLM**；
+    LLM 不可用/超时/返回异常 → `error` + `error_code`（unconfigured/unavailable/timeout/bad_response），**不降级编建议**。
+- 新增 `tests/self/test_budget_advice.py`：**17 用例**——ok 原样返回文本、**无写库副作用**（Budget/Transaction
+  行与内容不变、session 无 pending）、摘要**不含敏感明细**（备注/订单号/商户/支付方式/单笔金额均断言不出现）、
+  摘要含 total 与使用率、total 未设置文案、**Top5 截断 + 超支优先**、无预算不调用 LLM、不可用/未配置/超时/
+  返回形态异常（6 种）→ 对应 error_code、Stage 3 限流器语义复用。
+- 真实 DeepSeek 冒烟（内存库，临时脚本已删）：`status=ok`、advice 156 字、摘要无敏感明细、
+  **写库计数 before/after 一致（未写库）**；服务端未解析建议中的数字。
+- 测试输出：`tests/self` 全量 **227 passed**（210 + 17 新增），1.3 准确率 50/50 保持。
+  **待 Reviewer 独立复核后**再做 5.3 `/budget` 页面（含限流接入与真实渲染复核）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
