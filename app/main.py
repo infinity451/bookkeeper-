@@ -34,6 +34,7 @@ from app.models import Category, PAY_METHODS
 from app.services import llm as llm_svc
 from app.services.amount import parse_amount_to_cents
 from app.services.ask import ask_ledger
+from app.services.budget import budget_advice, budget_progress, set_budget
 from app.services.category import get_category_tree, seed_categories
 from app.services.classify import _classify
 from app.services.importing import (
@@ -711,4 +712,82 @@ async def api_ask(request: Request):
     with SessionLocal() as session:
         result = ask_ledger(session, text)
     # 日志纪律：不记录问句正文/查询明细，仅计数（FastAPI 访问日志只含路径/状态）。
+    return JSONResponse(content=result)
+
+# ---------------------------------------------------------------------------
+# 阶段 5.3 · 预算页与建议接口：GET /budget + POST /budget/set + POST /api/budget/advice
+# 展示纪律：页面只展示 budget_progress / get_budgets / budget_advice 服务层返回的数字，
+# 金额一律服务层整数分 → 仅格式化元文本；进度条宽度用服务层 usage_pct；前端零预算计算。
+# 限流：复用 Stage 3 现有 _AI_LIMITER（同一实例，不新建 limiter）。
+# ---------------------------------------------------------------------------
+
+def _budget_view(progress: dict) -> dict:
+    """预算进度服务层返回 → 页面展示视图（仅文本格式化与进度条宽度，不重算任何预算数字）。"""
+
+    def item(p: dict) -> dict:
+        usage = p["usage_pct"]
+        return {
+            **p,
+            "budget_text": _cents_to_yuan_text(p["budget_cents"]),
+            "spent_text": _cents_to_yuan_text(p["spent_cents"]),
+            "remaining_text": _cents_to_yuan_text(p["remaining_cents"]),
+            "usage_text": f"{usage:g}%" if usage is not None else "不可计算",
+            "bar_width": min(usage, 100) if usage is not None else 0,  # 仅裁剪条宽，不改数字
+        }
+
+    return {
+        "month": progress["month"],
+        "as_of": progress["as_of"],
+        "total": item(progress["total"]) if progress["total"] is not None else None,
+        "categories": [item(c) for c in progress["categories"]],
+        "orphans": [
+            {"budget_text": _cents_to_yuan_text(o["budget_cents"])}
+            for o in progress["orphans"]
+        ],
+    }
+
+
+@app.get("/budget", response_class=HTMLResponse)
+def budget_page(request: Request, msg: str = "", error: str = ""):
+    """预算页：设置总/分类预算，展示当月进度（已支出/剩余/使用率/超支）与 orphan 标记。"""
+    with SessionLocal() as session:
+        progress = budget_progress(session)
+        expense_tree = get_category_tree(session, "expense")
+    view = _budget_view(progress)
+    view.update({"active": "budget", "msg": msg, "error": error, "expense_tree": expense_tree})
+    return templates.TemplateResponse(request, "budget.html", view)
+
+
+@app.post("/budget/set", response_class=HTMLResponse)
+def budget_set(
+    request: Request,
+    scope_type: str = Form("total"),
+    amount: str = Form(...),
+    category_id: str = Form(""),
+):
+    """保存预算（总/分类）：金额经既有 parse_amount_to_cents（两位小数内），同 scope 覆盖更新。"""
+    try:
+        amount_cents = parse_amount_to_cents(amount)
+        with SessionLocal() as session:
+            set_budget(session, scope_type, amount_cents, category_id=category_id or None)
+    except ValueError as exc:
+        return RedirectResponse("/budget?error=" + quote(str(exc)), status_code=303)
+    return RedirectResponse("/budget?msg=" + quote("预算已保存"), status_code=303)
+
+
+@app.post("/api/budget/advice")
+async def api_budget_advice(request: Request):
+    """生成当月预算调整建议（用户显式点击触发；只读，不写库）。
+
+    限流复用 Stage 3 同一 _AI_LIMITER（超窗 429=rate_limited）；LLM 不可用/返回异常 →
+    error + error_code（服务层 budget_advice 语义），不降级编建议。
+    """
+    if not _AI_LIMITER.allow():
+        return JSONResponse(
+            status_code=429,
+            content={"status": "error", "error_code": "rate_limited",
+                     "error": "请求过于频繁，请稍后再试", "advice": None},
+        )
+    with SessionLocal() as session:
+        result = budget_advice(session)
     return JSONResponse(content=result)

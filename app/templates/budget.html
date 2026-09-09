@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}预算 · Bookkeeper{% endblock %}
+{% block content %}
+<style>
+  /* 预算页局部样式：所有数字来自服务层；进度条宽度用服务层 usage_pct（仅裁剪显示） */
+  .bud-sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .card-title { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+  .ok-line { font-size: 14px; color: var(--muted); }
+  .alert-note { padding: 8px 12px; margin-top: 8px; background: #fff8e6; border: 1px solid #f0e2b8;
+                border-radius: var(--radius-sm); font-size: 13px; color: #8a6d1a; }
+  .bud-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .bud-row .nm { width: 96px; flex: none; font-size: 14px; }
+  .bar-track { flex: 1; height: 12px; background: #e2e6ea; border-radius: 6px; overflow: hidden; min-width: 0; }
+  .bar-fill { display: block; height: 100%; border-radius: 6px; max-width: 100%; }
+  .bar-fill.normal { background: var(--income); }
+  .bar-fill.near { background: #e08a00; }
+  .bar-fill.over { background: var(--danger); }
+  .bud-row .am { width: 168px; flex: none; text-align: right; line-height: 1.45; }
+  .bud-row .am .big { font-size: 14px; font-weight: 600; }
+  .bud-row .am .sub { display: block; font-size: 12px; color: var(--muted); }
+  .over-tag { color: var(--danger); font-weight: 600; }
+  .adv-ok { padding: 10px 12px; background: #eef3ff; border: 1px solid #dbe6fb; border-radius: var(--radius-sm);
+            font-size: 14px; white-space: pre-wrap; }
+  .bud-form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+  .bud-form .f { flex: 1; min-width: 130px; }
+  .bud-form .lbl { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .bud-form input, .bud-form select { padding: 8px 10px; font-size: 14px; }
+</style>
+
+<h1>预算</h1>
+<p class="bud-sub">
+  当月 <b>{{ month }}</b>（数据截至 {{ as_of }}）：设置总预算或一级分类预算，查看已支出 / 剩余 / 使用率 / 超支。
+  预算为月度额度，长期有效；分类预算含该一级下全部二级类目；收入不参与。
+</p>
+
+{% if msg %}<div class="msg-ok">{{ msg }}</div>{% endif %}
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
+
+<div class="card">
+  <p class="card-title">设置预算</p>
+  <form method="post" action="/budget/set" class="bud-form">
+    <input type="hidden" name="scope_type" value="total">
+    <div class="f">
+      <span class="lbl">总预算（元 / 月）</span>
+      <input type="text" name="amount" inputmode="decimal" placeholder="例如 3000">
+    </div>
+    <button type="submit" class="btn-mini">保存总预算</button>
+  </form>
+  <div style="height:12px"></div>
+  <form method="post" action="/budget/set" class="bud-form">
+    <input type="hidden" name="scope_type" value="category">
+    <div class="f">
+      <span class="lbl">一级分类</span>
+      <select name="category_id">
+        {% for grp in expense_tree %}<option value="{{ grp.top.id }}">{{ grp.top.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="f">
+      <span class="lbl">预算（元 / 月）</span>
+      <input type="text" name="amount" inputmode="decimal" placeholder="例如 800">
+    </div>
+    <button type="submit" class="btn-mini">保存分类预算</button>
+  </form>
+</div>
+
+<div class="card">
+  <p class="card-title">总预算</p>
+  {% if total %}
+  <div class="bud-row">
+    <span class="nm">全部支出</span>
+    <span class="bar-track"><span class="bar-fill {{ total.level }}" style="width:{{ total.bar_width }}%"></span></span>
+    <span class="am">
+      <span class="big">¥{{ total.spent_text }} / ¥{{ total.budget_text }}</span>
+      <span class="sub">剩余 ¥{{ total.remaining_text }} · {{ total.usage_text }}{% if total.over %} · <span class="over-tag">已超支</span>{% endif %}</span>
+    </span>
+  </div>
+  {% else %}
+  <div class="ok-line">未设置总预算（设置后才会计算进度与预警）</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <p class="card-title">分类预算</p>
+  {% if categories %}
+    {% for c in categories %}
+    <div class="bud-row">
+      <span class="nm">{{ c.category_name }}</span>
+      <span class="bar-track"><span class="bar-fill {{ c.level }}" style="width:{{ c.bar_width }}%"></span></span>
+      <span class="am">
+        <span class="big">¥{{ c.spent_text }} / ¥{{ c.budget_text }}</span>
+        <span class="sub">剩余 ¥{{ c.remaining_text }} · {{ c.usage_text }}{% if c.over %} · <span class="over-tag">已超支</span>{% endif %}</span>
+      </span>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="ok-line">未设置分类预算</div>
+  {% endif %}
+  {% if orphans %}
+  <div class="alert-note">
+    {% for o in orphans %}「类目已删除」的预算 ¥{{ o.budget_text }} 已保留，但不再参与计算；如需继续跟踪请重新设置分类预算。{% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <p class="card-title">调整建议</p>
+  <p class="bud-sub" style="margin:0 0 10px">由系统按当月预算摘要生成，仅供参考；<b>不会自动修改预算或账务</b>，调整请在上方手动保存。</p>
+  <button type="button" class="btn-mini" id="adv-btn" onclick="askAdvice()">生成调整建议</button>
+  <div id="adv-out" style="display:none;margin-top:10px"></div>
+</div>
+
+<script>
+  // 展示纪律：建议文本原样展示（textContent），页面不做任何预算计算。
+  function askAdvice() {
+    var btn = document.getElementById('adv-btn');
+    var out = document.getElementById('adv-out');
+    btn.disabled = true;
+    out.style.display = 'none';
+    fetch('/api/budget/advice', { method: 'POST' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) { btn.disabled = false; renderAdvice(res.d); })
+      .catch(function () { btn.disabled = false; renderAdvice({ status: 'error', error: '网络错误，请稍后再试' }); });
+  }
+  function renderAdvice(d) {
+    var out = document.getElementById('adv-out');
+    out.innerHTML = '';
+    var box = document.createElement('div');
+    if (d.status === 'ok') {
+      box.className = 'adv-ok';
+      box.textContent = d.advice;
+    } else if (d.status === 'empty') {
+      box.className = 'alert-note';
+      box.textContent = d.error || '尚未设置预算，无法生成建议';
+    } else {
+      box.className = 'msg-error';
+      box.textContent = (d.error_code === 'rate_limited') ? '请求过于频繁，请稍后再试' : (d.error || '生成失败');
+    }
+    out.appendChild(box);
+    out.style.display = 'block';
+  }
+</script>
+{% endblock %}
