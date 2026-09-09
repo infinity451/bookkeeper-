@@ -348,7 +348,11 @@ def _report_view(report: dict, alerts: dict) -> dict:
         }
 
     def cats(items: list) -> list:
-        return [
+        """一级类目 → 展示行（金额/占比按 share_pct 降序；服务层 share_pct 原样不改）。
+
+        金额与占比同单调（share = amount/total），降序即金额大在前；稳定排序保持同占比的树序。
+        """
+        rows = [
             {
                 "name": it["name"],
                 "amount_text": _cents_to_yuan_text(it["amount"]),
@@ -357,6 +361,8 @@ def _report_view(report: dict, alerts: dict) -> dict:
             }
             for it in items
         ]
+        rows.sort(key=lambda r: r["share"], reverse=True)
+        return rows
 
     # 部分月/未来月状态提示（依据服务层 is_partial 与 comparison reason，文本服务层来源）。
     status_note = None
