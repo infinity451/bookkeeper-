@@ -225,6 +225,24 @@
 - **状态**：规划定稿，**尚未实现任何代码**（Budget 模型亦未创建）；待 Reviewer 快速复核后按实现顺序开工：
   `Budget` 模型 + 5.1 → 5.2 → 5.4 → 5.3 `/budget` 页面 → 真实渲染冒烟 → 收口。
 
+## Stage 5.1 Budget 模型 + 预算设置服务层（完成，2026-09 · commit ae18af6）
+
+- 范围：**仅 5.1**（模型 + 设置/读取服务层 + 测试）；**未实现** 5.2 进度、5.3 页面、5.4 LLM 建议。
+- `app/models.py` 新增 **`Budget`**（阶段 5 契约扩展，方案 A 已获批）：`id`/`scope_type`(枚举 total|category)/`category_id`
+  (可空，**FK `categories.id` + `ON DELETE SET NULL`**)/`amount_cents`(整数分，>0 校验)/`created_at`/`updated_at`；
+  `UNIQUE(scope_type, category_id)` + `ix_budgets_category_id`；`validates` 校验 scope 枚举与额度 >0（拒绝 bool/float/str/0/负数）。
+- `app/services/budget.py`：`set_budget()`（scope/金额/类目校验；total 恒 `category_id=NULL` 且**服务层保证全局仅 1 条**；
+  category 仅允许 **expense 一级类目**，收入一级/叶子/不存在 → ValueError；同 scope **覆盖更新不新增行**）+
+  `get_budgets()`（返回 `total` / `categories` / `orphans` 三段；悬空记录保留、`category_deleted=True` 且只出现在
+  `orphans`，**不参与正常分类预算**）。
+- `tests/self/test_budget.py`：**26 用例**覆盖任务清单——total/category 设置与读取、金额精度（0/负数/浮点/字符串/bool/None 拒绝、
+  1 分合法、大额整数分）、收入一级/叶子/不存在类目拒绝、total 不允许带类目、category 必须带类目、重复设置覆盖而非新增、
+  total 全局唯一、删除被引用一级类目后 **SET NULL**（记录保留 + 悬空标记）、悬空与 total 靠 scope_type 区分、
+  删除保护不因预算扩展（阻止理由仍为原规则、不含"预算"）。
+- 真实库校验（`init_db` 幂等建表）：`budgets` 表 DDL 含 `ON DELETE SET NULL` 与 `UNIQUE (scope_type, category_id)`，
+  索引 `ix_budgets_category_id` 就位（临时校验脚本已删）。
+- 测试输出：`tests/self` 全量 **195 passed**（169 + 26 新增），1.3 准确率 50/50 保持。**待 Reviewer 独立复核后**再做 5.2。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
