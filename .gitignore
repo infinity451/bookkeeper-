@@ -28,3 +28,15 @@ Thumbs.db
 
 # 判卷样本目录（判卷注入，只读管理，不入库）
 /samples/
+
+# Stage 6 · Android 工具链与构建产物（工具链按领导批准安装，不入库）
+.toolchain/
+.gradle-home/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/captures/
+*.apk
+*.aab
+/testdata/
