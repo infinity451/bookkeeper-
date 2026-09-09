@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.crossend.LedgerSchemaV2Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-09T12:12:15" hostname="DOUR" time="0.78">
+  <properties/>
+  <testcase name="foreignKeyRejectsUnknownCategory" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.129"/>
+  <testcase name="seedIsIdempotent" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.215"/>
+  <testcase name="v1DatabaseMigratesToV2" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.199"/>
+  <testcase name="userRuleTokenIsUniqueAndOverwriteUpdatesCategory" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.126"/>
+  <testcase name="schemaVersionIsTwoAndSeedIsComplete" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.111"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
