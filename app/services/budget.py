@@ -19,6 +19,7 @@
   超支 = 已支出 **严格大于** 预算；未设置预算不计算不预警；orphan 不参与。
 """
 
+from calendar import monthrange
 from collections import defaultdict
 from datetime import date
 from typing import Dict, List, Optional
@@ -26,6 +27,7 @@ from typing import Dict, List, Optional
 from sqlalchemy.orm import Session
 
 from app.models import Budget, Category, Transaction
+from app.services import llm as llm_svc
 
 SCOPE_TOTAL = "total"
 SCOPE_CATEGORY = "category"
@@ -237,4 +239,162 @@ def budget_progress(session: Session, today: Optional[date] = None) -> dict:
         "total": total_item,
         "categories": categories,
         "orphans": orphans,
+    }
+
+
+# ---------------- 5.4 预算调整建议（服务端聚合摘要 → LLM 只出文本） ----------------
+
+def _yuan_text(cents: int) -> str:
+    """分 → 元文本（两位小数，仅展示用；负值保留符号）。"""
+    return f"{cents / 100:.2f}"
+
+
+def _days_left(today: date) -> int:
+    """当月剩余天数（不含今天，即明天起到月末的天数）。"""
+    return monthrange(today.year, today.month)[1] - today.day
+
+
+def build_advice_summary(progress: dict, top_n: int = 5) -> dict:
+    """把 `budget_progress` 结果压成 LLM 输入摘要（服务端确定性构造）。
+
+    参数：progress = budget_progress() 返回值；top_n 分类条目上限（默认 5）。
+    返回：{"month","as_of","days_left","total"|None,"top_categories":[...],"top_n"}
+        total = {budget_cents, spent_cents, remaining_cents, usage_pct, over} | None
+        top_categories 每项 = {category_name, budget_cents, spent_cents, remaining_cents,
+                              usage_pct, over, level}
+    关键约束（v0.3 §三）：**只含聚合数字**——不含备注、商户、单笔明细、支付方式、原始账单文本；
+    分类条目按「先超支、再使用率降序」取前 top_n；未设置预算的分类不出现；orphan 不出现。
+    """
+    ordered = sorted(
+        progress["categories"],
+        key=lambda c: (
+            0 if c["over"] else 1,
+            -(c["usage_pct"] if c["usage_pct"] is not None else -1.0),
+        ),
+    )[:top_n]
+    total = progress["total"]
+    return {
+        "month": progress["month"],
+        "as_of": progress["as_of"],
+        "days_left": _days_left(date.fromisoformat(progress["as_of"])),
+        "total": None if total is None else {
+            "budget_cents": total["budget_cents"],
+            "spent_cents": total["spent_cents"],
+            "remaining_cents": total["remaining_cents"],
+            "usage_pct": total["usage_pct"],
+            "over": total["over"],
+        },
+        "top_categories": [
+            {
+                "category_name": c["category_name"],
+                "budget_cents": c["budget_cents"],
+                "spent_cents": c["spent_cents"],
+                "remaining_cents": c["remaining_cents"],
+                "usage_pct": c["usage_pct"],
+                "over": c["over"],
+                "level": c["level"],
+            }
+            for c in ordered
+        ],
+        "top_n": top_n,
+    }
+
+
+def format_advice_summary_text(summary: dict) -> str:
+    """摘要 dict → 发送给 LLM 的中文文本（确定性格式化；金额服务端换算为元文本）。"""
+    lines = [
+        f"【当月预算摘要】{summary['month']}（数据截至 {summary['as_of']}，剩余 {summary['days_left']} 天）"
+    ]
+    t = summary["total"]
+    if t is None:
+        lines.append("总预算：未设置")
+    else:
+        usage = f"{t['usage_pct']:g}%" if t["usage_pct"] is not None else "不可计算"
+        lines.append(
+            f"总预算：{_yuan_text(t['budget_cents'])} 元 ｜ 已支出：{_yuan_text(t['spent_cents'])} 元 ｜ "
+            f"剩余：{_yuan_text(t['remaining_cents'])} 元 ｜ 使用率：{usage}"
+            + ("（已超支）" if t["over"] else "")
+        )
+    cats = summary["top_categories"]
+    if cats:
+        lines.append(f"分类预算（超支优先、使用率从高到低，最多 {summary['top_n']} 项）：")
+        for c in cats:
+            usage = f"{c['usage_pct']:g}%" if c["usage_pct"] is not None else "不可计算"
+            lines.append(
+                f"- {c['category_name']}：预算 {_yuan_text(c['budget_cents'])} 元，已支出 "
+                f"{_yuan_text(c['spent_cents'])} 元，剩余 {_yuan_text(c['remaining_cents'])} 元，"
+                f"使用率 {usage}" + ("（已超支）" if c["over"] else "")
+            )
+    else:
+        lines.append("分类预算：未设置")
+    lines.append("（本摘要不含交易明细、备注、商户与支付方式。）")
+    return "\n".join(lines)
+
+
+def budget_advice(
+    session: Session,
+    today: Optional[date] = None,
+    llm_call=None,
+) -> dict:
+    """生成当月预算调整建议（**只读、不写库**；LLM 只出文本，服务端不解析其中数字）。
+
+    参数：session；today 参考日期（测试注入固定值）；llm_call 可注入（默认真实
+        llm.chat_for_budget_advice；测试打桩不联网）。
+    返回：
+        {"status": "ok"|"empty"|"error", "kind": "budget_advice", "advice": str|None,
+         "summary": dict, "summary_text": str|None, "error_code": str|None, "error": str|None}
+    关键语义（STAGE5-PLAN v0.3 §三）：
+        - 由调用方在用户**显式点击**时触发（服务层不做自动触发/定时）；
+        - 输入仅聚合摘要（不含备注/商户/单笔明细/支付方式/账单文本）；
+        - LLM 不可用/超时/返回异常 → status=error + error_code（unconfigured/unavailable/
+          timeout/bad_response），**不降级编建议**；
+        - 未设置任何预算 → status=empty 且**不调用 LLM**；
+        - 全程无写库路径（不改预算、不改交易）。
+    """
+    progress = budget_progress(session, today=today)
+    summary = build_advice_summary(progress)
+    if progress["total"] is None and not progress["categories"]:
+        return {
+            "status": "empty",
+            "kind": "budget_advice",
+            "advice": None,
+            "summary": summary,
+            "summary_text": None,
+            "error_code": None,
+            "error": "尚未设置预算，无法生成调整建议",
+        }
+
+    summary_text = format_advice_summary_text(summary)
+    try:
+        data = (llm_call or llm_svc.chat_for_budget_advice)(summary_text)
+    except llm_svc.LLMError as exc:
+        return {
+            "status": "error",
+            "kind": "budget_advice",
+            "advice": None,
+            "summary": summary,
+            "summary_text": summary_text,
+            "error_code": exc.code,
+            "error": str(exc),
+        }
+
+    advice = data.get("advice") if isinstance(data, dict) else None
+    if not isinstance(advice, str) or not advice.strip():
+        return {
+            "status": "error",
+            "kind": "budget_advice",
+            "advice": None,
+            "summary": summary,
+            "summary_text": summary_text,
+            "error_code": "bad_response",
+            "error": "模型返回无法解析建议",
+        }
+    return {
+        "status": "ok",
+        "kind": "budget_advice",
+        "advice": advice.strip(),   # 原样展示；服务端不解析其中数字
+        "summary": summary,
+        "summary_text": summary_text,
+        "error_code": None,
+        "error": None,
     }

@@ -292,6 +292,25 @@ def chat_for_ask_intent(user_text: str) -> dict:
     return _chat_completions(load_settings(), _ASK_INTENT_TEMPLATE, user_text)
 
 
+# ---------------- Stage 5.4 · 预算调整建议（只生成文本，不改任何账务事实） ----------------
+
+_BUDGET_ADVICE_TEMPLATE = (
+    "你是本地记账助手的预算建议助手。用户会给你一段**当月预算摘要**（由系统计算，只含聚合数字，"
+    "不含交易明细/备注/商户）。请基于该摘要给出简短、具体、可执行的中文调整建议，最多 5 条，每条一句话。"
+    "硬性约束：① 只能使用摘要中已给出的数字，严禁编造摘要中不存在的数字或事实；"
+    "② 不得声称已修改预算/账务，也不得要求系统自动修改；调整须由用户自行在预算页操作；"
+    "③ 不输出表格、代码或任何非建议内容；只输出 JSON：{\"advice\": \"建议文本\"}。"
+)
+
+
+def chat_for_budget_advice(summary_text: str) -> dict:
+    """Stage 5.4 真实调用：由聚合摘要生成预算调整建议（返回 JSON 中的 advice 文本）。
+
+    测试打桩替换本函数（单参文本）；返回值仅用于展示，服务端不解析其中数字。
+    """
+    return _chat_completions(load_settings(), _BUDGET_ADVICE_TEMPLATE, summary_text)
+
+
 def _drop_forbidden_fields(llm_data: dict) -> dict:
     """防御（STAGE3 v2.0）：丢弃 LLM 响应中任何金额/日期字段（LLM 不得生成/修改/覆盖）。"""
     allowed = {"direction", "merchant", "scene", "suggestions"}
