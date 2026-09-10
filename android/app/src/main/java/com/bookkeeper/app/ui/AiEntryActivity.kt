@@ -91,6 +91,9 @@ class AiEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.ai_nav_budget).setOnClickListener {
             startActivity(android.content.Intent(this, BudgetActivity::class.java))
         }
+        findViewById<Button>(R.id.ai_nav_ask).setOnClickListener {
+            startActivity(android.content.Intent(this, AskActivity::class.java))
+        }
         renderIdle()
         // 草稿恢复放在 renderIdle 之后，避免状态提示被覆盖（离线不丢输入）。
         draftStore.load()?.takeIf { it.isNotBlank() }?.let {

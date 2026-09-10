@@ -745,6 +745,39 @@ async def gateway_budget_advice_endpoint(request: Request):
     return JSONResponse(status_code=gateway_svc.status_for(result.get("error_code")), content=result)
 
 
+@app.post("/api/gateway/ask-intent")
+async def gateway_ask_intent_endpoint(request: Request):
+    """自然语言查账的意图识别代理（Stage 6.6）：只回 intent/time_type 两个枚举（不落库）。
+
+    请求头：`X-Gateway-Token`；请求体：`{"text": "这个月花了多少钱"}`。
+    响应：`{ok:true, intent, time_type}` 或 `{ok:false, error_code, error}`。
+    **只透传意图枚举**：模型输出里的金额/日期/N/类目等字段一律丢弃；账务数字只由 App 本地
+    确定性解析 + 数据库查询产生（LLM 不生成任何账务事实）。
+    """
+    if not _AI_LIMITER.allow():
+        return JSONResponse(
+            status_code=429,
+            content={"ok": False, "error_code": "rate_limited", "error": "请求过于频繁，请稍后再试"},
+        )
+    token = request.headers.get("X-Gateway-Token", "")
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_code": "bad_request", "error": "请求体须为 JSON"},
+        )
+    if not isinstance(payload, dict):
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_code": "bad_request", "error": "请求体须为 JSON 对象"},
+        )
+    result = gateway_svc.gateway_ask_intent(text=payload.get("text"), token=token)
+    if result.get("ok"):
+        return JSONResponse(content=result)
+    return JSONResponse(status_code=gateway_svc.status_for(result.get("error_code")), content=result)
+
+
 # ---------------------------------------------------------------------------
 # 阶段 4.3 · 自然语言查账：GET /ask 页 + POST /api/ask
 # 展示纪律：结果卡只展示 ask_ledger 服务层返回（ok 的金额为分、count 为整数、period 为服务层区间）；

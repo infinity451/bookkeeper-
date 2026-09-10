@@ -124,4 +124,26 @@
     <string name="budget_advice_error">建议不可用：%1$s</string>
     <string name="budget_advice_empty">尚未设置预算，无法生成调整建议</string>
     <string name="budget_privacy_note">建议只发送当月聚合预算摘要（不含单笔交易、备注、商户与支付方式）；建议仅作参考，不自动修改任何数据。</string>
+
+    <!-- Stage 6.6 自然语言查账 -->
+    <string name="nav_ask">查账</string>
+    <string name="ask_title">查账</string>
+    <string name="ask_subtitle">用一句话问账本，例如：这个月餐饮花了多少 / 近 7 天支出多少</string>
+    <string name="ask_input_hint">输入你的问题…</string>
+    <string name="ask_submit">查一查</string>
+    <string name="ask_status_idle">输入问题开始（金额与笔数由本地查询计算）</string>
+    <string name="ask_status_loading">查询中…</string>
+    <string name="ask_status_ok">查证结果</string>
+    <string name="ask_status_clarify">需要补充信息</string>
+    <string name="ask_status_unsupported">暂不支持</string>
+    <string name="ask_status_error">查询失败</string>
+    <string name="ask_result_expense">支出合计 %1$s</string>
+    <string name="ask_result_income">收入合计 %1$s</string>
+    <string name="ask_result_balance">结余 %1$s</string>
+    <string name="ask_result_count">共 %1$d 笔</string>
+    <string name="ask_result_period">期间：%1$s ~ %2$s</string>
+    <string name="ask_result_category">类目：%1$s</string>
+    <string name="ask_result_all_categories">类目：全部</string>
+    <string name="ask_error_format">失败：%1$s（%2$s）</string>
+    <string name="ask_note">说明：大模型只负责理解「问什么 / 时间类型」，日期、类目、金额与笔数全部由本地确定性解析与查询产生；不确定时会先请你澄清，绝不猜数字。</string>
 </resources>

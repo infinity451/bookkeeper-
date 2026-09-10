@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ask.AskCrossEndTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-10T10:48:20" hostname="DOUR" time="0.899">
+  <properties/>
+  <testcase name="askingNeverWritesToLedger" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.224"/>
+  <testcase name="intentChannelReceivesOnlyTheQuestion" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.104"/>
+  <testcase name="numbersComeFromLocalQuery" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.11"/>
+  <testcase name="allCasesMatchWeb" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.144"/>
+  <testcase name="frozenEvalJudgementHolds" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.114"/>
+  <testcase name="invalidMonthClarifiesInsteadOfCrashing" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.1"/>
+  <testcase name="emptyTextClarifiesWithoutCallingIntentChannel" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.102"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

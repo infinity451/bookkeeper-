@@ -26,3 +26,9 @@ sealed class GatewayAdviceResult {
     data class Ok(val advice: String) : GatewayAdviceResult()
     data class Failure(val code: String, val message: String) : GatewayAdviceResult()
 }
+
+/** 查账意图网关结果（Stage 6.6）：**只含两个枚举字段**（模型越界/缺失 → null，由本地澄清）。 */
+sealed class GatewayIntentResult {
+    data class Ok(val intent: String?, val timeType: String?) : GatewayIntentResult()
+    data class Failure(val code: String, val message: String) : GatewayIntentResult()
+}

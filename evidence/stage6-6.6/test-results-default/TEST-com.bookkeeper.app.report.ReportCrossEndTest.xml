@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.report.ReportCrossEndTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-10T10:48:28" hostname="DOUR" time="0.138">
+  <properties/>
+  <testcase name="invalidThresholdRejected" classname="com.bookkeeper.app.report.ReportCrossEndTest" time="0.037"/>
+  <testcase name="alertsMatchWeb" classname="com.bookkeeper.app.report.ReportCrossEndTest" time="0.034"/>
+  <testcase name="alertsOnEmptyLedgerMatchWeb" classname="com.bookkeeper.app.report.ReportCrossEndTest" time="0.032"/>
+  <testcase name="monthlyReportsMatchWeb" classname="com.bookkeeper.app.report.ReportCrossEndTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -196,3 +196,88 @@ def test_budget_advice_maps_llm_errors(llm_code, expected_code):
 
 def test_budget_advice_has_no_database_session_dependency():
     assert "session" not in inspect.signature(gateway_svc.gateway_budget_advice).parameters
+
+
+# ---------------- Stage 6.6 查账意图代理 ----------------
+
+QUESTION = "这个月餐饮花了多少"
+
+
+def test_ask_intent_token_and_text_validation():
+    assert gateway_svc.gateway_ask_intent(QUESTION, token="x", settings={"GATEWAY_TOKEN": ""})["error_code"] == "gateway_unconfigured"
+    assert gateway_svc.gateway_ask_intent(QUESTION, token="", settings=SETTINGS)["error_code"] == "unauthorized"
+    assert gateway_svc.gateway_ask_intent("", token="test-token-123", settings=SETTINGS)["error_code"] == "empty_text"
+    assert gateway_svc.gateway_ask_intent(None, token="test-token-123", settings=SETTINGS)["error_code"] == "empty_text"
+    long_text = "x" * (gateway_svc.MAX_TEXT_LENGTH + 1)
+    assert gateway_svc.gateway_ask_intent(long_text, token="test-token-123", settings=SETTINGS)["error_code"] == "bad_request"
+
+
+def test_ask_intent_returns_only_enums_and_drops_numbers_dates_categories():
+    """模型即使编出金额/日期/类目，也只允许 intent/time_type 通过（LLM 不产生账务事实）。"""
+    captured = {}
+
+    def stub(text):
+        captured["text"] = text
+        return {
+            "intent": "expense_total",
+            "time_type": "this_month",
+            "amount_cents": 123456,
+            "count": 7,
+            "period_from": "2020-01-01",
+            "category_name": "餐饮",
+            "n": 30,
+        }
+
+    result = gateway_svc.gateway_ask_intent(
+        QUESTION, token="test-token-123", settings=SETTINGS, llm_call=stub
+    )
+    assert result == {"ok": True, "intent": "expense_total", "time_type": "this_month"}
+    assert captured["text"] == QUESTION  # 只转发用户问句，不发账本内容
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ({"intent": "foo", "time_type": "this_month"}, {"intent": None, "time_type": "this_month"}),
+        ({"intent": "expense_total", "time_type": "every_month"},
+         {"intent": "expense_total", "time_type": None}),
+        ({"intent": 123, "time_type": None}, {"intent": None, "time_type": None}),
+        ({}, {"intent": None, "time_type": None}),
+    ],
+)
+def test_ask_intent_normalizes_unknown_enums_to_none(raw, expected):
+    """枚举越界不猜：归一为 None，由 App 侧澄清。"""
+    result = gateway_svc.gateway_ask_intent(
+        QUESTION, token="test-token-123", settings=SETTINGS, llm_call=lambda _t: raw
+    )
+    assert result["ok"] is True
+    assert result["intent"] == expected["intent"]
+    assert result["time_type"] == expected["time_type"]
+
+
+@pytest.mark.parametrize("bad", ["not-a-dict", None, 42, []])
+def test_ask_intent_bad_response_shapes(bad):
+    result = gateway_svc.gateway_ask_intent(
+        QUESTION, token="test-token-123", settings=SETTINGS, llm_call=lambda _t: bad
+    )
+    assert result["error_code"] == "bad_response"
+    assert gateway_svc.status_for(result["error_code"]) == 502
+
+
+@pytest.mark.parametrize(
+    "llm_code,expected_code",
+    [("unconfigured", "llm_unconfigured"), ("unavailable", "llm_unavailable"),
+     ("timeout", "timeout"), ("bad_response", "bad_response")],
+)
+def test_ask_intent_maps_llm_errors(llm_code, expected_code):
+    def boom(_text):
+        raise llm_svc.LLMError(llm_code, f"打桩错误: {llm_code}")
+
+    result = gateway_svc.gateway_ask_intent(
+        QUESTION, token="test-token-123", settings=SETTINGS, llm_call=boom
+    )
+    assert result["error_code"] == expected_code
+
+
+def test_ask_intent_has_no_database_session_dependency():
+    assert "session" not in inspect.signature(gateway_svc.gateway_ask_intent).parameters

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ui.AskUiTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-10T10:48:28" hostname="DOUR" time="1.327">
+  <properties/>
+  <testcase name="clarifyShowsServiceQuestion" classname="com.bookkeeper.app.ui.AskUiTest" time="0.203"/>
+  <testcase name="balanceCanBeNegativeAndComesFromService" classname="com.bookkeeper.app.ui.AskUiTest" time="0.216"/>
+  <testcase name="errorShowsCodeAndMessage" classname="com.bookkeeper.app.ui.AskUiTest" time="0.186"/>
+  <testcase name="unsupportedShowsReason" classname="com.bookkeeper.app.ui.AskUiTest" time="0.173"/>
+  <testcase name="countQuestionShowsCount" classname="com.bookkeeper.app.ui.AskUiTest" time="0.18"/>
+  <testcase name="emptyInputClarifiesWithoutCallingGateway" classname="com.bookkeeper.app.ui.AskUiTest" time="0.179"/>
+  <testcase name="expenseQuestionShowsServiceNumbers" classname="com.bookkeeper.app.ui.AskUiTest" time="0.19"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -36,6 +36,9 @@
         <activity
             android:name=".ui.BudgetActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.AskActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

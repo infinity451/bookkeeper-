@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ask.AskLiveEvalTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-09-10T10:44:56" hostname="DOUR" time="16.904">
+  <properties/>
+  <testcase name="frozenSamplesThroughRealGateway" classname="com.bookkeeper.app.ask.AskLiveEvalTest" time="16.904"/>
+  <system-out><![CDATA[LIVE	Q01	这个月花了多少钱	ok	intent=expense_total	amount=1000	count=null	PASS
+LIVE	Q02	上个月支出了多少	ok	intent=expense_total	amount=2500	count=null	PASS
+LIVE	Q03	本月收入多少	ok	intent=income_total	amount=80000	count=null	PASS
+LIVE	Q04	上个月收入是多少	ok	intent=income_total	amount=500000	count=null	PASS
+LIVE	Q05	这个月餐饮花了多少	ok	intent=expense_total	amount=400	count=null	PASS
+LIVE	Q06	近 7 天支出多少	ok	intent=expense_total	amount=1000	count=null	PASS
+LIVE	Q07	2026-03 月支出合计	ok	intent=expense_total	amount=400	count=null	PASS
+LIVE	Q08	这个月共记了几笔账	ok	intent=count	amount=null	count=4	PASS
+LIVE	Q09	这个月结余多少	ok	intent=balance	amount=79000	count=null	PASS
+LIVE	Q10	我预算还剩多少	unsupported	intent=unsupported	amount=null	count=null	PASS
+LIVE	Q11	从上次发工资到现在花了多少	clarify	intent=expense_total	amount=null	count=null	PASS
+LIVE	Q12	这阵子开销多少	clarify	intent=expense_total	amount=null	count=null	PASS
+LIVE-SUMMARY	main=10/10	clarify=2/2
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

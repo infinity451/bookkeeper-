@@ -22,6 +22,12 @@ MAX_SUGGESTIONS = 3
 MAX_ADVICE_TEXT_LENGTH = 2000
 ALLOWED_KEYS = ("direction", "merchant", "scene", "suggestions")
 
+# Stage 6.6 查账意图：**只允许这两个枚举字段**通过（模型输出里的任何数字/日期一律丢弃）。
+ASK_INTENT_KEYS = ("intent", "time_type")
+ASK_INTENTS = {"expense_total", "income_total", "balance", "count", "unsupported"}
+ASK_TIME_TYPES = {"this_month", "last_month", "today", "recent_days", "month", "range",
+                  "unsupported"}
+
 # 错误码 → HTTP 状态（路由层使用）
 _ERROR_STATUS = {
     "bad_request": 400,
@@ -165,3 +171,47 @@ def gateway_budget_advice(
     if not isinstance(advice, str) or not advice.strip():
         return _error("bad_response", "模型返回无法解析建议")
     return {"ok": True, "advice": advice.strip()}
+
+
+def gateway_ask_intent(
+    text: Optional[str],
+    token: str = "",
+    llm_call: Optional[Callable[..., Dict]] = None,
+    settings: Optional[Dict[str, str]] = None,
+) -> Dict:
+    """查账意图识别代理（Stage 6.6）：只接收用户问句，只返回 {intent, time_type} 两个枚举。
+
+    硬边界（STAGE6 6.6 / Stage 4.3 冻结口径）：
+    - 服务端**只透传** intent / time_type；模型若输出金额、日期、N、类目等任何字段一律丢弃
+      （App 侧还会按本地冻结枚举与类目树二次校验，LLM 不生成任何账务事实）；
+    - 枚举值不在冻结集合内 → 归一为 None（App 侧据此澄清，而不是猜）；
+    - 不接收、不返回、不存储任何账本数据；不落库；DeepSeek key 只在服务器。
+    """
+    if not isinstance(text, str) or not text.strip():
+        return _error("empty_text", "text 不能为空")
+    text = text.strip()
+    if len(text) > MAX_TEXT_LENGTH:
+        return _error("bad_request", f"text 过长（上限 {MAX_TEXT_LENGTH} 字）")
+
+    expected_token = configured_gateway_token(settings)
+    if not expected_token:
+        return _error("gateway_unconfigured", "服务器未配置 GATEWAY_TOKEN")
+    if not token or token != expected_token:
+        return _error("unauthorized", "Gateway Token 无效")
+
+    call = llm_call or llm_svc.chat_for_ask_intent
+    try:
+        data = call(text)
+    except llm_svc.LLMError as exc:
+        code = _LLM_ERROR_CODE.get(getattr(exc, "code", ""), "llm_unavailable")
+        return _error(code, str(exc))
+    if not isinstance(data, dict):
+        return _error("bad_response", "模型返回无法解析")
+
+    intent = data.get("intent")
+    time_type = data.get("time_type")
+    return {
+        "ok": True,
+        "intent": intent if intent in ASK_INTENTS else None,
+        "time_type": time_type if time_type in ASK_TIME_TYPES else None,
+    }

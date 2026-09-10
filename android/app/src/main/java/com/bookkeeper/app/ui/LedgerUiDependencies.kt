@@ -1,6 +1,7 @@
 package com.bookkeeper.app.ui
 
 import com.bookkeeper.app.core.budget.AdviceClient
+import com.bookkeeper.app.core.ask.IntentClient
 import java.io.File
 import java.time.LocalDate
 
@@ -27,4 +28,8 @@ object LedgerUiDependencies {
     /** 测试注入预算建议通道（生产为 null，走 App → Gateway → DeepSeek）。 */
     @Volatile
     var budgetAdviceClientOverride: AdviceClient? = null
+
+    /** 测试注入查账意图通道（生产为 null，走 App → Gateway → DeepSeek）。 */
+    @Volatile
+    var askIntentClientOverride: IntentClient? = null
 }
