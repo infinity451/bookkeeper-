@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ai.LiveGatewayIntegrationTest" tests="2" skipped="2" failures="0" errors="0" timestamp="2026-09-10T03:53:11" hostname="DOUR" time="0.098">
+  <properties/>
+  <testcase name="liveGatewayRejectsWrongToken" classname="com.bookkeeper.app.ai.LiveGatewayIntegrationTest" time="0.057">
+    <skipped/>
+  </testcase>
+  <testcase name="liveGatewayReturnsSuggestionsForExpenseText" classname="com.bookkeeper.app.ai.LiveGatewayIntegrationTest" time="0.04">
+    <skipped/>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -59,4 +59,11 @@ tasks.withType<Test>().configureEach {
     systemProperty("gateway.live", System.getProperty("gateway.live") ?: "false")
     systemProperty("gateway.baseUrl", System.getProperty("gateway.baseUrl") ?: "")
     systemProperty("gateway.token", System.getProperty("gateway.token") ?: "")
+    // 可选的真实账单本地复验（不提交任何真实数据，仅比对计数/哈希）。
+    systemProperty("import.testdata", System.getProperty("import.testdata") ?: "false")
+    systemProperty("import.testdata.dir", System.getProperty("import.testdata.dir") ?: "")
+    systemProperty("import.wxCount", System.getProperty("import.wxCount") ?: "")
+    systemProperty("import.wxHash", System.getProperty("import.wxHash") ?: "")
+    systemProperty("import.aliCount", System.getProperty("import.aliCount") ?: "")
+    systemProperty("import.aliHash", System.getProperty("import.aliHash") ?: "")
 }

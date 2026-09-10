@@ -133,15 +133,20 @@ class AiEntryController(
                     state.candidates.first().source
                 else -> ClassificationSource.MANUAL
             }
+            // "未分类" → 落对应方向兜底叶子（对齐 Web /api/ai/confirm），再以 unclassified 来源入库。
+            val effectiveCategoryId = chosenCategoryId
+                ?: TransactionService.fallbackLeaf(catalog, state.txType).id
             val id = TransactionService.createTransaction(
                 dao = dao,
                 catalog = catalog,
+                rules = rules,
+                userRules = userRulesProvider(),
                 amountCents = amount,
                 txType = state.txType,
                 txDate = txDate,
                 remark = state.remark,
-                categoryId = chosenCategoryId,
-                source = source,
+                categoryId = effectiveCategoryId,
+                sourceOverride = source,
             )
             draftStore.clear()
             AiConfirmResult(true, null, null, id)

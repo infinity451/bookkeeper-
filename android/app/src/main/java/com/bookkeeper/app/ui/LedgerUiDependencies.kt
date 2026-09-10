@@ -1,0 +1,20 @@
+package com.bookkeeper.app.ui
+
+import java.io.File
+
+/**
+ * 6.3 UI 测试注入点（生产默认 null，走真实后台线程与真实文件选择器）。
+ * - `asyncRunnerOverride`：测试改为同步执行，保证确定性；
+ * - `importFileOverride` / `importPlatformOverride`：测试绕过系统文件选择器。
+ */
+object LedgerUiDependencies {
+
+    @Volatile
+    var asyncRunnerOverride: ((Runnable) -> Unit)? = null
+
+    @Volatile
+    var importFileOverride: File? = null
+
+    @Volatile
+    var importPlatformOverride: String? = null
+}

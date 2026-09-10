@@ -79,6 +79,12 @@ class AiEntryActivity : AppCompatActivity() {
         submitButton.setOnClickListener { submit() }
         confirmButton.setOnClickListener { confirm() }
         manualButton.setOnClickListener { pickCategoryManually() }
+        findViewById<Button>(R.id.ai_nav_ledger).setOnClickListener {
+            startActivity(android.content.Intent(this, LedgerListActivity::class.java))
+        }
+        findViewById<Button>(R.id.ai_nav_import).setOnClickListener {
+            startActivity(android.content.Intent(this, ImportActivity::class.java))
+        }
         renderIdle()
         // 草稿恢复放在 renderIdle 之后，避免状态提示被覆盖（离线不丢输入）。
         draftStore.load()?.takeIf { it.isNotBlank() }?.let {

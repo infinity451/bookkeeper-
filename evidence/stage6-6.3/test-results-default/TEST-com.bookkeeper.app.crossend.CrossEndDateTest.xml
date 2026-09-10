@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.crossend.CrossEndDateTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-09-10T03:53:12" hostname="DOUR" time="0.078">
+  <properties/>
+  <testcase name="dateParsingMatchesWeb" classname="com.bookkeeper.app.crossend.CrossEndDateTest" time="0.078"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

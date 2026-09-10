@@ -1,0 +1,647 @@
+{
+ "_meta": {
+  "generated_by": "tests/self/stage6_import_export.py",
+  "web_source_sha256": {
+   "app/services/importing.py": "2599ec6cb368cd815deb21f9f115844a98db1a82a076f1a6c406574fd0482de7",
+   "app/services/classify.py": "5f00aa3add0422c5d9d6ecd0567a7c12f1b55978d4760b5ad6ef8f7fc49ab4d7",
+   "app/services/category.py": "cce4d27ca5a6c981eb3942e7dcb6fe0974d1e3dc5def78825ac1709e84c48360",
+   "app/services/transaction.py": "133684b87a39019aa0b287b4dd590545a3b69dbe18902f821ab8b12d941eb19a",
+   "app/models.py": "101c78f66a3d457eea30fd473efdc7c5d675a4be63c06023ab176dd1b989e61f"
+  }
+ },
+ "parse": {
+  "wechat": {
+   "file": "import/wx_synthetic.xlsx",
+   "records": [
+    {
+     "tx_date": "2026-02-01",
+     "tx_type": "expense",
+     "amount_cents": 3000,
+     "remark": "美团外卖 午餐订单",
+     "source": "wechat",
+     "counterparty": "美团外卖",
+     "item": "午餐订单"
+    },
+    {
+     "tx_date": "2026-02-02",
+     "tx_type": "expense",
+     "amount_cents": 10000,
+     "remark": "朋友 转账",
+     "source": "wechat",
+     "counterparty": "朋友",
+     "item": "转账"
+    },
+    {
+     "tx_date": "2026-02-03",
+     "tx_type": "income",
+     "amount_cents": 5000,
+     "remark": "同事 转账",
+     "source": "wechat",
+     "counterparty": "同事",
+     "item": "转账"
+    },
+    {
+     "tx_date": "2026-02-07",
+     "tx_type": "expense",
+     "amount_cents": 1500,
+     "remark": "家人 转账",
+     "source": "wechat",
+     "counterparty": "家人",
+     "item": "转账"
+    },
+    {
+     "tx_date": "2026-02-09",
+     "tx_type": "expense",
+     "amount_cents": 1990,
+     "remark": "某小店 无规则商户",
+     "source": "wechat",
+     "counterparty": "某小店",
+     "item": "无规则商户"
+    }
+   ]
+  },
+  "alipay_utf8": {
+   "file": "import/ali_synthetic.csv",
+   "records": [
+    {
+     "tx_date": "2026-01-01",
+     "tx_type": "expense",
+     "amount_cents": 3000,
+     "remark": "美团外卖 外卖,订单",
+     "source": "alipay",
+     "counterparty": "美团外卖",
+     "item": "外卖,订单"
+    },
+    {
+     "tx_date": "2026-01-02",
+     "tx_type": "expense",
+     "amount_cents": 4550,
+     "remark": "肯德基 套餐",
+     "source": "alipay",
+     "counterparty": "肯德基",
+     "item": "套餐"
+    },
+    {
+     "tx_date": "2026-01-03",
+     "tx_type": "income",
+     "amount_cents": 20000,
+     "remark": "同事 红包收款",
+     "source": "alipay",
+     "counterparty": "同事",
+     "item": "红包收款"
+    },
+    {
+     "tx_date": "2026-01-07",
+     "tx_type": "expense",
+     "amount_cents": 8888,
+     "remark": "沃尔玛 日用品",
+     "source": "alipay",
+     "counterparty": "沃尔玛",
+     "item": "日用品"
+    },
+    {
+     "tx_date": "2026-01-09",
+     "tx_type": "expense",
+     "amount_cents": 1990,
+     "remark": "某小店 无规则商户",
+     "source": "alipay",
+     "counterparty": "某小店",
+     "item": "无规则商户"
+    }
+   ]
+  },
+  "alipay_gbk": {
+   "file": "import/ali_synthetic_gbk.csv",
+   "records": [
+    {
+     "tx_date": "2026-01-01",
+     "tx_type": "expense",
+     "amount_cents": 3000,
+     "remark": "美团外卖 外卖,订单",
+     "source": "alipay",
+     "counterparty": "美团外卖",
+     "item": "外卖,订单"
+    },
+    {
+     "tx_date": "2026-01-02",
+     "tx_type": "expense",
+     "amount_cents": 4550,
+     "remark": "肯德基 套餐",
+     "source": "alipay",
+     "counterparty": "肯德基",
+     "item": "套餐"
+    },
+    {
+     "tx_date": "2026-01-03",
+     "tx_type": "income",
+     "amount_cents": 20000,
+     "remark": "同事 红包收款",
+     "source": "alipay",
+     "counterparty": "同事",
+     "item": "红包收款"
+    },
+    {
+     "tx_date": "2026-01-07",
+     "tx_type": "expense",
+     "amount_cents": 8888,
+     "remark": "沃尔玛 日用品",
+     "source": "alipay",
+     "counterparty": "沃尔玛",
+     "item": "日用品"
+    },
+    {
+     "tx_date": "2026-01-09",
+     "tx_type": "expense",
+     "amount_cents": 1990,
+     "remark": "某小店 无规则商户",
+     "source": "alipay",
+     "counterparty": "某小店",
+     "item": "无规则商户"
+    }
+   ]
+  },
+  "wechat_bad_amount": {
+   "file": "import/wx_bad_amount.xlsx",
+   "error": "金额格式非法（须为数字且最多两位小数）: '12.345'"
+  },
+  "alipay_bad_amount": {
+   "file": "import/ali_bad_amount.csv",
+   "error": "金额格式非法（须为数字且最多两位小数）: '12.345'"
+  },
+  "wechat_corrupt": {
+   "file": "import/wx_corrupt.xlsx",
+   "error": "无法读取微信账单文件（可能损坏、加密或不是有效的 xlsx）"
+  },
+  "alipay_no_header": {
+   "file": "import/ali_no_header.csv",
+   "error": "未找到支付宝账单表头（须含'交易时间'与'收/支'列）"
+  }
+ },
+ "preview": {
+  "existing": [
+   {
+    "tx_date": "2026-02-01",
+    "amount_cents": 3000,
+    "tx_type": "expense",
+    "remark": "美团外卖 午餐订单"
+   }
+  ],
+  "records": [
+   {
+    "tx_date": "2026-02-01",
+    "tx_type": "expense",
+    "amount_cents": 3000,
+    "remark": "美团外卖 午餐订单",
+    "source": "wechat",
+    "counterparty": "美团外卖",
+    "item": "午餐订单"
+   },
+   {
+    "tx_date": "2026-02-02",
+    "tx_type": "expense",
+    "amount_cents": 10000,
+    "remark": "朋友 转账",
+    "source": "wechat",
+    "counterparty": "朋友",
+    "item": "转账"
+   },
+   {
+    "tx_date": "2026-02-03",
+    "tx_type": "income",
+    "amount_cents": 5000,
+    "remark": "同事 转账",
+    "source": "wechat",
+    "counterparty": "同事",
+    "item": "转账"
+   },
+   {
+    "tx_date": "2026-02-07",
+    "tx_type": "expense",
+    "amount_cents": 1500,
+    "remark": "家人 转账",
+    "source": "wechat",
+    "counterparty": "家人",
+    "item": "转账"
+   },
+   {
+    "tx_date": "2026-02-09",
+    "tx_type": "expense",
+    "amount_cents": 1990,
+    "remark": "某小店 无规则商户",
+    "source": "wechat",
+    "counterparty": "某小店",
+    "item": "无规则商户"
+   },
+   {
+    "tx_date": "2026-01-01",
+    "tx_type": "expense",
+    "amount_cents": 3000,
+    "remark": "美团外卖 外卖,订单",
+    "source": "alipay",
+    "counterparty": "美团外卖",
+    "item": "外卖,订单"
+   },
+   {
+    "tx_date": "2026-01-02",
+    "tx_type": "expense",
+    "amount_cents": 4550,
+    "remark": "肯德基 套餐",
+    "source": "alipay",
+    "counterparty": "肯德基",
+    "item": "套餐"
+   },
+   {
+    "tx_date": "2026-01-03",
+    "tx_type": "income",
+    "amount_cents": 20000,
+    "remark": "同事 红包收款",
+    "source": "alipay",
+    "counterparty": "同事",
+    "item": "红包收款"
+   },
+   {
+    "tx_date": "2026-01-07",
+    "tx_type": "expense",
+    "amount_cents": 8888,
+    "remark": "沃尔玛 日用品",
+    "source": "alipay",
+    "counterparty": "沃尔玛",
+    "item": "日用品"
+   },
+   {
+    "tx_date": "2026-01-09",
+    "tx_type": "expense",
+    "amount_cents": 1990,
+    "remark": "某小店 无规则商户",
+    "source": "alipay",
+    "counterparty": "某小店",
+    "item": "无规则商户"
+   },
+   {
+    "tx_date": "2026-01-01",
+    "tx_type": "expense",
+    "amount_cents": 3000,
+    "remark": "美团外卖 外卖,订单",
+    "source": "alipay",
+    "counterparty": "美团外卖",
+    "item": "外卖,订单"
+   },
+   {
+    "tx_date": "2026-01-02",
+    "tx_type": "expense",
+    "amount_cents": 4550,
+    "remark": "肯德基 套餐",
+    "source": "alipay",
+    "counterparty": "肯德基",
+    "item": "套餐"
+   },
+   {
+    "tx_date": "2026-01-03",
+    "tx_type": "income",
+    "amount_cents": 20000,
+    "remark": "同事 红包收款",
+    "source": "alipay",
+    "counterparty": "同事",
+    "item": "红包收款"
+   },
+   {
+    "tx_date": "2026-01-07",
+    "tx_type": "expense",
+    "amount_cents": 8888,
+    "remark": "沃尔玛 日用品",
+    "source": "alipay",
+    "counterparty": "沃尔玛",
+    "item": "日用品"
+   },
+   {
+    "tx_date": "2026-01-09",
+    "tx_type": "expense",
+    "amount_cents": 1990,
+    "remark": "某小店 无规则商户",
+    "source": "alipay",
+    "counterparty": "某小店",
+    "item": "无规则商户"
+   }
+  ],
+  "expected": {
+   "total": 15,
+   "expense_n": 12,
+   "income_n": 3,
+   "expense_sum_cents": 31918,
+   "income_sum_cents": 25000,
+   "duplicate_n": 6,
+   "duplicate_sum_cents": 41428,
+   "pending_n": 5,
+   "rows": [
+    {
+     "duplicate": true,
+     "status": "餐饮·外卖",
+     "pending": false
+    },
+    {
+     "duplicate": false,
+     "status": "unclassified",
+     "pending": true
+    },
+    {
+     "duplicate": false,
+     "status": "income_default",
+     "pending": false
+    },
+    {
+     "duplicate": false,
+     "status": "unclassified",
+     "pending": true
+    },
+    {
+     "duplicate": false,
+     "status": "unclassified",
+     "pending": true
+    },
+    {
+     "duplicate": false,
+     "status": "餐饮·外卖",
+     "pending": false
+    },
+    {
+     "duplicate": false,
+     "status": "餐饮·三餐",
+     "pending": false
+    },
+    {
+     "duplicate": false,
+     "status": "income_default",
+     "pending": false
+    },
+    {
+     "duplicate": false,
+     "status": "购物消费·日用品",
+     "pending": false
+    },
+    {
+     "duplicate": false,
+     "status": "unclassified",
+     "pending": true
+    },
+    {
+     "duplicate": true,
+     "status": "餐饮·外卖",
+     "pending": false
+    },
+    {
+     "duplicate": true,
+     "status": "餐饮·三餐",
+     "pending": false
+    },
+    {
+     "duplicate": true,
+     "status": "income_default",
+     "pending": false
+    },
+    {
+     "duplicate": true,
+     "status": "购物消费·日用品",
+     "pending": false
+    },
+    {
+     "duplicate": true,
+     "status": "unclassified",
+     "pending": true
+    }
+   ]
+  }
+ },
+ "import": {
+  "existing": [
+   {
+    "tx_date": "2026-02-01",
+    "amount_cents": 3000,
+    "tx_type": "expense",
+    "remark": "美团外卖 午餐订单"
+   }
+  ],
+  "records": [
+   {
+    "tx_date": "2026-02-01",
+    "tx_type": "expense",
+    "amount_cents": 3000,
+    "remark": "美团外卖 午餐订单",
+    "source": "wechat",
+    "counterparty": "美团外卖",
+    "item": "午餐订单"
+   },
+   {
+    "tx_date": "2026-02-02",
+    "tx_type": "expense",
+    "amount_cents": 10000,
+    "remark": "朋友 转账",
+    "source": "wechat",
+    "counterparty": "朋友",
+    "item": "转账"
+   },
+   {
+    "tx_date": "2026-02-03",
+    "tx_type": "income",
+    "amount_cents": 5000,
+    "remark": "同事 转账",
+    "source": "wechat",
+    "counterparty": "同事",
+    "item": "转账"
+   },
+   {
+    "tx_date": "2026-02-07",
+    "tx_type": "expense",
+    "amount_cents": 1500,
+    "remark": "家人 转账",
+    "source": "wechat",
+    "counterparty": "家人",
+    "item": "转账"
+   },
+   {
+    "tx_date": "2026-02-09",
+    "tx_type": "expense",
+    "amount_cents": 1990,
+    "remark": "某小店 无规则商户",
+    "source": "wechat",
+    "counterparty": "某小店",
+    "item": "无规则商户"
+   },
+   {
+    "tx_date": "2026-01-01",
+    "tx_type": "expense",
+    "amount_cents": 3000,
+    "remark": "美团外卖 外卖,订单",
+    "source": "alipay",
+    "counterparty": "美团外卖",
+    "item": "外卖,订单"
+   },
+   {
+    "tx_date": "2026-01-02",
+    "tx_type": "expense",
+    "amount_cents": 4550,
+    "remark": "肯德基 套餐",
+    "source": "alipay",
+    "counterparty": "肯德基",
+    "item": "套餐"
+   },
+   {
+    "tx_date": "2026-01-03",
+    "tx_type": "income",
+    "amount_cents": 20000,
+    "remark": "同事 红包收款",
+    "source": "alipay",
+    "counterparty": "同事",
+    "item": "红包收款"
+   },
+   {
+    "tx_date": "2026-01-07",
+    "tx_type": "expense",
+    "amount_cents": 8888,
+    "remark": "沃尔玛 日用品",
+    "source": "alipay",
+    "counterparty": "沃尔玛",
+    "item": "日用品"
+   },
+   {
+    "tx_date": "2026-01-09",
+    "tx_type": "expense",
+    "amount_cents": 1990,
+    "remark": "某小店 无规则商户",
+    "source": "alipay",
+    "counterparty": "某小店",
+    "item": "无规则商户"
+   },
+   {
+    "tx_date": "2026-01-01",
+    "tx_type": "expense",
+    "amount_cents": 3000,
+    "remark": "美团外卖 外卖,订单",
+    "source": "alipay",
+    "counterparty": "美团外卖",
+    "item": "外卖,订单"
+   },
+   {
+    "tx_date": "2026-01-02",
+    "tx_type": "expense",
+    "amount_cents": 4550,
+    "remark": "肯德基 套餐",
+    "source": "alipay",
+    "counterparty": "肯德基",
+    "item": "套餐"
+   },
+   {
+    "tx_date": "2026-01-03",
+    "tx_type": "income",
+    "amount_cents": 20000,
+    "remark": "同事 红包收款",
+    "source": "alipay",
+    "counterparty": "同事",
+    "item": "红包收款"
+   },
+   {
+    "tx_date": "2026-01-07",
+    "tx_type": "expense",
+    "amount_cents": 8888,
+    "remark": "沃尔玛 日用品",
+    "source": "alipay",
+    "counterparty": "沃尔玛",
+    "item": "日用品"
+   },
+   {
+    "tx_date": "2026-01-09",
+    "tx_type": "expense",
+    "amount_cents": 1990,
+    "remark": "某小店 无规则商户",
+    "source": "alipay",
+    "counterparty": "某小店",
+    "item": "无规则商户"
+   }
+  ],
+  "expected": {
+   "imported": 9,
+   "skipped": 6,
+   "transactions": [
+    {
+     "tx_date": "2026-01-01",
+     "tx_type": "expense",
+     "amount_cents": 3000,
+     "category_path": "餐饮·外卖",
+     "source": "builtin_rule",
+     "remark": "美团外卖 外卖,订单"
+    },
+    {
+     "tx_date": "2026-01-02",
+     "tx_type": "expense",
+     "amount_cents": 4550,
+     "category_path": "餐饮·三餐",
+     "source": "builtin_rule",
+     "remark": "肯德基 套餐"
+    },
+    {
+     "tx_date": "2026-01-03",
+     "tx_type": "income",
+     "amount_cents": 20000,
+     "category_path": "其他收入·其他",
+     "source": "manual",
+     "remark": "同事 红包收款"
+    },
+    {
+     "tx_date": "2026-01-07",
+     "tx_type": "expense",
+     "amount_cents": 8888,
+     "category_path": "购物消费·日用品",
+     "source": "builtin_rule",
+     "remark": "沃尔玛 日用品"
+    },
+    {
+     "tx_date": "2026-01-09",
+     "tx_type": "expense",
+     "amount_cents": 1990,
+     "category_path": "其他·其他",
+     "source": "unclassified",
+     "remark": "某小店 无规则商户"
+    },
+    {
+     "tx_date": "2026-02-01",
+     "tx_type": "expense",
+     "amount_cents": 3000,
+     "category_path": "餐饮·三餐",
+     "source": "manual",
+     "remark": "美团外卖 午餐订单"
+    },
+    {
+     "tx_date": "2026-02-02",
+     "tx_type": "expense",
+     "amount_cents": 10000,
+     "category_path": "其他·其他",
+     "source": "unclassified",
+     "remark": "朋友 转账"
+    },
+    {
+     "tx_date": "2026-02-03",
+     "tx_type": "income",
+     "amount_cents": 5000,
+     "category_path": "其他收入·其他",
+     "source": "manual",
+     "remark": "同事 转账"
+    },
+    {
+     "tx_date": "2026-02-07",
+     "tx_type": "expense",
+     "amount_cents": 1500,
+     "category_path": "其他·其他",
+     "source": "unclassified",
+     "remark": "家人 转账"
+    },
+    {
+     "tx_date": "2026-02-09",
+     "tx_type": "expense",
+     "amount_cents": 1990,
+     "category_path": "其他·其他",
+     "source": "unclassified",
+     "remark": "某小店 无规则商户"
+    }
+   ]
+  }
+ }
+}

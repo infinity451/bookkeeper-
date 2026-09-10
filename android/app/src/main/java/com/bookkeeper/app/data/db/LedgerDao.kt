@@ -12,6 +12,7 @@ import com.bookkeeper.app.core.model.DeleteResult
 import com.bookkeeper.app.core.model.ExistingTransaction
 import com.bookkeeper.app.core.model.PayMethod
 import com.bookkeeper.app.core.model.TransactionRecord
+import com.bookkeeper.app.core.model.TransactionPage
 import com.bookkeeper.app.core.model.TxType
 import com.bookkeeper.app.core.model.UserRuleRecord
 import java.time.Instant
@@ -26,6 +27,18 @@ import java.time.format.DateTimeFormatter
 class LedgerDao(private val helper: LedgerDatabaseHelper) {
 
     private val db: SQLiteDatabase get() = helper.writableDatabase
+
+    /** 在一个 SQLite 事务中执行 [block]；抛异常自动回滚（导入"单事务/整批回滚"依赖）。 */
+    fun <T> inTransaction(block: () -> T): T {
+        db.beginTransaction()
+        return try {
+            val result = block()
+            db.setTransactionSuccessful()
+            result
+        } finally {
+            db.endTransaction()
+        }
+    }
 
     fun categories(): List<CategoryNode> {
         val result = mutableListOf<CategoryNode>()
@@ -129,6 +142,85 @@ class LedgerDao(private val helper: LedgerDatabaseHelper) {
             }
         }
         return result
+    }
+
+    fun countTransactions(): Int = count("transactions", "1=1", emptyArray())
+
+    fun transaction(id: String): TransactionRecord? {
+        db.query(
+            "transactions",
+            arrayOf(
+                "id", "amount", "tx_type", "category_id", "tx_date", "remark",
+                "pay_method", "classification_source", "created_at", "updated_at",
+            ),
+            "id=?", arrayOf(id), null, null, null,
+        ).use { cursor ->
+            return if (cursor.moveToFirst()) cursor.toTransaction() else null
+        }
+    }
+
+    fun updateTransaction(
+        id: String,
+        amountCents: Long,
+        txDate: LocalDate,
+        remark: String?,
+        payMethod: PayMethod,
+        categoryId: String,
+        classificationSource: ClassificationSource,
+    ): Boolean {
+        val values = ContentValues().apply {
+            put("amount", amountCents)
+            put("tx_date", txDate.toString())
+            if (remark == null) putNull("remark") else put("remark", remark)
+            put("pay_method", payMethod.wire)
+            put("category_id", categoryId)
+            put("classification_source", classificationSource.wire)
+            put("updated_at", utcNow())
+        }
+        return db.update("transactions", values, "id=?", arrayOf(id)) > 0
+    }
+
+    fun deleteTransaction(id: String): Boolean =
+        db.delete("transactions", "id=?", arrayOf(id)) > 0
+
+    /**
+     * 流水分页查询（对齐 Web `list_transactions`）：日期**闭区间**、类目/类型筛选、
+     * 每页固定 20 条、`tx_date DESC, id DESC`；页码越界自动收敛到有效范围。
+     */
+    fun listTransactions(
+        start: LocalDate? = null,
+        end: LocalDate? = null,
+        categoryId: String? = null,
+        txType: TxType? = null,
+        page: Int = 1,
+        pageSize: Int = 20,
+    ): TransactionPage {
+        val conditions = mutableListOf<String>()
+        val args = mutableListOf<String>()
+        if (start != null) { conditions.add("tx_date >= ?"); args.add(start.toString()) }
+        if (end != null) { conditions.add("tx_date <= ?"); args.add(end.toString()) }
+        if (categoryId != null) { conditions.add("category_id = ?"); args.add(categoryId) }
+        if (txType != null) { conditions.add("tx_type = ?"); args.add(txType.wire) }
+        val where = conditions.joinToString(" AND ").ifEmpty { null }
+        val total = db.query(
+            "transactions", arrayOf("COUNT(*)"), where, args.toTypedArray(), null, null, null,
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+        val pages = maxOf(1, (total + pageSize - 1) / pageSize)
+        val safePage = page.coerceIn(1, pages)
+        val offset = (safePage - 1) * pageSize
+        val sql = buildString {
+            append(
+                "SELECT id, amount, tx_type, category_id, tx_date, remark, pay_method, " +
+                    "classification_source, created_at, updated_at FROM transactions"
+            )
+            if (where != null) append(" WHERE ").append(where)
+            append(" ORDER BY tx_date DESC, id DESC LIMIT ").append(pageSize).append(" OFFSET ").append(offset)
+        }
+        val items = mutableListOf<TransactionRecord>()
+        db.rawQuery(sql, args.toTypedArray()).use { cursor ->
+            while (cursor.moveToNext()) items.add(cursor.toTransaction())
+        }
+        return TransactionPage(items, total, safePage, pages)
     }
 
     fun existingTransactions(): List<ExistingTransaction> = transactions().map {
@@ -235,6 +327,19 @@ class LedgerDao(private val helper: LedgerDatabaseHelper) {
             return if (cursor.moveToFirst()) cursor.getInt(0) else 0
         }
     }
+
+    private fun android.database.Cursor.toTransaction(): TransactionRecord = TransactionRecord(
+        id = getString(0),
+        amountCents = getLong(1),
+        txType = TxType.fromWire(getString(2)) ?: TxType.EXPENSE,
+        categoryId = getString(3),
+        txDate = LocalDate.parse(getString(4)),
+        remark = if (isNull(5)) null else getString(5),
+        payMethod = PayMethod.fromWire(getString(6)) ?: PayMethod.OTHER,
+        classificationSource = ClassificationSource.fromWire(getString(7)) ?: ClassificationSource.MANUAL,
+        createdAtUtc = getString(8),
+        updatedAtUtc = getString(9),
+    )
 
     private fun utcNow(): String =
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")

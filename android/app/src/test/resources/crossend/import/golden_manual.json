@@ -1,0 +1,268 @@
+{
+ "_meta": {
+  "generated_by": "tests/self/stage6_import_export.py",
+  "web_source_sha256": {
+   "app/services/importing.py": "2599ec6cb368cd815deb21f9f115844a98db1a82a076f1a6c406574fd0482de7",
+   "app/services/classify.py": "5f00aa3add0422c5d9d6ecd0567a7c12f1b55978d4760b5ad6ef8f7fc49ab4d7",
+   "app/services/category.py": "cce4d27ca5a6c981eb3942e7dcb6fe0974d1e3dc5def78825ac1709e84c48360",
+   "app/services/transaction.py": "133684b87a39019aa0b287b4dd590545a3b69dbe18902f821ab8b12d941eb19a",
+   "app/models.py": "101c78f66a3d457eea30fd473efdc7c5d675a4be63c06023ab176dd1b989e61f"
+  }
+ },
+ "manual": {
+  "meal_category_path": "餐饮·三餐",
+  "create": [
+   {
+    "id": "manual_leaf",
+    "expected": {
+     "ok": true,
+     "category_path": "餐饮·三餐",
+     "source": "manual"
+    }
+   },
+   {
+    "id": "auto_hit",
+    "expected": {
+     "ok": true,
+     "category_path": "餐饮·外卖",
+     "source": "builtin_rule"
+    }
+   },
+   {
+    "id": "auto_miss_with_fallback",
+    "expected": {
+     "ok": true,
+     "category_path": "其他·其他",
+     "source": "manual"
+    }
+   },
+   {
+    "id": "auto_miss_without_fallback",
+    "expected": {
+     "ok": false,
+     "error": "自动分类未命中，请补选类目或确认归'其他'"
+    }
+   },
+   {
+    "id": "income_auto_with_fallback",
+    "expected": {
+     "ok": true,
+     "category_path": "其他收入·其他",
+     "source": "manual"
+    }
+   },
+   {
+    "id": "amount_zero",
+    "expected": {
+     "ok": false,
+     "error": "金额必须为大于 0 的整数（分）"
+    }
+   },
+   {
+    "id": "category_non_leaf",
+    "expected": {
+     "ok": false,
+     "error": "必须选择叶子类目（二级类目）"
+    }
+   },
+   {
+    "id": "category_kind_mismatch",
+    "expected": {
+     "ok": false,
+     "error": "类目类型与交易类型不一致"
+    }
+   },
+   {
+    "id": "source_override",
+    "expected": {
+     "ok": true,
+     "category_path": "餐饮·三餐",
+     "source": "builtin_rule"
+    }
+   }
+  ],
+  "update": [
+   {
+    "id": "edit_amount_only_keeps_source",
+    "expected": {
+     "ok": true,
+     "category_path": "餐饮·外卖",
+     "source": "builtin_rule",
+     "user_rule": []
+    }
+   },
+   {
+    "id": "edit_auto_reclassifies",
+    "expected": {
+     "ok": true,
+     "category_path": "餐饮·外卖",
+     "source": "builtin_rule",
+     "user_rule": []
+    }
+   },
+   {
+    "id": "edit_manual_change_learns",
+    "expected": {
+     "ok": true,
+     "category_path": "餐饮·三餐",
+     "source": "manual",
+     "user_rule": [
+      {
+       "token": "美团",
+       "category_path": "餐饮·三餐"
+      }
+     ]
+    }
+   },
+   {
+    "id": "edit_auto_miss_keeps",
+    "expected": {
+     "ok": true,
+     "category_path": "餐饮·外卖",
+     "source": "builtin_rule",
+     "user_rule": []
+    }
+   }
+  ],
+  "list": [
+   {
+    "id": "all",
+    "expected": {
+     "total": 4,
+     "page": 1,
+     "pages": 1,
+     "rows": [
+      {
+       "tx_date": "2026-03-04",
+       "tx_type": "expense",
+       "amount_cents": 200,
+       "category_path": "餐饮·三餐",
+       "source": "manual",
+       "remark": "三餐B"
+      },
+      {
+       "tx_date": "2026-03-03",
+       "tx_type": "income",
+       "amount_cents": 50000,
+       "category_path": "工资薪酬·工资",
+       "source": "manual",
+       "remark": "工资"
+      },
+      {
+       "tx_date": "2026-03-02",
+       "tx_type": "expense",
+       "amount_cents": 100,
+       "category_path": "餐饮·外卖",
+       "source": "builtin_rule",
+       "remark": "美团外卖"
+      },
+      {
+       "tx_date": "2026-03-01",
+       "tx_type": "expense",
+       "amount_cents": 300,
+       "category_path": "餐饮·三餐",
+       "source": "manual",
+       "remark": "三餐A"
+      }
+     ]
+    }
+   },
+   {
+    "id": "date_closed",
+    "expected": {
+     "total": 2,
+     "page": 1,
+     "pages": 1,
+     "rows": [
+      {
+       "tx_date": "2026-03-03",
+       "tx_type": "income",
+       "amount_cents": 50000,
+       "category_path": "工资薪酬·工资",
+       "source": "manual",
+       "remark": "工资"
+      },
+      {
+       "tx_date": "2026-03-02",
+       "tx_type": "expense",
+       "amount_cents": 100,
+       "category_path": "餐饮·外卖",
+       "source": "builtin_rule",
+       "remark": "美团外卖"
+      }
+     ]
+    }
+   },
+   {
+    "id": "by_category",
+    "expected": {
+     "total": 2,
+     "page": 1,
+     "pages": 1,
+     "rows": [
+      {
+       "tx_date": "2026-03-04",
+       "tx_type": "expense",
+       "amount_cents": 200,
+       "category_path": "餐饮·三餐",
+       "source": "manual",
+       "remark": "三餐B"
+      },
+      {
+       "tx_date": "2026-03-01",
+       "tx_type": "expense",
+       "amount_cents": 300,
+       "category_path": "餐饮·三餐",
+       "source": "manual",
+       "remark": "三餐A"
+      }
+     ]
+    }
+   },
+   {
+    "id": "by_type",
+    "expected": {
+     "total": 1,
+     "page": 1,
+     "pages": 1,
+     "rows": [
+      {
+       "tx_date": "2026-03-03",
+       "tx_type": "income",
+       "amount_cents": 50000,
+       "category_path": "工资薪酬·工资",
+       "source": "manual",
+       "remark": "工资"
+      }
+     ]
+    }
+   },
+   {
+    "id": "page_2",
+    "expected": {
+     "total": 4,
+     "page": 2,
+     "pages": 2,
+     "rows": [
+      {
+       "tx_date": "2026-03-02",
+       "tx_type": "expense",
+       "amount_cents": 100,
+       "category_path": "餐饮·外卖",
+       "source": "builtin_rule",
+       "remark": "美团外卖"
+      },
+      {
+       "tx_date": "2026-03-01",
+       "tx_type": "expense",
+       "amount_cents": 300,
+       "category_path": "餐饮·三餐",
+       "source": "manual",
+       "remark": "三餐A"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

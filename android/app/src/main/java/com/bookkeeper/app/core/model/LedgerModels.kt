@@ -92,6 +92,9 @@ data class ImportRecord(
     val amountCents: Long,
     val txType: TxType,
     val remark: String?,
+    val source: String? = null,
+    val counterparty: String? = null,
+    val item: String? = null,
 )
 
 /** 去重比较所需的已有交易视图。 */
@@ -132,4 +135,12 @@ data class DeleteResult(
     val ok: Boolean,
     val reason: DeleteBlockReason,
     val message: String,
+)
+
+/** 流水分页结果（每页 20 条固定；日期倒序）。 */
+data class TransactionPage(
+    val items: List<TransactionRecord>,
+    val total: Int,
+    val page: Int,
+    val pages: Int,
 )

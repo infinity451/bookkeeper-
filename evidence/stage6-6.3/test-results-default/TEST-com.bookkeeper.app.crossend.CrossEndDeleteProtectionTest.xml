@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.crossend.CrossEndDeleteProtectionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-09-10T03:53:13" hostname="DOUR" time="0.756">
+  <properties/>
+  <testcase name="deleteProtectionMatchesWeb" classname="com.bookkeeper.app.crossend.CrossEndDeleteProtectionTest" time="0.756"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

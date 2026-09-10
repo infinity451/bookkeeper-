@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.importer.ImportParserUnitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-10T03:53:16" hostname="DOUR" time="0.01">
+  <properties/>
+  <testcase name="csvParsesQuotedFieldsAndLines" classname="com.bookkeeper.app.importer.ImportParserUnitTest" time="0.001"/>
+  <testcase name="alipayDecodeHandlesUtf8AndGbk" classname="com.bookkeeper.app.importer.ImportParserUnitTest" time="0.005"/>
+  <testcase name="amountParserMatchesWebSemantics" classname="com.bookkeeper.app.importer.ImportParserUnitTest" time="0.002"/>
+  <testcase name="wechatExcelSerialDateConverts" classname="com.bookkeeper.app.importer.ImportParserUnitTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
