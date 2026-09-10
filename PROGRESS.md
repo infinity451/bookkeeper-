@@ -453,6 +453,30 @@
   （Q1 已接受有限滥用风险，正式阶段重设计）；`DEFAULT_BASE_URL` 默认本机开发地址，真机内测需指向已部署服务器。
 - 下一步：6.3（手动记账兜底 + 导入）。
 
+## Stage 6.3 手动记账兜底 + 导入（完成，2026-09 · commit bc39ac4）
+
+- 范围：**仅 6.3**；未做 6.4 及以后；**未新增依赖**；未改 Stage 1-5 口径与冻结材料；未改任何 Web 端源码。
+- **手动记账**：`TransactionService` 全口径（create manual / auto 命中规则、未命中必须兜底否则报错；
+  update 默认不重新分类、明确 auto 才重跑且未命中保留原值、用户改类目 → source=manual 并按 1.4 防误学写 UserRule；
+  delete；list 日期闭区间/类目/类型筛选、每页 20、`tx_date DESC, id DESC`）+ `LedgerDao` 事务/查询/增删改；
+  UI：`LedgerListActivity`（列表/筛选/分页/删除/入口）、`ManualEntryActivity`（新增/编辑表单）。
+- **导入**：Android 零依赖解析——支付宝 CSV（utf-8-sig/gbk 自适应、表头定位、噪音过滤、账户存取剔除）、
+  微信 XLSX（最小零依赖读取器：共享/内联字符串 + 单元格列定位 + **Excel 日期序列→日期**、状态组合过滤）、
+  金额/CSV 解析、去重（复用 6.1 `DuplicateDetector`）、预览统计、单事务入库 + 整批回滚；
+  UI：`ImportActivity`（系统文件选择器 → 解析 → 预览 → 确认导入/取消；确认前零写入）。
+- **导入跨端一致性（Web 为基准，机器生成金标）**：解析（微信 5 / 支付宝 5 / GBK 5）逐字段相等；
+  预览（总 15 / 支出 12 / 收入 3 / 支出合计 31918 分 / 收入合计 25000 分 / 重复 6 / 待分类 5）逐行相等；
+  入库（导入 9 / 跳过 6，类目路径/source/金额/日期逐条）相等；金额超两位、损坏 xlsx、缺表头 均与 Web 一致报错；失败整批回滚 0 写入。
+- **手动记账跨端一致性**：新增 9 例 / 编辑 4 例（含 UserRule 学习）/ 列表筛选 5 例 逐项相等。
+- **真实账单本地复验（只比对计数与哈希，不提交任何真实数据）**：微信 **1735 条**、支付宝 **315 条**，
+  Android 解析规范化哈希与 Web 完全一致（wx `f25664a8…c7d5`、ali `2ce14b6d…baa16`）。
+- **测试**：Android 默认全量 **69 tests / 0 failures / 0 errors / 3 skipped**（2 gateway live + 1 真实账单 gated）；
+  真实账单 gated 运行 **7/0/0/0**；Web `tests/self` **247 passed**；`assembleDebug` 成功（app-debug.apk 3.40MB）。
+- **证据**：`STAGE6-6.3-EVIDENCE.md` + `evidence/stage6-6.3/`（默认全量 XML、真实账单 gated XML、合成 fixture 与金标哈希）。
+- **冻结材料零改动**：`importing.py` / `classify.py` / `category.py` / `transaction.py` / `models.py` / `amount.py` / `llm.py` / `accuracy_data.py` 哈希与 6.1 一致。
+- **已知限制（非阻塞）**：真机尚未执行（无设备/模拟器，6.8 补真机证据）；导入文件选择器对 xlsx/csv 的 MIME 在个别提供方可能不同（真机内测确认）。
+- 下一步：6.4（月报 + 异常提醒）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
