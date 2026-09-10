@@ -563,6 +563,34 @@
   非法月份（如「13月」）Web 会抛异常（冻结口径未定义），App 选择澄清而非崩溃。
 - 下一步：6.7（数据安全/导出/恢复/生物识别锁）。
 
+## Stage 6.7 数据安全与隐私（完成，2026-09）
+
+- 范围：**仅 6.7**；未做 6.8；**未新增依赖**（生物识别用系统指纹能力：`androidx.core` 的
+  `FingerprintManagerCompat`，已在白名单）；未改 Stage 1-5 冻结材料与 Web 端代码。
+- **本地数据**：SQLite 仍是唯一账本存储；`allowBackup=false` + `fullBackupContent=false` 保持；
+  权限清单只有 `INTERNET`/`USE_FINGERPRINT`/`USE_BIOMETRIC`（+ AGP 动态接收器权限）。
+- **导出/恢复**（`core/backup/BackupService` + `ui/SecurityActivity`）：
+  JSON（`bookkeeper-backup` v1，不含本地 id，类目用「一级·二级」路径）→ 用户点击后经系统文件选择器导出；
+  恢复先整体校验（非法即报错、零写入）→ 用户确认 → **单事务合并**（中途失败整批回滚，原账本不变）；
+  去重沿用冻结导入口径（金额+日期+备注相同/互为子串；空备注永不判重）；未知类目/悬空预算跳过并计数。
+- **生物识别锁**（`core/security` + `ui/LockScreenActivity` + 8 个账本页统一门禁）：
+  未验证不得进入账本页面；成功/失败/取消/不可用四路清晰；退后台延迟 700ms 重新上锁；
+  锁状态本地持久化，不引入账号。
+- **无账本外传审计**：单网络出口（`HttpGatewayClient` 三端点）；请求体实测只有
+  `{text,kind}` / `{text}` / `{summary_text}`；服务端 `logging/print` 零命中；依赖与源码中零广告/统计 SDK；
+  打开页面不产生文件（只有点击导出才写）。
+- **审计发现并修复（P1，真机致命）**：App 此前**未声明 `INTERNET` 权限**（合并清单实测确认），
+  真机上三处 AI 调用会因缺少权限全部失败（测试环境不校验权限所以一直未暴露）；已显式声明并加断言防回归。
+- **测试**：Android 默认全量 **136 tests / 0 failures / 0 errors / 4 skipped**
+  （新增 `BackupServiceTest` 8、`LockGateTest` 8、`NoLedgerLeakTest` 4、`SecurityUiTest` 6；6.1～6.6 无回归）；
+  Web `tests/self` **275 passed**；`assembleDebug` 成功（app-debug.apk 3.50MB）。
+- **证据**：`STAGE6-6.7-EVIDENCE.md` + `evidence/stage6-6.7/`（含依赖清单）。
+- **冻结材料零改动**：15 个登记文件哈希 + 22 批 blind 拼接哈希与 6.0 基线逐项一致。
+- **已知限制**：真机未执行（6.8 复验指纹弹窗与系统文件选择器）；生物识别仅覆盖指纹设备
+  （人脸解锁需 `androidx.biometric`，属新增依赖，待批准）；恢复为合并口径（不做整库替换）；
+  未做 `FLAG_SECURE` 锁屏遮罩与加密存储（不在 6.7 范围，登记为后续候选）。
+- 下一步：6.8（真实用户验证）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
