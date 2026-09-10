@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ai.HttpGatewayClientTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-10T12:30:23" hostname="DOUR" time="1.792">
+  <properties/>
+  <testcase name="mapsTimeout" classname="com.bookkeeper.app.ai.HttpGatewayClientTest" time="1.603"/>
+  <testcase name="mapsBadJson" classname="com.bookkeeper.app.ai.HttpGatewayClientTest" time="0.037"/>
+  <testcase name="sendsFixedTokenAndOnlyTextKind" classname="com.bookkeeper.app.ai.HttpGatewayClientTest" time="0.039"/>
+  <testcase name="mapsGatewayUnconfigured" classname="com.bookkeeper.app.ai.HttpGatewayClientTest" time="0.035"/>
+  <testcase name="mapsUnauthorized" classname="com.bookkeeper.app.ai.HttpGatewayClientTest" time="0.041"/>
+  <testcase name="mapsRateLimited" classname="com.bookkeeper.app.ai.HttpGatewayClientTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

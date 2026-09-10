@@ -52,6 +52,8 @@ class AiEntryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Stage 6.7 门禁：启用生物识别锁且未验证时，不进账本页面。
+        if (LedgerLockGate.interceptIfLocked(this)) return
         setContentView(R.layout.activity_ai_entry)
 
         helper = LedgerDatabaseHelper(applicationContext)
@@ -94,6 +96,9 @@ class AiEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.ai_nav_ask).setOnClickListener {
             startActivity(android.content.Intent(this, AskActivity::class.java))
         }
+        findViewById<Button>(R.id.ai_nav_security).setOnClickListener {
+            startActivity(android.content.Intent(this, SecurityActivity::class.java))
+        }
         renderIdle()
         // 草稿恢复放在 renderIdle 之后，避免状态提示被覆盖（离线不丢输入）。
         draftStore.load()?.takeIf { it.isNotBlank() }?.let {
@@ -104,6 +109,8 @@ class AiEntryActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        // 门禁拦截（未通过生物识别验证）时 onCreate 提前返回，控件尚未初始化。
+        if (!this::input.isInitialized || !this::draftStore.isInitialized) return
         val text = input.text.toString()
         if (text.isNotBlank()) draftStore.save(text)
     }
@@ -111,7 +118,8 @@ class AiEntryActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         executor.shutdown()
-        helper.close()
+        // 门禁拦截时 onCreate 提前返回，helper 可能未初始化。
+        if (this::helper.isInitialized) helper.close()
     }
 
     private fun submit() {

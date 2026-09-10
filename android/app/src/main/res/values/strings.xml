@@ -146,4 +146,45 @@
     <string name="ask_result_all_categories">类目：全部</string>
     <string name="ask_error_format">失败：%1$s（%2$s）</string>
     <string name="ask_note">说明：大模型只负责理解「问什么 / 时间类型」，日期、类目、金额与笔数全部由本地确定性解析与查询产生；不确定时会先请你澄清，绝不猜数字。</string>
+
+    <!-- Stage 6.7 数据安全与隐私 -->
+    <string name="nav_security">数据</string>
+    <string name="security_title">数据与安全</string>
+    <string name="security_export">导出账本到文件</string>
+    <string name="security_restore">从文件恢复（合并）</string>
+    <string name="security_lock_enable">启用生物识别锁</string>
+    <string name="security_lock_disable">关闭生物识别锁</string>
+    <string name="security_status_exporting">正在导出…</string>
+    <string name="security_export_done">已导出：交易 %1$d 笔 ｜ 用户规则 %2$d 条 ｜ 预算 %3$d 条</string>
+    <string name="security_export_failed">导出失败：%1$s</string>
+    <string name="security_status_reading">正在读取备份文件…</string>
+    <string name="security_restore_confirm_title">确认恢复（合并）？</string>
+    <string name="security_restore_confirm">备份时间 %1$s\n交易 %2$d 笔（其中重复将跳过 %3$d 笔、类目未知将跳过 %4$d 笔）\n用户规则 %5$d 条（未知类目 %6$d 条）\n预算 %7$d 条（未知类目 %8$d 条）\n\n恢复只做合并，不删除原账本；恢复失败不会改动任何原数据。</string>
+    <string name="security_restore_apply">确认恢复</string>
+    <string name="security_restore_cancel">取消</string>
+    <string name="security_restore_cancelled">已取消，未写入任何数据</string>
+    <string name="security_restore_done">恢复完成：新增交易 %1$d 笔 ｜ 跳过重复 %2$d 笔 ｜ 跳过未知类目 %3$d 笔 ｜ 规则 %4$d 条 ｜ 预算 %5$d 条</string>
+    <string name="security_restore_failed">恢复失败，账本未改动：%1$s</string>
+    <string name="security_lock_enabled">已启用生物识别锁（下次进入需验证）</string>
+    <string name="security_lock_disabled">已关闭生物识别锁</string>
+    <string name="security_lock_unavailable">本机没有可用的生物识别（未设置或硬件不支持），无法启用</string>
+    <string name="security_lock_failed">未通过验证，锁状态未改变</string>
+    <string name="security_lock_canceled">已取消验证，锁状态未改变</string>
+    <string name="security_lock_note">启用后每次进入 App 都需要通过系统生物识别验证；验证不通过无法进入账本页面。锁只作用于本机 App 入口，不引入任何账号。</string>
+    <string name="security_privacy_heading">隐私边界</string>
+    <string name="security_privacy_note">账本只存本机：不参与系统云备份、不做云同步、无账号、无埋点；除你主动点击 AI 记账 / 预算建议 / 查账时发送的输入文本外，不会有任何账务数据离开设备。导出文件只在你点击「导出」时产生，存到你选择的位置。</string>
+
+    <!-- 锁屏 -->
+    <string name="lock_title">账本已锁定</string>
+    <string name="lock_subtitle">通过生物识别验证后才能进入</string>
+    <string name="lock_verify">验证</string>
+    <string name="lock_cancel">取消</string>
+    <string name="lock_prompt_title">解锁账本</string>
+    <string name="lock_prompt_subtitle">验证身份以进入账本</string>
+    <string name="lock_verifying">验证中…</string>
+    <string name="lock_failed">未通过验证，请重试</string>
+    <string name="lock_canceled">已取消验证</string>
+    <string name="lock_unavailable">本机没有可用的生物识别</string>
+    <string name="lock_error">验证失败，请重试</string>
+    <string name="lock_disable_and_enter">关闭锁并进入</string>
 </resources>

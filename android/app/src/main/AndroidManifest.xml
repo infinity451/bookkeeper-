@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!--
+      INTERNET：仅用于用户主动触发的三处 AI 调用（AI 记账理解 / 预算建议 / 查账意图）
+      经现有服务器转发到 DeepSeek；App 不做任何后台上传、埋点或同步。
+      （6.7 审计发现：此前依赖测试环境未暴露该缺失，真机上会因缺少权限导致 AI 调用全部失败。）
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Stage 6.7：生物识别只需系统能力（API 26/27 指纹权限 + API 28+ 生物识别权限，均为普通权限）。 -->
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
     <!-- allowBackup=false：账本默认只留本机，禁用系统云备份（D4 纯本地红线）。 -->
     <application
+        android:name=".BookkeeperApp"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:label="@string/app_name"
@@ -38,6 +50,13 @@
             android:exported="false" />
         <activity
             android:name=".ui.AskActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.SecurityActivity"
+            android:exported="false" />
+        <!-- 锁屏：仅内部跳转（不导出），未通过验证不得进入账本页面。 -->
+        <activity
+            android:name=".ui.LockScreenActivity"
             android:exported="false" />
     </application>
 

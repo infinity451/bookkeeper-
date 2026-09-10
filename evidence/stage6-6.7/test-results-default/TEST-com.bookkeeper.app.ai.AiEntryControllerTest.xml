@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ai.AiEntryControllerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-09-10T12:30:21" hostname="DOUR" time="2.338">
+  <properties/>
+  <testcase name="emptyTextReturnsError" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.197"/>
+  <testcase name="ambiguousDateAsksClarifyButKeepsLocalAmount" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.163"/>
+  <testcase name="amountAndDateComeFromLocalParsers" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.193"/>
+  <testcase name="confirmChosenLlmCandidateWritesManualSource" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.199"/>
+  <testcase name="ambiguousAmountAsksClarifyAndSkipsGateway" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.171"/>
+  <testcase name="confirmRuleHitWritesBuiltinSourceAndClearsDraft" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.202"/>
+  <testcase name="ruleMissCallsGatewayAndDropsInvalidSuggestions" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.215"/>
+  <testcase name="incomeUsesFallbackPlusValidatedSuggestions" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.156"/>
+  <testcase name="confirmUnclassifiedUsesFallbackLeafAndUnclassifiedSource" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.166"/>
+  <testcase name="llmDirectionIncomeSwitchesExpenseInputToIncome" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.152"/>
+  <testcase name="ruleHitReturnsSuccessAndSkipsGateway" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.166"/>
+  <testcase name="gatewayFailuresReturnErrorAndKeepDraft" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.204"/>
+  <testcase name="confirmWithoutAmountIsRejectedAndWritesNothing" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.151"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -51,6 +51,8 @@ class AskActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Stage 6.7 门禁：启用生物识别锁且未验证时，不进账本页面。
+        if (LedgerLockGate.interceptIfLocked(this)) return
         setContentView(R.layout.activity_ask)
         helper = LedgerDatabaseHelper(applicationContext)
         dao = LedgerDao(helper)
@@ -67,7 +69,8 @@ class AskActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         executor.shutdown()
-        helper.close()
+        // 门禁拦截时 onCreate 提前返回，helper 可能未初始化。
+        if (this::helper.isInitialized) helper.close()
     }
 
     private fun ask() {

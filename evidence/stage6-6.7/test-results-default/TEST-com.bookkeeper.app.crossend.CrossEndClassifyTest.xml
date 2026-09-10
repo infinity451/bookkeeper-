@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.crossend.CrossEndClassifyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-10T12:30:31" hostname="DOUR" time="0.774">
+  <properties/>
+  <testcase name="allBuiltinRuleKeywordsMatchWeb" classname="com.bookkeeper.app.crossend.CrossEndClassifyTest" time="0.453"/>
+  <testcase name="userRulePriorityAndAmbiguityMatchWeb" classname="com.bookkeeper.app.crossend.CrossEndClassifyTest" time="0.05"/>
+  <testcase name="normalizeMatchesWeb" classname="com.bookkeeper.app.crossend.CrossEndClassifyTest" time="0.045"/>
+  <testcase name="detectMerchantMatchesWeb" classname="com.bookkeeper.app.crossend.CrossEndClassifyTest" time="0.097"/>
+  <testcase name="classifyCasesMatchWeb" classname="com.bookkeeper.app.crossend.CrossEndClassifyTest" time="0.127"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

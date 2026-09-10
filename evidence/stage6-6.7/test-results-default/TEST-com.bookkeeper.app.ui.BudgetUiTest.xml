@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ui.BudgetUiTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-09-10T12:30:38" hostname="DOUR" time="2.216">
+  <properties/>
+  <testcase name="budgetPageShowsServiceNumbers" classname="com.bookkeeper.app.ui.BudgetUiTest" time="0.314"/>
+  <testcase name="budgetPageShowsOrphanBudgetAsDeleted" classname="com.bookkeeper.app.ui.BudgetUiTest" time="0.223"/>
+  <testcase name="categoryBudgetSavedThroughUiUsesSelectedTopCategory" classname="com.bookkeeper.app.ui.BudgetUiTest" time="0.234"/>
+  <testcase name="adviceButtonUsesGatewayChannelAndShowsText" classname="com.bookkeeper.app.ui.BudgetUiTest" time="0.225"/>
+  <testcase name="invalidAmountIsRejectedWithoutWriting" classname="com.bookkeeper.app.ui.BudgetUiTest" time="0.289"/>
+  <testcase name="adviceFailureIsShownAndDoesNotChangeData" classname="com.bookkeeper.app.ui.BudgetUiTest" time="0.223"/>
+  <testcase name="totalBudgetSavedThroughUiIsStoredAsCents" classname="com.bookkeeper.app.ui.BudgetUiTest" time="0.213"/>
+  <testcase name="adviceWithoutBudgetsDoesNotCallGateway" classname="com.bookkeeper.app.ui.BudgetUiTest" time="0.173"/>
+  <testcase name="budgetPageMarksOverBudgetButNotExactUsage" classname="com.bookkeeper.app.ui.BudgetUiTest" time="0.322"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
