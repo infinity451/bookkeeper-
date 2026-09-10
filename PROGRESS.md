@@ -430,6 +430,29 @@
 - 记录位置：`STAGE6-DECISIONS.md` 升 **v1.1** 并新增「Q1 裁决」小节 + 同步更新「开工前待澄清」Q1 行；
   **未修改其他产品范围**。
 
+## Stage 6.2 AI 记账入口（完成，2026-09 · commit 5ce9007）
+
+- 范围：**仅 6.2**；未做 6.3 及以后、未做语音/账号/同步/其他输入方式；**未新增依赖**。
+- **服务器侧 AI Gateway（新增，D5 + Q1 方案 A）**：`app/services/gateway.py` + `POST /api/gateway/suggest`；
+  固定 Gateway Token（App 内置、服务器比对）、复用 Stage 3 限流、**不读不写数据库/不接收账本数据**、
+  只透传 `direction/merchant/scene/suggestions`（金额/日期字段一律丢弃）。自测 `tests/self/test_gateway.py` 20 例。
+- **Android 侧 AI 入口**：`ui/AiEntryActivity`（首页 launcher，文字输入 + 三态卡片 + 确认 ≤2 步 + 手动选类目兜底 +
+  草稿恢复）；`core/ai/AiEntryController`（本地金额/日期解析 → 本地方向启发 → **规则优先命中不调网关** →
+  Gateway 只给理解结果 → 候选按本地冻结树校验丢弃非法 → 用户确认 → 经确定性核心入账）；
+  `core/ai/HttpGatewayClient`（HttpURLConnection，固定 Token 头，超时/401/429/异常映射）；
+  `core/transaction/TransactionService`（金额>0、叶子/kind 校验、未选类目落方向兜底）；
+  `data/prefs/SharedPreferencesDraftStore`（离线/失败不丢草稿）。
+- **真实端到端（本机网关 + 真实 DeepSeek）**：缺失/错误 Token → **401**；有效 Token → **200**
+  （`direction/merchant/scene/suggestions`，**响应无 amount/date**）；live 用例 **2 tests / 0 failures / 0 errors / 0 skipped**。
+- **测试**：Android 默认全量 **50 tests / 0 failures / 0 errors / 2 skipped**（live 默认门控）；
+  Android live **2/0/0/0**；服务器 `tests/self` **247 passed**（227 基线 + 20 新增）；`assembleDebug` 成功（app-debug.apk 3.38MB）。
+- **证据**：`STAGE6-6.2-EVIDENCE.md` + `evidence/stage6-6.2/`（默认全量 XML、live XML、网关实测转录 + 逐项 SHA-256）。
+- **纪律**：未改 Stage 1-5 冻结口径与冻结材料（amount/classify/category/importing/llm/models/accuracy_data 哈希与 6.1 一致）；
+  未引入账号/云账本/同步/设备身份；未做语音。
+- **已知限制（非阻塞）**：真机尚未执行（无设备/模拟器，6.3/6.8 补真机证据）；App 内置 Token 为首批可信用户 dev token
+  （Q1 已接受有限滥用风险，正式阶段重设计）；`DEFAULT_BASE_URL` 默认本机开发地址，真机内测需指向已部署服务器。
+- 下一步：6.3（手动记账兜底 + 导入）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
