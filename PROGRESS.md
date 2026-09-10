@@ -530,6 +530,39 @@
 - **已知限制**：真机未执行（无设备/模拟器，6.8 补）；建议通道默认指向本机开发地址，内测前需切到已部署服务器。
 - 下一步：6.6（查账）。
 
+## Stage 6.6 自然语言查账（完成，2026-09）
+
+- 范围：**仅 6.6**；未做 6.7 及以后；**未新增依赖**；未改 Stage 1-5 冻结材料与冻结口径
+  （`app/services/ask.py`、`tests/self/ask_eval_data.py` 哈希与基线一致）；仅为查账意图通道在
+  **Stage 6 网关**新增端点（`app/services/gateway.py` + `app/main.py`）。
+- **Android**：`core/ask/AskService` 四态契约（ok/clarify/unsupported/error）——LLM 只给
+  `{intent, time_type}` 枚举；N（阿拉伯/汉字/近一周）、日期端点、起止范围、指定月全部**本地确定性解析**；
+  与 LLM 时间类型交叉校验、不一致或多表达 → 澄清；类目必须落回冻结类目树（叶子/一级/长名覆盖/
+  方向冲突/多候选 → 澄清）；金额（整数分）与笔数只由本地查询聚合产出、不写库；
+  `GatewayIntentClient` 走既有 Gateway（固定 Token/限流/错误码归一）；
+  `ui/AskActivity` 四态展示（**UI 零计算**），AI 首页新增「查账」入口。
+- **服务器**：`gateway_ask_intent` + `POST /api/gateway/ask-intent`——只收发 `intent/time_type`，
+  模型输出的金额/日期/N/类目一律丢弃，枚举越界归一为 null（交给 App 澄清）；不落库不读账本。
+- **与 Web 基准逐项一致**（冻结评测库 + Web 机器金标；today 固定 2026-09-05；金标 SHA-256
+  `F0ACF2E7…D3D9EF12`，连续重跑 3 次字节一致）：45 用例——冻结 10 条主样本 Q01–Q10、
+  Q11/Q12 澄清正例（含 4 种枚举）、时间边界 B01–B14（空文本不调 LLM、多表达、汉字 N、近一周、
+  今天、绝对范围、起止颠倒、右端 N日/现在、独立 3月、当前月截到 today、两个指定月）、
+  类目边界 B15–B20（叶子粒度、方向冲突、跨方向同名、多候选、count/balance+类目）、
+  意图/错误边界 B21–B30（非法枚举、字段缺失、不可解析、四类通道错误）；全部逐项相等。
+  金标在冻结判卷口径下**主样本 10/10、澄清正例 5/5**。
+- **真实模型链路**（App → 本机服务器 → 真实 DeepSeek，`AskLiveEvalTest`，默认跳过）：
+  **main=10/10、clarify=2/2**；有效 Token 200、错误 Token 401；原始记录
+  `evidence/stage6-6.6/test-results-live/`。
+- **测试**：Android 默认全量 **110 tests / 0 failures / 0 errors / 4 skipped**
+  （新增 `AskCrossEndTest` 7、`AskUiTest` 7、`AskLiveEvalTest` 1 默认跳过）；
+  Web `tests/self` **275 passed**（6.5 为 260，新增 15 条网关用例，无回归）；
+  `assembleDebug` 成功（app-debug.apk 3.43MB）。
+- **证据**：`STAGE6-6.6-EVIDENCE.md` + `evidence/stage6-6.6/`。
+- **冻结材料零改动**：15 个登记文件哈希 + 22 批 blind 拼接哈希与 6.0 基线逐项一致。
+- **已知限制**：真机未执行（6.8 补）；查账页默认指向本机开发地址，内测前需切到已部署服务器；
+  非法月份（如「13月」）Web 会抛异常（冻结口径未定义），App 选择澄清而非崩溃。
+- 下一步：6.7（数据安全/导出/恢复/生物识别锁）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
