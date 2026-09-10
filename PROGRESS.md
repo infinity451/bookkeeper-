@@ -591,6 +591,27 @@
   未做 `FLAG_SECURE` 锁屏遮罩与加密存储（不在 6.7 范围，登记为后续候选）。
 - 下一步：6.8（真实用户验证）。
 
+## Stage 6.8 真实用户验证（进行中：前置准备，2026-09）
+
+- 范围：**仅 6.8 前置准备**；未开始门禁 A/B（不得用内部测试或模拟器替代真实用户）。
+- **可安装的 Release 包**：新增内测签名配置（`android/keystore.properties` + `.toolchain/keystore/`，
+  均 gitignored，不入库）；`assembleRelease` 产出**已签名** `app-release.apk`（apksigner v2 通过，
+  2.64MB，SHA-256 `82BFCB75…9DD87E0`）；清单边界经 aapt2 复核：`allowBackup=false`、
+  `fullBackupContent=false`、权限仅 INTERNET/USE_FINGERPRINT/USE_BIOMETRIC（+AGP 动态接收器）。
+- **正式测试服务器地址机制**：改为构建期注入（`-PgatewayBaseUrl` / `-PgatewayToken` → `BuildConfig`
+  → `AiEntryDependencies`），源码不硬编码正式地址；已用注入构建实测生效
+  （生成的 release BuildConfig 含注入值）。默认值仍为本机开发地址，仅用于开发/自动化测试。
+- **雷电模拟器（前置替代环境）打通**：用现有 SDK adb（未安装新工具）`adb connect 127.0.0.1:5555` 成功；
+  设备 Android 9（API 28）、x86_64、机型档案 ASUS_AI2401_A；`adb install -r` 成功；
+  `am start` 启动成功，`mResumedActivity`/`mCurrentFocus` 均为 `AiEntryActivity`，无应用侧 FATAL/ANR；
+  首启截图显示 AI 记账页与「月报/预算/查账/数据」入口正常渲染（截图与记录在
+  `evidence/stage6-6.8/ldplayer/`）。**模拟器仅作前置预检，不作为门禁证据**。
+- **阻塞（已写入 BLOCKED.md，不自行降低标准）**：① 正式测试服务器地址（HTTPS）+ Gateway Token 未提供
+  → 无法验证设备上三条 AI 链路；② 真实设备与真实用户未就位 → 门禁 A/B 无法开始；
+  ③ 系统文件选择器与指纹弹窗需真机人工走查。
+- 测试：Android 全量仍为 **136/0/0/4**（BuildConfig 改动无回归）。
+- 下一步（待阻塞解除）：构建内测包 → 门禁 A（3～5 人：10 笔 + 月报 + 预算）→ 门禁 B（≥3 人 × ≥7 天 × ≥20 笔）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

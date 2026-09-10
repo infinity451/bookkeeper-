@@ -35,6 +35,8 @@ Thumbs.db
 android/.gradle/
 android/.kotlin/
 android/local.properties
+# 内测签名配置（含密钥口令，不入库；密钥本体在 .toolchain/keystore/）
+android/keystore.properties
 android/**/build/
 android/captures/
 *.apk

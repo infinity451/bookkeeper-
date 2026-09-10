@@ -1,5 +1,6 @@
 package com.bookkeeper.app.ui
 
+import com.bookkeeper.app.BuildConfig
 import com.bookkeeper.app.core.ai.Gateway
 import com.bookkeeper.app.core.ai.GatewayConfig
 import com.bookkeeper.app.core.ai.HttpGatewayClient
@@ -13,8 +14,13 @@ import com.bookkeeper.app.core.ai.HttpGatewayClient
  */
 object AiEntryDependencies {
 
-    const val DEFAULT_BASE_URL = "http://127.0.0.1:8000"
-    const val DEFAULT_GATEWAY_TOKEN = "dev-gateway-token-2026"
+    /**
+     * 正式测试（内测）服务器地址与 Gateway Token：由构建参数注入
+     * （`-PgatewayBaseUrl=... -PgatewayToken=...` → BuildConfig），源码内不硬编码正式地址。
+     * 未注入时为本机开发默认值（仅开发/自动化测试使用）。
+     */
+    val DEFAULT_BASE_URL: String = BuildConfig.GATEWAY_BASE_URL
+    val DEFAULT_GATEWAY_TOKEN: String = BuildConfig.GATEWAY_TOKEN
 
     @Volatile
     var gatewayOverride: Gateway? = null

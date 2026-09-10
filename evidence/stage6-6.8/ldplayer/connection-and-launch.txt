@@ -1,0 +1,40 @@
+# Stage 6.8 前置（替代环境）：雷电模拟器 adb 连接 + Release APK 安装/启动验证
+时间：2026-09-10；LDPlayer9 安装于 E:\leidian\LDPlayer9（口令/密钥不入库）
+用途：**门禁前的前置环境验证**（安装、启动、后续 UI 走查）。它不是门禁 A/B 意义上的真机，
+      门禁 A/B 仍需真实设备 + 真实用户；本文件不改变任何门禁标准与分母口径。
+
+## 1. 连接（未安装任何新工具）
+- adb：.toolchain/android-sdk/platform-tools/adb.exe 1.0.41 (37.0.1)（项目现有 SDK）
+- 雷电 adb 调试：vms/config/leidian0.config -> basicSettings.adbDebug = 1（已开启）
+- 首次 adb devices 为空（雷电不自动注册）→ 显式连接：adb connect 127.0.0.1:5555 → connected
+- adb devices -l：
+List of devices attached
+127.0.0.1:5555         device product:ASUS_AI2401_A model:ASUS_AI2401_A device:star2qltechn transport_id:2
+emulator-5554          device product:ASUS_AI2401_A model:ASUS_AI2401_A device:star2qltechn transport_id:1
+
+## 2. 设备信息
+- model = ASUS_AI2401_A （雷电伪装的机型档案）
+- Android = 9（API 28）；应用 minSdk=26 ≤ API 28 → 可安装；targetSdk=34
+- ABI = x86_64（APK 为纯 Java/Kotlin，无需 native 库，x86_64 可直接运行）
+- API 28 上生物识别走项目内的系统指纹分支（FingerprintManagerCompat），与真机同一代码路径
+
+## 3. APK 安装
+- 包：android/app/build/outputs/apk/release/app-release.apk（内测签名，apksigner v2 校验通过）
+- SHA-256 = 82BFCB75647DB89B03F8D88BF9783C8F0A16341D3087487E8B7441DD09DD87E0（2.64 MB）
+- adb install -r → Success；已安装 versionCode=1 versionName=0.1.0 minSdk=26 targetSdk=34
+
+## 4. 启动
+- adb shell am start -n com.bookkeeper.app/.ui.AiEntryActivity → Starting: Intent {...}
+- 进程存活：pid=3133
+- mResumedActivity: ActivityRecord{4fcf84f u0 com.bookkeeper.app/.ui.AiEntryActivity t3}
+- mCurrentFocus=Window{e3cca2f u0 com.bookkeeper.app/com.bookkeeper.app.ui.AiEntryActivity}
+- 应用自身 FATAL/ANR 日志条数（最近 500 行）= 0
+- 截图：ldplayer/launch-screenshot.png（首启叠加雷电自身 SystemUI 未响应弹窗）、
+        ldplayer/launch-screenshot-after-dismiss.png（点掉系统弹窗后 AI 记账页正常渲染）
+- 环境瑕疵（非本应用问题）：LDPlayer 冷启动时其自身 SystemUI 弹 ANR 对话框；我们的 Activity 始终 resumed 且无异常日志
+
+## 5. 尚未完成的真机前置（阻塞门禁，见 BLOCKED.md）
+- 正式测试服务器地址（HTTPS）未提供 → 设备上的三条 AI 链路无法验证；机制已就绪：
+  构建内测包时用 -PgatewayBaseUrl=https://<host> -PgatewayToken=<token> 注入（源码不存正式地址）
+- 系统文件选择器（导出/恢复）与指纹验证需在设备上人工走查；模拟器结果只作流程预检，不替代真机证据
+- 真实设备与真实用户尚未就位（D8 候选人由领导提供）

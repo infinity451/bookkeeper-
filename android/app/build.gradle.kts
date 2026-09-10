@@ -1,4 +1,21 @@
 import org.gradle.api.tasks.testing.Test
+import java.util.Properties
+
+// 正式测试（内测）服务器地址与 Gateway Token：由构建参数注入，**不写入源码**。
+// 构建内测包：./gradlew :app:assembleRelease -PgatewayBaseUrl=https://<host> -PgatewayToken=<token>
+// 未注入时保持本机开发默认值（默认值只用于开发与自动化测试）。
+val gatewayBaseUrl: String =
+    (project.findProperty("gatewayBaseUrl") as String?) ?: "http://127.0.0.1:8000"
+val gatewayToken: String =
+    (project.findProperty("gatewayToken") as String?) ?: "dev-gateway-token-2026"
+
+// 内测签名（android/keystore.properties 不入库；文件缺失时 release 不签名，仅用于本机调试）。
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
 
 plugins {
     id("com.android.application")
@@ -16,6 +33,23 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "GATEWAY_BASE_URL", "\"$gatewayBaseUrl\"")
+        buildConfigField("String", "GATEWAY_TOKEN", "\"$gatewayToken\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("internal") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -25,6 +59,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("internal")
+            }
         }
     }
 
