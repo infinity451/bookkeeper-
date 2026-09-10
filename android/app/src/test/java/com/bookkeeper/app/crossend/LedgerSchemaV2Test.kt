@@ -47,13 +47,16 @@ class LedgerSchemaV2Test {
     @Test
     fun schemaVersionIsTwoAndSeedIsComplete() {
         val health = DatabaseHealth.read(helper)
-        assertEquals(2, health.schemaVersion)
+        assertEquals(LedgerSchema.VERSION, health.schemaVersion)
         assertEquals(true, health.foreignKeysEnabled)
         val dao = LedgerDao(helper)
         val catalog = dao.catalog()
         assertEquals(16, catalog.tops.size)
         assertEquals(75, catalog.allLeaves.size)
         assertEquals(91, dao.categories().size)
+        // v3 预算表就位
+        LedgerSchema.createBudgetsTable(helper.writableDatabase)
+        assertEquals(0, dao.budgets().size)
     }
 
     @Test
@@ -93,7 +96,7 @@ class LedgerSchemaV2Test {
     }
 
     @Test
-    fun v1DatabaseMigratesToV2() {
+    fun v1DatabaseMigratesToCurrent() {
         helper.close()
         context.deleteDatabase(LedgerDatabaseHelper.DATABASE_NAME)
         V1Helper(context).use { v1 ->
@@ -102,10 +105,11 @@ class LedgerSchemaV2Test {
         val upgraded = LedgerDatabaseHelper(context)
         upgraded.use {
             val health = DatabaseHealth.read(it)
-            assertEquals(2, health.schemaVersion)
+            assertEquals(LedgerSchema.VERSION, health.schemaVersion)
             val dao = LedgerDao(it)
             assertEquals(91, dao.categories().size)
             assertNotNull(dao.catalog().leafByPath("餐饮·三餐"))
+            assertEquals(0, dao.budgets().size)
         }
     }
 

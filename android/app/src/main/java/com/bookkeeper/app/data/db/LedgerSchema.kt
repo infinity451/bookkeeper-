@@ -18,7 +18,7 @@ import java.util.UUID
  */
 object LedgerSchema {
 
-    const val VERSION = 2
+    const val VERSION = 3
 
     fun createLedgerTables(db: SQLiteDatabase) {
         db.execSQL(
@@ -94,6 +94,28 @@ object LedgerSchema {
                 }
             }
         }
+    }
+
+    /**
+     * Stage 6.5 预算表（口径对齐 Web `Budget` 模型）：
+     * scope_type ∈ {total, category}；category_id 可空且 `ON DELETE SET NULL`（类目删除后记录保留、置 NULL）；
+     * amount_cents 整数分；UNIQUE(scope_type, category_id)（SQLite 允许多个 NULL，total 由服务层保证唯一）。
+     */
+    fun createBudgetsTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS budgets (
+                id TEXT PRIMARY KEY NOT NULL,
+                scope_type TEXT NOT NULL,
+                category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
+                amount_cents INTEGER NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(scope_type, category_id)
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS ix_budgets_category_id ON budgets(category_id)")
     }
 
     fun updateSchemaVersion(db: SQLiteDatabase, version: Int) {

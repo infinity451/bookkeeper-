@@ -99,4 +99,29 @@
     <string name="report_alerts">异常提醒（阈值 %1$.1f 倍）</string>
     <string name="report_no_alert">本月无异常提醒</string>
     <string name="report_alert_line">%1$s：本月 %2$s，近 3 月月均 %3$.2f，%4$.2f 倍</string>
+
+    <!-- Stage 6.5 预算 + 建议 -->
+    <string name="nav_budget">预算</string>
+    <string name="budget_title">预算与建议</string>
+    <string name="budget_total_hint">总预算（元，最多两位小数）</string>
+    <string name="budget_save_total">保存总预算</string>
+    <string name="budget_category_hint">分类预算（元，最多两位小数）</string>
+    <string name="budget_save_category">保存分类预算</string>
+    <string name="budget_loading">加载中…</string>
+    <string name="budget_saved">已保存预算</string>
+    <string name="budget_month_label">月份：%1$s（数据截至 %2$s）</string>
+    <string name="budget_no_total">总预算：未设置</string>
+    <string name="budget_total_line">总预算：%1$s ｜ 已支出 %2$s ｜ 剩余 %3$s ｜ 使用率 %4$s</string>
+    <string name="budget_over_suffix">（已超支）</string>
+    <string name="budget_categories_title">分类预算：</string>
+    <string name="budget_no_categories">（未设置分类预算）</string>
+    <string name="budget_category_line">%1$s：预算 %2$s ｜ 已支出 %3$s ｜ 剩余 %4$s ｜ 使用率 %5$s</string>
+    <string name="budget_orphan_line">%1$s（类目已删除：保留记录、不参与计算）</string>
+    <string name="budget_usage_na">不可计算</string>
+    <string name="budget_advice_button">生成调整建议</string>
+    <string name="budget_advice_loading">正在请求建议…</string>
+    <string name="budget_advice_heading">AI 建议（仅文字，不修改预算与账务）：</string>
+    <string name="budget_advice_error">建议不可用：%1$s</string>
+    <string name="budget_advice_empty">尚未设置预算，无法生成调整建议</string>
+    <string name="budget_privacy_note">建议只发送当月聚合预算摘要（不含单笔交易、备注、商户与支付方式）；建议仅作参考，不自动修改任何数据。</string>
 </resources>

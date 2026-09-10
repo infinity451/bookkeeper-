@@ -20,3 +20,9 @@ sealed class GatewayResult {
      *  llm_unconfigured / bad_response；UI 据此给出可读提示并允许转手动。 */
     data class Failure(val code: String, val message: String) : GatewayResult()
 }
+
+/** 预算建议网关结果（只含建议文本；错误码与 Stage 3-5 语义一致）。 */
+sealed class GatewayAdviceResult {
+    data class Ok(val advice: String) : GatewayAdviceResult()
+    data class Failure(val code: String, val message: String) : GatewayAdviceResult()
+}

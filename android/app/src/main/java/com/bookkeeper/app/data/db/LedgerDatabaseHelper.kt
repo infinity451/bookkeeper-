@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 /**
- * 账本本地数据库入口（Stage 6.1，schema 版本 2）。
+ * 账本本地数据库入口（Stage 6.5，schema 版本 3）。
  *
  * 职责：创建/升级应用私有目录下的 SQLite 库，并在每个连接上启用外键约束。
  * v2 新增 categories/transactions/user_rules 三表并 seed 预置类目；budgets 属 6.5。
@@ -43,15 +43,19 @@ class LedgerDatabaseHelper(context: Context) : SQLiteOpenHelper(
             arrayOf(DATABASE_VERSION.toString()),
         )
         LedgerSchema.createLedgerTables(db)
+        LedgerSchema.createBudgetsTable(db)
         LedgerSchema.seedCategories(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // 显式迁移：1 -> 2 建账本三表 + seed 预置类目；未实现的迁移必须失败，不静默丢数据。
-        if (oldVersion < 2 && newVersion >= 2) {
-            LedgerSchema.createLedgerTables(db)
-            LedgerSchema.seedCategories(db)
-            LedgerSchema.updateSchemaVersion(db, 2)
+        // 显式迁移：1 -> 2 建账本三表 + seed；2 -> 3 建预算表；未实现的迁移必须失败，不静默丢数据。
+        if (oldVersion < 3 && newVersion >= 3) {
+            if (oldVersion < 2) {
+                LedgerSchema.createLedgerTables(db)
+                LedgerSchema.seedCategories(db)
+            }
+            LedgerSchema.createBudgetsTable(db)
+            LedgerSchema.updateSchemaVersion(db, 3)
             return
         }
         throw IllegalStateException(
@@ -67,7 +71,7 @@ class LedgerDatabaseHelper(context: Context) : SQLiteOpenHelper(
         /** 本地库文件名（与 Web 侧 data/bookkeeper.db 同名，语义继承，非文件迁移）。 */
         const val DATABASE_NAME = "bookkeeper.db"
 
-        /** schema 版本；v2 引入账本三表（budgets 属 6.5，届时升 v3 并实现迁移）。 */
+        /** schema 版本；v2 账本三表、v3 预算表。 */
         const val DATABASE_VERSION = LedgerSchema.VERSION
     }
 }

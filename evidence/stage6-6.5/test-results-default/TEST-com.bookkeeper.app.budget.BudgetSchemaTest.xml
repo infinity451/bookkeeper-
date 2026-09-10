@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.budget.BudgetSchemaTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-10T07:38:16" hostname="DOUR" time="0.638">
+  <properties/>
+  <testcase name="uniqueConstraintMatchesWebNullSemantics" classname="com.bookkeeper.app.budget.BudgetSchemaTest" time="0.136"/>
+  <testcase name="serviceKeepsTotalBudgetUniqueByUpsert" classname="com.bookkeeper.app.budget.BudgetSchemaTest" time="0.151"/>
+  <testcase name="budgetAmountMustBePositive" classname="com.bookkeeper.app.budget.BudgetSchemaTest" time="0.121"/>
+  <testcase name="deletingBudgetedCategoryKeepsOrphanBudget" classname="com.bookkeeper.app.budget.BudgetSchemaTest" time="0.117"/>
+  <testcase name="schemaVersionIsThreeAndBudgetsTableExists" classname="com.bookkeeper.app.budget.BudgetSchemaTest" time="0.112"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

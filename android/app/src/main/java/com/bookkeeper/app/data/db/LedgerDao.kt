@@ -13,6 +13,8 @@ import com.bookkeeper.app.core.model.ExistingTransaction
 import com.bookkeeper.app.core.model.PayMethod
 import com.bookkeeper.app.core.model.TransactionRecord
 import com.bookkeeper.app.core.model.TransactionPage
+import com.bookkeeper.app.core.budget.BudgetRow
+import com.bookkeeper.app.core.budget.BudgetScope
 import com.bookkeeper.app.core.model.TxType
 import com.bookkeeper.app.core.model.UserRuleRecord
 import java.time.Instant
@@ -279,6 +281,62 @@ class LedgerDao(private val helper: LedgerDatabaseHelper) {
             }
         }
         return result
+    }
+
+    // ---------------- Stage 6.5 预算 ----------------
+
+    /**
+     * 全部预算记录：对齐 Web `get_budgets` 的排序口径（scope_type, created_at），
+     * 并追加 `id` 作为兜底次序——created_at 为秒级，同秒写入时 Web/Android 的返回顺序
+     * 都不稳定（跨端口径未定义该次序），本端固定为确定性顺序，便于展示与断言。
+     */
+    fun budgets(): List<BudgetRow> {
+        val result = mutableListOf<BudgetRow>()
+        db.query(
+            "budgets",
+            arrayOf("id", "scope_type", "category_id", "amount_cents", "created_at", "updated_at"),
+            null, null, null, null, "scope_type ASC, created_at ASC, id ASC",
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                result.add(
+                    BudgetRow(
+                        id = cursor.getString(0),
+                        scopeType = BudgetScope.fromWire(cursor.getString(1)) ?: BudgetScope.TOTAL,
+                        categoryId = if (cursor.isNull(2)) null else cursor.getString(2),
+                        amountCents = cursor.getLong(3),
+                        createdAtUtc = cursor.getString(4),
+                        updatedAtUtc = cursor.getString(5),
+                    )
+                )
+            }
+        }
+        return result
+    }
+
+    fun findBudget(scopeType: BudgetScope, categoryId: String?): BudgetRow? =
+        budgets().firstOrNull { it.scopeType == scopeType && it.categoryId == categoryId }
+
+    fun insertBudget(scopeType: BudgetScope, categoryId: String?, amountCents: Long): String {
+        val id = LedgerSchema.newId()
+        val now = utcNow()
+        val values = ContentValues().apply {
+            put("id", id)
+            put("scope_type", scopeType.wire)
+            if (categoryId == null) putNull("category_id") else put("category_id", categoryId)
+            put("amount_cents", amountCents)
+            put("created_at", now)
+            put("updated_at", now)
+        }
+        db.insertOrThrow("budgets", null, values)
+        return id
+    }
+
+    fun updateBudgetAmount(id: String, amountCents: Long): Boolean {
+        val values = ContentValues().apply {
+            put("amount_cents", amountCents)
+            put("updated_at", utcNow())
+        }
+        return db.update("budgets", values, "id=?", arrayOf(id)) > 0
     }
 
     /**

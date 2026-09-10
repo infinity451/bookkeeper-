@@ -91,5 +91,70 @@ class HttpGatewayClient(private val config: GatewayConfig) : Gateway {
 
     companion object {
         const val SUGGEST_PATH = "/api/gateway/suggest"
+        const val BUDGET_ADVICE_PATH = "/api/gateway/budget-advice"
+    }
+
+    /**
+     * 预算调整建议（Stage 6.5）：只发送服务端构造的**聚合摘要文本**，不发送任何账本明细。
+     * 错误码与 `suggest` 一致（unauthorized / rate_limited / timeout / unavailable /
+     * gateway_unconfigured / llm_unconfigured / bad_response）。
+     */
+    fun budgetAdvice(summaryText: String): GatewayAdviceResult {
+        val connection = try {
+            (URL(config.baseUrl.trimEnd('/') + BUDGET_ADVICE_PATH).openConnection() as HttpURLConnection)
+        } catch (error: IOException) {
+            return GatewayAdviceResult.Failure("unavailable", error.message ?: "网络错误")
+        }
+        try {
+            connection.requestMethod = "POST"
+            connection.connectTimeout = config.connectTimeoutMs
+            connection.readTimeout = config.readTimeoutMs
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            connection.setRequestProperty("X-Gateway-Token", config.token)
+            val body = JSONObject().put("summary_text", summaryText).toString()
+            connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (status == HttpURLConnection.HTTP_UNAUTHORIZED) {
+                return GatewayAdviceResult.Failure("unauthorized", "Gateway Token 无效")
+            }
+            if (status == 429) {
+                return GatewayAdviceResult.Failure("rate_limited", "请求过于频繁，请稍后再试")
+            }
+            if (status !in 200..299) {
+                val errorCode = runCatching { JSONObject(raw).optString("error_code") }.getOrDefault("")
+                return when (errorCode) {
+                    "gateway_unconfigured" ->
+                        GatewayAdviceResult.Failure("gateway_unconfigured", "服务器未配置网关凭证")
+                    "llm_unconfigured" -> GatewayAdviceResult.Failure("llm_unconfigured", "服务器未配置 AI")
+                    "timeout" -> GatewayAdviceResult.Failure("timeout", "AI 响应超时")
+                    "bad_response" -> GatewayAdviceResult.Failure("bad_response", "AI 返回无法解析")
+                    else -> GatewayAdviceResult.Failure("unavailable", "网关不可用（HTTP $status）")
+                }
+            }
+            val json = runCatching { JSONObject(raw) }.getOrElse {
+                return GatewayAdviceResult.Failure("bad_response", "网关返回不是 JSON")
+            }
+            if (!json.optBoolean("ok", false)) {
+                return GatewayAdviceResult.Failure(
+                    json.optString("error_code", "bad_response"),
+                    json.optString("error", "网关返回错误"),
+                )
+            }
+            val advice = if (json.isNull("advice")) null else json.optString("advice")
+            if (advice.isNullOrBlank()) {
+                return GatewayAdviceResult.Failure("bad_response", "网关返回无法解析建议")
+            }
+            return GatewayAdviceResult.Ok(advice)
+        } catch (error: SocketTimeoutException) {
+            return GatewayAdviceResult.Failure("timeout", "AI 响应超时")
+        } catch (error: IOException) {
+            return GatewayAdviceResult.Failure("unavailable", error.message ?: "网络错误")
+        } finally {
+            connection.disconnect()
+        }
     }
 }

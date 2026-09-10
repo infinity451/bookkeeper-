@@ -712,6 +712,39 @@ async def gateway_suggest_endpoint(request: Request):
     return JSONResponse(status_code=gateway_svc.status_for(result.get("error_code")), content=result)
 
 
+@app.post("/api/gateway/budget-advice")
+async def gateway_budget_advice_endpoint(request: Request):
+    """预算调整建议代理（Stage 6.5）：只转发聚合摘要文本，返回建议文本（不落库）。
+
+    请求头：`X-Gateway-Token`；请求体：`{"summary_text": "..."}`（服务端构造的聚合摘要）。
+    """
+    if not _AI_LIMITER.allow():
+        return JSONResponse(
+            status_code=429,
+            content={"ok": False, "error_code": "rate_limited", "error": "请求过于频繁，请稍后再试"},
+        )
+    token = request.headers.get("X-Gateway-Token", "")
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_code": "bad_request", "error": "请求体须为 JSON"},
+        )
+    if not isinstance(payload, dict):
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_code": "bad_request", "error": "请求体须为 JSON 对象"},
+        )
+    result = gateway_svc.gateway_budget_advice(
+        summary_text=payload.get("summary_text"),
+        token=token,
+    )
+    if result.get("ok"):
+        return JSONResponse(content=result)
+    return JSONResponse(status_code=gateway_svc.status_for(result.get("error_code")), content=result)
+
+
 # ---------------------------------------------------------------------------
 # 阶段 4.3 · 自然语言查账：GET /ask 页 + POST /api/ask
 # 展示纪律：结果卡只展示 ask_ledger 服务层返回（ok 的金额为分、count 为整数、period 为服务层区间）；

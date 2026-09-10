@@ -33,6 +33,9 @@
         <activity
             android:name=".ui.ReportActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.BudgetActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

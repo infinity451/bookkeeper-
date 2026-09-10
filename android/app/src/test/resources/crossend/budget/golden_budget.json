@@ -1,0 +1,1917 @@
+{
+ "_meta": {
+  "generated_by": "tests/self/stage6_budget_export.py",
+  "today": "2026-09-05",
+  "ordering_note": "顺序口径说明（两处，均为冻结口径未定义项，金标做确定性归一）：① 同 scope 预算列表顺序：Web get_budgets 用 ORDER BY scope_type, created_at，created_at 并列时 SQLite 返回顺序不稳定（实测同一夹具多次运行顺序不同），故金标对 categories/orphans 按「类目名升序、空名最后」归一；② 建议摘要分类顺序：冻结口径只定义「先超支、再使用率降序，取前 top_n」，未定义使用率并列时的次序与并列处的边界取舍，故金标只包含使用率互不相同的夹具（生成器 guard_no_tie_ordering 会拒绝并列）。两处的确定性次序由 Android 实现与 Android 侧单测保证，Web 源码未做任何修改。",
+  "web_source_sha256": {
+   "app/services/budget.py": "734cc8c6cc68589202471b6fa9ea7991d4f6d594e6738aac233132091cab735d",
+   "app/services/category.py": "cce4d27ca5a6c981eb3942e7dcb6fe0974d1e3dc5def78825ac1709e84c48360",
+   "app/models.py": "101c78f66a3d457eea30fd473efdc7c5d675a4be63c06023ab176dd1b989e61f"
+  }
+ },
+ "set_cases": [
+  {
+   "id": "total_ok",
+   "scope_type": "total",
+   "target": "none",
+   "category_path": null,
+   "amount_cents": 100000,
+   "expected": {
+    "ok": true,
+    "category_name": null,
+    "amount_cents": 100000
+   }
+  },
+  {
+   "id": "total_with_category",
+   "scope_type": "total",
+   "target": "top",
+   "category_path": "餐饮",
+   "amount_cents": 100000,
+   "expected": {
+    "ok": false,
+    "error": "总预算不允许指定类目"
+   }
+  },
+  {
+   "id": "category_top_ok",
+   "scope_type": "category",
+   "target": "top",
+   "category_path": "餐饮",
+   "amount_cents": 500,
+   "expected": {
+    "ok": true,
+    "category_name": "餐饮",
+    "amount_cents": 500
+   }
+  },
+  {
+   "id": "category_missing_arg",
+   "scope_type": "category",
+   "target": "none",
+   "category_path": null,
+   "amount_cents": 500,
+   "expected": {
+    "ok": false,
+    "error": "分类预算必须指定一级类目"
+   }
+  },
+  {
+   "id": "category_not_found",
+   "scope_type": "category",
+   "target": "missing",
+   "category_path": null,
+   "amount_cents": 500,
+   "expected": {
+    "ok": false,
+    "error": "类目不存在"
+   }
+  },
+  {
+   "id": "category_leaf_rejected",
+   "scope_type": "category",
+   "target": "leaf",
+   "category_path": "餐饮·三餐",
+   "amount_cents": 500,
+   "expected": {
+    "ok": false,
+    "error": "分类预算只能设置到一级类目"
+   }
+  },
+  {
+   "id": "category_income_rejected",
+   "scope_type": "category",
+   "target": "income",
+   "category_path": "工资薪酬",
+   "amount_cents": 500,
+   "expected": {
+    "ok": false,
+    "error": "分类预算只能设置到支出一级类目"
+   }
+  },
+  {
+   "id": "amount_zero",
+   "scope_type": "total",
+   "target": "none",
+   "category_path": null,
+   "amount_cents": 0,
+   "expected": {
+    "ok": false,
+    "error": "预算金额必须为大于 0 的整数（分）"
+   }
+  },
+  {
+   "id": "amount_negative",
+   "scope_type": "total",
+   "target": "none",
+   "category_path": null,
+   "amount_cents": -1,
+   "expected": {
+    "ok": false,
+    "error": "预算金额必须为大于 0 的整数（分）"
+   }
+  },
+  {
+   "id": "total_overwrite",
+   "scope_type": "total",
+   "target": "none",
+   "category_path": null,
+   "amount_cents": 200000,
+   "expected": {
+    "ok": true,
+    "category_name": null,
+    "amount_cents": 200000,
+    "row_count": 1
+   }
+  },
+  {
+   "id": "category_overwrite",
+   "scope_type": "category",
+   "target": "top",
+   "category_path": "餐饮",
+   "amount_cents": 700,
+   "expected": {
+    "ok": true,
+    "category_name": "餐饮",
+    "amount_cents": 700,
+    "row_count": 1
+   }
+  }
+ ],
+ "orphan_case": {
+  "budgets": [
+   {
+    "scope_type": "total",
+    "amount_cents": 100000
+   },
+   {
+    "scope_type": "category",
+    "category_path": "餐饮",
+    "amount_cents": 500
+   }
+  ],
+  "orphans": [
+   {
+    "amount_cents": 300
+   }
+  ],
+  "expected": {
+   "total": {
+    "scope_type": "total",
+    "category_id": null,
+    "category_name": null,
+    "amount_cents": 100000,
+    "category_deleted": false
+   },
+   "categories": [
+    {
+     "scope_type": "category",
+     "category_id": "<category>",
+     "category_name": "餐饮",
+     "amount_cents": 500,
+     "category_deleted": false
+    }
+   ],
+   "orphans": [
+    {
+     "scope_type": "category",
+     "category_id": null,
+     "category_name": null,
+     "amount_cents": 300,
+     "category_deleted": true
+    }
+   ]
+  }
+ },
+ "progress_cases": [
+  {
+   "id": "total_only",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": {
+     "scope_type": "total",
+     "category_id": null,
+     "category_name": null,
+     "budget_cents": 100000,
+     "spent_cents": 1000,
+     "remaining_cents": 99000,
+     "usage_pct": 1.0,
+     "over": false,
+     "level": "normal"
+    },
+    "categories": [],
+    "orphans": []
+   }
+  },
+  {
+   "id": "category_meal_500",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "category",
+     "category_path": "餐饮",
+     "amount_cents": 500
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": null,
+    "categories": [
+     {
+      "scope_type": "category",
+      "category_id": "<category>",
+      "category_name": "餐饮",
+      "budget_cents": 500,
+      "spent_cents": 400,
+      "remaining_cents": 100,
+      "usage_pct": 80.0,
+      "over": false,
+      "level": "near"
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "id": "category_taxi_over",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "category",
+     "category_path": "交通出行",
+     "amount_cents": 500
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": null,
+    "categories": [
+     {
+      "scope_type": "category",
+      "category_id": "<category>",
+      "category_name": "交通出行",
+      "budget_cents": 500,
+      "spent_cents": 600,
+      "remaining_cents": -100,
+      "usage_pct": 120.0,
+      "over": true,
+      "level": "over"
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "id": "category_exactly_used",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "category",
+     "category_path": "餐饮",
+     "amount_cents": 400
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": null,
+    "categories": [
+     {
+      "scope_type": "category",
+      "category_id": "<category>",
+      "category_name": "餐饮",
+      "budget_cents": 400,
+      "spent_cents": 400,
+      "remaining_cents": 0,
+      "usage_pct": 100.0,
+      "over": false,
+      "level": "near"
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "id": "over_by_one_cent",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "expense",
+     "amount_cents": 101,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "category",
+     "category_path": "交通出行",
+     "amount_cents": 100
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": null,
+    "categories": [
+     {
+      "scope_type": "category",
+      "category_id": "<category>",
+      "category_name": "交通出行",
+      "budget_cents": 100,
+      "spent_cents": 101,
+      "remaining_cents": -1,
+      "usage_pct": 101.0,
+      "over": true,
+      "level": "over"
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "id": "no_budget",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": null,
+    "categories": [],
+    "orphans": []
+   }
+  },
+  {
+   "id": "total_and_categories",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    },
+    {
+     "scope_type": "category",
+     "category_path": "餐饮",
+     "amount_cents": 500
+    },
+    {
+     "scope_type": "category",
+     "category_path": "交通出行",
+     "amount_cents": 500
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": {
+     "scope_type": "total",
+     "category_id": null,
+     "category_name": null,
+     "budget_cents": 100000,
+     "spent_cents": 1000,
+     "remaining_cents": 99000,
+     "usage_pct": 1.0,
+     "over": false,
+     "level": "normal"
+    },
+    "categories": [
+     {
+      "scope_type": "category",
+      "category_id": "<category>",
+      "category_name": "交通出行",
+      "budget_cents": 500,
+      "spent_cents": 600,
+      "remaining_cents": -100,
+      "usage_pct": 120.0,
+      "over": true,
+      "level": "over"
+     },
+     {
+      "scope_type": "category",
+      "category_id": "<category>",
+      "category_name": "餐饮",
+      "budget_cents": 500,
+      "spent_cents": 400,
+      "remaining_cents": 100,
+      "usage_pct": 80.0,
+      "over": false,
+      "level": "near"
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "id": "income_excluded",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 888888,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": {
+     "scope_type": "total",
+     "category_id": null,
+     "category_name": null,
+     "budget_cents": 100000,
+     "spent_cents": 0,
+     "remaining_cents": 100000,
+     "usage_pct": 0.0,
+     "over": false,
+     "level": "normal"
+    },
+    "categories": [],
+    "orphans": []
+   }
+  },
+  {
+   "id": "only_category_no_total",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "category",
+     "category_path": "交通出行",
+     "amount_cents": 10000
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": null,
+    "categories": [
+     {
+      "scope_type": "category",
+      "category_id": "<category>",
+      "category_name": "交通出行",
+      "budget_cents": 10000,
+      "spent_cents": 600,
+      "remaining_cents": 9400,
+      "usage_pct": 6.0,
+      "over": false,
+      "level": "normal"
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "id": "no_spending_this_month",
+   "today": "2026-09-05",
+   "transactions": [],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 50000
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": {
+     "scope_type": "total",
+     "category_id": null,
+     "category_name": null,
+     "budget_cents": 50000,
+     "spent_cents": 0,
+     "remaining_cents": 50000,
+     "usage_pct": 0.0,
+     "over": false,
+     "level": "normal"
+    },
+    "categories": [],
+    "orphans": []
+   }
+  },
+  {
+   "id": "partial_window_shifted",
+   "today": "2026-09-10",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-10",
+    "total": {
+     "scope_type": "total",
+     "category_id": null,
+     "category_name": null,
+     "budget_cents": 100000,
+     "spent_cents": 10999,
+     "remaining_cents": 89001,
+     "usage_pct": 11.0,
+     "over": false,
+     "level": "normal"
+    },
+    "categories": [],
+    "orphans": []
+   }
+  },
+  {
+   "id": "orphan_not_calculated",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    },
+    {
+     "scope_type": "category",
+     "category_path": "餐饮",
+     "amount_cents": 500
+    }
+   ],
+   "orphans": [
+    {
+     "amount_cents": 300
+    }
+   ],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": {
+     "scope_type": "total",
+     "category_id": null,
+     "category_name": null,
+     "budget_cents": 100000,
+     "spent_cents": 1000,
+     "remaining_cents": 99000,
+     "usage_pct": 1.0,
+     "over": false,
+     "level": "normal"
+    },
+    "categories": [
+     {
+      "scope_type": "category",
+      "category_id": "<category>",
+      "category_name": "餐饮",
+      "budget_cents": 500,
+      "spent_cents": 400,
+      "remaining_cents": 100,
+      "usage_pct": 80.0,
+      "over": false,
+      "level": "near"
+     }
+    ],
+    "orphans": [
+     {
+      "scope_type": "category",
+      "category_id": null,
+      "category_name": null,
+      "budget_cents": 300,
+      "category_deleted": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "total_counts_unbudgeted_categories",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 700,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "购物消费·日用品",
+     "remark": "日用品"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 10000
+    },
+    {
+     "scope_type": "category",
+     "category_path": "餐饮",
+     "amount_cents": 1000
+    }
+   ],
+   "orphans": [],
+   "expected": {
+    "month": "2026-09",
+    "as_of": "2026-09-05",
+    "total": {
+     "scope_type": "total",
+     "category_id": null,
+     "category_name": null,
+     "budget_cents": 10000,
+     "spent_cents": 1000,
+     "remaining_cents": 9000,
+     "usage_pct": 10.0,
+     "over": false,
+     "level": "normal"
+    },
+    "categories": [
+     {
+      "scope_type": "category",
+      "category_id": "<category>",
+      "category_name": "餐饮",
+      "budget_cents": 1000,
+      "spent_cents": 700,
+      "remaining_cents": 300,
+      "usage_pct": 70.0,
+      "over": false,
+      "level": "normal"
+     }
+    ],
+    "orphans": []
+   }
+  }
+ ],
+ "advice_cases": [
+  {
+   "id": "empty_no_budget",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [],
+   "orphans": [],
+   "stub": {
+    "kind": "empty"
+   },
+   "expect_call": false,
+   "expected": {
+    "status": "empty",
+    "advice": null,
+    "summary": {
+     "month": "2026-09",
+     "as_of": "2026-09-05",
+     "days_left": 25,
+     "total": null,
+     "top_categories": [],
+     "top_n": 5
+    },
+    "summary_text": null,
+    "error_code": null,
+    "error": "尚未设置预算，无法生成调整建议"
+   },
+   "llm_calls": 0
+  },
+  {
+   "id": "ok_total_only",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "stub": {
+    "kind": "ok",
+    "advice": "本月交通已超支，建议压缩打车；餐饮接近预算，建议减少外卖。"
+   },
+   "expect_call": true,
+   "expected": {
+    "status": "ok",
+    "advice": "本月交通已超支，建议压缩打车；餐饮接近预算，建议减少外卖。",
+    "summary": {
+     "month": "2026-09",
+     "as_of": "2026-09-05",
+     "days_left": 25,
+     "total": {
+      "budget_cents": 100000,
+      "spent_cents": 1000,
+      "remaining_cents": 99000,
+      "usage_pct": 1.0,
+      "over": false
+     },
+     "top_categories": [],
+     "top_n": 5
+    },
+    "summary_text": "【当月预算摘要】2026-09（数据截至 2026-09-05，剩余 25 天）\n总预算：1000.00 元 ｜ 已支出：10.00 元 ｜ 剩余：990.00 元 ｜ 使用率：1%\n分类预算：未设置\n（本摘要不含交易明细、备注、商户与支付方式。）",
+    "error_code": null,
+    "error": null
+   },
+   "llm_calls": 1
+  },
+  {
+   "id": "ok_category_only",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "category",
+     "category_path": "餐饮",
+     "amount_cents": 500
+    }
+   ],
+   "orphans": [],
+   "stub": {
+    "kind": "ok",
+    "advice": "本月交通已超支，建议压缩打车；餐饮接近预算，建议减少外卖。"
+   },
+   "expect_call": true,
+   "expected": {
+    "status": "ok",
+    "advice": "本月交通已超支，建议压缩打车；餐饮接近预算，建议减少外卖。",
+    "summary": {
+     "month": "2026-09",
+     "as_of": "2026-09-05",
+     "days_left": 25,
+     "total": null,
+     "top_categories": [
+      {
+       "category_name": "餐饮",
+       "budget_cents": 500,
+       "spent_cents": 400,
+       "remaining_cents": 100,
+       "usage_pct": 80.0,
+       "over": false,
+       "level": "near"
+      }
+     ],
+     "top_n": 5
+    },
+    "summary_text": "【当月预算摘要】2026-09（数据截至 2026-09-05，剩余 25 天）\n总预算：未设置\n分类预算（超支优先、使用率从高到低，最多 5 项）：\n- 餐饮：预算 5.00 元，已支出 4.00 元，剩余 1.00 元，使用率 80%\n（本摘要不含交易明细、备注、商户与支付方式。）",
+    "error_code": null,
+    "error": null
+   },
+   "llm_calls": 1
+  },
+  {
+   "id": "ok_top5_over_first",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 400,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "购物消费·日用品",
+     "remark": "日用品"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 200,
+     "category_path": "居住缴费·水电燃气",
+     "remark": "水电"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "娱乐休闲·游戏",
+     "remark": "游戏"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 20,
+     "category_path": "医疗健康·医疗",
+     "remark": "医疗"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "category",
+     "category_path": "交通出行",
+     "amount_cents": 500
+    },
+    {
+     "scope_type": "category",
+     "category_path": "餐饮",
+     "amount_cents": 500
+    },
+    {
+     "scope_type": "category",
+     "category_path": "购物消费",
+     "amount_cents": 100000
+    },
+    {
+     "scope_type": "category",
+     "category_path": "居住缴费",
+     "amount_cents": 100000
+    },
+    {
+     "scope_type": "category",
+     "category_path": "娱乐休闲",
+     "amount_cents": 100000
+    },
+    {
+     "scope_type": "category",
+     "category_path": "医疗健康",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "stub": {
+    "kind": "ok",
+    "advice": "本月交通已超支，建议压缩打车；餐饮接近预算，建议减少外卖。"
+   },
+   "expect_call": true,
+   "expected": {
+    "status": "ok",
+    "advice": "本月交通已超支，建议压缩打车；餐饮接近预算，建议减少外卖。",
+    "summary": {
+     "month": "2026-09",
+     "as_of": "2026-09-05",
+     "days_left": 25,
+     "total": null,
+     "top_categories": [
+      {
+       "category_name": "交通出行",
+       "budget_cents": 500,
+       "spent_cents": 600,
+       "remaining_cents": -100,
+       "usage_pct": 120.0,
+       "over": true,
+       "level": "over"
+      },
+      {
+       "category_name": "餐饮",
+       "budget_cents": 500,
+       "spent_cents": 400,
+       "remaining_cents": 100,
+       "usage_pct": 80.0,
+       "over": false,
+       "level": "near"
+      },
+      {
+       "category_name": "购物消费",
+       "budget_cents": 100000,
+       "spent_cents": 300,
+       "remaining_cents": 99700,
+       "usage_pct": 0.3,
+       "over": false,
+       "level": "normal"
+      },
+      {
+       "category_name": "居住缴费",
+       "budget_cents": 100000,
+       "spent_cents": 200,
+       "remaining_cents": 99800,
+       "usage_pct": 0.2,
+       "over": false,
+       "level": "normal"
+      },
+      {
+       "category_name": "娱乐休闲",
+       "budget_cents": 100000,
+       "spent_cents": 100,
+       "remaining_cents": 99900,
+       "usage_pct": 0.1,
+       "over": false,
+       "level": "normal"
+      }
+     ],
+     "top_n": 5
+    },
+    "summary_text": "【当月预算摘要】2026-09（数据截至 2026-09-05，剩余 25 天）\n总预算：未设置\n分类预算（超支优先、使用率从高到低，最多 5 项）：\n- 交通出行：预算 5.00 元，已支出 6.00 元，剩余 -1.00 元，使用率 120%（已超支）\n- 餐饮：预算 5.00 元，已支出 4.00 元，剩余 1.00 元，使用率 80%\n- 购物消费：预算 1000.00 元，已支出 3.00 元，剩余 997.00 元，使用率 0.3%\n- 居住缴费：预算 1000.00 元，已支出 2.00 元，剩余 998.00 元，使用率 0.2%\n- 娱乐休闲：预算 1000.00 元，已支出 1.00 元，剩余 999.00 元，使用率 0.1%\n（本摘要不含交易明细、备注、商户与支付方式。）",
+    "error_code": null,
+    "error": null
+   },
+   "llm_calls": 1
+  },
+  {
+   "id": "sensitive_details_excluded",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "美团外卖订单号 2026090112345678"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·三餐",
+     "remark": "楼下早餐摊"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "stub": {
+    "kind": "ok",
+    "advice": "本月交通已超支，建议压缩打车；餐饮接近预算，建议减少外卖。"
+   },
+   "expect_call": true,
+   "expected": {
+    "status": "ok",
+    "advice": "本月交通已超支，建议压缩打车；餐饮接近预算，建议减少外卖。",
+    "summary": {
+     "month": "2026-09",
+     "as_of": "2026-09-05",
+     "days_left": 25,
+     "total": {
+      "budget_cents": 100000,
+      "spent_cents": 400,
+      "remaining_cents": 99600,
+      "usage_pct": 0.4,
+      "over": false
+     },
+     "top_categories": [],
+     "top_n": 5
+    },
+    "summary_text": "【当月预算摘要】2026-09（数据截至 2026-09-05，剩余 25 天）\n总预算：1000.00 元 ｜ 已支出：4.00 元 ｜ 剩余：996.00 元 ｜ 使用率：0.4%\n分类预算：未设置\n（本摘要不含交易明细、备注、商户与支付方式。）",
+    "error_code": null,
+    "error": null
+   },
+   "llm_calls": 1
+  },
+  {
+   "id": "error_unavailable",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "stub": {
+    "kind": "error",
+    "code": "unavailable"
+   },
+   "expect_call": true,
+   "expected": {
+    "status": "error",
+    "advice": null,
+    "summary": {
+     "month": "2026-09",
+     "as_of": "2026-09-05",
+     "days_left": 25,
+     "total": {
+      "budget_cents": 100000,
+      "spent_cents": 1000,
+      "remaining_cents": 99000,
+      "usage_pct": 1.0,
+      "over": false
+     },
+     "top_categories": [],
+     "top_n": 5
+    },
+    "summary_text": "【当月预算摘要】2026-09（数据截至 2026-09-05，剩余 25 天）\n总预算：1000.00 元 ｜ 已支出：10.00 元 ｜ 剩余：990.00 元 ｜ 使用率：1%\n分类预算：未设置\n（本摘要不含交易明细、备注、商户与支付方式。）",
+    "error_code": "unavailable",
+    "error": "打桩错误"
+   },
+   "llm_calls": 1
+  },
+  {
+   "id": "error_unconfigured",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "stub": {
+    "kind": "error",
+    "code": "unconfigured"
+   },
+   "expect_call": true,
+   "expected": {
+    "status": "error",
+    "advice": null,
+    "summary": {
+     "month": "2026-09",
+     "as_of": "2026-09-05",
+     "days_left": 25,
+     "total": {
+      "budget_cents": 100000,
+      "spent_cents": 1000,
+      "remaining_cents": 99000,
+      "usage_pct": 1.0,
+      "over": false
+     },
+     "top_categories": [],
+     "top_n": 5
+    },
+    "summary_text": "【当月预算摘要】2026-09（数据截至 2026-09-05，剩余 25 天）\n总预算：1000.00 元 ｜ 已支出：10.00 元 ｜ 剩余：990.00 元 ｜ 使用率：1%\n分类预算：未设置\n（本摘要不含交易明细、备注、商户与支付方式。）",
+    "error_code": "unconfigured",
+    "error": "打桩错误"
+   },
+   "llm_calls": 1
+  },
+  {
+   "id": "error_timeout",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "stub": {
+    "kind": "error",
+    "code": "timeout"
+   },
+   "expect_call": true,
+   "expected": {
+    "status": "error",
+    "advice": null,
+    "summary": {
+     "month": "2026-09",
+     "as_of": "2026-09-05",
+     "days_left": 25,
+     "total": {
+      "budget_cents": 100000,
+      "spent_cents": 1000,
+      "remaining_cents": 99000,
+      "usage_pct": 1.0,
+      "over": false
+     },
+     "top_categories": [],
+     "top_n": 5
+    },
+    "summary_text": "【当月预算摘要】2026-09（数据截至 2026-09-05，剩余 25 天）\n总预算：1000.00 元 ｜ 已支出：10.00 元 ｜ 剩余：990.00 元 ｜ 使用率：1%\n分类预算：未设置\n（本摘要不含交易明细、备注、商户与支付方式。）",
+    "error_code": "timeout",
+    "error": "打桩错误"
+   },
+   "llm_calls": 1
+  },
+  {
+   "id": "bad_empty_advice",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "stub": {
+    "kind": "ok",
+    "advice": "   "
+   },
+   "expect_call": true,
+   "expected": {
+    "status": "error",
+    "advice": null,
+    "summary": {
+     "month": "2026-09",
+     "as_of": "2026-09-05",
+     "days_left": 25,
+     "total": {
+      "budget_cents": 100000,
+      "spent_cents": 1000,
+      "remaining_cents": 99000,
+      "usage_pct": 1.0,
+      "over": false
+     },
+     "top_categories": [],
+     "top_n": 5
+    },
+    "summary_text": "【当月预算摘要】2026-09（数据截至 2026-09-05，剩余 25 天）\n总预算：1000.00 元 ｜ 已支出：10.00 元 ｜ 剩余：990.00 元 ｜ 使用率：1%\n分类预算：未设置\n（本摘要不含交易明细、备注、商户与支付方式。）",
+    "error_code": "bad_response",
+    "error": "模型返回无法解析建议"
+   },
+   "llm_calls": 1
+  },
+  {
+   "id": "bad_non_string",
+   "today": "2026-09-05",
+   "transactions": [
+    {
+     "tx_date": "2026-09-01",
+     "tx_type": "expense",
+     "amount_cents": 300,
+     "category_path": "餐饮·三餐",
+     "remark": "三餐"
+    },
+    {
+     "tx_date": "2026-09-03",
+     "tx_type": "expense",
+     "amount_cents": 100,
+     "category_path": "餐饮·外卖",
+     "remark": "外卖"
+    },
+    {
+     "tx_date": "2026-09-04",
+     "tx_type": "expense",
+     "amount_cents": 600,
+     "category_path": "交通出行·打车",
+     "remark": "打车"
+    },
+    {
+     "tx_date": "2026-09-10",
+     "tx_type": "expense",
+     "amount_cents": 9999,
+     "category_path": "餐饮·三餐",
+     "remark": "未来日期"
+    },
+    {
+     "tx_date": "2026-08-31",
+     "tx_type": "expense",
+     "amount_cents": 5000,
+     "category_path": "餐饮·三餐",
+     "remark": "上月"
+    },
+    {
+     "tx_date": "2026-09-02",
+     "tx_type": "income",
+     "amount_cents": 500000,
+     "category_path": "工资薪酬·工资",
+     "remark": "收入"
+    }
+   ],
+   "budgets": [
+    {
+     "scope_type": "total",
+     "amount_cents": 100000
+    }
+   ],
+   "orphans": [],
+   "stub": {
+    "kind": "bad",
+    "value": {
+     "advice": 123
+    }
+   },
+   "expect_call": true,
+   "expected": {
+    "status": "error",
+    "advice": null,
+    "summary": {
+     "month": "2026-09",
+     "as_of": "2026-09-05",
+     "days_left": 25,
+     "total": {
+      "budget_cents": 100000,
+      "spent_cents": 1000,
+      "remaining_cents": 99000,
+      "usage_pct": 1.0,
+      "over": false
+     },
+     "top_categories": [],
+     "top_n": 5
+    },
+    "summary_text": "【当月预算摘要】2026-09（数据截至 2026-09-05，剩余 25 天）\n总预算：1000.00 元 ｜ 已支出：10.00 元 ｜ 剩余：990.00 元 ｜ 使用率：1%\n分类预算：未设置\n（本摘要不含交易明细、备注、商户与支付方式。）",
+    "error_code": "bad_response",
+    "error": "模型返回无法解析建议"
+   },
+   "llm_calls": 1
+  }
+ ]
+}

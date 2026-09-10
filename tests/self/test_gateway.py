@@ -141,3 +141,58 @@ def test_gateway_has_no_database_session_dependency():
 
 def test_status_for_unknown_code_defaults_to_502():
     assert gateway_svc.status_for("something_new") == 502
+
+
+# ---------------- Stage 6.5 预算建议代理 ----------------
+
+SUMMARY = "【当月预算摘要】2026-09（数据截至 2026-09-05，剩余 25 天）\n总预算：1000.00 元..."
+
+
+def test_budget_advice_token_and_text_validation():
+    assert gateway_svc.gateway_budget_advice(SUMMARY, token="x", settings={"GATEWAY_TOKEN": ""})["error_code"] == "gateway_unconfigured"
+    assert gateway_svc.gateway_budget_advice(SUMMARY, token="", settings=SETTINGS)["error_code"] == "unauthorized"
+    assert gateway_svc.gateway_budget_advice("", token="test-token-123", settings=SETTINGS)["error_code"] == "empty_text"
+    long_text = "x" * (gateway_svc.MAX_ADVICE_TEXT_LENGTH + 1)
+    assert gateway_svc.gateway_budget_advice(long_text, token="test-token-123", settings=SETTINGS)["error_code"] == "bad_request"
+
+
+def test_budget_advice_returns_text_and_passes_only_summary():
+    captured = {}
+
+    def stub(text):
+        captured["text"] = text
+        return {"advice": "建议减少餐饮支出。", "extra": "ignored"}
+
+    result = gateway_svc.gateway_budget_advice(
+        SUMMARY, token="test-token-123", settings=SETTINGS, llm_call=stub
+    )
+    assert result == {"ok": True, "advice": "建议减少餐饮支出。"}
+    assert captured["text"] == SUMMARY  # 只转发聚合摘要文本
+    assert "amount_cents" not in result and "tx_date" not in result
+
+
+@pytest.mark.parametrize("bad", [{}, {"advice": ""}, {"advice": "   "}, {"advice": 123}, "not-a-dict", None])
+def test_budget_advice_bad_response_shapes(bad):
+    result = gateway_svc.gateway_budget_advice(
+        SUMMARY, token="test-token-123", settings=SETTINGS, llm_call=lambda _t: bad
+    )
+    assert result["error_code"] == "bad_response"
+
+
+@pytest.mark.parametrize(
+    "llm_code,expected_code",
+    [("unconfigured", "llm_unconfigured"), ("unavailable", "llm_unavailable"),
+     ("timeout", "timeout"), ("bad_response", "bad_response")],
+)
+def test_budget_advice_maps_llm_errors(llm_code, expected_code):
+    def boom(_text):
+        raise llm_svc.LLMError(llm_code, f"打桩错误: {llm_code}")
+
+    result = gateway_svc.gateway_budget_advice(
+        SUMMARY, token="test-token-123", settings=SETTINGS, llm_call=boom
+    )
+    assert result["error_code"] == expected_code
+
+
+def test_budget_advice_has_no_database_session_dependency():
+    assert "session" not in inspect.signature(gateway_svc.gateway_budget_advice).parameters

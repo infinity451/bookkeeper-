@@ -19,6 +19,7 @@ from app.services.category import SEED_CATEGORIES
 # 请求/响应限制（防滥用；不改变任何账务口径）
 MAX_TEXT_LENGTH = 200
 MAX_SUGGESTIONS = 3
+MAX_ADVICE_TEXT_LENGTH = 2000
 ALLOWED_KEYS = ("direction", "merchant", "scene", "suggestions")
 
 # 错误码 → HTTP 状态（路由层使用）
@@ -126,3 +127,41 @@ def gateway_suggest(
         "scene": filtered.get("scene") if isinstance(filtered.get("scene"), str) else None,
         "suggestions": suggestions,
     }
+
+
+def gateway_budget_advice(
+    summary_text: Optional[str],
+    token: str = "",
+    llm_call: Optional[Callable[..., Dict]] = None,
+    settings: Optional[Dict[str, str]] = None,
+) -> Dict:
+    """预算调整建议代理（Stage 6.5）：只接收**聚合摘要文本**，返回建议文本；不落库、不接收账本明细。
+
+    参数：summary_text 服务端构造的聚合摘要（App 侧生成，仅含预算/已支出/使用率等聚合数字）；
+        token App 携带的固定 Gateway Token；llm_call 可注入（测试打桩，签名 `(summary_text)`）。
+    返回：成功 {"ok": True, "advice": "..."}；失败 {"ok": False, "error_code", "error"}。
+    """
+    if not isinstance(summary_text, str) or not summary_text.strip():
+        return _error("empty_text", "summary_text 不能为空")
+    text = summary_text.strip()
+    if len(text) > MAX_ADVICE_TEXT_LENGTH:
+        return _error("bad_request", f"summary_text 过长（上限 {MAX_ADVICE_TEXT_LENGTH} 字）")
+
+    expected_token = configured_gateway_token(settings)
+    if not expected_token:
+        return _error("gateway_unconfigured", "服务器未配置 GATEWAY_TOKEN")
+    if not token or token != expected_token:
+        return _error("unauthorized", "Gateway Token 无效")
+
+    call = llm_call or llm_svc.chat_for_budget_advice
+    try:
+        data = call(text)
+    except llm_svc.LLMError as exc:
+        code = _LLM_ERROR_CODE.get(getattr(exc, "code", ""), "llm_unavailable")
+        return _error(code, str(exc))
+    if not isinstance(data, dict):
+        return _error("bad_response", "模型返回无法解析")
+    advice = data.get("advice")
+    if not isinstance(advice, str) or not advice.strip():
+        return _error("bad_response", "模型返回无法解析建议")
+    return {"ok": True, "advice": advice.strip()}

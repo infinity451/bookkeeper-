@@ -1,5 +1,6 @@
 package com.bookkeeper.app.ui
 
+import com.bookkeeper.app.core.budget.AdviceClient
 import java.io.File
 import java.time.LocalDate
 
@@ -22,4 +23,8 @@ object LedgerUiDependencies {
     /** 测试注入固定 today（月报默认月/部分月口径需要确定性）。 */
     @Volatile
     var todayOverride: LocalDate? = null
+
+    /** 测试注入预算建议通道（生产为 null，走 App → Gateway → DeepSeek）。 */
+    @Volatile
+    var budgetAdviceClientOverride: AdviceClient? = null
 }
