@@ -1,0 +1,4 @@
+no token    -> HTTP 401 {"ok": false, "error_code": "unauthorized", "error": "Gateway Token 无效"}
+wrong token -> HTTP 401 {"ok": false, "error_code": "unauthorized", "error": "Gateway Token 无效"}
+valid token -> HTTP 200 {"ok": true, "direction": "expense", "merchant": "学校门口便利店", "scene": "在学校门口便利店买水", "suggestions": ["餐饮·零食饮料"]}
+no amount/date in response: True

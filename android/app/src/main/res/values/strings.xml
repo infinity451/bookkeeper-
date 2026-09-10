@@ -5,4 +5,30 @@
     <string name="skeleton_subtitle">Stage 6.0 骨架 · Android 原生 · 本地 SQLite · 纯本地账本</string>
     <string name="db_status_label">启动自检</string>
     <string name="db_status_format">数据库 schema v%1$d ｜ 外键 %2$s ｜ 元数据 %3$d 行</string>
+
+    <!-- Stage 6.2 AI 记账入口 -->
+    <string name="ai_title">AI 记账</string>
+    <string name="ai_subtitle">说一句，例如：午饭 30 元 / 昨天打车 18 元</string>
+    <string name="ai_input_hint">输入一句话…</string>
+    <string name="ai_submit">解析</string>
+    <string name="ai_confirm">确认记账</string>
+    <string name="ai_manual">手动选类目</string>
+    <string name="ai_unclassified">未分类</string>
+    <string name="ai_pick_category">选择类目</string>
+    <string name="ai_ready">输入一句话开始（金额与日期在本地解析）</string>
+    <string name="ai_parsing">解析中…</string>
+    <string name="ai_saving">保存中…</string>
+    <string name="ai_saved">已记账</string>
+    <string name="ai_save_failed">记账失败，请重试</string>
+    <string name="ai_empty_input">请先输入内容</string>
+    <string name="ai_draft_restored">已恢复上次未完成的草稿</string>
+    <string name="ai_manual_selected">已选择：%1$s</string>
+    <string name="ai_status_success">规则命中，可直接记账</string>
+    <string name="ai_status_confirm">请确认</string>
+    <string name="ai_status_error">AI 暂不可用</string>
+    <string name="ai_amount_label">金额</string>
+    <string name="ai_date_label">日期</string>
+    <string name="ai_type_expense">支出</string>
+    <string name="ai_type_income">收入</string>
+    <string name="ai_privacy_note">账本只存本机；仅在你点击解析时把当前输入文本发送到 AI 网关，不发送任何账本内容。</string>
 </resources>

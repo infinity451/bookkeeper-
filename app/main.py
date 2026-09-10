@@ -32,6 +32,7 @@ from urllib.parse import quote
 from app.db import SessionLocal, init_db
 from app.models import Category, PAY_METHODS
 from app.services import llm as llm_svc
+from app.services import gateway as gateway_svc
 from app.services.amount import parse_amount_to_cents
 from app.services.ask import ask_ledger
 from app.services.budget import budget_advice, budget_progress, set_budget
@@ -667,6 +668,49 @@ async def ai_confirm(request: Request):
     except ValueError as exc:
         return JSONResponse(status_code=400, content={"ok": False, "error": str(exc)})
     return JSONResponse(content={"ok": True})
+
+
+# ---------------------------------------------------------------------------
+# 阶段 6.2 · AI Gateway：App → 本服务 → DeepSeek（仅转发用户输入文本）
+# 鉴权：App 携带固定 Gateway Token（Q1 裁决方案 A）；DeepSeek key 只在服务器；
+# 限流复用 Stage 3 同一 _AI_LIMITER；不落库、不接收账本数据、不返回金额/日期。
+# ---------------------------------------------------------------------------
+
+@app.post("/api/gateway/suggest")
+async def gateway_suggest_endpoint(request: Request):
+    """App 侧 AI 记账入口的 LLM 理解代理（不落库）。
+
+    请求头：`X-Gateway-Token: <固定 Token>`；请求体：`{"text": "...", "kind": "expense|income"}`。
+    响应：`{ok:true, direction, merchant, scene, suggestions[]}` 或
+         `{ok:false, error_code, error}`（状态码由 gateway_svc.status_for 映射）。
+    """
+    if not _AI_LIMITER.allow():
+        return JSONResponse(
+            status_code=429,
+            content={"ok": False, "error_code": "rate_limited", "error": "请求过于频繁，请稍后再试"},
+        )
+    token = request.headers.get("X-Gateway-Token", "")
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_code": "bad_request", "error": "请求体须为 JSON"},
+        )
+    if not isinstance(payload, dict):
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_code": "bad_request", "error": "请求体须为 JSON 对象"},
+        )
+    result = gateway_svc.gateway_suggest(
+        text=payload.get("text"),
+        kind=payload.get("kind", "expense"),
+        token=token,
+    )
+    if result.get("ok"):
+        return JSONResponse(content=result)
+    return JSONResponse(status_code=gateway_svc.status_for(result.get("error_code")), content=result)
+
 
 # ---------------------------------------------------------------------------
 # 阶段 4.3 · 自然语言查账：GET /ask 页 + POST /api/ask

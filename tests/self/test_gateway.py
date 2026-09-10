@@ -1,0 +1,143 @@
+"""Stage 6.2 · AI Gateway 服务器侧自测（不联网、不落库）。
+
+覆盖：Token 校验（缺失/错误/未配置）、kind/文本校验、按 kind 注入冻结类目 scope、
+LLM 响应只透传理解字段（金额/日期被丢弃）、建议清洗与上限、LLM 错误码映射、HTTP 状态映射。
+"""
+
+import inspect
+
+import pytest
+
+from app.services import gateway as gateway_svc
+from app.services import llm as llm_svc
+
+
+SETTINGS = {"GATEWAY_TOKEN": "test-token-123"}
+
+
+def _ok_llm(payload):
+    return lambda _text, _scope="": payload
+
+
+def test_gateway_unconfigured_when_server_has_no_token():
+    result = gateway_svc.gateway_suggest("午饭 30 元", token="anything", settings={"GATEWAY_TOKEN": ""})
+    assert result["ok"] is False
+    assert result["error_code"] == "gateway_unconfigured"
+    assert gateway_svc.status_for(result["error_code"]) == 503
+
+
+@pytest.mark.parametrize("token", ["", "wrong-token", "TEST-TOKEN-123"])
+def test_gateway_rejects_missing_or_wrong_token(token):
+    result = gateway_svc.gateway_suggest("午饭 30 元", token=token, settings=SETTINGS)
+    assert result["ok"] is False
+    assert result["error_code"] == "unauthorized"
+    assert gateway_svc.status_for(result["error_code"]) == 401
+
+
+def test_gateway_rejects_bad_kind():
+    result = gateway_svc.gateway_suggest("午饭 30 元", kind="transfer", token="test-token-123", settings=SETTINGS)
+    assert result["error_code"] == "bad_request"
+    assert gateway_svc.status_for(result["error_code"]) == 400
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [("", "empty_text"), ("   ", "empty_text"), ("x" * (gateway_svc.MAX_TEXT_LENGTH + 1), "bad_request"), (None, "empty_text")],
+)
+def test_gateway_rejects_empty_or_too_long_text(text, expected):
+    result = gateway_svc.gateway_suggest(text, token="test-token-123", settings=SETTINGS)
+    assert result["error_code"] == expected
+
+
+def test_gateway_returns_only_allowed_fields_and_drops_amount_date():
+    payload = {
+        "direction": "expense",
+        "merchant": "某便利店",
+        "scene": "买日用品",
+        "suggestions": ["购物消费·日用品"],
+        "amount_cents": 1,
+        "tx_date": "2020-01-01",
+    }
+    result = gateway_svc.gateway_suggest(
+        "便利店 12.5 元", token="test-token-123", settings=SETTINGS, llm_call=_ok_llm(payload)
+    )
+    assert result == {
+        "ok": True,
+        "direction": "expense",
+        "merchant": "某便利店",
+        "scene": "买日用品",
+        "suggestions": ["购物消费·日用品"],
+    }
+    assert "amount_cents" not in result and "tx_date" not in result
+
+
+def test_gateway_caps_and_cleans_suggestions():
+    payload = {"direction": "expense", "suggestions": ["a", 123, "b", "c", "d"]}
+    result = gateway_svc.gateway_suggest(
+        "某笔消费 10 元", token="test-token-123", settings=SETTINGS, llm_call=_ok_llm(payload)
+    )
+    assert result["suggestions"] == ["a", "b", "c"]
+
+
+def test_gateway_normalizes_invalid_direction():
+    payload = {"direction": "sideways", "suggestions": []}
+    result = gateway_svc.gateway_suggest(
+        "某笔消费 10 元", token="test-token-123", settings=SETTINGS, llm_call=_ok_llm(payload)
+    )
+    assert result["direction"] == "unknown"
+
+
+def test_gateway_scope_matches_kind_and_uses_frozen_seed():
+    captured = {}
+
+    def capture(text, scope=""):
+        captured["scope"] = scope
+        return {"direction": "expense", "suggestions": []}
+
+    gateway_svc.gateway_suggest("午饭 30 元", kind="expense", token="test-token-123",
+                                settings=SETTINGS, llm_call=capture)
+    assert "餐饮·外卖" in captured["scope"]
+    assert "工资薪酬·工资" not in captured["scope"]
+
+    gateway_svc.gateway_suggest("收到工资 10000 元", kind="income", token="test-token-123",
+                                settings=SETTINGS, llm_call=capture)
+    assert "工资薪酬·工资" in captured["scope"]
+    assert "餐饮·外卖" not in captured["scope"]
+
+
+@pytest.mark.parametrize(
+    "llm_code,expected_code,expected_status",
+    [
+        ("unconfigured", "llm_unconfigured", 503),
+        ("unavailable", "llm_unavailable", 503),
+        ("timeout", "timeout", 504),
+        ("bad_response", "bad_response", 502),
+    ],
+)
+def test_gateway_maps_llm_errors(llm_code, expected_code, expected_status):
+    def boom(_text, _scope=""):
+        raise llm_svc.LLMError(llm_code, f"打桩错误: {llm_code}")
+
+    result = gateway_svc.gateway_suggest(
+        "午饭 30 元", token="test-token-123", settings=SETTINGS, llm_call=boom
+    )
+    assert result["ok"] is False
+    assert result["error_code"] == expected_code
+    assert gateway_svc.status_for(expected_code) == expected_status
+
+
+def test_gateway_handles_non_dict_llm_response():
+    result = gateway_svc.gateway_suggest(
+        "午饭 30 元", token="test-token-123", settings=SETTINGS,
+        llm_call=lambda _t, _s="": ["not-a-dict"],
+    )
+    assert result["error_code"] == "bad_response"
+
+
+def test_gateway_has_no_database_session_dependency():
+    """网关不接收 session（不读/不写账本）；以签名固化该边界。"""
+    assert "session" not in inspect.signature(gateway_svc.gateway_suggest).parameters
+
+
+def test_status_for_unknown_code_defaults_to_502():
+    assert gateway_svc.status_for("something_new") == 502

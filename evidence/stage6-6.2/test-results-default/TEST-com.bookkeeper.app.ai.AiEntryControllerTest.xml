@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ai.AiEntryControllerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-09-10T01:14:24" hostname="DOUR" time="2.15">
+  <properties/>
+  <testcase name="emptyTextReturnsError" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.205"/>
+  <testcase name="ambiguousDateAsksClarifyButKeepsLocalAmount" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.159"/>
+  <testcase name="amountAndDateComeFromLocalParsers" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.183"/>
+  <testcase name="confirmChosenLlmCandidateWritesManualSource" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.182"/>
+  <testcase name="ambiguousAmountAsksClarifyAndSkipsGateway" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.199"/>
+  <testcase name="confirmRuleHitWritesBuiltinSourceAndClearsDraft" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.19"/>
+  <testcase name="ruleMissCallsGatewayAndDropsInvalidSuggestions" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.15"/>
+  <testcase name="incomeUsesFallbackPlusValidatedSuggestions" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.128"/>
+  <testcase name="confirmUnclassifiedUsesFallbackLeafAndUnclassifiedSource" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.15"/>
+  <testcase name="llmDirectionIncomeSwitchesExpenseInputToIncome" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.122"/>
+  <testcase name="ruleHitReturnsSuccessAndSkipsGateway" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.166"/>
+  <testcase name="gatewayFailuresReturnErrorAndKeepDraft" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.181"/>
+  <testcase name="confirmWithoutAmountIsRejectedAndWritesNothing" classname="com.bookkeeper.app.ai.AiEntryControllerTest" time="0.131"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

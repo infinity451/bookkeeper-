@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.crossend.CrossEndCategoryTreeTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-10T01:14:28" hostname="DOUR" time="0.191">
+  <properties/>
+  <testcase name="pureSeedMatchesWebGolden" classname="com.bookkeeper.app.crossend.CrossEndCategoryTreeTest" time="0.051"/>
+  <testcase name="databaseSeedMatchesWebGolden" classname="com.bookkeeper.app.crossend.CrossEndCategoryTreeTest" time="0.14"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

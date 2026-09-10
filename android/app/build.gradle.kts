@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.Test
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -50,4 +52,11 @@ dependencies {
     // 仅测试用（无运行时影响）：JUnit + Robolectric（headless 启动/数据库验证）
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.12.2")
+}
+
+// 可选的“真实网关端到端”验证：默认关闭，仅在显式传 -Dgateway.live=true 时运行（不影响常规单测）。
+tasks.withType<Test>().configureEach {
+    systemProperty("gateway.live", System.getProperty("gateway.live") ?: "false")
+    systemProperty("gateway.baseUrl", System.getProperty("gateway.baseUrl") ?: "")
+    systemProperty("gateway.token", System.getProperty("gateway.token") ?: "")
 }

@@ -1,0 +1,128 @@
+"""Stage 6.2 · AI Gateway（服务器侧）：App → 本服务 → DeepSeek。
+
+职责：只接收用户当前输入文本（+ 方向 hint），校验固定 Gateway Token，按 kind 注入
+冻结类目树清单后调用 LLM，返回"理解结果"（direction / merchant / scene / suggestions）。
+
+边界（D5 / Q1 裁决）：
+- 服务器仅作 AI Gateway：**不接收、不返回、不存储任何账本数据**，不做账号/同步/云账本；
+- DeepSeek API Key 只在服务器（`llm.load_settings` 读取 .env），不下发设备；
+- 金额/日期由 App 本地确定性解析，本接口**不解析、不返回、不透传**金额/日期字段（服务端二次过滤）；
+- 未知/非法建议由 App 侧按本地冻结树校验后丢弃（本接口只做基础清洗）。
+"""
+
+import os
+from typing import Callable, Dict, List, Optional
+
+from app.services import llm as llm_svc
+from app.services.category import SEED_CATEGORIES
+
+# 请求/响应限制（防滥用；不改变任何账务口径）
+MAX_TEXT_LENGTH = 200
+MAX_SUGGESTIONS = 3
+ALLOWED_KEYS = ("direction", "merchant", "scene", "suggestions")
+
+# 错误码 → HTTP 状态（路由层使用）
+_ERROR_STATUS = {
+    "bad_request": 400,
+    "empty_text": 400,
+    "unauthorized": 401,
+    "rate_limited": 429,
+    "gateway_unconfigured": 503,
+    "llm_unconfigured": 503,
+    "llm_unavailable": 503,
+    "timeout": 504,
+    "bad_response": 502,
+}
+
+_LLM_ERROR_CODE = {
+    "unconfigured": "llm_unconfigured",
+    "unavailable": "llm_unavailable",
+    "timeout": "timeout",
+    "bad_response": "bad_response",
+}
+
+
+def status_for(error_code: Optional[str]) -> int:
+    """错误码 → HTTP 状态码（未知错误按 502 处理）。"""
+    return _ERROR_STATUS.get(error_code or "", 502)
+
+
+def configured_gateway_token(settings: Optional[Dict[str, str]] = None) -> str:
+    """读取服务器侧固定 Gateway Token（.env 或环境变量）；空 = 未配置。"""
+    values = settings if settings is not None else llm_svc.load_settings()
+    return str(values.get("GATEWAY_TOKEN") or os.environ.get("GATEWAY_TOKEN") or "").strip()
+
+
+def build_category_scope(kind: str) -> str:
+    """按 kind 从**冻结预置树**生成叶子清单（与 Stage 3 `_category_scope` 同格式）。
+
+    不读数据库、不含用户账本数据；Web 与 App 使用同一冻结 seed，词汇一致。
+    """
+    parts: List[str] = []
+    for top_name, top_kind, _is_system, leaves in SEED_CATEGORIES:
+        if top_kind != kind:
+            continue
+        for leaf_name in leaves:
+            parts.append(f"{top_name}·{leaf_name}")
+    return "、".join(parts)
+
+
+def _error(code: str, message: str) -> Dict:
+    return {"ok": False, "error_code": code, "error": message}
+
+
+def gateway_suggest(
+    text: Optional[str],
+    kind: str = "expense",
+    token: str = "",
+    llm_call: Optional[Callable[..., Dict]] = None,
+    settings: Optional[Dict[str, str]] = None,
+) -> Dict:
+    """校验 Token → 调 LLM → 返回仅含理解结果的响应（不落库、不含金额/日期）。
+
+    参数：text 用户当前输入；kind 'expense'|'income'；token App 携带的固定 Token；
+        llm_call 可注入（测试打桩；签名 `(text, scope)`，默认 `llm.chat_for_suggestions`）；
+        settings 可注入（测试用）。
+    返回：成功 {"ok": True, "direction", "merchant", "scene", "suggestions"}；
+        失败 {"ok": False, "error_code", "error"}（状态码由 `status_for` 映射）。
+    """
+    if kind not in ("expense", "income"):
+        return _error("bad_request", "kind 必须为 expense 或 income")
+    if not isinstance(text, str) or not text.strip():
+        return _error("empty_text", "text 不能为空")
+    text = text.strip()
+    if len(text) > MAX_TEXT_LENGTH:
+        return _error("bad_request", f"text 过长（上限 {MAX_TEXT_LENGTH} 字）")
+
+    expected_token = configured_gateway_token(settings)
+    if not expected_token:
+        return _error("gateway_unconfigured", "服务器未配置 GATEWAY_TOKEN")
+    if not token or token != expected_token:
+        return _error("unauthorized", "Gateway Token 无效")
+
+    scope = build_category_scope(kind)
+    call = llm_call or llm_svc.chat_for_suggestions
+    try:
+        data = call(text, scope)
+    except llm_svc.LLMError as exc:
+        code = _LLM_ERROR_CODE.get(getattr(exc, "code", ""), "llm_unavailable")
+        return _error(code, str(exc))
+    if not isinstance(data, dict):
+        return _error("bad_response", "模型返回无法解析")
+
+    # 仅透传允许字段（金额/日期等一律丢弃；服务端二次过滤，LLM 不得生成账务数字）。
+    filtered = {key: data.get(key) for key in ALLOWED_KEYS}
+    suggestions = filtered.get("suggestions")
+    if not isinstance(suggestions, list):
+        suggestions = []
+    suggestions = [item for item in suggestions if isinstance(item, str)][:MAX_SUGGESTIONS]
+    direction = filtered.get("direction")
+    if direction not in ("expense", "income", "unknown"):
+        direction = "unknown"
+    return {
+        "ok": True,
+        "direction": direction,
+        "merchant": filtered.get("merchant") if isinstance(filtered.get("merchant"), str) else None,
+        "scene": filtered.get("scene") if isinstance(filtered.get("scene"), str) else None,
+        "suggestions": suggestions,
+    }
