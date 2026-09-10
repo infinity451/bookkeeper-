@@ -1,0 +1,798 @@
+{
+ "_meta": {
+  "generated_by": "tests/self/stage6_report_export.py",
+  "today": "2026-09-15",
+  "web_source_sha256": {
+   "app/services/report.py": "d68d79b6974ea8517d691eedad01a97bd540b38e04f71b9470e20c4a44e960da",
+   "app/services/category.py": "cce4d27ca5a6c981eb3942e7dcb6fe0974d1e3dc5def78825ac1709e84c48360",
+   "app/models.py": "101c78f66a3d457eea30fd473efdc7c5d675a4be63c06023ab176dd1b989e61f"
+  }
+ },
+ "dataset": [
+  {
+   "tx_date": "2025-10-05",
+   "tx_type": "expense",
+   "amount_cents": 500,
+   "category_path": "餐饮·三餐",
+   "remark": "餐饮·三餐"
+  },
+  {
+   "tx_date": "2025-11-06",
+   "tx_type": "expense",
+   "amount_cents": 200,
+   "category_path": "交通出行·打车",
+   "remark": "交通出行·打车"
+  },
+  {
+   "tx_date": "2025-12-07",
+   "tx_type": "expense",
+   "amount_cents": 300,
+   "category_path": "购物消费·日用品",
+   "remark": "购物消费·日用品"
+  },
+  {
+   "tx_date": "2025-12-20",
+   "tx_type": "income",
+   "amount_cents": 100000,
+   "category_path": "工资薪酬·工资",
+   "remark": "工资薪酬·工资"
+  },
+  {
+   "tx_date": "2026-01-05",
+   "tx_type": "expense",
+   "amount_cents": 800,
+   "category_path": "餐饮·三餐",
+   "remark": "餐饮·三餐"
+  },
+  {
+   "tx_date": "2026-01-20",
+   "tx_type": "income",
+   "amount_cents": 100000,
+   "category_path": "工资薪酬·工资",
+   "remark": "工资薪酬·工资"
+  },
+  {
+   "tx_date": "2026-02-05",
+   "tx_type": "expense",
+   "amount_cents": 900,
+   "category_path": "餐饮·三餐",
+   "remark": "餐饮·三餐"
+  },
+  {
+   "tx_date": "2026-02-06",
+   "tx_type": "expense",
+   "amount_cents": 300,
+   "category_path": "交通出行·打车",
+   "remark": "交通出行·打车"
+  },
+  {
+   "tx_date": "2026-02-20",
+   "tx_type": "income",
+   "amount_cents": 100000,
+   "category_path": "工资薪酬·工资",
+   "remark": "工资薪酬·工资"
+  },
+  {
+   "tx_date": "2026-03-05",
+   "tx_type": "expense",
+   "amount_cents": 1000,
+   "category_path": "餐饮·三餐",
+   "remark": "餐饮·三餐"
+  },
+  {
+   "tx_date": "2026-03-20",
+   "tx_type": "income",
+   "amount_cents": 100000,
+   "category_path": "工资薪酬·工资",
+   "remark": "工资薪酬·工资"
+  },
+  {
+   "tx_date": "2026-05-05",
+   "tx_type": "expense",
+   "amount_cents": 1000,
+   "category_path": "餐饮·三餐",
+   "remark": "餐饮·三餐"
+  },
+  {
+   "tx_date": "2026-05-20",
+   "tx_type": "income",
+   "amount_cents": 100000,
+   "category_path": "工资薪酬·工资",
+   "remark": "工资薪酬·工资"
+  },
+  {
+   "tx_date": "2026-05-08",
+   "tx_type": "expense",
+   "amount_cents": 1000,
+   "category_path": "学习工作·书籍",
+   "remark": "学习工作·书籍"
+  },
+  {
+   "tx_date": "2026-06-08",
+   "tx_type": "expense",
+   "amount_cents": 1000,
+   "category_path": "学习工作·书籍",
+   "remark": "学习工作·书籍"
+  },
+  {
+   "tx_date": "2026-07-08",
+   "tx_type": "expense",
+   "amount_cents": 1000,
+   "category_path": "学习工作·书籍",
+   "remark": "学习工作·书籍"
+  },
+  {
+   "tx_date": "2026-08-08",
+   "tx_type": "expense",
+   "amount_cents": 2001,
+   "category_path": "学习工作·书籍",
+   "remark": "学习工作·书籍"
+  },
+  {
+   "tx_date": "2026-06-05",
+   "tx_type": "expense",
+   "amount_cents": 1000,
+   "category_path": "餐饮·三餐",
+   "remark": "餐饮·三餐"
+  },
+  {
+   "tx_date": "2026-06-20",
+   "tx_type": "income",
+   "amount_cents": 100000,
+   "category_path": "工资薪酬·工资",
+   "remark": "工资薪酬·工资"
+  },
+  {
+   "tx_date": "2026-07-05",
+   "tx_type": "expense",
+   "amount_cents": 1000,
+   "category_path": "餐饮·三餐",
+   "remark": "餐饮·三餐"
+  },
+  {
+   "tx_date": "2026-07-06",
+   "tx_type": "expense",
+   "amount_cents": 100,
+   "category_path": "交通出行·打车",
+   "remark": "交通出行·打车"
+  },
+  {
+   "tx_date": "2026-07-07",
+   "tx_type": "expense",
+   "amount_cents": 500,
+   "category_path": "娱乐休闲·游戏",
+   "remark": "娱乐休闲·游戏"
+  },
+  {
+   "tx_date": "2026-07-20",
+   "tx_type": "income",
+   "amount_cents": 100000,
+   "category_path": "工资薪酬·工资",
+   "remark": "工资薪酬·工资"
+  },
+  {
+   "tx_date": "2026-08-05",
+   "tx_type": "expense",
+   "amount_cents": 2000,
+   "category_path": "餐饮·三餐",
+   "remark": "餐饮·三餐"
+  },
+  {
+   "tx_date": "2026-08-06",
+   "tx_type": "expense",
+   "amount_cents": 100,
+   "category_path": "交通出行·打车",
+   "remark": "交通出行·打车"
+  },
+  {
+   "tx_date": "2026-08-07",
+   "tx_type": "expense",
+   "amount_cents": 400,
+   "category_path": "购物消费·日用品",
+   "remark": "购物消费·日用品"
+  },
+  {
+   "tx_date": "2026-08-20",
+   "tx_type": "income",
+   "amount_cents": 100000,
+   "category_path": "工资薪酬·工资",
+   "remark": "工资薪酬·工资"
+  },
+  {
+   "tx_date": "2026-09-05",
+   "tx_type": "expense",
+   "amount_cents": 600,
+   "category_path": "餐饮·三餐",
+   "remark": "餐饮·三餐"
+  },
+  {
+   "tx_date": "2026-09-06",
+   "tx_type": "expense",
+   "amount_cents": 50,
+   "category_path": "交通出行·打车",
+   "remark": "交通出行·打车"
+  },
+  {
+   "tx_date": "2026-09-20",
+   "tx_type": "expense",
+   "amount_cents": 9999,
+   "category_path": "餐饮·三餐",
+   "remark": "餐饮·三餐"
+  }
+ ],
+ "reports": [
+  {
+   "id": "default_completed",
+   "month": null,
+   "expected": {
+    "month": "2026-08",
+    "is_partial": false,
+    "as_of": null,
+    "expense_total": 4501,
+    "income_total": 100000,
+    "expense_by_category": [
+     {
+      "id": "72bd780f13ca427f95439ff27498f727",
+      "name": "餐饮",
+      "amount": 2000,
+      "share_pct": 44.4
+     },
+     {
+      "id": "95fa8aaa0fc846639cdc5dcf4bb6792f",
+      "name": "交通出行",
+      "amount": 100,
+      "share_pct": 2.2
+     },
+     {
+      "id": "51d6e37d4b9b446fb122d2c9a77d4fe4",
+      "name": "购物消费",
+      "amount": 400,
+      "share_pct": 8.9
+     },
+     {
+      "id": "db2db3d81ad14a688cc40dacb6f19415",
+      "name": "学习工作",
+      "amount": 2001,
+      "share_pct": 44.5
+     }
+    ],
+    "income_by_category": [
+     {
+      "id": "831fbcc3c9204ab0866101efee47715c",
+      "name": "工资薪酬",
+      "amount": 100000,
+      "share_pct": 100.0
+     }
+    ],
+    "trend": [
+     {
+      "month": "2025-09",
+      "expense": 0,
+      "income": 0
+     },
+     {
+      "month": "2025-10",
+      "expense": 500,
+      "income": 0
+     },
+     {
+      "month": "2025-11",
+      "expense": 200,
+      "income": 0
+     },
+     {
+      "month": "2025-12",
+      "expense": 300,
+      "income": 100000
+     },
+     {
+      "month": "2026-01",
+      "expense": 800,
+      "income": 100000
+     },
+     {
+      "month": "2026-02",
+      "expense": 1200,
+      "income": 100000
+     },
+     {
+      "month": "2026-03",
+      "expense": 1000,
+      "income": 100000
+     },
+     {
+      "month": "2026-04",
+      "expense": 0,
+      "income": 0
+     },
+     {
+      "month": "2026-05",
+      "expense": 2000,
+      "income": 100000
+     },
+     {
+      "month": "2026-06",
+      "expense": 2000,
+      "income": 100000
+     },
+     {
+      "month": "2026-07",
+      "expense": 2600,
+      "income": 100000
+     },
+     {
+      "month": "2026-08",
+      "expense": 4501,
+      "income": 100000
+     }
+    ],
+    "comparison": {
+     "applicable": true,
+     "reason": null,
+     "expense": {
+      "this": 4501,
+      "last": 2600,
+      "comparable": true,
+      "pct": 73.12,
+      "reason": null
+     },
+     "income": {
+      "this": 100000,
+      "last": 100000,
+      "comparable": true,
+      "pct": 0.0,
+      "reason": null
+     }
+    }
+   }
+  },
+  {
+   "id": "explicit_completed",
+   "month": "2026-07",
+   "expected": {
+    "month": "2026-07",
+    "is_partial": false,
+    "as_of": null,
+    "expense_total": 2600,
+    "income_total": 100000,
+    "expense_by_category": [
+     {
+      "id": "72bd780f13ca427f95439ff27498f727",
+      "name": "餐饮",
+      "amount": 1000,
+      "share_pct": 38.5
+     },
+     {
+      "id": "95fa8aaa0fc846639cdc5dcf4bb6792f",
+      "name": "交通出行",
+      "amount": 100,
+      "share_pct": 3.8
+     },
+     {
+      "id": "0e767608a3d247af9df80771d2bb051a",
+      "name": "娱乐休闲",
+      "amount": 500,
+      "share_pct": 19.2
+     },
+     {
+      "id": "db2db3d81ad14a688cc40dacb6f19415",
+      "name": "学习工作",
+      "amount": 1000,
+      "share_pct": 38.5
+     }
+    ],
+    "income_by_category": [
+     {
+      "id": "831fbcc3c9204ab0866101efee47715c",
+      "name": "工资薪酬",
+      "amount": 100000,
+      "share_pct": 100.0
+     }
+    ],
+    "trend": [
+     {
+      "month": "2025-08",
+      "expense": 0,
+      "income": 0
+     },
+     {
+      "month": "2025-09",
+      "expense": 0,
+      "income": 0
+     },
+     {
+      "month": "2025-10",
+      "expense": 500,
+      "income": 0
+     },
+     {
+      "month": "2025-11",
+      "expense": 200,
+      "income": 0
+     },
+     {
+      "month": "2025-12",
+      "expense": 300,
+      "income": 100000
+     },
+     {
+      "month": "2026-01",
+      "expense": 800,
+      "income": 100000
+     },
+     {
+      "month": "2026-02",
+      "expense": 1200,
+      "income": 100000
+     },
+     {
+      "month": "2026-03",
+      "expense": 1000,
+      "income": 100000
+     },
+     {
+      "month": "2026-04",
+      "expense": 0,
+      "income": 0
+     },
+     {
+      "month": "2026-05",
+      "expense": 2000,
+      "income": 100000
+     },
+     {
+      "month": "2026-06",
+      "expense": 2000,
+      "income": 100000
+     },
+     {
+      "month": "2026-07",
+      "expense": 2600,
+      "income": 100000
+     }
+    ],
+    "comparison": {
+     "applicable": true,
+     "reason": null,
+     "expense": {
+      "this": 2600,
+      "last": 2000,
+      "comparable": true,
+      "pct": 30.0,
+      "reason": null
+     },
+     "income": {
+      "this": 100000,
+      "last": 100000,
+      "comparable": true,
+      "pct": 0.0,
+      "reason": null
+     }
+    }
+   }
+  },
+  {
+   "id": "partial_current",
+   "month": "2026-09",
+   "expected": {
+    "month": "2026-09",
+    "is_partial": true,
+    "as_of": "2026-09-15",
+    "expense_total": 650,
+    "income_total": 0,
+    "expense_by_category": [
+     {
+      "id": "72bd780f13ca427f95439ff27498f727",
+      "name": "餐饮",
+      "amount": 600,
+      "share_pct": 92.3
+     },
+     {
+      "id": "95fa8aaa0fc846639cdc5dcf4bb6792f",
+      "name": "交通出行",
+      "amount": 50,
+      "share_pct": 7.7
+     }
+    ],
+    "income_by_category": [],
+    "trend": [
+     {
+      "month": "2025-10",
+      "expense": 500,
+      "income": 0
+     },
+     {
+      "month": "2025-11",
+      "expense": 200,
+      "income": 0
+     },
+     {
+      "month": "2025-12",
+      "expense": 300,
+      "income": 100000
+     },
+     {
+      "month": "2026-01",
+      "expense": 800,
+      "income": 100000
+     },
+     {
+      "month": "2026-02",
+      "expense": 1200,
+      "income": 100000
+     },
+     {
+      "month": "2026-03",
+      "expense": 1000,
+      "income": 100000
+     },
+     {
+      "month": "2026-04",
+      "expense": 0,
+      "income": 0
+     },
+     {
+      "month": "2026-05",
+      "expense": 2000,
+      "income": 100000
+     },
+     {
+      "month": "2026-06",
+      "expense": 2000,
+      "income": 100000
+     },
+     {
+      "month": "2026-07",
+      "expense": 2600,
+      "income": 100000
+     },
+     {
+      "month": "2026-08",
+      "expense": 4501,
+      "income": 100000
+     },
+     {
+      "month": "2026-09",
+      "expense": 650,
+      "income": 0
+     }
+    ],
+    "comparison": {
+     "applicable": false,
+     "reason": "目标月为部分月（数据截至今日），不做环比",
+     "expense": {
+      "this": 650,
+      "last": 0,
+      "comparable": false,
+      "pct": null,
+      "reason": "上月无支出数据，不可比"
+     },
+     "income": {
+      "this": 0,
+      "last": 0,
+      "comparable": false,
+      "pct": null,
+      "reason": "上月无收入数据，不可比"
+     }
+    }
+   }
+  },
+  {
+   "id": "future_month",
+   "month": "2026-12",
+   "expected": {
+    "month": "2026-12",
+    "is_partial": false,
+    "as_of": null,
+    "expense_total": 0,
+    "income_total": 0,
+    "expense_by_category": [],
+    "income_by_category": [],
+    "trend": [
+     {
+      "month": "2026-01",
+      "expense": 800,
+      "income": 100000
+     },
+     {
+      "month": "2026-02",
+      "expense": 1200,
+      "income": 100000
+     },
+     {
+      "month": "2026-03",
+      "expense": 1000,
+      "income": 100000
+     },
+     {
+      "month": "2026-04",
+      "expense": 0,
+      "income": 0
+     },
+     {
+      "month": "2026-05",
+      "expense": 2000,
+      "income": 100000
+     },
+     {
+      "month": "2026-06",
+      "expense": 2000,
+      "income": 100000
+     },
+     {
+      "month": "2026-07",
+      "expense": 2600,
+      "income": 100000
+     },
+     {
+      "month": "2026-08",
+      "expense": 4501,
+      "income": 100000
+     },
+     {
+      "month": "2026-09",
+      "expense": 650,
+      "income": 0
+     },
+     {
+      "month": "2026-10",
+      "expense": 0,
+      "income": 0
+     },
+     {
+      "month": "2026-11",
+      "expense": 0,
+      "income": 0
+     },
+     {
+      "month": "2026-12",
+      "expense": 0,
+      "income": 0
+     }
+    ],
+    "comparison": {
+     "applicable": false,
+     "reason": "目标月尚未开始，不做环比",
+     "expense": {
+      "this": 0,
+      "last": 0,
+      "comparable": false,
+      "pct": null,
+      "reason": "上月无支出数据，不可比"
+     },
+     "income": {
+      "this": 0,
+      "last": 0,
+      "comparable": false,
+      "pct": null,
+      "reason": "上月无收入数据，不可比"
+     }
+    }
+   }
+  },
+  {
+   "id": "invalid_month",
+   "month": "2026-13",
+   "error": "月份格式须为 YYYY-MM"
+  }
+ ],
+ "alerts": [
+  {
+   "id": "default_with_alerts",
+   "month": null,
+   "n": 2.0,
+   "expected": {
+    "month": "2026-08",
+    "is_partial": false,
+    "threshold_n": 2.0,
+    "evaluated": true,
+    "reason": null,
+    "alerts": [
+     {
+      "category_id": "95fa8aaa0fc846639cdc5dcf4bb6792f",
+      "category_name": "交通出行",
+      "month_total": 100,
+      "baseline_avg": 33.33,
+      "ratio": 3.0,
+      "n": 2.0
+     },
+     {
+      "category_id": "db2db3d81ad14a688cc40dacb6f19415",
+      "category_name": "学习工作",
+      "month_total": 2001,
+      "baseline_avg": 1000.0,
+      "ratio": 2.0,
+      "n": 2.0
+     }
+    ],
+    "notes": [
+     {
+      "category_id": "51d6e37d4b9b446fb122d2c9a77d4fe4",
+      "category_name": "购物消费",
+      "reason": "该类近 3 月无支出，暂不预警"
+     }
+    ]
+   }
+  },
+  {
+   "id": "month_with_notes",
+   "month": "2026-07",
+   "n": 2.0,
+   "expected": {
+    "month": "2026-07",
+    "is_partial": false,
+    "threshold_n": 2.0,
+    "evaluated": true,
+    "reason": null,
+    "alerts": [],
+    "notes": [
+     {
+      "category_id": "95fa8aaa0fc846639cdc5dcf4bb6792f",
+      "category_name": "交通出行",
+      "reason": "该类近 3 月无支出，暂不预警"
+     },
+     {
+      "category_id": "0e767608a3d247af9df80771d2bb051a",
+      "category_name": "娱乐休闲",
+      "reason": "该类近 3 月无支出，暂不预警"
+     }
+    ]
+   }
+  },
+  {
+   "id": "partial_current",
+   "month": "2026-09",
+   "n": 2.0,
+   "expected": {
+    "month": "2026-09",
+    "is_partial": true,
+    "threshold_n": 2.0,
+    "evaluated": false,
+    "reason": "目标月为部分月（数据截至今日），不做异常提醒",
+    "alerts": [],
+    "notes": []
+   }
+  },
+  {
+   "id": "future_month",
+   "month": "2026-12",
+   "n": 2.0,
+   "expected": {
+    "month": "2026-12",
+    "is_partial": false,
+    "threshold_n": 2.0,
+    "evaluated": false,
+    "reason": "目标月尚未开始，不做异常提醒",
+    "alerts": [],
+    "notes": []
+   }
+  },
+  {
+   "id": "history_insufficient",
+   "month": "2025-12",
+   "n": 2.0,
+   "expected": {
+    "month": "2025-12",
+    "is_partial": false,
+    "threshold_n": 2.0,
+    "evaluated": false,
+    "reason": "账本历史不足 3 个完整自然月，暂不预警",
+    "alerts": [],
+    "notes": []
+   }
+  }
+ ],
+ "alerts_empty": {
+  "month": null,
+  "n": 2.0,
+  "expected": {
+   "month": "2026-08",
+   "is_partial": false,
+   "threshold_n": 2.0,
+   "evaluated": false,
+   "reason": "账本无交易数据，暂不预警",
+   "alerts": [],
+   "notes": []
+  }
+ }
+}

@@ -79,4 +79,24 @@
     <string name="import_income">收入：%1$d 笔，%2$s</string>
     <string name="import_duplicate">重复（将跳过）：%1$d 笔，%2$s</string>
     <string name="import_pending">待分类（将归入其他）：%1$d 笔</string>
+
+    <!-- Stage 6.4 月报 + 异常提醒 -->
+    <string name="nav_report">月报</string>
+    <string name="report_title">月报与异常提醒</string>
+    <string name="report_month_hint">月份 YYYY-MM（留空=最近已完成月）</string>
+    <string name="report_view">查看</string>
+    <string name="report_loading">加载中…</string>
+    <string name="report_error">加载失败：%1$s</string>
+    <string name="report_partial">月份：%1$s（部分月，数据截至 %2$s）</string>
+    <string name="report_month_label">月份：%1$s</string>
+    <string name="report_totals">支出 %1$s ｜ 收入 %2$s</string>
+    <string name="report_comparison">%1$s：本月 %2$s ｜ 上月 %3$s ｜ 环比 %4$.2f%%</string>
+    <string name="report_comparison_na">%1$s：不可比（%2$s）</string>
+    <string name="report_expense_cats">支出一级类目</string>
+    <string name="report_income_cats">收入一级类目</string>
+    <string name="report_no_data">（无数据）</string>
+    <string name="report_trend">近 12 月趋势（支出 ｜ 收入）</string>
+    <string name="report_alerts">异常提醒（阈值 %1$.1f 倍）</string>
+    <string name="report_no_alert">本月无异常提醒</string>
+    <string name="report_alert_line">%1$s：本月 %2$s，近 3 月月均 %3$.2f，%4$.2f 倍</string>
 </resources>

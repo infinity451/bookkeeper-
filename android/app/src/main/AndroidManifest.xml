@@ -30,6 +30,9 @@
         <activity
             android:name=".ui.ImportActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.ReportActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

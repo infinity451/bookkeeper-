@@ -1,6 +1,7 @@
 package com.bookkeeper.app.ui
 
 import java.io.File
+import java.time.LocalDate
 
 /**
  * 6.3 UI 测试注入点（生产默认 null，走真实后台线程与真实文件选择器）。
@@ -17,4 +18,8 @@ object LedgerUiDependencies {
 
     @Volatile
     var importPlatformOverride: String? = null
+
+    /** 测试注入固定 today（月报默认月/部分月口径需要确定性）。 */
+    @Volatile
+    var todayOverride: LocalDate? = null
 }
