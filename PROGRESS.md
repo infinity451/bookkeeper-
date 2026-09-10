@@ -497,6 +497,39 @@
 - **已知限制**：真机未执行（无设备/模拟器，6.8 补真机证据）。
 - 下一步：6.5（预算 + 建议）。
 
+## Stage 6.5 预算 + 建议（完成，2026-09）
+
+- 范围：**仅 6.5**；未做 6.6 及以后；**未新增依赖**；未改 Stage 1-5 冻结材料、冻结口径与 Web 实现
+  （`app/services/budget.py` 哈希不变）；仅为建议通道在 **Stage 6 网关**新增端点
+  （`app/services/gateway.py` + `app/main.py`，非 Stage 1-5 冻结材料）。
+- **Android**：schema **v3** 新增 `budgets` 表（`category_id` ON DELETE SET NULL、
+  `UNIQUE(scope_type, category_id)`）；`core/budget/BudgetService` 口径对齐 Web `app/services/budget.py`：
+  金额整数分且必须 > 0（超两位小数拒绝）、total 恒 NULL 且服务层唯一、分类预算只能是 expense 一级类目、
+  悬空预算只标记不计算、当月窗口 1 日..today 只统计支出、剩余可负、使用率 round 1 位、
+  **超支 = 已支出严格大于预算**、level over/near/normal；`GatewayAdviceClient` 走既有 Gateway
+  （固定 Token / 限流 / 错误码）；`ui/BudgetActivity` 展示服务层数字（**UI 零计算**，金额输入复用
+  `AmountParser`），AI 首页新增「预算」入口。
+- **服务器**：`gateway_budget_advice` + `POST /api/gateway/budget-advice`——只收发聚合摘要文本、
+  不落库不读账本、DeepSeek key 只在服务器、复用 Stage 3 限流。
+- **与 Web 基准逐项一致**（合成数据集 + Web 机器金标；today 固定 2026-09-05；金标 SHA-256 `2C6DF129…FD81741`，
+  连续重跑 3 次字节一致）：设置校验 11 例（含 total 带类目/叶子/收入/不存在/0/负数拒绝、覆盖更新 row_count=1）、
+  悬空读取 1 例、进度 13 例（含 **恰好用满不超支**、**+1 分即超支**、收入不计、窗口随 today 移动、
+  悬空不参与、总预算含未设预算分类）、建议 10 例（含未设预算 **LLM 调用 0**、含备注明细时**实际发送摘要不含明细**、
+  错误码透传、空白/非字符串 → bad_response）。
+- **测试**：Android 默认全量 **95 tests / 0 failures / 0 errors / 3 skipped**
+  （新增 `BudgetCrossEndTest` 7、`BudgetSchemaTest` 5、`BudgetUiTest` 9）；
+  Web `tests/self` **260 passed**（6.4 为 247，新增 13 条网关用例，无回归）；
+  `assembleDebug` 成功（app-debug.apk 3.42MB）。
+- **证据**：`STAGE6-6.5-EVIDENCE.md` + `evidence/stage6-6.5/`。
+- **冻结材料零改动**：15 个登记文件哈希 + 22 批 blind 拼接哈希与 6.0 基线逐项一致。
+- **口径说明（非阻塞，待 Reviewer/领导确认）**：① 同 scope 预算列表顺序与建议 Top5 的**并列次序**
+  不在冻结口径内（Web 侧 `ORDER BY` 在 created_at 并列时返回顺序实测不稳定）——不改 Web，
+  金标做确定性归一（列表按类目名升序；建议夹具改为使用率互不相同并由生成器 guard 拒绝并列），
+  Android 侧对并列补确定性次序；冻结口径定义的规则本身逐项一致。② 修复一处真实缺陷：
+  摘要文本中 0.3% 曾被 `BigDecimal(double)` 展开为 0.29999…%，改用最短十进制表示后与 Web 逐字一致。
+- **已知限制**：真机未执行（无设备/模拟器，6.8 补）；建议通道默认指向本机开发地址，内测前需切到已部署服务器。
+- 下一步：6.6（查账）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
