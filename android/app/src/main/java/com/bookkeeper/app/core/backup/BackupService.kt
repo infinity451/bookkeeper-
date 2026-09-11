@@ -129,11 +129,25 @@ object BackupService {
     // ---------------- 导出 ----------------
 
     /** 导出为 JSON 文本（只读；不产生任何网络/文件副作用，由调用方决定写到哪里）。 */
-    fun exportJson(dao: LedgerDao, catalog: CategoryCatalog, exportedAt: String): String =
-        export(dao, catalog, exportedAt).json
+    fun exportJson(
+        dao: LedgerDao,
+        catalog: CategoryCatalog,
+        exportedAt: String,
+        gateCounters: JSONObject? = null,
+    ): String = export(dao, catalog, exportedAt, gateCounters).json
 
-    /** 导出（JSON 文本 + 条目数）。 */
-    fun export(dao: LedgerDao, catalog: CategoryCatalog, exportedAt: String): ExportResult {
+    /**
+     * 导出（JSON 文本 + 条目数）。
+     *
+     * [gateCounters]：Stage 6.8 门禁计数（**仅 4 个整数**，非账务数据），由调用方传入
+     * （见 `core/gate/GateCounters`）。导出文件里它只是只读供 Reviewer 核对；**恢复时忽略**。
+     */
+    fun export(
+        dao: LedgerDao,
+        catalog: CategoryCatalog,
+        exportedAt: String,
+        gateCounters: JSONObject? = null,
+    ): ExportResult {
         val transactions = dao.transactions().sortedWith(
             compareBy({ it.txDate }, { it.amountCents }, { catalog.pathOf(it.categoryId).orEmpty() })
         )
@@ -184,6 +198,7 @@ object BackupService {
                 put("transactions", transactionArray)
                 put("user_rules", ruleArray)
                 put("budgets", budgetArray)
+                if (gateCounters != null) put("gate_counters", gateCounters)
             }.toString(2),
             transactions = transactionArray.length(),
             rules = ruleArray.length(),

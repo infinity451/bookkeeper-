@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.backup.BackupService
+import com.bookkeeper.app.core.gate.GateCounters
 import com.bookkeeper.app.core.security.BiometricGate
 import com.bookkeeper.app.core.security.BiometricOutcome
 import com.bookkeeper.app.core.security.LedgerLock
@@ -39,6 +40,7 @@ class SecurityActivity : AppCompatActivity() {
     private lateinit var statusView: TextView
     private lateinit var lockButton: Button
     private lateinit var lockNote: TextView
+    private lateinit var gateCountersView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,10 +52,12 @@ class SecurityActivity : AppCompatActivity() {
         statusView = findViewById(R.id.security_status)
         lockButton = findViewById(R.id.security_lock)
         lockNote = findViewById(R.id.security_lock_note)
+        gateCountersView = findViewById(R.id.security_gate_counters)
         findViewById<Button>(R.id.security_export).setOnClickListener { startExport() }
         findViewById<Button>(R.id.security_restore).setOnClickListener { startRestore() }
         lockButton.setOnClickListener { toggleLock() }
         renderLock()
+        renderGateCounters()
     }
 
     override fun onDestroy() {
@@ -84,7 +88,11 @@ class SecurityActivity : AppCompatActivity() {
         runAsync {
             val result = runCatching {
                 val export = BackupService.export(
-                    dao, dao.catalog(), SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date()),
+                    dao,
+                    dao.catalog(),
+                    SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date()),
+                    // 门禁计数（仅 4 个整数）：随用户主动导出一起交给 Reviewer 核对；不做任何上传。
+                    GateCounters.snapshot(this).toJson(),
                 )
                 write(export.json)
                 export
@@ -242,6 +250,19 @@ class SecurityActivity : AppCompatActivity() {
         lockNote.text = getString(
             if (enabled) R.string.security_lock_enabled else R.string.security_lock_note,
         )
+    }
+
+    /** 门禁计数展示（只读；仅数量，不含任何账务内容）。 */
+    private fun renderGateCounters() {
+        val counters = GateCounters.snapshot(this)
+        gateCountersView.text = getString(R.string.security_gate_counters_label) + "\n" +
+            getString(
+                R.string.security_gate_counters_value,
+                counters.confirmShown,
+                counters.confirmSaved,
+                counters.confirmAbandoned,
+                counters.aiError,
+            )
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

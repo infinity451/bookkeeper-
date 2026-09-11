@@ -14,6 +14,7 @@ import com.bookkeeper.app.core.ai.AiParseState
 import com.bookkeeper.app.core.ai.AiStatus
 import com.bookkeeper.app.core.classify.BuiltinRuleRepository
 import com.bookkeeper.app.core.classify.UserRuleMatch
+import com.bookkeeper.app.core.gate.GateCounters
 import com.bookkeeper.app.core.model.TxType
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
@@ -49,6 +50,8 @@ class AiEntryActivity : AppCompatActivity() {
     private var state: AiParseState? = null
     private var selectedCategoryId: String? = null
     private var unclassifiedSelected = false
+    /** 当前是否有一张"未保存"的 confirm 卡片（用于门禁计数：展示/保存/放弃）。 */
+    private var pendingConfirmCard = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -113,6 +116,11 @@ class AiEntryActivity : AppCompatActivity() {
         if (!this::input.isInitialized || !this::draftStore.isInitialized) return
         val text = input.text.toString()
         if (text.isNotBlank()) draftStore.save(text)
+        // 门禁计数：带着未保存的 confirm 卡片离开 → 计入"放弃"（仍留在分母内）。
+        if (pendingConfirmCard) {
+            GateCounters.recordConfirmAbandoned(this)
+            pendingConfirmCard = false
+        }
     }
 
     override fun onDestroy() {
@@ -144,6 +152,8 @@ class AiEntryActivity : AppCompatActivity() {
             runOnUiThread {
                 setBusy(false, null)
                 if (result.ok) {
+                    GateCounters.recordConfirmSaved(this)
+                    pendingConfirmCard = false
                     input.setText("")
                     state = null
                     clearCards()
@@ -171,6 +181,19 @@ class AiEntryActivity : AppCompatActivity() {
         parsed.dateNote?.let { parts.add(it) }
         summaryView.text = parts.joinToString(" ｜ ")
         messageView.text = parsed.error
+
+        // 门禁计数（只记数量；§4.1 口径）：成功/待确认态展示 confirm 卡片 → 计入分母；
+        // 上一张卡未保存就被替换 → 计入"放弃"（仍在分母内）；AI 不可用 → 单独计数（不进分母）。
+        if (parsed.status == AiStatus.ERROR) {
+            GateCounters.recordAiError(this)
+        }
+        val cardShown = parsed.status == AiStatus.SUCCESS ||
+            (parsed.status == AiStatus.CONFIRM && parsed.need == com.bookkeeper.app.core.ai.AiNeed.CATEGORY)
+        if (cardShown) {
+            if (pendingConfirmCard) GateCounters.recordConfirmAbandoned(this)
+            GateCounters.recordConfirmShown(this)
+            pendingConfirmCard = true
+        }
 
         when (parsed.status) {
             AiStatus.SUCCESS -> {

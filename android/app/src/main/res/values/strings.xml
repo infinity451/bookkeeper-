@@ -172,6 +172,8 @@
     <string name="security_lock_canceled">已取消验证，锁状态未改变</string>
     <string name="security_lock_note">启用后每次进入 App 都需要通过系统生物识别验证；验证不通过无法进入账本页面。锁只作用于本机 App 入口，不引入任何账号。</string>
     <string name="security_privacy_heading">隐私边界</string>
+    <string name="security_gate_counters_label">门禁计数（只存在本机，不含任何账务内容）</string>
+    <string name="security_gate_counters_value">AI 确认卡展示 %1$d ｜ 保存 %2$d ｜ 放弃 %3$d ｜ AI 不可用 %4$d</string>
     <string name="security_privacy_note">账本只存本机：不参与系统云备份、不做云同步、无账号、无埋点；除你主动点击 AI 记账 / 预算建议 / 查账时发送的输入文本外，不会有任何账务数据离开设备。导出文件只在你点击「导出」时产生，存到你选择的位置。</string>
 
     <!-- 锁屏 -->

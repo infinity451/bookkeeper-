@@ -236,4 +236,26 @@ class BackupServiceTest {
         assertEquals(1, result.skippedUnknownCategoryBudgets)
         assertEquals(2, result.appliedBudgets)
     }
+
+    @Test
+    fun exportCarriesGateCountersAndRestoreIgnoresThem() {
+        seed()
+        val counters = JSONObject()
+            .put("confirm_shown", 3)
+            .put("confirm_saved", 2)
+            .put("confirm_abandoned", 1)
+            .put("ai_error", 4)
+        val json = BackupService.exportJson(dao, catalog, "2026-09-10 10:00:00", counters)
+        val exported = JSONObject(json)
+        assertEquals(
+            setOf("confirm_shown", "confirm_saved", "confirm_abandoned", "ai_error"),
+            exported.getJSONObject("gate_counters").keys().asSequence().toSet(),
+        )
+
+        reset()
+        val result = BackupService.restore(dao, catalog, BackupService.parse(json))
+        assertEquals(3, result.addedTransactions)
+        // 恢复只处理账务数据：门禁计数是"本机观测值"，不随备份跨设备恢复。
+        assertEquals("解析不应把门禁计数当账务数据", 3, dao.countTransactions())
+    }
 }
