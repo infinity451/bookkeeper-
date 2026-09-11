@@ -1,0 +1,72 @@
+# Stage 6.8 · 正式测试 Gateway 接入验证 —— 前置预检（2026-09-11）
+
+## 0. 结论（先说阻塞）
+
+**「正式 HTTPS Gateway 接入验证」未执行**：本机与仓库中**没有正式测试环境的 Gateway 地址与 Token**
+（已逐一核查：`git log` 无新提交、工作区无新增说明文件、`.env` 只有 DeepSeek key/模型/限流等键、
+全仓库 http(s) 地址扫描只命中 127.0.0.1 开发地址与 maven/schemas 等固定常量）。
+该缺失已登记在 `BLOCKED.md` 第 1 条。**未自行编造正式地址，也未用本机地址冒充正式环境，
+未降低 6.8 门禁标准。**
+
+需要领导提供两项参数后即可执行（约 10 分钟）：
+1. 正式测试环境 **HTTPS base URL**（例：`https://<host>`）
+2. 该环境 **Gateway Token**
+
+## 1. 本次已完成的前置预检（不依赖正式地址）
+
+### 1.1 雷电实例重连
+- 中途 adb 服务重启导致会话断开；`ldconsole list2` 显示实例 0 已退出 → `ldconsole launch --index 0`
+  重新拉起，`adb connect 127.0.0.1:5555` 后 `sys.boot_completed=1`，恢复在线
+  （设备：ASUS_AI2401_A 档案 / Android 9 / API 28 / x86_64）。
+- App 仍在设备上（`pm list packages` 命中 `com.bookkeeper.app`），`am start` 后
+  `mResumedActivity = com.bookkeeper.app/.ui.AiEntryActivity`。
+
+### 1.2 设备侧中文输入通道（正式验证必需）
+- `adb shell input text "午饭30元"` **不可用**（非 ASCII 不支持，设备侧直接抛异常）。
+- 改用雷电自带 CLI（未安装任何新工具）：
+  `ldconsole.exe action --index 0 --key call.input --value "午饭30元"` → 输入框成功出现「午饭30元」
+  （截图：`ldplayer/input-test-ldconsole.png`）。
+- 结论：三条 AI 链路的**真机/设备 UI 级验证可以自动化驱动**，无需人工点按键盘。
+
+### 1.3 网关不可达时的错误路径（设备侧实跑）
+- 输入「午饭30元」→ 点「解析」→ 本地确定性解析正常（**金额 ¥30 ｜ 日期 2026-09-11 ｜ 支出**），
+  证明金额/日期/方向在设备上仍是本地产生；
+- 随后网关调用失败（当前包指向开发默认地址 `http://127.0.0.1:8000`，设备侧无服务）：
+  - 状态：**「AI 暂不可用」**
+  - 详情：「AI 暂不可用（Failed to connect to /127.0.0.1:8000），可重试或手动选类目记账」
+  - 「手动选类目」「确认记账」按钮可用（确认记账在未选类目时保持禁用 → **不猜分类**）
+- 应用无 FATAL/ANR，进程存活（截图：`ldplayer/gateway-unreachable-error.png`）。
+
+## 2. 正式地址就绪后的执行清单（待参数）
+
+```
+# 1) 用正式参数构建 Release 内测包（源码不含正式地址）
+cd D:/Learn/bookkeeper/android
+./gradlew :app:assembleRelease -PgatewayBaseUrl=https://<host> -PgatewayToken=<token>
+
+# 2) 安装到雷电
+ADB=.toolchain/android-sdk/platform-tools/adb.exe
+$ADB connect 127.0.0.1:5555
+$ADB -s 127.0.0.1:5555 install -r app/build/outputs/apk/release/app-release.apk
+$ADB -s 127.0.0.1:5555 shell am start -n com.bookkeeper.app/.ui.AiEntryActivity
+
+# 3) 三条链路（中文用雷电 CLI 注入）
+ldconsole.exe action --index 0 --key call.input --value "午饭30元"   # 输入
+# → 点「解析」：判据 = 出现「请确认」+ 分类候选（真实 DeepSeek 理解），而非「AI 暂不可用」
+# → 预算：预算页输入 1000 保存 → 点「生成调整建议」：判据 = 出现建议文本
+# → 查账：输入「这个月花了多少钱」→ 点「查一查」：判据 = 出现「查证结果」+ 金额
+```
+
+判据与负例：
+- **HTTPS**：请求成功即证明 TLS 链路可用（`network_security_config` 只限制明文，不影响 HTTPS）。
+- **Token 鉴权**：另构建一个错误 Token 的包 → 应显示「Gateway Token 无效」（HTTP 401/unauthorized）。
+- **DeepSeek**：服务器未配 key 时应显示「服务器未配置 AI」（llm_unconfigured）；正常则返回理解结果。
+- **请求体不含账本数据**：客户端只有 `HttpGatewayClient` 一个出口，三端点分别只发
+  `{text,kind}` / `{summary_text}` / `{text}`（已有 6.2/6.5/6.6/6.7 的 stub 抓包证据）；
+  如需在**正式网关**上再次字节级确认，可在开发机用 Python 标准库起一个「转发+记录」代理，
+  让 App 指向代理、代理转发到正式网关（不改业务代码，仅本地验证用；需领导同意后执行）。
+
+## 3. 未做与不做
+
+- 未开始门禁 A/B（真实用户验证），未改动任何门禁标准与分母口径。
+- 未新增账号/同步/云账本，未修改业务口径，未新增依赖与开发工具。
