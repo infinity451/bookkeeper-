@@ -60,7 +60,40 @@
 | AI 不可用 → 单列且**不进分母** | `GateCounterFlowTest.aiErrorIsCountedSeparatelyAndNotInDenominator` | 通过 |
 | 导出带门禁计数、恢复忽略计数 | `BackupServiceTest.exportCarriesGateCountersAndRestoreIgnoresThem` | 通过 |
 
-Android 默认全量：**144 tests / 0 failures / 0 errors / 4 skipped**（门禁计数新增 8 条：计数 3 + 流程 4 + 备份 1）。
+Android 默认全量：**146 tests / 0 failures / 0 errors / 4 skipped**（门禁计数相关 10 条：计数 3 + 流程 6 + 备份 1）。
+测试 XML 归档：`evidence/stage6-6.8/test-results-default/`（33 个测试类，规格与 6.2–6.7 一致）。
+
+## 五之二、Reviewer P2 修复：onPause 误计 abandoned（2026-09-12）
+
+**问题**：原实现把"放弃"结算放在 `onPause`。真实场景 `confirm 卡展示 → 退后台/锁屏 → 返回后仍保存`
+会把这张卡先误记为放弃（虽然分母不变，但 abandoned 列被污染）。
+
+**修复方式**：把"放弃"结算从 `onPause` 移到**真正的离场时刻**：
+
+1. **被新解析替换**时结算（原逻辑保留）；
+2. 页面 **`onDestroy` 且 `isFinishing == true`**（返回键/离开 App 等真正离开该页）时结算；
+3. 普通生命周期切换（退后台、锁屏、旋转、跳转到其它页面）**一律不结算** —— 返回后仍可保存，
+   保存时才计入分子。
+
+**不变式**：每次展示最多被结算一次 → `saved + abandoned ≤ shown` 恒成立（有专门用例断言）。
+
+**已知下界性质（如实登记，非缺陷）**：若卡片一直未结算且页面被系统回收（`isFinishing == false`），
+该卡不会被计入 abandoned；这只影响**信息列 abandoned 的下界**，
+**不影响分母 `confirm_shown`**（展示时已计数），也不影响 §4.1 的比率口径。
+
+**测试**（`GateCounterFlowTest`，6 条）：
+
+| 用例 | 断言 |
+|---|---|
+| `confirmCardShownThenSavedCountsAsNumeratorAndDenominator` | 展示=1 → 保存=1、放弃=0；已保存后离开不再计放弃 |
+| `backgroundingLockOrRotationDoesNotCountAsAbandoned` | `pause/stop`（+`restart/start/resume`）后放弃仍为 0；返回后再保存 → 保存=1 |
+| `finishingThePageWithUnsavedCardCountsAsAbandoned` | `finish` 后放弃=1、展示仍=1、保存=0 |
+| `reparseReplacesUnsavedCardAndCountsPreviousAsAbandoned` | 两次展示=2、被替换的前一张计放弃=1 |
+| `aiErrorIsCountedSeparatelyAndNotInDenominator` | AI 不可用=1，展示=0（不进分母） |
+| `savedPlusAbandonedNeverExceedsShown` | 组合场景下 `saved+abandoned ≤ shown` 成立 |
+
+**口径影响**：无。门禁指标、分子、分母定义与 `STAGE6-6.8-GATE-RECORD-TEMPLATE.md` §2.1 表格
+**逐字未改**；本次只修正了"何时算放弃"的实现细节，未新增事件日志或任何额外统计。
 
 ## 六、边界复核（逐条对照裁决）
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ui.SecurityUiTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-12T00:53:28" hostname="DOUR" time="1.679">
+  <properties/>
+  <testcase name="lockToggleRequiresSuccessfulVerification" classname="com.bookkeeper.app.ui.SecurityUiTest" time="0.262"/>
+  <testcase name="canceledRestoreWritesNothing" classname="com.bookkeeper.app.ui.SecurityUiTest" time="0.45"/>
+  <testcase name="exportWritesFileOnlyAfterClick" classname="com.bookkeeper.app.ui.SecurityUiTest" time="0.225"/>
+  <testcase name="failedRestoreKeepsLedgerIntact" classname="com.bookkeeper.app.ui.SecurityUiTest" time="0.211"/>
+  <testcase name="restoreAsksForConfirmationThenMerges" classname="com.bookkeeper.app.ui.SecurityUiTest" time="0.385"/>
+  <testcase name="privacyBoundaryIsStatedOnPage" classname="com.bookkeeper.app.ui.SecurityUiTest" time="0.146"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

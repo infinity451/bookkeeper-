@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.data.db.LedgerDatabaseHelperTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-12T00:53:16" hostname="DOUR" time="0.348">
+  <properties/>
+  <testcase name="schemaVersionIsSeededInAppMeta" classname="com.bookkeeper.app.data.db.LedgerDatabaseHelperTest" time="0.079"/>
+  <testcase name="foreignKeysAreEnabledOnConnection" classname="com.bookkeeper.app.data.db.LedgerDatabaseHelperTest" time="0.085"/>
+  <testcase name="unimplementedUpgradeFailsInsteadOfSilentlyRecreating" classname="com.bookkeeper.app.data.db.LedgerDatabaseHelperTest" time="0.091"/>
+  <testcase name="databaseFileUsesBookkeeperName" classname="com.bookkeeper.app.data.db.LedgerDatabaseHelperTest" time="0.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

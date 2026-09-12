@@ -10,6 +10,7 @@
 | `ldplayer/` | 雷电模拟器前置预检（adb 连接、Release APK 安装/启动、界面截图） | ❌ 仅前置预检 |
 | `gateway-verification-precheck.txt` | 正式 Gateway 接入验证的前置预检与执行清单 | ❌ 仅前置预检 |
 | `release-apk/` | Release APK 的签名/清单/badging 校验记录与 SHA-256 | ❌ 仅构建证据 |
+| `test-results-default/` | Android 默认全量单测的 JUnit XML（与 6.2–6.7 同规格；当前 33 个测试类） | ❌ 仅回归证据 |
 | `gate-a/<参与者编号>/` | 门禁 A：记 10 笔 / 月报 / 预算 的截图与完成情况 | ✅ |
 | `gate-b/<参与者编号>/` | 门禁 B：7 日勾选表、AI 计数表、有效交易数核对 | ✅ |
 | `exports/` | 参与者**主动导出**的账本文件（可选，含真实账本） | ✅（隐私，见下） |

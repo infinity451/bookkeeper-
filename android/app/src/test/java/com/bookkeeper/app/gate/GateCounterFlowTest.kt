@@ -78,15 +78,40 @@ class GateCounterFlowTest {
     }
 
     @Test
-    fun leavingWithoutSavingCountsAsAbandonedButStaysInDenominator() {
+    fun backgroundingLockOrRotationDoesNotCountAsAbandoned() {
         val controller = Robolectric.buildActivity(AiEntryActivity::class.java).setup()
         val activity = controller.get()
         activity.findViewById<EditText>(R.id.ai_input).setText("某小店 15元")
         activity.findViewById<Button>(R.id.ai_submit).performClick()
         assertEquals(1, snapshot().confirmShown)
 
+        // 退后台 / 锁屏 / 旋转：只走 onPause+onStop（+重建），不应结算放弃
+        controller.pause().stop()
+        assertEquals("退后台不得误计放弃", 0, snapshot().confirmAbandoned)
+        controller.restart().start().resume()
+        assertEquals("返回后仍不算放弃", 0, snapshot().confirmAbandoned)
+        assertEquals(1, snapshot().confirmShown)
+
+        // 返回后仍然可以保存 → 计入分子
+        activity.findViewById<Button>(R.id.ai_confirm).performClick()
+        assertEquals(1, snapshot().confirmSaved)
+        assertEquals(0, snapshot().confirmAbandoned)
+        assertEquals(1, snapshot().confirmShown)
         controller.pause().stop().destroy()
-        assertEquals("未保存就离开 → 放弃单列", 1, snapshot().confirmAbandoned)
+    }
+
+    @Test
+    fun finishingThePageWithUnsavedCardCountsAsAbandoned() {
+        val controller = Robolectric.buildActivity(AiEntryActivity::class.java).setup()
+        val activity = controller.get()
+        activity.findViewById<EditText>(R.id.ai_input).setText("某小店 15元")
+        activity.findViewById<Button>(R.id.ai_submit).performClick()
+        assertEquals(1, snapshot().confirmShown)
+
+        // 真正离开页面（返回键/离开 App → finish）
+        activity.finish()
+        controller.pause().stop().destroy()
+        assertEquals("未保存就离开页面 → 放弃单列", 1, snapshot().confirmAbandoned)
         assertEquals("放弃仍留在分母（展示次数不减）", 1, snapshot().confirmShown)
         assertEquals(0, snapshot().confirmSaved)
     }
@@ -119,5 +144,37 @@ class GateCounterFlowTest {
         assertEquals(0, snapshot().confirmSaved)
         assertEquals(0, snapshot().confirmAbandoned)
         controller.pause().stop().destroy()
+    }
+
+    /** 恒等式：任何时刻 saved + abandoned ≤ shown（每次展示最终最多被结算一次）。 */
+    @Test
+    fun savedPlusAbandonedNeverExceedsShown() {
+        val controller = Robolectric.buildActivity(AiEntryActivity::class.java).setup()
+        val activity = controller.get()
+
+        fun submit(text: String) {
+            activity.findViewById<EditText>(R.id.ai_input).setText(text)
+            activity.findViewById<Button>(R.id.ai_submit).performClick()
+        }
+
+        submit("某小店 15元")                     // shown=1
+        controller.pause().stop()                  // 退后台：不结算
+        controller.restart().start().resume()
+        activity.findViewById<Button>(R.id.ai_confirm).performClick()  // saved=1
+        submit("某小店 18元")                     // shown=2（上一张已保存，不重复结算）
+        submit("某小店 20元")                     // shown=3, 上一张被替换 → abandoned=1
+        controller.pause().stop()
+        activity.finish()                          // 真正离开 → abandoned=2
+        controller.destroy()
+
+        val counters = snapshot()
+        assertEquals(3, counters.confirmShown)
+        assertEquals(1, counters.confirmSaved)
+        assertEquals(2, counters.confirmAbandoned)
+        assertEquals(
+            "saved + abandoned ≤ shown 必须恒成立",
+            true,
+            counters.confirmSaved + counters.confirmAbandoned <= counters.confirmShown,
+        )
     }
 }

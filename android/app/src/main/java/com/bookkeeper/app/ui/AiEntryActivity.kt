@@ -116,16 +116,20 @@ class AiEntryActivity : AppCompatActivity() {
         if (!this::input.isInitialized || !this::draftStore.isInitialized) return
         val text = input.text.toString()
         if (text.isNotBlank()) draftStore.save(text)
-        // 门禁计数：带着未保存的 confirm 卡片离开 → 计入"放弃"（仍留在分母内）。
-        if (pendingConfirmCard) {
-            GateCounters.recordConfirmAbandoned(this)
-            pendingConfirmCard = false
-        }
+        // 注意：这里**不**结算"放弃"——退后台/锁屏/旋转都会走 onPause，
+        // 用户回来仍可能保存；误计会污染门禁计数（见 onDestroy 的结算条件）。
     }
 
     override fun onDestroy() {
         super.onDestroy()
         executor.shutdown()
+        // 门禁计数：只有**真正离开这个页面**（finish，例如返回键/离开 App）且卡片仍未保存，
+        // 才计入"放弃"（仍留在分母内）。普通生命周期切换（退后台/锁屏/旋转/跳转其它页面）
+        // 不结算，避免把"回来还能保存"的卡片误记为放弃。
+        if (isFinishing && pendingConfirmCard) {
+            GateCounters.recordConfirmAbandoned(this)
+            pendingConfirmCard = false
+        }
         // 门禁拦截时 onCreate 提前返回，helper 可能未初始化。
         if (this::helper.isInitialized) helper.close()
     }
