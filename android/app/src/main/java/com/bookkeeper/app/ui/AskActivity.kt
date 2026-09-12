@@ -34,15 +34,8 @@ class AskActivity : AppCompatActivity() {
     private lateinit var helper: LedgerDatabaseHelper
     private lateinit var dao: LedgerDao
 
-    private val intentClient: IntentClient =
-        LedgerUiDependencies.askIntentClientOverride ?: GatewayIntentClient(
-            HttpGatewayClient(
-                GatewayConfig(
-                    AiEntryDependencies.DEFAULT_BASE_URL,
-                    AiEntryDependencies.DEFAULT_GATEWAY_TOKEN,
-                )
-            )
-        )
+    /** 查账意图通道：按构建期模式选择（模式 A 走 Gateway，模式 B 直连用户 Key）；见 `AiProviders`。 */
+    private lateinit var intentClient: IntentClient
 
     private lateinit var input: EditText
     private lateinit var submitButton: Button
@@ -56,6 +49,7 @@ class AskActivity : AppCompatActivity() {
         setContentView(R.layout.activity_ask)
         helper = LedgerDatabaseHelper(applicationContext)
         dao = LedgerDao(helper)
+        intentClient = AiProviders.intentClient(applicationContext)
 
         input = findViewById(R.id.ask_input)
         submitButton = findViewById(R.id.ask_submit)

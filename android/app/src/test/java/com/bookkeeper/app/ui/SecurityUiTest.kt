@@ -2,9 +2,13 @@ package com.bookkeeper.app.ui
 
 import android.app.Activity
 import android.content.Context
+import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import com.bookkeeper.app.R
+import com.bookkeeper.app.core.ai.AiMode
+import com.bookkeeper.app.core.ai.UserKeyStore
 import com.bookkeeper.app.core.backup.BackupService
 import com.bookkeeper.app.core.model.PayMethod
 import com.bookkeeper.app.core.model.TxType
@@ -41,6 +45,8 @@ class SecurityUiTest {
     @Before
     fun setUp() {
         context.deleteDatabase(LedgerDatabaseHelper.DATABASE_NAME)
+        context.getSharedPreferences(UserKeyStore.PREFS_NAME, 0).edit().clear().commit()
+        AiEntryDependencies.modeOverride = null
         LedgerUiDependencies.asyncRunnerOverride = { it.run() }
         LedgerUiDependencies.biometricGateOverride = null
         LedgerUiDependencies.restoreConfirmOverride = null
@@ -53,6 +59,8 @@ class SecurityUiTest {
 
     @After
     fun tearDown() {
+        AiEntryDependencies.modeOverride = null
+        context.getSharedPreferences(UserKeyStore.PREFS_NAME, 0).edit().clear().commit()
         LedgerUiDependencies.asyncRunnerOverride = null
         LedgerUiDependencies.biometricGateOverride = null
         LedgerUiDependencies.backupFileOverride = null
@@ -200,6 +208,43 @@ class SecurityUiTest {
         assertTrue("应明示账本只存本机", privacy.contains("只存本机"))
         assertTrue("应明示不做云备份/云同步", privacy.contains("不参与系统云备份"))
         assertTrue("应明示只在主动 AI 请求时发输入文本", privacy.contains("输入文本"))
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun userKeyModeShowsKeyEditorAndNeverDisplaysFullKey() {
+        AiEntryDependencies.modeOverride = AiMode.USER_KEY
+        val controller = Robolectric.buildActivity(SecurityActivity::class.java).setup()
+        val activity = controller.get()
+
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.security_ai_key_box).visibility)
+        assertTrue("应标明当前是模式 B", text(activity, R.id.security_ai_mode).contains("模式 B"))
+        assertTrue(
+            "未配置时应提示",
+            text(activity, R.id.security_ai_key_status).contains("未配置"),
+        )
+
+        activity.findViewById<EditText>(R.id.security_ai_key_input).setText("sk-ui-test-9999")
+        activity.findViewById<Button>(R.id.security_ai_key_save).performClick()
+        val status = text(activity, R.id.security_ai_key_status)
+        assertTrue("应显示已配置", status.contains("已配置"))
+        assertTrue("只显示掩码", status.contains("****9999"))
+        assertTrue("不得显示完整 Key", !status.contains("sk-ui-test-9999"))
+        assertEquals("sk-ui-test-9999", UserKeyStore.load(context))
+
+        activity.findViewById<Button>(R.id.security_ai_key_delete).performClick()
+        assertEquals(null, UserKeyStore.load(context))
+        assertTrue(text(activity, R.id.security_ai_key_status).contains("未配置"))
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun gatewayModeHidesUserKeyEditor() {
+        AiEntryDependencies.modeOverride = AiMode.GATEWAY
+        val controller = Robolectric.buildActivity(SecurityActivity::class.java).setup()
+        val activity = controller.get()
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.security_ai_key_box).visibility)
+        assertTrue("应标明当前是模式 A", text(activity, R.id.security_ai_mode).contains("模式 A"))
         controller.pause().stop().destroy()
     }
 }

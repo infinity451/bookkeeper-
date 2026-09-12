@@ -31,6 +31,8 @@
     <string name="ai_type_expense">支出</string>
     <string name="ai_type_income">收入</string>
     <string name="ai_privacy_note">账本只存本机；仅在你点击解析时把当前输入文本发送到 AI 网关，不发送任何账本内容。</string>
+    <string name="ai_need_key">还没有配置 DeepSeek API Key</string>
+    <string name="ai_need_key_detail">请到「数据」页填写你自己的 DeepSeek API Key（只保存在本机，不上传、不写入账本）。你也可以先用手动记账。</string>
 
     <!-- Stage 6.3 流水 / 手动记账 / 导入 -->
     <string name="nav_ledger">流水</string>
@@ -174,6 +176,18 @@
     <string name="security_privacy_heading">隐私边界</string>
     <string name="security_gate_counters_label">门禁计数（只存在本机，不含任何账务内容）</string>
     <string name="security_gate_counters_value">AI 确认卡展示 %1$d ｜ 保存 %2$d ｜ 放弃 %3$d ｜ AI 不可用 %4$d</string>
+    <string name="security_ai_mode_label">AI 接入模式（构建期固定，普通用户无需选择）</string>
+    <string name="security_ai_mode_gateway">模式 A：经 Bookkeeper Gateway（正式方案）</string>
+    <string name="security_ai_mode_user_key">模式 B：用户自带 DeepSeek API Key（临时测试）</string>
+    <string name="security_ai_key_label">DeepSeek API Key（只存本机）</string>
+    <string name="security_ai_key_hint">粘贴你的 DeepSeek API Key（sk-…）</string>
+    <string name="security_ai_key_save">保存 Key</string>
+    <string name="security_ai_key_delete">删除 Key</string>
+    <string name="security_ai_key_status_none">未配置：AI 功能暂不可用（手动记账不受影响）</string>
+    <string name="security_ai_key_status_set">已配置：%1$s（仅本机保存；不进账本、不进导出文件）</string>
+    <string name="security_ai_key_saved">已保存到本机</string>
+    <string name="security_ai_key_deleted">已删除本机保存的 Key</string>
+    <string name="security_ai_key_note">Key 只保存在这台设备的应用私有存储里：不上传、不经过网关、不写入账本、也不进导出文件。</string>
     <string name="security_privacy_note">账本只存本机：不参与系统云备份、不做云同步、无账号、无埋点；除你主动点击 AI 记账 / 预算建议 / 查账时发送的输入文本外，不会有任何账务数据离开设备。导出文件只在你点击「导出」时产生，存到你选择的位置。</string>
 
     <!-- 锁屏 -->

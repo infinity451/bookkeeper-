@@ -39,15 +39,8 @@ class BudgetActivity : AppCompatActivity() {
     private lateinit var dao: LedgerDao
     private lateinit var expenseTops: List<CategoryNode>
 
-    private val adviceClient: AdviceClient =
-        LedgerUiDependencies.budgetAdviceClientOverride ?: GatewayAdviceClient(
-            HttpGatewayClient(
-                GatewayConfig(
-                    AiEntryDependencies.DEFAULT_BASE_URL,
-                    AiEntryDependencies.DEFAULT_GATEWAY_TOKEN,
-                )
-            )
-        )
+    /** 预算建议通道：按构建期模式选择（模式 A 走 Gateway，模式 B 直连用户 Key）；见 `AiProviders`。 */
+    private lateinit var adviceClient: AdviceClient
 
     private lateinit var statusView: TextView
     private lateinit var monthView: TextView
@@ -67,6 +60,7 @@ class BudgetActivity : AppCompatActivity() {
         setContentView(R.layout.activity_budget)
         helper = LedgerDatabaseHelper(applicationContext)
         dao = LedgerDao(helper)
+        adviceClient = AiProviders.adviceClient(applicationContext)
         expenseTops = dao.catalog().tops.filter { it.kind.wire == TxType.EXPENSE.wire }
 
         statusView = findViewById(R.id.budget_status)

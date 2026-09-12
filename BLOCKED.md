@@ -4,12 +4,15 @@
 
 ## 当前阻塞（Stage 6.8 门禁 A/B）
 
-1. **正式测试服务器地址（HTTPS）未提供** —— 阻塞「真机/替代设备上的三条 AI 链路可用性验证」
-   （AI 记账理解 / 预算建议 / 查账意图）。需要领导提供：正式测试环境的 **HTTPS base URL** 与
-   **Gateway Token**。机制已就绪：构建内测包时用
-   `-PgatewayBaseUrl=https://<host> -PgatewayToken=<token>` 注入（源码不硬编码正式地址）。
-   说明：若该地址为明文 HTTP，需要额外批准在 `network_security_config` 里为该域名开放明文
-   （当前只允许 127.0.0.1 / localhost / 10.0.2.2）——**不自行决定**。
+1. **正式测试服务器地址（HTTPS）与 Gateway Token 未提供**。
+   - **2026-09-12 更新**：真实用户测试已改走**模式 B（用户自带 DeepSeek API Key 直连）**，
+     因此**门禁 A/B 的 AI 路径不再被本项阻塞**（见 `STAGE6-6.8-AI-MODES.md`）；
+   - 仍被本项阻塞的是：**模式 A（经 Gateway）的正式链路验证**，以及**后续从模式 B 切回模式 A** 的联调；
+   - 需要领导提供：正式测试环境的 **HTTPS base URL** 与 **Gateway Token**。机制已就绪：
+     构建时用 `-PgatewayBaseUrl=https://<host> -PgatewayToken=<token> -PaiMode=gateway` 注入
+     （源码不硬编码正式地址与 Token）；
+   - 若该地址为明文 HTTP，需要额外批准在 `network_security_config` 里为该域名开放明文
+     （当前只允许 127.0.0.1 / localhost / 10.0.2.2）——**不自行决定**。
 2. **真实 Android 设备与真实用户未就位** —— 阻塞门禁 A（3～5 名真实用户）与门禁 B（≥3 名用户、
    每人 ≥7 天、≥20 笔有效交易）。D8 说明候选人由领导提供；本机无真机（仅雷电模拟器作为**前置替代环境**，
    已用于安装/启动预检，**不作为门禁证据**，也不改变任何门禁标准与分母口径）。

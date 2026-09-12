@@ -7,6 +7,8 @@ import android.widget.TextView
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.ai.Gateway
 import com.bookkeeper.app.core.ai.GatewayResult
+import com.bookkeeper.app.core.ai.AiMode
+import com.bookkeeper.app.core.ai.UserKeyStore
 import com.bookkeeper.app.core.model.ClassificationSource
 import com.bookkeeper.app.core.model.TxType
 import com.bookkeeper.app.data.db.LedgerDao
@@ -49,9 +51,11 @@ class AiEntryActivityTest {
 
     @After
     fun tearDown() {
+        AiEntryDependencies.modeOverride = null
         AiEntryDependencies.gatewayOverride = null
         AiEntryDependencies.asyncRunnerOverride = null
         val context = RuntimeEnvironment.getApplication()
+        context.getSharedPreferences(UserKeyStore.PREFS_NAME, 0).edit().clear().commit()
         context.deleteDatabase(LedgerDatabaseHelper.DATABASE_NAME)
         context.getSharedPreferences(SharedPreferencesDraftStore.PREFS_NAME, 0).edit().clear().commit()
     }
@@ -78,6 +82,35 @@ class AiEntryActivityTest {
         assertEquals(1500L, rows.first().amountCents)
         assertEquals(ClassificationSource.MANUAL, rows.first().classificationSource)
         assertEquals("餐饮·外卖", dao.catalog().pathOf(rows.first().categoryId))
+        controller.pause().stop().destroy()
+    }
+
+    /** 模式 B：首次使用 AI 且未配置 Key → 明确提示去配置，草稿保留，不联网。 */
+    @Test
+    fun userKeyModeWithoutKeyShowsConfigHintAndKeepsInput() {
+        AiEntryDependencies.modeOverride = AiMode.USER_KEY
+        AiEntryDependencies.gatewayOverride = null
+        val context = RuntimeEnvironment.getApplication()
+        context.getSharedPreferences(UserKeyStore.PREFS_NAME, 0).edit().clear().commit()
+
+        val controller = Robolectric.buildActivity(AiEntryActivity::class.java).setup()
+        val activity = controller.get()
+        activity.findViewById<EditText>(R.id.ai_input).setText("某小店 15元")
+        activity.findViewById<Button>(R.id.ai_submit).performClick()
+
+        assertTrue(
+            "应提示去配置 Key",
+            activity.findViewById<TextView>(R.id.ai_status).text.toString().contains("还没有配置"),
+        )
+        assertTrue(
+            "应说明 Key 只存在本机",
+            activity.findViewById<TextView>(R.id.ai_message).text.toString().contains("只保存在本机"),
+        )
+        assertEquals(
+            "输入内容不得被清空",
+            "某小店 15元",
+            activity.findViewById<EditText>(R.id.ai_input).text.toString(),
+        )
         controller.pause().stop().destroy()
     }
 

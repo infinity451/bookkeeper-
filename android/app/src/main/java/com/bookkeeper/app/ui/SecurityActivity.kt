@@ -4,10 +4,14 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.bookkeeper.app.R
+import com.bookkeeper.app.core.ai.AiMode
+import com.bookkeeper.app.core.ai.UserKeyStore
 import com.bookkeeper.app.core.backup.BackupService
 import com.bookkeeper.app.core.gate.GateCounters
 import com.bookkeeper.app.core.security.BiometricGate
@@ -41,6 +45,10 @@ class SecurityActivity : AppCompatActivity() {
     private lateinit var lockButton: Button
     private lateinit var lockNote: TextView
     private lateinit var gateCountersView: TextView
+    private lateinit var aiModeView: TextView
+    private lateinit var aiKeyBox: View
+    private lateinit var aiKeyInput: EditText
+    private lateinit var aiKeyStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,11 +61,17 @@ class SecurityActivity : AppCompatActivity() {
         lockButton = findViewById(R.id.security_lock)
         lockNote = findViewById(R.id.security_lock_note)
         gateCountersView = findViewById(R.id.security_gate_counters)
+        aiModeView = findViewById(R.id.security_ai_mode)
+        aiKeyBox = findViewById(R.id.security_ai_key_box)
+        aiKeyInput = findViewById(R.id.security_ai_key_input)
+        aiKeyStatus = findViewById(R.id.security_ai_key_status)
         findViewById<Button>(R.id.security_export).setOnClickListener { startExport() }
         findViewById<Button>(R.id.security_restore).setOnClickListener { startRestore() }
         lockButton.setOnClickListener { toggleLock() }
+        bindAiKey()
         renderLock()
         renderGateCounters()
+        renderAiMode()
     }
 
     override fun onDestroy() {
@@ -263,6 +277,44 @@ class SecurityActivity : AppCompatActivity() {
                 counters.confirmAbandoned,
                 counters.aiError,
             )
+    }
+
+    /**
+     * AI 接入模式的只读展示 + 用户自带 Key 的维护（**仅模式 B 显示**）。
+     * Key 只在本机保存与读取：不上传、不经过网关、不进账本、不进导出文件，也不显示完整值。
+     */
+    private fun bindAiKey() {
+        findViewById<Button>(R.id.security_ai_key_save).setOnClickListener {
+            UserKeyStore.save(this, aiKeyInput.text.toString())
+            aiKeyInput.setText("")
+            statusView.text = getString(R.string.security_ai_key_saved)
+            renderAiKeyStatus()
+        }
+        findViewById<Button>(R.id.security_ai_key_delete).setOnClickListener {
+            UserKeyStore.clear(this)
+            aiKeyInput.setText("")
+            statusView.text = getString(R.string.security_ai_key_deleted)
+            renderAiKeyStatus()
+        }
+    }
+
+    private fun renderAiMode() {
+        val userKeyMode = AiProviders.mode() == AiMode.USER_KEY
+        aiModeView.text = getString(
+            if (userKeyMode) R.string.security_ai_mode_user_key
+            else R.string.security_ai_mode_gateway,
+        )
+        aiKeyBox.visibility = if (userKeyMode) View.VISIBLE else View.GONE
+        if (userKeyMode) renderAiKeyStatus()
+    }
+
+    private fun renderAiKeyStatus() {
+        val masked = UserKeyStore.masked(this)
+        aiKeyStatus.text = if (masked == null) {
+            getString(R.string.security_ai_key_status_none)
+        } else {
+            getString(R.string.security_ai_key_status_set, masked)
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

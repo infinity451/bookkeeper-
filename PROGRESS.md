@@ -645,6 +645,28 @@
   （33 个测试类；未改动任何测试断言以适配结果）。
 - **测试**：Android 默认全量 **146 / 0 / 0 / 4**（`GateCounterFlowTest` 由 4 条增至 6 条）。
 
+### 6.8 前置：双 AI 接入模式（2026-09-12 方向修正）
+
+- **方向修正落地**（不删不改既有方案）：**模式 A（正式方案）完整保留** —— 服务端 `gateway.py` 三端点、
+  Android `HttpGatewayClient` / `GatewayAdviceClient` / `GatewayIntentClient`、Q1 固定 Token 方案与
+  既有测试全部零改动；**新增模式 B（临时测试）**：App 用**用户自己的 DeepSeek API Key 直连 DeepSeek**
+  （`core/ai/DirectDeepSeekClient` 实现既有三个接口，提示词逐字对齐服务端冻结 prompt，并同样注入冻结
+  seed 叶子清单做 vocabulary 对齐）。
+- **切换方式**：构建参数 `-PaiMode=user_key|gateway` → `BuildConfig.AI_MODE`（构建日志打印实际模式；
+  非法值直接构建失败）。**无用户可见模式开关**；「数据」页仅在模式 B 显示只读模式说明 + Key 输入框。
+- **真实用户测试包默认模式 B**：`assembleRelease`（默认）即得 `dist/bookkeeper-0.1.0-userkey-20260912.apk`
+  （2.79MB，SHA-256 `C0922193…83E5E6`）；**切回模式 A 只需 `-PaiMode=gateway`**（已实测可构建，
+  SHA-256 `7F6B7F26…5780F5`），两个包内均同时含两条链路实现（dex 检索：`api.deepseek.com` 与
+  `/api/gateway/suggest` 各命中）。
+- **Key 安全**：只存本机 App 私有 SharedPreferences；可保存/删除；单测证明**不进账本数据库原始字节、
+  不进导出文件、不进门禁计数、不进请求体（只在 Authorization 头）、错误信息不回显 Key、不硬编码**；
+  模式 B 未配置 Key 时首次点「解析」给出配置提示且**不清空输入**、不联网；非 AI 功能不受影响。
+- **测试**：Android 全量 **168 / 0 / 0 / 4**（新增 `DirectDeepSeekClientTest` 9、`AiModeWiringTest` 6、
+  `UserKeyStoreTest` 4、`AiEntryActivityTest` +1、`SecurityUiTest` +2）；
+  Web `tests/self` **275 passed**（Web 端零改动，无下降）；`STAGE6-6.8-AI-MODES.md` 为证据文档。
+- **BLOCKED 相应更新**：门禁 A/B 的 AI 路径不再被"正式 Gateway 未提供"阻塞；该项仍阻塞**模式 A 的
+  正式链路验证与后续切回**。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

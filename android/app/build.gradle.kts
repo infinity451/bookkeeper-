@@ -9,6 +9,14 @@ val gatewayBaseUrl: String =
 val gatewayToken: String =
     (project.findProperty("gatewayToken") as String?) ?: "dev-gateway-token-2026"
 
+// AI 接入模式（Stage 6.8）：'gateway'（模式 A，正式方案，必须保留） | 'user_key'（模式 B，临时测试）。
+// 真实用户测试包默认 user_key；切回正式方案：-PaiMode=gateway（不需要改任何代码）。
+val aiMode: String = (project.findProperty("aiMode") as String?) ?: "user_key"
+require(aiMode == "gateway" || aiMode == "user_key") {
+    "aiMode 只能是 'gateway' 或 'user_key'（当前=$aiMode）"
+}
+logger.lifecycle("AI 模式 = $aiMode" + if (aiMode == "user_key") "（用户自带 API Key，直连 DeepSeek）" else "（经 Bookkeeper Gateway）")
+
 // 内测签名（android/keystore.properties 不入库；文件缺失时 release 不签名，仅用于本机调试）。
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
@@ -35,6 +43,7 @@ android {
         versionName = "0.1.0"
         buildConfigField("String", "GATEWAY_BASE_URL", "\"$gatewayBaseUrl\"")
         buildConfigField("String", "GATEWAY_TOKEN", "\"$gatewayToken\"")
+        buildConfigField("String", "AI_MODE", "\"$aiMode\"")
     }
 
     buildFeatures {

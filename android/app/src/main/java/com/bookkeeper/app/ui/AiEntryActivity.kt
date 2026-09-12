@@ -15,6 +15,7 @@ import com.bookkeeper.app.core.ai.AiStatus
 import com.bookkeeper.app.core.classify.BuiltinRuleRepository
 import com.bookkeeper.app.core.classify.UserRuleMatch
 import com.bookkeeper.app.core.gate.GateCounters
+import com.bookkeeper.app.core.ai.UserKeyStore
 import com.bookkeeper.app.core.model.TxType
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
@@ -65,7 +66,7 @@ class AiEntryActivity : AppCompatActivity() {
         controller = AiEntryController(
             catalog = dao.catalog(),
             rules = BuiltinRuleRepository.load(assets),
-            gateway = AiEntryDependencies.gateway(),
+            gateway = AiEntryDependencies.gateway(applicationContext),
             userRulesProvider = {
                 dao.userRules().map { UserRuleMatch(it.merchantToken, it.categoryId) }
             },
@@ -138,6 +139,12 @@ class AiEntryActivity : AppCompatActivity() {
         val text = input.text.toString()
         if (text.isBlank()) {
             statusView.text = getString(R.string.ai_empty_input)
+            return
+        }
+        // 模式 B（用户自带 Key）：首次使用 AI 时若未配置 Key，明确提示去配置（草稿保留，不影响非 AI 功能）。
+        if (AiProviders.usesUserKeyDirectly() && !UserKeyStore.hasKey(this)) {
+            statusView.text = getString(R.string.ai_need_key)
+            messageView.text = getString(R.string.ai_need_key_detail)
             return
         }
         setBusy(true, getString(R.string.ai_parsing))
