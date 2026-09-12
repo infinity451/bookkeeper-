@@ -1,0 +1,69 @@
+# 公网 SSH 22 归属核查（只读，未登录、未修改、未安装）
+
+时间：2026-09-12　目标：119.147.24.195　执行者：Stage 6.8 执行者
+约束：**未做任何登录/认证**；未修改服务器；未安装任何工具。所有数据来自公开可读的握手响应与 DNS 查询。
+
+## 1. SSH banner（TCP 连读，两次，未发送任何凭据）
+
+```
+banner[1] = SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u1
+banner[2] = SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u1
+```
+
+→ 结论：22 端口上的 SSH **是 Debian 11（bullseye）主机**（`Debian-5+deb11u1` 是 Debian 11 的包版本后缀）。
+
+## 2. SSH 主机公钥指纹（未认证密钥交换 ssh-keyscan，未发送任何凭据）
+
+| 密钥类型 | SHA256 指纹 |
+|---|---|
+| ssh-ed25519 | `SHA256:wN/Lx/vZnKXASvqhDR4cK3tpld0G1Gz9afbE8LFcUYU` |
+| ecdsa-sha2-nistp256 | `SHA256:Yw/wWp6kXu3OaIhcsfbIrA+GJCc2NuaS202GCKSF5Wk` |
+| ssh-rsa | `SHA256:jZxNSsPBNt+jDaLvWY7NZhkNvTLj4hfxF49dN0HOvsM` |
+
+用途：这是**这台 SSH 主机的身份**。等允许登录后，可用服务器上的
+`/etc/ssh/ssh_host_ed25519_key.pub` 指纹核对（应等于上表第一行）。
+
+## 3. 同一 IP 上其它服务的响应（均为服务真实响应，非端口状态推断）
+
+| 项 | 观测 |
+|---|---|
+| HTTP :80 | `Server: nginx/1.18.0`，所有路径 `301 Moved Permanently → https://<host>/` |
+| HTTPS :443（SNI=IP） | TLS 1.3；证书 `CN=*.windts.com`，issuer `Let's Encrypt (YE1)`，有效期 2026-08-18 ~ **2026-11-16**，SAN = `*.windts.com`, `windts.com` |
+| DNS | `bookkeeper.windts.com → 119.147.24.195`（223.5.5.5 / 8.8.8.8 / 1.1.1.1 三家一致） |
+| RDP :38121 | 本机 `mstsc` 窗口标题显示正连着 `119.147.24.195:38121`（该端口确有 RDP 服务） |
+
+注：`nginx/1.18.0` 正是 **Debian 11 的发行版版本** —— 与 §1 的 SSH banner 相互印证，
+说明 **22 / 80 / 443 很可能就是同一台 Debian 11 主机**。
+
+## 4. 重要更正：本机的 TCP 端口状态探测不可信
+
+| 对照实验 | 结果 |
+|---|---|
+| `Test-NetConnection 119.147.24.195 -Port 47111 / 51234 / 65000`（不可能开放的高位端口） | **全部报 open=True** |
+| 本机系统代理 | `ProxyEnable=1, ProxyServer=127.0.0.1:7897`；进程 `clash-verge` / `verge-mihomo` |
+| 其它异常 | 同一 IP：SNI=IP 时 TLS 1.3 成功；SNI=`bookkeeper.windts.com` 时 `WRONG_VERSION_NUMBER`；带 `Host: bookkeeper.windts.com` 的 HTTP 请求被回 `302 → http://211.154.155.17:809/ceshi2/fdtishi.html` |
+
+→ 因此：**此前任何"某端口未开放/已开放"的结论都不可信**（含"8000/8012 未对外开放"）。
+端口状态的可靠判定必须从**服务器侧**（登录后 `ss -ltnp`）或**暂停本机代理后**进行。
+
+## 5. 对"SSH 是否指向另一台 Debian 主机"的判断
+
+- 现有证据**不支持**"SSH 是另一台主机"：22（Debian 11 SSH）与 80/443（Debian 11 的 nginx）
+  在同一公网 IP 上，且版本特征一致，最自然的解释是**一台 Debian 11 主机**。
+- **也无法证明 RDP(38121) 与 SSH 是同一台机器**：RDP 从外部看不到 OS/banner（Windows RDP 与
+  Debian 上的 xrdp 都会让 mstsc 连上）；本机网络又被代理干扰，无法用端口/行为对比下结论。
+- 结论：**归属未定**；需用下面两种方式之一确认（都不需要我登录）。
+
+### 确认方式（任选其一，均不需要 SSH 登录）
+
+1. **在 RDP 会话里执行**（Windows）`hostname` 与 `systeminfo | findstr /B /C:"OS 名称" /C:"OS Name"`，
+   或（Linux 桌面）`hostname; uname -a`，把输出告诉我；
+2. **允许 SSH 登录后**由我在服务器上执行（只读）：`hostname; cat /etc/machine-id; uname -a;
+   ip -4 addr; ss -ltnp | grep -E ':(22|3389|38121|443|80)\b'`，
+   与 RDP 那台的 `hostname` 对比；若 38121/3389 由本机 `xrdp` 提供，即可确认是同一台机器。
+
+## 6. 关于 SSH 用户名（不作假设）
+
+- **未尝试任何登录**，也未假设用户名；
+- 由于 SSH 端是 **Debian 11**，可用的是 **Linux 账户**（`root` 或具备 sudo 的普通用户），
+  与 Windows 的 administrator/admin 无关；具体用哪个账户需你指定。
