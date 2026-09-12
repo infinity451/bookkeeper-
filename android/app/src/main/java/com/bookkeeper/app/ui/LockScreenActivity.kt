@@ -77,7 +77,8 @@ class LockScreenActivity : AppCompatActivity() {
     }
 
     private fun enterLedger() {
-        startActivity(Intent(this, AiEntryActivity::class.java))
+        // 解锁后进入首页（Stage 6.8 首页 V1）。
+        startActivity(Intent(this, HomeActivity::class.java))
         finish()
     }
 }

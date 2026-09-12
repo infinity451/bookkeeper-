@@ -11,6 +11,7 @@ import com.bookkeeper.app.core.security.BiometricOutcome
 import com.bookkeeper.app.core.security.LedgerLock
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
 import com.bookkeeper.app.ui.AiEntryActivity
+import com.bookkeeper.app.ui.HomeActivity
 import com.bookkeeper.app.ui.LedgerUiDependencies
 import com.bookkeeper.app.ui.LockScreenActivity
 import org.junit.After
@@ -101,11 +102,11 @@ class LockGateTest {
         assertEquals(1, gate.calls)
         assertTrue("验证成功应标记会话解锁", LedgerLock.isUnlockedInSession())
         assertEquals(
-            AiEntryActivity::class.java.name,
+            HomeActivity::class.java.name,
             shadowOf(activity).nextStartedActivity?.component?.className,
         )
         // 锁屏起的账本页仍在同一个前台会话里，可以直接打开
-        val ledger = Robolectric.buildActivity(AiEntryActivity::class.java).setup()
+        val ledger = Robolectric.buildActivity(HomeActivity::class.java).setup()
         assertFalse("验证后应能进入账本", ledger.get().isFinishing)
         ledger.pause().stop().destroy()
         controller.pause().stop().destroy()

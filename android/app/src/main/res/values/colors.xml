@@ -6,4 +6,16 @@
     <color name="muted">#6B7280</color>
     <color name="paper">#F7F7F5</color>
     <color name="status_bar">#1F2328</color>
+
+    <!-- 首页 V1（Material 3 风格）专用 token；其它页面继续用 ink/muted/paper，不受影响。 -->
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#EDF1EE</color>
+    <color name="home_background">#F5F6F3</color>
+    <color name="primary">#1F7A54</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#DBEFE2</color>
+    <color name="on_primary_container">#0F3320</color>
+    <color name="outline">#E3E7E3</color>
+    <!-- 预算进度条轨道：比卡片底色略深，保证浅色/深色下都能看清"已用 vs 剩余"。 -->
+    <color name="home_progress_track">#CFE3D6</color>
 </resources>

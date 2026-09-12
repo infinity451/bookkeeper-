@@ -702,6 +702,32 @@
   未新增依赖、未改 Gateway、未改任务书。
 - 证据：`STAGE6-6.8-UI-FEEDBACK.md` + `evidence/stage6-6.8/ui-feedback/`。
 
+### 6.8 首页 UI V1（Material 3 / Android 原生风格，2026-09-13）
+
+**范围**：只做 Android 首页 UI（不含品牌图标，用户另行批准后再做）。未改 Web / Gateway / 任务书 /
+冻结材料 / 记账·AI·预算·月报·流水·导入·导出业务口径；未新增依赖。
+
+- **新增首页** `ui/HomeActivity.kt` + `res/layout/activity_home.xml` + 首页 token（深浅两套）+ 17 个
+  drawable（卡片/进度条/图标底/FAB/chip + 13 个线性图标）+ 3 个底部导航样式。
+- **信息结构**（按用户给定 6 段）：品牌+月份 chip → 当前余额（大额+调整入口）→ 本月预算
+  （已花/还能花/预算/使用率+横向进度条，不做 Dashboard）→ 最近流水（3～5 条，今天/昨天/MM-DD 分组，
+  空态文案）→ AI 账单小助手卡片（在流水下方，不改 AI 逻辑）→ 底部导航 月报｜流水｜【记】｜预算｜导入账单。
+- **入口调整（最小）**：`HomeActivity` 设为 LAUNCHER；`AiEntryActivity` 保留为「记」/AI 卡片落地页
+  （`exported=false`，AI 逻辑零改动）；生物识别锁解锁后改为进首页。
+- **展示纪律**：数字全部来自 `BalanceService` / `BudgetService.budgetProgress` /
+  `TransactionService.listTransactions(5)`；使用率复用服务层 `BudgetService.formatG`；UI 零计算，
+  未设置预算显示「未设置预算」不做推算。金额展示层加千分位（整数不带小数、有分保留两位）。
+- **测试**：Android 全量 **195 / 0 / 0 / 4**（41 类；新增 `HomeV1Test` 7 条，`DarkModeRenderTest` 增首页
+  night 渲染；`LockGateTest` 按事实更新解锁落地页 1 处，未放宽断言）；Web `tests/self` **275 passed** 无下降。
+- **设备实测**（雷电 Android 9）：浅色/深色 × 390×844、以及 375×812，共 5 张实机截图 + 2 张 JVM night 渲染，
+  见 `evidence/stage6-6.8/home-v1/`（含注入演示数据的取证脚本 `seed-demo-data.py`，数据非真实用户数据）。
+- **更正上一轮一条结论**：API 28 上 `cmd uimode night yes` 实测**会**让 App 切到 night 资源，
+  因此"系统深色实机截图"在本环境可以产出（上一轮写的"无法出系统深色实机截图"已作废）。
+- **未做（如实）**：流水行不做"时刻"第二行（冻结模型只有 tx_date，created_at 是记录/导入时间，
+  当消费时间显示等于记错）；参考图顶部的"⋮"未加（按用户"不加无关按钮"）。品牌图标仍为占位，待用户批准后单独一轮。
+- **P0/P1：无**；P2：品牌图标占位、流水行无时刻（需产品裁决）、空态留白偏大。
+- 证据：`STAGE6-6.8-HOME-V1.md` + `evidence/stage6-6.8/home-v1/`。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

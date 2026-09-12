@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ai.DirectDeepSeekClientTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-09-12T16:45:58" hostname="DOUR" time="1.788">
+  <properties/>
+  <testcase name="mapsTimeout" classname="com.bookkeeper.app.ai.DirectDeepSeekClientTest" time="1.552"/>
+  <testcase name="suggestSendsOnlyUserTextAndNeverTheKey" classname="com.bookkeeper.app.ai.DirectDeepSeekClientTest" time="0.026"/>
+  <testcase name="errorMessagesNeverEchoTheKey" classname="com.bookkeeper.app.ai.DirectDeepSeekClientTest" time="0.03"/>
+  <testcase name="suggestWithoutKeyFailsFastWithoutNetwork" classname="com.bookkeeper.app.ai.DirectDeepSeekClientTest" time="0.023"/>
+  <testcase name="intentReturnsEnumsOnlyAndInvalidValuesBecomeNull" classname="com.bookkeeper.app.ai.DirectDeepSeekClientTest" time="0.033"/>
+  <testcase name="askPromptForbidsNumbersAndInstructsUnsupportedFallback" classname="com.bookkeeper.app.ai.DirectDeepSeekClientTest" time="0.03"/>
+  <testcase name="advicePromptKeepsTheReadOnlyConstraints" classname="com.bookkeeper.app.ai.DirectDeepSeekClientTest" time="0.025"/>
+  <testcase name="adviceReturnsTextAndRejectsBadShapes" classname="com.bookkeeper.app.ai.DirectDeepSeekClientTest" time="0.033"/>
+  <testcase name="mapsAuthRateLimitServerErrorAndBadJson" classname="com.bookkeeper.app.ai.DirectDeepSeekClientTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

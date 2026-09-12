@@ -34,12 +34,18 @@ class DarkModeRenderTest {
     }
 
     @Test
-    fun renderNightHomeAndSecurityPagesToPng() {
+    fun renderNightHomeV1AndSecurityPagesToPng() {
         val outDir = File(System.getProperty("darkShotDir") ?: "build/dark-shots").apply { mkdirs() }
 
-        val home = Robolectric.buildActivity(AiEntryActivity::class.java).setup()
-        val homeFile = render(home.get().window.decorView, File(outDir, "night-home.png"))
+        // 首页 V1（余额/预算/最近流水/AI 助手/底部导航）
+        val home = Robolectric.buildActivity(HomeActivity::class.java).setup()
+        val homeFile = render(home.get().window.decorView, File(outDir, "night-home-v1.png"))
         home.pause().stop().destroy()
+
+        // AI 记账入口页（Stage 6.2，仍是「记」的落地页）
+        val aiEntry = Robolectric.buildActivity(AiEntryActivity::class.java).setup()
+        val aiEntryFile = render(aiEntry.get().window.decorView, File(outDir, "night-ai-entry.png"))
+        aiEntry.pause().stop().destroy()
 
         val security = Robolectric.buildActivity(SecurityActivity::class.java).setup()
         val securityFile = render(security.get().window.decorView, File(outDir, "night-security.png"))
@@ -49,7 +55,7 @@ class DarkModeRenderTest {
         val budgetFile = render(budget.get().window.decorView, File(outDir, "night-budget.png"))
         budget.pause().stop().destroy()
 
-        for (file in listOf(homeFile, securityFile, budgetFile)) {
+        for (file in listOf(homeFile, aiEntryFile, securityFile, budgetFile)) {
             assertTrue("应生成非空渲染图：$file", file.exists() && file.length() > 3_000)
         }
     }

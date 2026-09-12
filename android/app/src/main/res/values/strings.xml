@@ -43,6 +43,32 @@
     <string name="home_balance_invalid">输入无效：请输入金额（最多两位小数，可带负号）</string>
     <string name="home_balance_note">记一笔收入会自动加上、支出会自动扣除；与真实资金不一致时可在这里直接改成实际值。</string>
 
+    <!-- 首页 V1（Material 3 风格）：顶部/余额/预算/最近流水/AI 卡片/底部导航 -->
+    <string name="home_brand">Bookkeeper</string>
+    <string name="home_balance_title_plain">当前余额</string>
+    <string name="home_month_desc">选择月份（打开月报）</string>
+    <string name="home_month_format">%1$d月</string>
+    <string name="home_budget_title">本月</string>
+    <string name="home_budget_spent_label">已花</string>
+    <string name="home_budget_left_label">还能花</string>
+    <string name="home_budget_label_format">预算 %1$s</string>
+    <string name="home_budget_pct_format">%1$s%%</string>
+    <string name="home_budget_unset">未设置预算</string>
+    <string name="home_recent_title">最近</string>
+    <string name="home_recent_all">查看全部</string>
+    <string name="home_recent_empty">还没有流水，点下面的「记」开始记第一笔</string>
+    <string name="home_ai_title">AI 账单小助手</string>
+    <string name="home_ai_hint">帮你理解账单和本月财务状态</string>
+    <string name="nav_monthly">月报</string>
+    <string name="nav_record">记</string>
+    <string name="nav_import_label">导入账单</string>
+    <string name="home_today">今天</string>
+    <string name="home_yesterday">昨天</string>
+    <string name="home_amount_expense">-¥%1$s</string>
+    <string name="home_amount_income">+¥%1$s</string>
+    <string name="home_tx_unclassified">未分类</string>
+    <string name="home_budget_over">已超支</string>
+
     <!-- Stage 6.3 流水 / 手动记账 / 导入 -->
     <string name="nav_ledger">流水</string>
     <string name="nav_import">导入</string>

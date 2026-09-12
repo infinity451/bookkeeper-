@@ -40,8 +40,10 @@ AppCompat 按深色主题给控件发浅色文字/浅灰 placeholder，而页面
 
 - 浅色模式截图：`evidence/stage6-6.8/ui-feedback/01-light-home.png`（首页）、`02-light-security.png`（数据）、
   `03-light-report.png`（月报）、`04-light-budget.png`（预算）、`05-light-ai-input.png`（AI 输入页，含 placeholder）。
-- 深色渲染图：`night-home.png`、`night-security.png`、`night-budget.png`
+- 深色渲染图：`night-home.png`（当时首页=AI 记账页）、`night-security.png`、`night-budget.png`
   （night 限定符 + 原生图形模式渲染真实页面；**深浅两套颜色不同、且文字清晰可读**）。
+  > 说明：`night-home.png` 是**当轮**首页（当时 Launcher 页就是 AI 记账页）的渲染图。首页 V1 上线后，
+  > 该渲染改名 `night-ai-entry.png`，真正的首页渲染见 `evidence/stage6-6.8/home-v1/06-jvm-night-home-v1.png`。
 
 > **如实说明限制**：本机可用的设备模拟器是 Android 9（API 28），而**系统级深色主题是 Android 10（API 29）起**
 > 才提供；在 API 28 上 `cmd uimode night yes` 只改设置、`mComputedNightMode` 仍为 false（已实测确认），
