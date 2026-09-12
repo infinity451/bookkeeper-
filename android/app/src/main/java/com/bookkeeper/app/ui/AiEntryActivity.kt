@@ -16,6 +16,7 @@ import com.bookkeeper.app.core.classify.BuiltinRuleRepository
 import com.bookkeeper.app.core.classify.UserRuleMatch
 import com.bookkeeper.app.core.gate.GateCounters
 import com.bookkeeper.app.core.ai.UserKeyStore
+import com.bookkeeper.app.core.balance.BalanceService
 import com.bookkeeper.app.core.model.TxType
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
@@ -47,6 +48,8 @@ class AiEntryActivity : AppCompatActivity() {
     private lateinit var summaryView: TextView
     private lateinit var messageView: TextView
     private lateinit var candidatesView: LinearLayout
+    private lateinit var balanceView: TextView
+    private lateinit var balanceAdjustButton: Button
 
     private var state: AiParseState? = null
     private var selectedCategoryId: String? = null
@@ -81,10 +84,13 @@ class AiEntryActivity : AppCompatActivity() {
         summaryView = findViewById(R.id.ai_summary)
         messageView = findViewById(R.id.ai_message)
         candidatesView = findViewById(R.id.ai_candidates)
+        balanceView = findViewById(R.id.ai_balance)
+        balanceAdjustButton = findViewById(R.id.ai_balance_adjust)
 
         submitButton.setOnClickListener { submit() }
         confirmButton.setOnClickListener { confirm() }
         manualButton.setOnClickListener { pickCategoryManually() }
+        balanceAdjustButton.setOnClickListener { adjustBalance() }
         findViewById<Button>(R.id.ai_nav_ledger).setOnClickListener {
             startActivity(android.content.Intent(this, LedgerListActivity::class.java))
         }
@@ -104,6 +110,7 @@ class AiEntryActivity : AppCompatActivity() {
             startActivity(android.content.Intent(this, SecurityActivity::class.java))
         }
         renderIdle()
+        renderBalance()
         // 草稿恢复放在 renderIdle 之后，避免状态提示被覆盖（离线不丢输入）。
         draftStore.load()?.takeIf { it.isNotBlank() }?.let {
             input.setText(it)
@@ -119,6 +126,12 @@ class AiEntryActivity : AppCompatActivity() {
         if (text.isNotBlank()) draftStore.save(text)
         // 注意：这里**不**结算"放弃"——退后台/锁屏/旋转都会走 onPause，
         // 用户回来仍可能保存；误计会污染门禁计数（见 onDestroy 的结算条件）。
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // 回到首页时刷新余额（其它页面可能增删改过交易）。
+        if (this::balanceView.isInitialized) renderBalance()
     }
 
     override fun onDestroy() {
@@ -169,6 +182,7 @@ class AiEntryActivity : AppCompatActivity() {
                     state = null
                     clearCards()
                     statusView.text = getString(R.string.ai_saved)
+                    renderBalance()
                 } else {
                     messageView.text = result.error ?: getString(R.string.ai_save_failed)
                 }
@@ -305,6 +319,51 @@ class AiEntryActivity : AppCompatActivity() {
         candidatesView.removeAllViews()
         confirmButton.visibility = Button.GONE
         manualButton.visibility = Button.GONE
+    }
+
+    /** 首页余额展示（只读展示 + 调整入口；数字来自 BalanceService，UI 不做计算）。 */
+    private fun renderBalance() {
+        val cents = BalanceService.currentCents(dao)
+        balanceView.text = getString(
+            R.string.home_balance_label,
+            if (cents == null) getString(R.string.home_balance_unset) else yuan(cents),
+        )
+    }
+
+    /** 调整余额对话框（用户自己维护的当前可用金额）。 */
+    private fun adjustBalance() {
+        val input = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
+            hint = getString(R.string.home_balance_hint)
+            BalanceService.currentCents(dao)?.let {
+                setText(java.math.BigDecimal(it).movePointLeft(2).toPlainString())
+            }
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.home_balance_title)
+            .setMessage(R.string.home_balance_note)
+            .setView(input)
+            .setPositiveButton(R.string.manual_save) { _, _ -> applyBalanceInput(input.text.toString()) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * 应用用户输入的余额（供对话框与单测调用）：解析失败给出明确提示，不写入任何值。
+     * 解析复用冻结的金额口径（整数分、最多两位小数、无浮点误差），另允许 0 与负数。
+     */
+    internal fun applyBalanceInput(text: String): Boolean {
+        val cents = BalanceService.parseInput(text)
+        if (cents == null) {
+            messageView.text = getString(R.string.home_balance_invalid)
+            return false
+        }
+        BalanceService.setManual(dao, cents)
+        renderBalance()
+        statusView.text = getString(R.string.home_balance_saved)
+        return true
     }
 
     private fun clearCards() {

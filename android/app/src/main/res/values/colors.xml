@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 语义色（浅色模式）。深色模式在 values-night/colors.xml 覆盖同名资源，
+         因此所有布局无需改动即随系统主题切换。 -->
     <color name="ink">#1F2328</color>
     <color name="muted">#6B7280</color>
     <color name="paper">#F7F7F5</color>
+    <color name="status_bar">#1F2328</color>
 </resources>

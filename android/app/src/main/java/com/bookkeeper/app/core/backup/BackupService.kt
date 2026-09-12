@@ -61,6 +61,8 @@ object BackupService {
         val transactions: List<BackupTransaction>,
         val rules: List<BackupRule>,
         val budgets: List<BackupBudget>,
+        /** 个人余额（分）；null = 该导出文件不含余额（旧版本导出）→ 恢复时不改动现有余额。 */
+        val balanceCents: Long? = null,
     )
 
     data class RestorePreview(
@@ -190,6 +192,8 @@ object BackupService {
                 )
             }
         }
+        // 个人余额：属于用户自有数据，随导出携带；旧导出文件没有该字段也能正常恢复（见 parse）。
+        val balanceCents = dao.balanceCents()
         return ExportResult(
             json = JSONObject().apply {
                 put("format", FORMAT)
@@ -198,6 +202,9 @@ object BackupService {
                 put("transactions", transactionArray)
                 put("user_rules", ruleArray)
                 put("budgets", budgetArray)
+                if (balanceCents != null) {
+                    put("account_balance", JSONObject().put("amount_cents", balanceCents))
+                }
                 if (gateCounters != null) put("gate_counters", gateCounters)
             }.toString(2),
             transactions = transactionArray.length(),
@@ -264,7 +271,13 @@ object BackupService {
             }
             BackupBudget(scope, path, amount, orphan)
         }
-        return BackupDocument(exportedAt, transactions, rules, budgets)
+        // 版本兼容：旧导出文件没有 account_balance → balanceCents = null（不报错、不覆盖现有余额）。
+        val balanceCents = root.optJSONObject("account_balance")?.let { item ->
+            val value = item.opt("amount_cents") as? Number
+                ?: throw IllegalArgumentException("account_balance.amount_cents 必须是整数（分）")
+            value.toLong()
+        }
+        return BackupDocument(exportedAt, transactions, rules, budgets, balanceCents)
     }
 
     private fun <T> parseArray(array: JSONArray, map: (JSONObject) -> T): List<T> =
@@ -311,6 +324,8 @@ object BackupService {
         document: BackupDocument,
         writer: BackupWriter = DefaultBackupWriter(dao, catalog),
     ): RestoreResult = dao.inTransaction {
+        // 余额先恢复（若有）：它是用户自有数据，恢复失败同样随整批回滚。
+        document.balanceCents?.let { dao.setBalanceCents(it) }
         var unknownTx = 0
         val records = mutableListOf<ImportRecord>()
         val prepared = mutableListOf<Pair<BackupTransaction, String>>()

@@ -44,18 +44,25 @@ class LedgerDatabaseHelper(context: Context) : SQLiteOpenHelper(
         )
         LedgerSchema.createLedgerTables(db)
         LedgerSchema.createBudgetsTable(db)
+        LedgerSchema.createBalanceTable(db)
         LedgerSchema.seedCategories(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // 显式迁移：1 -> 2 建账本三表 + seed；2 -> 3 建预算表；未实现的迁移必须失败，不静默丢数据。
+        // 显式迁移（逐版本追加，未实现的迁移必须失败，不静默丢数据）：
+        // 1 -> 2 建账本三表 + seed；2 -> 3 建预算表；3 -> 4 建个人余额表。
+        if (oldVersion < 2 && newVersion >= 2) {
+            LedgerSchema.createLedgerTables(db)
+            LedgerSchema.seedCategories(db)
+        }
         if (oldVersion < 3 && newVersion >= 3) {
-            if (oldVersion < 2) {
-                LedgerSchema.createLedgerTables(db)
-                LedgerSchema.seedCategories(db)
-            }
             LedgerSchema.createBudgetsTable(db)
-            LedgerSchema.updateSchemaVersion(db, 3)
+        }
+        if (oldVersion < 4 && newVersion >= 4) {
+            LedgerSchema.createBalanceTable(db)
+        }
+        if (oldVersion < newVersion && newVersion <= LedgerSchema.VERSION) {
+            LedgerSchema.updateSchemaVersion(db, LedgerSchema.VERSION)
             return
         }
         throw IllegalStateException(

@@ -1,6 +1,7 @@
 package com.bookkeeper.app.core.transaction
 
 import com.bookkeeper.app.core.category.CategoryCatalog
+import com.bookkeeper.app.core.balance.BalanceService
 import com.bookkeeper.app.core.classify.BuiltinRule
 import com.bookkeeper.app.core.classify.Classify
 import com.bookkeeper.app.core.classify.UserRuleMatch
@@ -76,15 +77,20 @@ object TransactionService {
         if (effectiveCategoryId == null) throw IllegalArgumentException("必须选择叶子类目")
         if (amountCents <= 0) throw IllegalArgumentException("金额必须为大于 0 的整数（分）")
         val leaf = LedgerValidators.ensureLeaf(catalog, effectiveCategoryId, txType)
-        return dao.insertTransaction(
-            txType = txType,
-            amountCents = amountCents,
-            categoryId = leaf.id,
-            txDate = txDate,
-            remark = remark,
-            payMethod = payMethod,
-            classificationSource = source,
-        )
+        return dao.inTransaction {
+            val id = dao.insertTransaction(
+                txType = txType,
+                amountCents = amountCents,
+                categoryId = leaf.id,
+                txDate = txDate,
+                remark = remark,
+                payMethod = payMethod,
+                classificationSource = source,
+            )
+            // 个人余额联动（未设置余额时不联动，见 BalanceService）。
+            BalanceService.applyDelta(dao, BalanceService.signedCents(txType, amountCents))
+            id
+        }
     }
 
     /**
@@ -148,6 +154,16 @@ object TransactionService {
             if (learnedToken != null) {
                 dao.upsertUserRule(learnedToken, newCategoryId)
             }
+            // 个人余额联动：按 (类型, 金额) 差额调整（类型沿用既有口径不可编辑）。
+            BalanceService.applyDelta(
+                dao,
+                BalanceService.deltaForEdit(
+                    oldType = transaction.txType,
+                    oldAmountCents = transaction.amountCents,
+                    newType = transaction.txType,
+                    newAmountCents = amountCents,
+                ),
+            )
         }
         return UpdateOutcome(true, null, learnedToken)
     }
@@ -162,7 +178,20 @@ object TransactionService {
         pageSize: Int = 20,
     ): TransactionPage = dao.listTransactions(start, end, categoryId, txType, page, pageSize)
 
-    fun deleteTransaction(dao: LedgerDao, id: String): Boolean = dao.deleteTransaction(id)
+    /** 删除交易：撤销该笔对个人余额的影响（未设置余额时不动）。 */
+    fun deleteTransaction(dao: LedgerDao, id: String): Boolean {
+        val existing = dao.transaction(id) ?: return false
+        return dao.inTransaction {
+            val deleted = dao.deleteTransaction(id)
+            if (deleted) {
+                BalanceService.applyDelta(
+                    dao,
+                    -BalanceService.signedCents(existing.txType, existing.amountCents),
+                )
+            }
+            deleted
+        }
+    }
 
     fun getTransaction(dao: LedgerDao, id: String): TransactionRecord? = dao.transaction(id)
 }

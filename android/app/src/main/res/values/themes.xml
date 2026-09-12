@@ -2,7 +2,12 @@
 <resources>
     <!-- 仅使用 AppCompat 主题，不引入 Material 依赖（D10 最小依赖）。 -->
     <style name="Theme.Bookkeeper" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:statusBarColor">@color/status_bar</item>
         <item name="android:windowBackground">@color/paper</item>
+        <!-- 以下三项显式绑定语义色，保证深色模式下正文/次级文字/占位符在自绘背景上可读
+             （不改风格：浅色下取值与 AppCompat 默认几乎一致）。 -->
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:textColorHint">@color/muted</item>
     </style>
 </resources>

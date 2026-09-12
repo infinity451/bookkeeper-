@@ -33,6 +33,15 @@
     <string name="ai_privacy_note">账本只存本机；仅在你点击解析时把当前输入文本发送到 AI 网关，不发送任何账本内容。</string>
     <string name="ai_need_key">还没有配置 DeepSeek API Key</string>
     <string name="ai_need_key_detail">请到「数据」页填写你自己的 DeepSeek API Key（只保存在本机，不上传、不写入账本）。你也可以先用手动记账。</string>
+    <!-- Stage 6.8 首页个人余额（用户自己维护的当前可用金额） -->
+    <string name="home_balance_label">个人余额：%1$s</string>
+    <string name="home_balance_unset">未设置</string>
+    <string name="home_balance_adjust">调整余额</string>
+    <string name="home_balance_title">个人余额（你自己维护的当前可用金额）</string>
+    <string name="home_balance_hint">元，最多两位小数；可填 0 或负数</string>
+    <string name="home_balance_saved">已更新个人余额</string>
+    <string name="home_balance_invalid">输入无效：请输入金额（最多两位小数，可带负号）</string>
+    <string name="home_balance_note">记一笔收入会自动加上、支出会自动扣除；与真实资金不一致时可在这里直接改成实际值。</string>
 
     <!-- Stage 6.3 流水 / 手动记账 / 导入 -->
     <string name="nav_ledger">流水</string>

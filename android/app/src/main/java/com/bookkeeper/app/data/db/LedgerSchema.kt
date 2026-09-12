@@ -18,7 +18,7 @@ import java.util.UUID
  */
 object LedgerSchema {
 
-    const val VERSION = 3
+    const val VERSION = 4
 
     fun createLedgerTables(db: SQLiteDatabase) {
         db.execSQL(
@@ -116,6 +116,23 @@ object LedgerSchema {
             """.trimIndent()
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS ix_budgets_category_id ON budgets(category_id)")
+    }
+
+    /**
+     * Stage 6.8 个人余额表（用户自己维护的"当前可用金额"，与交易表相互独立）：
+     * 固定单行（id='current'），金额为整数分（可为 0 或负数），updated_at 为 UTC 文本。
+     * 不存任何账务正文；不参与导出结构之外的任何服务端交互。
+     */
+    fun createBalanceTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS account_balance (
+                id TEXT PRIMARY KEY NOT NULL,
+                amount_cents INTEGER NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """.trimIndent()
+        )
     }
 
     fun updateSchemaVersion(db: SQLiteDatabase, version: Int) {

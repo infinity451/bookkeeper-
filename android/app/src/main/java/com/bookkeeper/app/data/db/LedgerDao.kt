@@ -339,6 +339,30 @@ class LedgerDao(private val helper: LedgerDatabaseHelper) {
         return db.update("budgets", values, "id=?", arrayOf(id)) > 0
     }
 
+    // ---------------- Stage 6.8 个人余额（单行，用户自己维护） ----------------
+
+    /** 当前余额（分）；**未设置 → null**（用于区分"未初始化"与"余额为 0"）。 */
+    fun balanceCents(): Long? {
+        db.query(
+            "account_balance", arrayOf("amount_cents"), "id=?", arrayOf(BALANCE_ROW_ID),
+            null, null, null,
+        ).use { cursor ->
+            return if (cursor.moveToFirst()) cursor.getLong(0) else null
+        }
+    }
+
+    /** 写入/覆盖余额（整数分；允许 0 与负数）。 */
+    fun setBalanceCents(amountCents: Long) {
+        db.execSQL(
+            "INSERT OR REPLACE INTO account_balance(id, amount_cents, updated_at) VALUES(?,?,?)",
+            arrayOf(BALANCE_ROW_ID, amountCents, utcNow()),
+        )
+    }
+
+    /** 未设置时删除该行（用于测试与"清空余额"）。 */
+    fun clearBalance(): Boolean =
+        db.delete("account_balance", "id=?", arrayOf(BALANCE_ROW_ID)) > 0
+
     /**
      * 删除类目（对齐 Web `delete_category` 五类阻止）。
      * 返回原因分类（不比较中文文案）；成功时 reason=NONE。
@@ -403,4 +427,9 @@ class LedgerDao(private val helper: LedgerDatabaseHelper) {
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
             .withZone(ZoneOffset.UTC)
             .format(Instant.now())
+
+    companion object {
+        /** 个人余额固定单行的主键。 */
+        const val BALANCE_ROW_ID = "current"
+    }
 }

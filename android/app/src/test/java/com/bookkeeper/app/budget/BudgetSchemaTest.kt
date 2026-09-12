@@ -47,10 +47,12 @@ class BudgetSchemaTest {
     }
 
     @Test
-    fun schemaVersionIsThreeAndBudgetsTableExists() {
-        assertEquals(3, LedgerSchema.VERSION)
-        assertEquals(3, DatabaseHealth.read(helper).schemaVersion)
+    fun schemaVersionIsFourWithBudgetsAndBalanceTables() {
+        // Stage 6.8 用户反馈 #2 新增个人余额表 → schema v3 升到 v4（预算表结构未变）。
+        assertEquals(4, LedgerSchema.VERSION)
+        assertEquals(4, DatabaseHealth.read(helper).schemaVersion)
         assertEquals(0, dao.budgets().size)
+        assertEquals("个人余额初始为未设置", null, dao.balanceCents())
     }
 
     @Test
