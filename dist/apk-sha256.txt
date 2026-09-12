@@ -1,1 +1,36 @@
-sha256=82BFCB75647DB89B03F8D88BF9783C8F0A16341D3087487E8B7441DD09DD87E0
+# Stage 6.8 · 内测 APK SHA-256 清单（更新于 2026-09-12 16:38）
+
+## 当前有效（本轮，双模式并存）
+
+### 1) 模式 B —— 真实用户测试包（默认构建）
+- 文件：dist\evidence\bookkeeper-0.1.0-userkey-20260912.apk
+- 同分发副本：dist\bookkeeper-0.1.0-userkey-20260912.apk（同一文件）
+- AI_MODE = user_key（构建期 BuildConfig 核对 + 运行时「数据」页显示「模式 B：用户自带 DeepSeek API Key（临时测试）」）
+- 构建命令：cd android && ./gradlew :app:clean :app:assembleRelease（默认 aiMode=user_key）
+- SHA-256：B87CB17FEF7F5803EF0F199AF3A6CBDAB1BC4F9FF0268DD8DDD049655B1BE660
+- 运行时证据：dist/evidence/mode-b-datapage.xml（含「模式 B」与 Key 输入框）、mode-b-datapage.png
+
+### 2) 模式 A —— 正式方案包（Gateway 链路）
+- 文件：dist\evidence\bookkeeper-0.1.0-gateway-20260912.apk
+- 同分发副本：dist\bookkeeper-0.1.0-gateway-20260912.apk（同一文件）
+- AI_MODE = gateway（运行时「数据」页显示「模式 A：经 Bookkeeper Gateway（正式方案）」，且不显示 Key 输入框）
+- 构建命令：cd android && ./gradlew :app:clean :app:assembleRelease -PaiMode=gateway
+- SHA-256：12FF56445950E54A289D8BC9337EA2309A12E711DDE17D50B6279373954A7FD3
+- 运行时证据：dist/evidence/mode-a-datapage.xml（含「模式 A」且无 Key 输入框）、mode-a-datapage.png
+
+## 已废弃（不再作为本轮证据）
+
+- dist/bookkeeper-0.1.0-internal-20260911.apk（SHA-256 82BFCB75647DB89B03F8D88BF9783C8F0A16341D3087487E8B7441DD09DD87E0）
+  —— 该包早于「双 AI 模式」改动，**不含模式 B 的 Key 配置能力**，也早于门禁本地计数等改动；
+  仅保留作历史存档，**请勿再分发给测试用户**；如需清理请由领导确认后删除（本清单不删除文件）。
+
+## 构建与取证注意事项（重要）
+
+1. **切换 AI 模式必须 clean 构建**：iMode 变化后若沿用增量构建，可能复用上一次模式的产物；
+   实际做法是 :app:clean :app:assembleRelease（本清单两个包均按此方式产出）。
+2. **不要在 Gradle 输出上使用会提前终止管道的截断命令**（如 | Select-Object -First N）：
+   它会中途杀掉 Gradle 进程，留下半成品 APK/BuildConfig，导致哈希与内容不一致（本轮排查中已实测）。
+3. **APK 非位级可复现**：同一模式重复构建的 SHA-256 会不同（含构建时间戳）。
+   因此上面的哈希用于**标识本次分发的具体文件**；核对时请对文件本身重新计算。
+4. 判定某个 APK 是哪种模式，最硬的证据是**运行后看「数据」页的模式行**（本清单已提供两个 XML 证据）。
+

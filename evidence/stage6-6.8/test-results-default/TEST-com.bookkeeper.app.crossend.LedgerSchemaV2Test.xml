@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.bookkeeper.app.crossend.LedgerSchemaV2Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-12T00:53:15" hostname="DOUR" time="0.484">
+<testsuite name="com.bookkeeper.app.crossend.LedgerSchemaV2Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-12T08:51:22" hostname="DOUR" time="0.568">
   <properties/>
-  <testcase name="foreignKeyRejectsUnknownCategory" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.101"/>
-  <testcase name="v1DatabaseMigratesToCurrent" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.102"/>
-  <testcase name="seedIsIdempotent" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.11"/>
-  <testcase name="userRuleTokenIsUniqueAndOverwriteUpdatesCategory" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.077"/>
-  <testcase name="schemaVersionIsTwoAndSeedIsComplete" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.094"/>
+  <testcase name="foreignKeyRejectsUnknownCategory" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.13"/>
+  <testcase name="v1DatabaseMigratesToCurrent" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.128"/>
+  <testcase name="seedIsIdempotent" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.129"/>
+  <testcase name="userRuleTokenIsUniqueAndOverwriteUpdatesCategory" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.084"/>
+  <testcase name="schemaVersionIsTwoAndSeedIsComplete" classname="com.bookkeeper.app.crossend.LedgerSchemaV2Test" time="0.097"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.bookkeeper.app.ui.LedgerUiTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-12T00:53:26" hostname="DOUR" time="1.957">
+<testsuite name="com.bookkeeper.app.ui.LedgerUiTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-12T08:51:33" hostname="DOUR" time="1.801">
   <properties/>
-  <testcase name="listTypeFilterMatchesCore" classname="com.bookkeeper.app.ui.LedgerUiTest" time="0.415"/>
-  <testcase name="importParseFailureWritesNothing" classname="com.bookkeeper.app.ui.LedgerUiTest" time="0.29"/>
-  <testcase name="listPaginatesTwentyPerPage" classname="com.bookkeeper.app.ui.LedgerUiTest" time="0.494"/>
-  <testcase name="importPreviewAndConfirmWritesRows" classname="com.bookkeeper.app.ui.LedgerUiTest" time="0.257"/>
-  <testcase name="manualEntrySavesTransaction" classname="com.bookkeeper.app.ui.LedgerUiTest" time="0.501"/>
+  <testcase name="listTypeFilterMatchesCore" classname="com.bookkeeper.app.ui.LedgerUiTest" time="0.354"/>
+  <testcase name="importParseFailureWritesNothing" classname="com.bookkeeper.app.ui.LedgerUiTest" time="0.19"/>
+  <testcase name="listPaginatesTwentyPerPage" classname="com.bookkeeper.app.ui.LedgerUiTest" time="0.33"/>
+  <testcase name="importPreviewAndConfirmWritesRows" classname="com.bookkeeper.app.ui.LedgerUiTest" time="0.29"/>
+  <testcase name="manualEntrySavesTransaction" classname="com.bookkeeper.app.ui.LedgerUiTest" time="0.636"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 java.lang.Throwable: Explicit termination method 'close' not called

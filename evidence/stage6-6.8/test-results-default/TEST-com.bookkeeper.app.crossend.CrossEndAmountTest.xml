@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.bookkeeper.app.crossend.CrossEndAmountTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-12T00:53:13" hostname="DOUR" time="0.096">
+<testsuite name="com.bookkeeper.app.crossend.CrossEndAmountTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-12T08:51:19" hostname="DOUR" time="0.094">
   <properties/>
-  <testcase name="naturalLanguageAmountMatchesWeb" classname="com.bookkeeper.app.crossend.CrossEndAmountTest" time="0.059"/>
-  <testcase name="formAmountMatchesWeb" classname="com.bookkeeper.app.crossend.CrossEndAmountTest" time="0.037"/>
+  <testcase name="naturalLanguageAmountMatchesWeb" classname="com.bookkeeper.app.crossend.CrossEndAmountTest" time="0.052"/>
+  <testcase name="formAmountMatchesWeb" classname="com.bookkeeper.app.crossend.CrossEndAmountTest" time="0.042"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

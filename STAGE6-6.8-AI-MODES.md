@@ -66,15 +66,26 @@ cd android && ./gradlew :app:assembleRelease -PaiMode=gateway
 
 **Web 基线**：`tests/self` **275 passed**（未改动 Web 端任何文件，无下降）。
 
-**双模式 APK 取证**（同一份代码，仅 `AI_MODE` 常量不同）：
+**双模式 APK 取证**（同一份代码，仅 `AI_MODE` 常量不同；清单见 `dist/apk-sha256.txt`）：
 
-| 包 | 构建命令 | SHA-256 | 包内证据（dex 检索） |
-|---|---|---|---|
-| 真实用户测试包（模式 B） | `assembleRelease`（默认） | `C09221939A3448942051A60FF403EC89D704E1D4C2840620CB22C3DA9A83E5E6`（`dist/bookkeeper-0.1.0-userkey-20260912.apk`，2.79 MB） | `api.deepseek.com` ✓、`bookkeeper_user_ai_key` ✓、`/api/gateway/suggest` ✓（模式 A 路径仍在包内） |
-| 模式 A 包（正式方案） | `assembleRelease -PaiMode=gateway` | `7F6B7F2668DEF189CD882CD54BB452329DFE036C1FB0CB13098D4CB90B5780F5` | `/api/gateway/suggest` ✓、`api.deepseek.com` ✓（直连实现同样保留，随时可切回） |
+| 包 | 归档路径 | 构建命令 | AI_MODE | SHA-256 | 运行时证据 |
+|---|---|---|---|---|---|
+| 真实用户测试包（模式 B） | `dist/evidence/bookkeeper-0.1.0-userkey-20260912.apk`（= `dist/bookkeeper-0.1.0-userkey-20260912.apk`） | `:app:clean :app:assembleRelease`（默认 `aiMode=user_key`） | `user_key` | `B87CB17FEF7F5803EF0F199AF3A6CBDAB1BC4F9FF0268DD8DDD049655B1BE660` | 装到设备后「数据」页显示**「模式 B：用户自带 DeepSeek API Key（临时测试）」**且出现 Key 输入框（`dist/evidence/mode-b-datapage.xml`） |
+| 模式 A 包（正式方案） | `dist/evidence/bookkeeper-0.1.0-gateway-20260912.apk`（= `dist/bookkeeper-0.1.0-gateway-20260912.apk`） | `:app:clean :app:assembleRelease -PaiMode=gateway` | `gateway` | `12FF56445950E54A289D8BC9337EA2309A12E711DDE17D50B6279373954A7FD3` | 装到设备后「数据」页显示**「模式 A：经 Bookkeeper Gateway（正式方案）」**且**不显示** Key 输入框（`dist/evidence/mode-a-datapage.xml`） |
 
-两个包的 `BuildConfig.AI_MODE` 分别为 `"user_key"` / `"gateway"`（生成源码核对），构建日志分别打印
-`AI 模式 = user_key…` / `AI 模式 = gateway…`。
+两个包的 `BuildConfig.AI_MODE` 生成源码已归档（`dist/evidence/BuildConfig-{userkey,gateway}.java.txt`），
+构建日志分别打印 `AI 模式 = user_key…` / `AI 模式 = gateway…`；
+包内 dex 检索显示两条链路实现**同时存在**（`api.deepseek.com` 与 `/api/gateway/suggest` 均命中），
+即模式切换只改变运行期采用哪一条，不删除任何一条。
+
+### 构建与取证注意事项（本轮实测得出）
+
+1. **切换 AI 模式必须 clean 构建**（`:app:clean :app:assembleRelease -PaiMode=…`）：只改 `-PaiMode` 的增量构建
+   可能复用上一次模式的产物，导致"日志说 A、产物是 B"。
+2. **不要在 Gradle 输出后接会提前终止管道的截断命令**（如 `| Select-Object -First N`）：它会中途结束
+   Gradle 进程，留下半成品 APK/BuildConfig（本轮排查中实测到哈希反复即是此因）。
+3. **APK 非位级可复现**：同一模式重复构建哈希也会不同（含构建时间戳），故清单中的哈希用于标识**本次分发的具体文件**。
+4. **判定 APK 走哪种模式，以运行时「数据」页的模式行为准**（本轮两个包均已用该方式核对）。
 
 ## 六、Reviewer 五个重点的对照结论
 

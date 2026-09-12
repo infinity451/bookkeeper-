@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.bookkeeper.app.importer.ImportCrossEndTest" tests="7" skipped="1" failures="0" errors="0" timestamp="2026-09-12T00:53:19" hostname="DOUR" time="0.757">
+<testsuite name="com.bookkeeper.app.importer.ImportCrossEndTest" tests="7" skipped="1" failures="0" errors="0" timestamp="2026-09-12T08:51:25" hostname="DOUR" time="0.538">
   <properties/>
-  <testcase name="realBillLocalVerificationHashesMatchWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.059">
+  <testcase name="realBillLocalVerificationHashesMatchWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.046">
     <skipped/>
   </testcase>
-  <testcase name="parseErrorsMatchWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.12"/>
-  <testcase name="importMatchesWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.119"/>
-  <testcase name="alipayParseMatchesWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.099"/>
-  <testcase name="previewMatchesWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.178"/>
-  <testcase name="importRollsBackOnInvalidAmount" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.107"/>
-  <testcase name="wechatParseMatchesWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.074"/>
+  <testcase name="parseErrorsMatchWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.063"/>
+  <testcase name="importMatchesWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.104"/>
+  <testcase name="alipayParseMatchesWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.04"/>
+  <testcase name="previewMatchesWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.117"/>
+  <testcase name="importRollsBackOnInvalidAmount" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.101"/>
+  <testcase name="wechatParseMatchesWeb" classname="com.bookkeeper.app.importer.ImportCrossEndTest" time="0.066"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

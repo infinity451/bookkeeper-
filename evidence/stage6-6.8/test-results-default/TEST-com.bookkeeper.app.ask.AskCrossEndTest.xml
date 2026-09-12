@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.bookkeeper.app.ask.AskCrossEndTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-12T00:53:07" hostname="DOUR" time="1.262">
+<testsuite name="com.bookkeeper.app.ask.AskCrossEndTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-12T08:51:08" hostname="DOUR" time="2.958">
   <properties/>
-  <testcase name="askingNeverWritesToLedger" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.307"/>
-  <testcase name="intentChannelReceivesOnlyTheQuestion" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.135"/>
-  <testcase name="numbersComeFromLocalQuery" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.157"/>
-  <testcase name="allCasesMatchWeb" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.211"/>
-  <testcase name="frozenEvalJudgementHolds" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.171"/>
-  <testcase name="invalidMonthClarifiesInsteadOfCrashing" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.134"/>
-  <testcase name="emptyTextClarifiesWithoutCallingIntentChannel" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.146"/>
+  <testcase name="askingNeverWritesToLedger" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.439"/>
+  <testcase name="intentChannelReceivesOnlyTheQuestion" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.376"/>
+  <testcase name="numbersComeFromLocalQuery" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.309"/>
+  <testcase name="allCasesMatchWeb" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.504"/>
+  <testcase name="frozenEvalJudgementHolds" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.347"/>
+  <testcase name="invalidMonthClarifiesInsteadOfCrashing" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.526"/>
+  <testcase name="emptyTextClarifiesWithoutCallingIntentChannel" classname="com.bookkeeper.app.ask.AskCrossEndTest" time="0.457"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

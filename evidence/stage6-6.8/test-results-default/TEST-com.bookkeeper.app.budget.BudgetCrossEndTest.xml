@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.bookkeeper.app.budget.BudgetCrossEndTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-12T00:53:09" hostname="DOUR" time="3.015">
+<testsuite name="com.bookkeeper.app.budget.BudgetCrossEndTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-12T08:51:15" hostname="DOUR" time="4.068">
   <properties/>
-  <testcase name="adviceCasesMatchWeb" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.806"/>
-  <testcase name="adviceSummaryNeverCarriesLedgerDetails" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.113"/>
-  <testcase name="orphanBudgetsMatchWeb" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.112"/>
-  <testcase name="adviceWithoutBudgetsDoesNotCallLlm" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.11"/>
-  <testcase name="progressCasesMatchWeb" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="1.034"/>
-  <testcase name="adviceOrderIsDeterministicWhenUsageTies" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.104"/>
-  <testcase name="setCasesMatchWeb" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.736"/>
+  <testcase name="adviceCasesMatchWeb" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="1.529"/>
+  <testcase name="adviceSummaryNeverCarriesLedgerDetails" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.164"/>
+  <testcase name="orphanBudgetsMatchWeb" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.172"/>
+  <testcase name="adviceWithoutBudgetsDoesNotCallLlm" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.148"/>
+  <testcase name="progressCasesMatchWeb" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="1.208"/>
+  <testcase name="adviceOrderIsDeterministicWhenUsageTies" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.113"/>
+  <testcase name="setCasesMatchWeb" classname="com.bookkeeper.app.budget.BudgetCrossEndTest" time="0.733"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

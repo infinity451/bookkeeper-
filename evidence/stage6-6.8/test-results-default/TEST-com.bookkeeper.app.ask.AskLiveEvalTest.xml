@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.bookkeeper.app.ask.AskLiveEvalTest" tests="1" skipped="1" failures="0" errors="0" timestamp="2026-09-12T00:53:08" hostname="DOUR" time="0.142">
+<testsuite name="com.bookkeeper.app.ask.AskLiveEvalTest" tests="1" skipped="1" failures="0" errors="0" timestamp="2026-09-12T08:51:11" hostname="DOUR" time="0.256">
   <properties/>
-  <testcase name="frozenSamplesThroughRealGateway" classname="com.bookkeeper.app.ask.AskLiveEvalTest" time="0.142">
+  <testcase name="frozenSamplesThroughRealGateway" classname="com.bookkeeper.app.ask.AskLiveEvalTest" time="0.256">
     <skipped/>
   </testcase>
   <system-out><![CDATA[]]></system-out>

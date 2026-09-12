@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.bookkeeper.app.backup.BackupServiceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-09-12T00:53:08" hostname="DOUR" time="1.454">
+<testsuite name="com.bookkeeper.app.backup.BackupServiceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-09-12T08:51:12" hostname="DOUR" time="3.029">
   <properties/>
-  <testcase name="invalidBackupsAreRejectedBeforeAnyWrite" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.178"/>
-  <testcase name="restoreSkipsUnknownCategoriesWithoutTouchingOthers" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.164"/>
-  <testcase name="exportCarriesNoLocalIds" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.132"/>
-  <testcase name="orphanBudgetSurvivesExportAndIsSkippedOnRestore" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.137"/>
-  <testcase name="emptyLedgerExportsAndRestores" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.135"/>
-  <testcase name="exportCarriesGateCountersAndRestoreIgnoresThem" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.207"/>
-  <testcase name="exportThenRestoreIntoFreshLedgerRoundTripsAllData" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.184"/>
-  <testcase name="failureDuringRestoreRollsBackEverything" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.202"/>
-  <testcase name="restoreIsMergeAndDedupesByFrozenRule" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.114"/>
+  <testcase name="invalidBackupsAreRejectedBeforeAnyWrite" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.388"/>
+  <testcase name="restoreSkipsUnknownCategoriesWithoutTouchingOthers" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.313"/>
+  <testcase name="exportCarriesNoLocalIds" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.325"/>
+  <testcase name="orphanBudgetSurvivesExportAndIsSkippedOnRestore" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.386"/>
+  <testcase name="emptyLedgerExportsAndRestores" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.329"/>
+  <testcase name="exportCarriesGateCountersAndRestoreIgnoresThem" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.37"/>
+  <testcase name="exportThenRestoreIntoFreshLedgerRoundTripsAllData" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.298"/>
+  <testcase name="failureDuringRestoreRollsBackEverything" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.317"/>
+  <testcase name="restoreIsMergeAndDedupesByFrozenRule" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.3"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
