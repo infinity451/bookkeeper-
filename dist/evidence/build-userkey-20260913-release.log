@@ -1,0 +1,90 @@
+
+> Configure project :app
+AI 模式 = user_key（用户自带 API Key，直连 DeepSeek）
+
+> Task :app:clean
+> Task :app:buildKotlinToolingMetadata
+> Task :app:checkKotlinGradlePluginConfigurationErrors
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:generateReleaseBuildConfig
+> Task :app:generateReleaseResValues
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:parseReleaseLocalResources
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:javaPreCompileRelease
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:stripReleaseDebugSymbols NO-SOURCE
+> Task :app:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:desugarReleaseFileDependencies
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:mergeReleaseArtProfile
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:collectReleaseDependencies
+> Task :app:mergeReleaseResources
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:processReleaseManifestForPackage
+> Task :app:processReleaseResources
+> Task :app:optimizeReleaseResources
+> Task :app:mergeExtDexRelease
+
+> Task :app:compileReleaseKotlin
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:7:43 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:40:27 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:45:33 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:46:60 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:66:27 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:68:21 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/ui/SecurityActivity.kt:97:9 'startActivityForResult(Intent, Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/ui/SecurityActivity.kt:143:9 'startActivityForResult(Intent, Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/ui/SecurityActivity.kt:320:18 This declaration overrides deprecated member but not marked as deprecated itself. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:dexBuilderRelease
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:processReleaseJavaRes
+> Task :app:mergeDexRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:mergeReleaseJavaResource
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:assembleRelease
+
+BUILD SUCCESSFUL in 1m 10s
+49 actionable tasks: 48 executed, 1 up-to-date
