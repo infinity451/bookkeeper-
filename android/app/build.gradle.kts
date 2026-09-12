@@ -39,6 +39,8 @@ android {
         applicationId = "com.bookkeeper.app"
         minSdk = 26
         targetSdk = 34
+        // 当前版本 0.1.0（领导 2026-09-13 裁决：产物只用「版本号 + 构建变体」命名，不再用日期后缀；
+        // 因此每次正式迭代必须递增这里的版本号，否则分发文件会撞名）。
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "GATEWAY_BASE_URL", "\"$gatewayBaseUrl\"")

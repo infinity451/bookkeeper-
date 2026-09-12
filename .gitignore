@@ -42,3 +42,7 @@ android/captures/
 *.apk
 *.aab
 /testdata/
+
+# 已被取代的旧产物（旧 APK / 旧分发包，体积大且非源码；保留在磁盘用于回溯，
+# 清单见 dist/apk-sha256.txt「已被取代的旧产物」一节；对外分发只认 dist/bookkeeper-<版本>.apk）
+dist/archive-superseded/

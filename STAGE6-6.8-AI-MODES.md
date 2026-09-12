@@ -73,6 +73,10 @@ cd android && ./gradlew :app:assembleRelease -PaiMode=gateway
 | 真实用户测试包（模式 B） | `dist/evidence/bookkeeper-0.1.0-userkey-20260912.apk`（= `dist/bookkeeper-0.1.0-userkey-20260912.apk`） | `:app:clean :app:assembleRelease`（默认 `aiMode=user_key`） | `user_key` | `B87CB17FEF7F5803EF0F199AF3A6CBDAB1BC4F9FF0268DD8DDD049655B1BE660` | 装到设备后「数据」页显示**「模式 B：用户自带 DeepSeek API Key（临时测试）」**且出现 Key 输入框（`dist/evidence/mode-b-datapage.xml`） |
 | 模式 A 包（正式方案） | `dist/evidence/bookkeeper-0.1.0-gateway-20260912.apk`（= `dist/bookkeeper-0.1.0-gateway-20260912.apk`） | `:app:clean :app:assembleRelease -PaiMode=gateway` | `gateway` | `12FF56445950E54A289D8BC9337EA2309A12E711DDE17D50B6279373954A7FD3` | 装到设备后「数据」页显示**「模式 A：经 Bookkeeper Gateway（正式方案）」**且**不显示** Key 输入框（`dist/evidence/mode-a-datapage.xml`） |
 
+> **文件位置变更（2026-09-13）**：上表两个 APK 已被后续版本取代，现移至 `dist/archive-superseded/`
+> （同名保留；evidence 目录里的那份多一个 `-evidence-copy` 后缀）。当前对外分发文件只有一个：
+> `dist/bookkeeper-0.1.0.apk`，见 `dist/apk-sha256.txt`。本文档其余内容为当时轮次的历史记录，未改动。
+
 两个包的 `BuildConfig.AI_MODE` 生成源码已归档（`dist/evidence/BuildConfig-{userkey,gateway}.java.txt`），
 构建日志分别打印 `AI 模式 = user_key…` / `AI 模式 = gateway…`；
 包内 dex 检索显示两条链路实现**同时存在**（`api.deepseek.com` 与 `/api/gateway/suggest` 均命中），

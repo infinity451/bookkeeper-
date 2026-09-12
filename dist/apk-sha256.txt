@@ -1,54 +1,71 @@
-# Stage 6.8 · 内测 APK SHA-256 清单（更新于 2026-09-13 01:30）
+# Bookkeeper 交付产物登记（版本基线）
 
-## 当前有效（本轮）
+## 一、当前对外测试版本
 
-### 1) 模式 B —— 真实用户测试包（默认构建，含最新首页 V1 + 品牌图标）
-- 文件：dist\evidence\bookkeeper-0.1.0-userkey-20260913.apk
-- 同分发副本：dist\bookkeeper-0.1.0-userkey-20260913.apk（同一文件，SHA-256 相同）
-- 代码基线：commit 8197656（首页 UI V1 + 品牌图标接入均已包含）
-- AI_MODE = user_key（构建期 BuildConfig 核对 + 运行时「数据」页显示「模式 B：用户自带 DeepSeek API Key（临时测试）」）
-- 构建命令：cd android && ./gradlew :app:clean :app:assembleRelease --no-build-cache
-  （默认 aiMode=user_key；构建日志首行打印「AI 模式 = user_key（用户自带 API Key，直连 DeepSeek）」）
-- 构建产物时间：2026-09-13 01:30
-- SHA-256：53979D98A6C1551919C9EF14546C21997C20F97A7CFAA1E45C80D3391E222E13
-- 内容核对（aapt dump badging，见 dist/evidence/userkey-20260913-badging.txt）：
-  - launchable-activity = com.bookkeeper.app.ui.HomeActivity（首页 V1 是启动页）
-  - application icon = res/BW.xml（自适应图标 XML，各密度一致）+ manifest 同时声明 android:icon / android:roundIcon
-  - package=com.bookkeeper.app、versionCode=1、versionName=0.1.0、minSdk=26、targetSdk=34
-  - dex 内含 HomeActivity 与 "user_key"；模式 A 的 Gateway 代码路径与 api.deepseek.com 也仍在包内（方案未被删除）
-- 运行时证据：dist/evidence/userkey-20260913-01-fresh-home-light.png（全新安装首页 V1 + 品牌 Logo）、
-  02-home-dark.png（系统深色 = 深色修复生效）、03-datapage.png/.xml（「模式 B」+ Key 输入框）、
-  04-launcher-icon.png（桌面图标）
+- 版本：**Bookkeeper 0.1.0**（versionCode 1）
+- **唯一分发文件：`dist/bookkeeper-0.1.0.apk`**
+- SHA-256：`53979D98A6C1551919C9EF14546C21997C20F97A7CFAA1E45C80D3391E222E13`
+- 大小 2,898,244 字节；构建时间 2026-09-13 01:30
+- 构建命令：`cd android && ./gradlew :app:clean :app:assembleRelease --no-build-cache`
+  （默认 `aiMode=user_key`；日志 `dist/evidence/build-userkey-0.1.0-release.log` 首行即「AI 模式 = user_key」）
+- 代码基线：commit 427db10（内容基线 8197656：Home V1 + 品牌图标）
+- 分发形态：**单一 APK，文件名只有版本号**（不含日期/时间/commit/模式后缀）
 
-### 2) 模式 A —— 正式方案包（Gateway 链路）
-- 文件：dist\evidence\bookkeeper-0.1.0-gateway-20260912.apk
-- **注意：该包是 20260912 构建，不含首页 V1 与品牌图标**；模式 A 需要新包时按下面命令重建
-  （本轮未重建它，也未改动它的任何内容）
-- AI_MODE = gateway（运行时「数据」页显示「模式 A：经 Bookkeeper Gateway（正式方案）」，且不显示 Key 输入框）
-- 构建命令：cd android && ./gradlew :app:clean :app:assembleRelease -PaiMode=gateway
-- SHA-256：12FF56445950E54A289D8BC9337EA2309A12E711DDE17D50B6279373954A7FD3
-- 运行时证据：dist/evidence/mode-a-datapage.xml（含「模式 A」且无 Key 输入框）、mode-a-datapage.png
+### 0.1.0 已包含的能力（已确认，除非有新需求不再改动）
 
-## 已废弃（不再作为本轮证据，也不建议分发）
+Home V1（Material 3 首页）· 深色模式修复 · 个人余额 · 品牌 Logo（Launcher Icon + 首页品牌位）·
+用户自带 API Key 模式（模式 B，默认）· **Gateway 模式完整保留**（模式 A 的服务端与客户端代码、接口、Token 方案未删除）
 
-- dist\evidence\bookkeeper-0.1.0-userkey-20260912.apk
-  （SHA-256 B87CB17FEF7F5803EF0F199AF3A6CBDAB1BC4F9FF0268DD8DDD049655B1BE660）
-  —— 早于「首页 UI V1」与「品牌图标」，已被 20260913 包取代；仅作历史存档。
-- dist\bookkeeper-0.1.0-internal-20260911.apk
-  （SHA-256 82BFCB75647DB89B03F8D88BF9783C8F0A16341D3087487E8B7441DD09DD87E0）
-  —— 该包早于「双 AI 模式」改动，**不含模式 B 的 Key 配置能力**，也早于门禁本地计数等改动；
-  仅保留作历史存档，**请勿再分发给测试用户**；如需清理请由领导确认后删除（本清单不删除文件）。
+### 内容核对（`aapt dump badging` 全文见 `dist/apk-badging.txt`）
 
-## 构建与取证注意事项（重要）
+- package `com.bookkeeper.app`、versionCode 1、versionName 0.1.0、minSdk 26、targetSdk 34
+- launchable-activity = `com.bookkeeper.app.ui.HomeActivity`（首页 V1 即启动页）
+- application icon = 自适应图标 `res/BW.xml`（各密度一致），manifest 同时声明 `android:icon` / `android:roundIcon`
+- dex 内含 `HomeActivity` 与 `user_key`；模式 A 的 `/api/gateway/suggest` 与 `api.deepseek.com` 仍在包内
 
-1. **切换 AI 模式必须 clean 构建**：iMode 变化后若沿用增量构建，可能复用上一次模式的产物；
-   实际做法是 `:app:clean :app:assembleRelease`（本清单的模式 B 包即按此方式产出）。
+### 运行时证据（均在 `dist/evidence/`）
+
+- `userkey-0.1.0-01-fresh-home-light.png` 全新安装首页（Home V1 + 品牌 Logo）
+- `userkey-0.1.0-02-home-dark.png` 系统深色（深色修复生效）
+- `userkey-0.1.0-03-datapage.png` / `.xml` 「数据」页显示「模式 B：用户自带 DeepSeek API Key（临时测试）」+ Key 输入框
+- `userkey-0.1.0-04-launcher-icon.png` 桌面 Launcher 图标（自适应图标正常渲染）
+- `userkey-0.1.0-badging.txt`、`BuildConfig-userkey-0.1.0.java.txt`（VERSION_NAME=0.1.0 / VERSION_CODE=1 / AI_MODE=user_key）
+- 测试：Android 全量 **42 个测试类 / 198 tests / 0 failures / 0 errors / 4 skipped**
+  （`build-userkey-0.1.0-tests.log`，用 `--rerun-tasks --no-build-cache` 强制真实执行）
+- 源码一致性复核：版本回退到 0.1.0 后再做一次 clean 构建，仍得到 versionName 0.1.0 / versionCode 1 /
+  AI_MODE=user_key（`build-userkey-0.1.0-release-verify.log`）
+
+## 二、版本与命名规则（领导 2026-09-13 裁决）
+
+- 小修复 / 小改动：**0.1.1、0.1.2 …**
+- 较明显的新功能：**0.2.0**
+- **APK 文件名只用版本号**：不再加日期、时间、commit、`userkey` 等后缀
+- 收到用户反馈先判断是否进入下一轮迭代；**不因单条反馈就自动改版本或重定义 0.1.0**
+- 只有开始下一轮正式迭代时才提升版本号（同时递增 `versionCode` 与 `versionName`）
+- 构建模式不进文件名：对外分发始终是 `bookkeeper-<版本>.apk`（当前 = 模式 B 构建）；
+  模式 A（Gateway）如需构建属内部产物，不放进分发目录
+
+## 三、已被取代的旧产物（**不对外分发**，仅作回溯）
+
+位置：`dist/archive-superseded/`（未删除任何 Git 历史；如需彻底清理请先确认）
+
+- `bookkeeper-0.1.0-internal-20260911.apk` —— 早于「双 AI 模式」，**不含模式 B 的 Key 配置能力**
+- `bookkeeper-0.1.0-userkey-20260912.apk`（另有 `…-evidence-copy.apk` 同一文件）—— 早于 Home V1 与品牌图标
+- `bookkeeper-0.1.0-gateway-20260912.apk`（另有 `…-evidence-copy.apk` 同一文件）—— 模式 A 构建，同样早于 Home V1 与品牌图标
+- `Bookkeeper内测包.zip`、`qq-package/`、`使用说明-可直接粘贴到微信.txt` —— 早于 Home V1 的旧分发包（内含旧 APK），不要再发给用户
+
+说明：更早轮次的证据文档（如 `STAGE6-6.8-AI-MODES.md`）里写的是移动前的路径，这些文件现在都在
+`dist/archive-superseded/` 下。
+
+## 四、构建与取证注意事项（重要）
+
+1. **切换 AI 模式必须 clean 构建**：模式变化后若沿用增量构建，可能复用上一次模式的产物；
+   实际做法是 `:app:clean :app:assembleRelease`。
 2. **不要在 Gradle 输出上使用会提前终止管道的截断命令**（如 `| Select-Object -First N`）：
    它会中途杀掉 Gradle 进程，留下半成品 APK/BuildConfig，导致哈希与内容不一致（先前排查中已实测）。
-3. **Gradle 构建缓存（gradle.properties: org.gradle.caching=true）会把 `testDebugUnitTest` 标记为
+3. **Gradle 构建缓存（`gradle.properties`: `org.gradle.caching=true`）会把 `testDebugUnitTest` 标记为
    FROM-CACHE 并直接复用旧结果**——那样"跑了测试"只是假象。要拿到真实执行结果必须加
-   `--rerun-tasks --no-build-cache`（20260913 轮全量测试即如此执行，日志见
-   dist/evidence/build-userkey-20260913-tests.log：42 个测试类 / 198 tests / 0 failures / 0 errors / 4 skipped）。
-4. **APK 非位级可复现**：同一模式重复构建的 SHA-256 会不同（含构建时间戳）。
-   因此上面的哈希用于**标识本次分发的具体文件**；核对时请对文件本身重新计算。
-5. 判定某个 APK 是哪种模式，最硬的证据是**运行后看「数据」页的模式行**（本清单已提供对应 XML/PNG 证据）。
+   `--rerun-tasks --no-build-cache`（0.1.0 的全量测试即如此执行）。
+4. **APK 非位级可复现**：同一版本重复构建的 SHA-256 会不同（含构建时间戳）。
+   因此上面的哈希用于**标识本次分发的具体文件**，核对时请对文件本身重新计算。
+5. 判定某个 APK 属于哪种 AI 模式，最硬的证据是**运行后看「数据」页的模式行**（本清单已附对应 XML/PNG 证据）。
