@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.security.NoLedgerLeakTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-12T17:05:45" hostname="DOUR" time="0.334">
+  <properties/>
+  <testcase name="gatewayRequestBodiesCarryOnlyUserInput" classname="com.bookkeeper.app.security.NoLedgerLeakTest" time="0.044"/>
+  <testcase name="noExportFileWithoutUserAction" classname="com.bookkeeper.app.security.NoLedgerLeakTest" time="0.202"/>
+  <testcase name="manifestKeepsLocalOnlyBoundaries" classname="com.bookkeeper.app.security.NoLedgerLeakTest" time="0.064"/>
+  <testcase name="noAnalyticsOrAdSdkOnClasspath" classname="com.bookkeeper.app.security.NoLedgerLeakTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

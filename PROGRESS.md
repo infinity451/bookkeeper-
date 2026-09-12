@@ -728,6 +728,33 @@
 - **P0/P1：无**；P2：品牌图标占位、流水行无时刻（需产品裁决）、空态留白偏大。
 - 证据：`STAGE6-6.8-HOME-V1.md` + `evidence/stage6-6.8/home-v1/`。
 
+### 6.8 品牌图标接入（Launcher Icon + 首页品牌位，2026-09-13）
+
+**范围**：只做品牌资源与既有品牌位的接入。未改记账/余额/预算/AI/Gateway/数据库/导入导出/底部导航等业务逻辑；
+未改首页布局；未新增依赖。
+
+- **输入**：用户最终选定的 `bookkeeper.jpeg`（2048×2048、无透明通道）。只读分析：图形本体包围盒
+  x 284–1764 / y 448–1712，水印「豆包AI生成」在 y 1936–2008（与图形不重叠）。
+- **裁切**：`(184,240,1680,1680)` —— 只裁展示稿留白（含右下角水印），未修改/重绘/修补 Logo 图形。
+- **格式转换**：白底是 Logo 负形（与背景同色），不能按颜色抠背景；改为把白底作为背景层保留、
+  墨迹提取为前景层（`alpha = 255 − 亮度`）。逐像素校验：全图 maxDiff=14/255（全来自归零的近白噪声），
+  **墨迹像素 maxDiff=8/255、avgDiff=0.13/255** ⇒ 图形本身未被改动。默认底色保持原白底，未换品牌色。
+- **Launcher Icon（原生 Adaptive Icon）**：新增 `mipmap-anydpi-v26/ic_launcher(.round).xml`
+  （背景层 = 白 `@color/ic_launcher_background`，前景层 = Logo）+ 5 档密度
+  `ic_launcher.png`(48–192) / `ic_launcher_round.png` / `ic_launcher_foreground.png`(108–432，Logo 占 66% 落在安全区)；
+  manifest 补 `android:icon` / `android:roundIcon`（此前项目**没有声明任何 Launcher Icon**）。
+- **首页品牌位**：占位圆环图标 → `@drawable/ic_brand_mark`（128px，白色圆角承托 + Logo），
+  尺寸/位置/文案不变、布局零改动、去掉 tint（Logo 不得被改色）；白色承托保证深色背景可读。
+- **不做（按裁决）**：独立 Splash 与 SplashScreen 依赖；AI 卡片仍用原线性图标（避免同屏两个品牌标识）；
+  其它页面未加 Logo。
+- **测试**：Android 全量 **198 / 0 / 0 / 4**（42 类；新增 `BrandIconTest` 3 条：manifest 图标声明、
+  Adaptive 解析 + 背景白 + 前景有尺寸、首页品牌位存在/有图/未被 tint）。未改既有断言、未新增依赖。
+- **设备实测**（雷电 Android 9 / 360×640dp）：浅色首页、系统深色首页、桌面 Launcher 图标（squircle 遮罩，
+  未变形/未裁切/无模糊）三张截图 + 成形资源导出，见 `evidence/stage6-6.8/brand-icon/`；
+  生成脚本 `generate-brand-assets.ps1` 可复跑。
+- **P0/P1：无**；P2：无 Splash（按裁决）、AI 卡片未统一品牌标识（等指示）、26dp 品牌位细节偏密（观察项）。
+- 证据：`STAGE6-6.8-BRAND-ICON.md` + `evidence/stage6-6.8/brand-icon/`。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

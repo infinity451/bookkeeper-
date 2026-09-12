@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.backup.BackupServiceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-09-12T17:05:34" hostname="DOUR" time="1.264">
+  <properties/>
+  <testcase name="invalidBackupsAreRejectedBeforeAnyWrite" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.136"/>
+  <testcase name="restoreSkipsUnknownCategoriesWithoutTouchingOthers" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.145"/>
+  <testcase name="exportCarriesNoLocalIds" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.131"/>
+  <testcase name="orphanBudgetSurvivesExportAndIsSkippedOnRestore" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.109"/>
+  <testcase name="emptyLedgerExportsAndRestores" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.111"/>
+  <testcase name="exportCarriesGateCountersAndRestoreIgnoresThem" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.18"/>
+  <testcase name="exportThenRestoreIntoFreshLedgerRoundTripsAllData" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.18"/>
+  <testcase name="failureDuringRestoreRollsBackEverything" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.172"/>
+  <testcase name="restoreIsMergeAndDedupesByFrozenRule" classname="com.bookkeeper.app.backup.BackupServiceTest" time="0.1"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

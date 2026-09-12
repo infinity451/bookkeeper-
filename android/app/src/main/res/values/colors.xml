@@ -18,4 +18,7 @@
     <color name="outline">#E3E7E3</color>
     <!-- 预算进度条轨道：比卡片底色略深，保证浅色/深色下都能看清"已用 vs 剩余"。 -->
     <color name="home_progress_track">#CFE3D6</color>
+
+    <!-- 品牌图标背景层：保持 Logo 原有白底（浅色/深色都不改）。 -->
+    <color name="ic_launcher_background">#FFFFFF</color>
 </resources>

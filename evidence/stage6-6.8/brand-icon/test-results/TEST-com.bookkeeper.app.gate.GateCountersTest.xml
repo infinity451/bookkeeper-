@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.gate.GateCountersTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-12T17:05:43" hostname="DOUR" time="0.133">
+  <properties/>
+  <testcase name="countersStartAtZeroAndIncrementIndependently" classname="com.bookkeeper.app.gate.GateCountersTest" time="0.06"/>
+  <testcase name="storeContainsNoLedgerLikeContent" classname="com.bookkeeper.app.gate.GateCountersTest" time="0.034"/>
+  <testcase name="exportedJsonContainsExactlyFourIntegerKeys" classname="com.bookkeeper.app.gate.GateCountersTest" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

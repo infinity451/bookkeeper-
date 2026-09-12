@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ai.AiEntryActivityTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-12T17:05:23" hostname="DOUR" time="3.289">
+  <properties/>
+  <testcase name="restoresDraftOnLaunch" classname="com.bookkeeper.app.ai.AiEntryActivityTest" time="1.742"/>
+  <testcase name="userKeyModeWithoutKeyShowsConfigHintAndKeepsInput" classname="com.bookkeeper.app.ai.AiEntryActivityTest" time="0.585"/>
+  <testcase name="parsesThenConfirmsAndWritesToLocalDatabase" classname="com.bookkeeper.app.ai.AiEntryActivityTest" time="0.566"/>
+  <testcase name="gatewayFailureKeepsDraftAndAllowsManualCategory" classname="com.bookkeeper.app.ai.AiEntryActivityTest" time="0.396"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

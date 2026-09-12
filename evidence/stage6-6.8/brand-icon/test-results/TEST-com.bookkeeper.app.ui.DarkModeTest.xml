@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.ui.DarkModeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-12T17:05:56" hostname="DOUR" time="0.515">
+  <properties/>
+  <testcase name="lightModeUsesLightSemanticColors" classname="com.bookkeeper.app.ui.DarkModeTest" time="0.137"/>
+  <testcase name="nightModeKeepsDataBudgetAndReportPagesReadable" classname="com.bookkeeper.app.ui.DarkModeTest" time="0.229"/>
+  <testcase name="nightModeUsesDarkSemanticColorsAndStaysReadable" classname="com.bookkeeper.app.ui.DarkModeTest" time="0.149"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

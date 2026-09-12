@@ -16,12 +16,13 @@
         android:paddingEnd="20dp"
         android:paddingBottom="8dp">
 
+        <!-- 品牌位（原占位图标 → 品牌 Logo；尺寸不变，白底承托保证深色下也可读） -->
         <ImageView
+            android:id="@+id/home_brand_mark"
             android:layout_width="26dp"
             android:layout_height="26dp"
             android:contentDescription="@string/home_brand"
-            android:src="@drawable/ic_nav_budget"
-            android:tint="@color/primary" />
+            android:src="@drawable/ic_brand_mark" />
 
         <TextView
             android:layout_width="0dp"

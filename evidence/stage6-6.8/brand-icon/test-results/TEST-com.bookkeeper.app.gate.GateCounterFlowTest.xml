@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.gate.GateCounterFlowTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-12T17:05:42" hostname="DOUR" time="1.457">
+  <properties/>
+  <testcase name="finishingThePageWithUnsavedCardCountsAsAbandoned" classname="com.bookkeeper.app.gate.GateCounterFlowTest" time="0.231"/>
+  <testcase name="backgroundingLockOrRotationDoesNotCountAsAbandoned" classname="com.bookkeeper.app.gate.GateCounterFlowTest" time="0.275"/>
+  <testcase name="reparseReplacesUnsavedCardAndCountsPreviousAsAbandoned" classname="com.bookkeeper.app.gate.GateCounterFlowTest" time="0.288"/>
+  <testcase name="aiErrorIsCountedSeparatelyAndNotInDenominator" classname="com.bookkeeper.app.gate.GateCounterFlowTest" time="0.193"/>
+  <testcase name="savedPlusAbandonedNeverExceedsShown" classname="com.bookkeeper.app.gate.GateCounterFlowTest" time="0.251"/>
+  <testcase name="confirmCardShownThenSavedCountsAsNumeratorAndDenominator" classname="com.bookkeeper.app.gate.GateCounterFlowTest" time="0.218"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

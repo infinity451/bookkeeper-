@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bookkeeper.app.balance.BalanceServiceTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-09-12T17:05:35" hostname="DOUR" time="1.584">
+  <properties/>
+  <testcase name="zeroAndNegativeBalancesAreSupported" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.122"/>
+  <testcase name="typeChangeDeltaIsComputedCorrectlyAndEditKeepsType" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.119"/>
+  <testcase name="deletingTransactionsReversesTheirEffect" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.123"/>
+  <testcase name="importDoesNotTouchBalance" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.112"/>
+  <testcase name="manualSetIsStoredAndVisible" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.095"/>
+  <testcase name="oldExportWithoutBalanceFieldIsCompatibleAndDoesNotClearBalance" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.098"/>
+  <testcase name="invalidBalanceFieldInBackupIsRejectedWithoutWrites" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.108"/>
+  <testcase name="manualCorrectionThenContinuesFromNewValue" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.103"/>
+  <testcase name="parseInputUsesFrozenAmountRulesAndAllowsSignAndZero" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.103"/>
+  <testcase name="firstUseHasNoBalanceAndNoAutoLink" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.111"/>
+  <testcase name="exportCarriesBalanceAndRestoreRestoresIt" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.188"/>
+  <testcase name="expenseDecreasesAndIncomeIncreasesBalance" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.09"/>
+  <testcase name="balanceSurvivesAppRestart" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.095"/>
+  <testcase name="editingAmountAppliesOnlyTheDelta" classname="com.bookkeeper.app.balance.BalanceServiceTest" time="0.115"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
