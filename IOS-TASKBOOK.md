@@ -1,4 +1,4 @@
-# Bookkeeper iOS 开发任务书 · v1.0 · 2026-09
+# Bookkeeper iOS 开发任务书 · v1.1 · 2026-09
 
 > **性质**：独立新任务书。**不修改** `TASKBOOK.md`、`STAGE6-TASKBOOK.md`（Android 任务书）及任何 Android 0.1.0 冻结内容。
 > **当前阶段**：**只做技术路线与任务拆解，不开始编码**。
@@ -6,6 +6,12 @@
 > `STAGE6-CROSSEND-VALIDATION-BOUNDARY.md`、`STAGE6-DEPENDENCIES.md`、`STAGE6-DECISIONS.md`、
 > Android 各阶段证据（`STAGE6-6.1-EVIDENCE.md` … `STAGE6-6.8-*`）、`android/` 现有实现。
 > **基准**：Web Stage 1-5 冻结实现 + 冻结材料（口径基准）；**Android 0.1.0（commit 427db10 / 内容基线 8197656）为首版真实用户测试基线**。
+>
+> **v1.1 修订（依独立审查 P1 与事实错误清单）**：① 生物识别锁事实修正（Android 6.7 **已实现并交付**，不再是"未做"）；
+> ② UserRule 防误学条件补全（与冻结实现逐条一致）；③ Gateway 端点更正为 `/api/gateway/ask-intent`、鉴权头 `X-Gateway-Token`；
+> ④ 导入技术描述修正（ZIP 容器解析 + inflate；编码基准 utf-8-sig→gbk，iOS 回退用 GB18030）；
+> ⑤ 新增 iOS 本地优先要求（排除系统/iCloud 备份 + 文件保护策略）；⑥ 补全跨端冻结资产清单；
+> ⑦ prompt 真源与逐字副本校验方式明确；⑧ IOS-D6 由决策项改为执行纪律；⑨ 产物命名只用版本号；⑩ §三 增列"Android 是否已交付"。
 
 ---
 
@@ -37,8 +43,8 @@
 | 4 | 网络层 | URLSession / 第三方（Alamofire 等） | **URLSession + async/await（零第三方）** | 仅两个调用面：Gateway 三端点、DeepSeek 直连；错误映射需与既有语义一致（unavailable/timeout/bad_response…） |
 | 5 | 本地数据层 | 直接 SQL 拼接 / DAO + Service 分层 | **DAO（表级）+ Service（业务口径）+ 迁移器**，与 Android 同层职责 | 保证"口径在 Service 层一处、UI 零计算"，便于跨端逐项对照 |
 | 6 | AI 调用方式 | Gateway 模式 / User Key 模式 | **两种模式都保留**（见 §五），切换语义与 Android 一致 | 边界不得改变：AI 只做理解与候选，最终由本地确定性校验 + 用户确认 |
-| 7 | 数据导入/导出 | 系统框架 + 自研最小解析 | 导入：**支付宝 CSV（GBK/UTF-8 自适应）+ 微信 XLSX（ZIP+XML 最小读取器，用系统 `Compression` 解压）**；导出/恢复：**JSON 文件 + 系统文件选择器（`.fileImporter`/`.fileExporter`）** | 与 Android"零第三方依赖解析"一致；导出格式必须与 `bookkeeper-backup` v1 兼容（见 §六） |
-| 8 | 系统能力依赖 | — | 文件选择/导出、深色模式、Keychain（User Key）、可选生物识别（LocalAuthentication）、可选本地通知 | 全部为**系统框架**，不计第三方依赖；生物识别与通知是否本期做见 §十 |
+| 7 | 数据导入/导出 | 系统框架 + 自研最小解析 | 导入：**支付宝 CSV（编码基准 UTF-8（含 BOM）→ GBK 回退；iOS 侧回退使用系统 GB18030，GBK 超集）** + **微信 XLSX（ZIP 容器解析 + 条目 DEFLATE inflate，用系统 `Compression`）**；导出/恢复：**JSON 文件 + 系统文件选择器（`.fileImporter`/`.fileExporter`）** | 与 Android"零第三方依赖解析"一致；导出格式必须与 `bookkeeper-backup` v1 兼容（见 §六） |
+| 8 | 系统能力依赖 | — | 文件选择/导出、深色模式、Keychain（User Key）、**生物识别锁（LocalAuthentication，对齐 Android 0.1.0 已交付能力）**、本地通知（后置） | 全部为**系统框架**，不计第三方依赖；生物识别是否在 iOS 首发实现见 §十（若不实现须记为"有意偏离"） |
 | 9 | 跨平台框架 | KMP / Flutter / 共享核心 | **本期不做** | 无验证收益，且会与"原生重写 + 跨端一致性用例"的既定路线冲突 |
 | 10 | 最低 iOS 版本 | 15 / 16 / 17 | **建议 iOS 16.0** | 可用 `NavigationStack`、Swift Charts、成熟 async/await；兼顾真机覆盖率。最终由领导拍板（§十） |
 
@@ -54,32 +60,32 @@
 
 > 分类：**① 第一阶段必须实现** ｜ **② 可以后置** ｜ **③ 当前不实现**
 
-| Android 0.1.0 能力 | Android 侧对应 | iOS 分类 | 备注 |
-|---|---|---|---|
-| 本地 SQLite（schema v4：categories / transactions / user_rules / budgets / account_balance） | 6.1 / 6.5 / 6.8 | ① | schema 版本与字段语义对齐 |
-| 类目 seed（16 一级 + 75 二级 = 91 节点） | 6.1 | ① | 资产只读复用，不得改动内容 |
-| 内置规则库（116 条，`builtin_rules.json`） | 6.1 | ① | 只读引用冻结内容 |
-| 确定性核心：金额解析（整数分、>2 位拒绝）、日期解析（歧义澄清）、类型/方向、去重 | 6.1 | ① | 逐项对金标 |
-| 分类（`user_rule > builtin`、更长优先、等长歧义→未分类） | 6.1 | ① | 逐项对金标 |
-| 手动记账（新增/编辑/删除/列表筛选/分页；编辑默认不重分类；改类目触发防误学写 UserRule） | 6.3 | ① | 口径一致 |
-| 账单导入（微信 xlsx / 支付宝 csv；预览→确认→单事务；失败整批回滚） | 6.3 | ① | 结果、预览统计逐项一致 |
-| AI 记账入口（文字输入、三态、确认 ≤2 步、手动选类目兜底、草稿恢复） | 6.2 | ① | 语音不在范围（D6） |
-| AI 双模式（Gateway 模式 / User Key 模式） | 6.2 / 6.8 | ① | 见 §五 |
-| 月报（分列/一级汇总/12 月趋势/环比/部分月/默认最近已完成月） | 6.4 | ① | 逐项对金标 |
-| 异常提醒（前 3 月均值、N=2、历史不足不评估、基线 0 不触发） | 6.4 | ① | 逐项对金标 |
-| 预算（总/分类、进度、严格大于超支、悬空标记、调整建议） | 6.5 | ① | 逐项对金标 |
-| 查账（四态 ok/clarify/unsupported/error；LLM 仅意图） | 6.6 | ① | 冻结样本同口径 |
-| 导出/恢复（`bookkeeper-backup` v1 JSON；校验→确认→单事务合并） | 6.7 | ① | 格式互通（见 §六） |
-| 个人余额（本地表 + 增删改联动 + 导出可选字段） | 6.8 | ① | 语义一致（含"未设置不联动"） |
-| 隐私与安全审计（账本不出设备；Key 不进账本/导出/日志/请求体） | 6.7 / 6.8 | ① | 审计项沿用 |
-| 深色模式适配 | 6.8 | ①（成本低） | iOS 系统级，建议首发即适配 |
-| 首页 V1（Material 3 风格）与品牌图标 | 6.8 | ② | iOS 需自有图标与视觉，按 Apple 习惯重做；**不照搬 Android 视觉** |
-| 门禁 A/B 材料与本地计数（gate_counters） | 6.8 | ② | 是否在 iOS 重跑见 §十 |
-| 生物识别锁 | 未做（依赖未批准） | ② | iOS 有系统框架，是否本期做见 §十 |
-| 本地通知/提醒触达 | 未做 | ② | 同上 |
-| 系统分享/云上传等增强导出 | 未做（6.x） | ③ | 不在本期 |
-| 语音输入 / OCR | D6 不做 | ③ | 明确不实现 |
-| 账号 / 云同步 / 多设备 | D4 不做 | ③ | 明确不实现 |
+| Android 0.1.0 能力 | Android 侧对应 | Android 是否已交付（0.1.0） | iOS 分类 | 备注 |
+|---|---|---|---|---|
+| 本地 SQLite（schema v4：categories / transactions / user_rules / budgets / account_balance） | 6.1 / 6.5 / 6.8 | **已交付** | ① | schema 版本与字段语义对齐 |
+| 类目 seed（16 一级 + 75 二级 = 91 节点） | 6.1 | **已交付** | ① | 资产只读复用，不得改动内容 |
+| 内置规则库（116 条，`builtin_rules.json`） | 6.1 | **已交付** | ① | 只读引用冻结内容 |
+| 确定性核心：金额解析（整数分、>2 位拒绝）、日期解析（歧义澄清）、类型/方向、去重 | 6.1 | **已交付** | ① | 逐项对金标 |
+| 分类（`user_rule > builtin`、更长优先、等长歧义→未分类） | 6.1 | **已交付** | ① | 逐项对金标 |
+| 手动记账（新增/编辑/删除/列表筛选/分页；编辑默认不重分类；改类目触发防误学写 UserRule） | 6.3 | **已交付** | ① | 口径一致（防误学条件见 §四 iOS-2） |
+| 账单导入（微信 xlsx / 支付宝 csv；预览→确认→单事务；失败整批回滚） | 6.3 | **已交付** | ① | 结果、预览统计逐项一致 |
+| AI 记账入口（文字输入、三态、确认 ≤2 步、手动选类目兜底、草稿恢复） | 6.2 | **已交付** | ① | 语音不在范围（D6） |
+| AI 双模式（Gateway 模式 / User Key 模式） | 6.2 / 6.8 | **已交付**（默认模式 B；模式 A 正式链路待正式地址/Token） | ① | 见 §五 |
+| 月报（分列/一级汇总/12 月趋势/环比/部分月/默认最近已完成月） | 6.4 | **已交付** | ① | 逐项对金标 |
+| 异常提醒（前 3 月均值、N=2、历史不足不评估、基线 0 不触发） | 6.4 | **已交付** | ① | 逐项对金标 |
+| 预算（总/分类、进度、严格大于超支、悬空标记、调整建议） | 6.5 | **已交付** | ① | 逐项对金标 |
+| 查账（四态 ok/clarify/unsupported/error；LLM 仅意图） | 6.6 | **已交付** | ① | 冻结样本同口径 |
+| 导出/恢复（`bookkeeper-backup` v1 JSON；校验→确认→单事务合并） | 6.7 | **已交付** | ① | 格式互通（见 §六） |
+| 个人余额（本地表 + 增删改联动 + 导出可选字段） | 6.8 | **已交付** | ① | 语义一致（含"未设置不联动"） |
+| 隐私与安全审计（账本不出设备；Key 不进账本/导出/日志/请求体） | 6.7 / 6.8 | **已交付** | ① | 审计项沿用 |
+| **生物识别锁** | 6.7 | **已交付**（系统指纹能力，零新依赖；8 个用例；覆盖 8 个账本页门禁；后台自动重新上锁；设备无可用生物识别时可显式关闭） | ①（对齐 Android 0.1.0） | **若 iOS 最终不实现，必须记为"有意偏离 Android 0.1.0"并说明原因**（见 §十 IOS-D9）；Android 侧人脸解锁未覆盖（需 `androidx.biometric`，未批准） |
+| 深色模式适配 | 6.8 | **已交付** | ①（成本低） | iOS 系统级，建议首发即适配 |
+| 首页 V1（Material 3 风格）与品牌图标 | 6.8 | **已交付** | ② | iOS 需自有图标与视觉，按 Apple 习惯重做；**不照搬 Android 视觉** |
+| 门禁 A/B 材料与本地计数（gate_counters） | 6.8 | **已准备**（真实用户门禁为当前基线工作） | ② | 是否在 iOS 重跑见 §十 IOS-D8 |
+| 本地通知 / 提醒触达 | 未做 | **未交付**（Android 0.1.0 亦未做） | ② | 见 §十 IOS-D9 |
+| 系统分享/云上传等增强导出 | 未做（6.x） | **未交付** | ③ | 不在本期 |
+| 语音输入 / OCR | D6 不做 | **未交付** | ③ | 明确不实现 |
+| 账号 / 云同步 / 多设备 | D4 不做 | **未交付** | ③ | 明确不实现 |
 
 ---
 
@@ -103,6 +109,9 @@
 - **目标**：schema 与全部确定性口径落地，并通过跨端一致性用例。
 - **范围**：SQLite schema **v4 对齐**（含 `budgets`、`account_balance`）+ 显式迁移 + 每连接外键 ON；
   seed 91 类目；116 条规则资产（只读引用冻结内容）；金额解析、日期解析、方向/类型、类目校验与删除保护、去重（`DuplicateDetector` 等价物）。
+- **本地优先要求（v1.1 新增）**：账本数据库与 `-wal`/`-shm` 必须**排除系统备份与 iCloud 备份**
+  （`URLResourceValues.isExcludedFromBackup = true` / `NSURLIsExcludedFromBackupKey`）；文件保护等级不低于
+  `NSFileProtectionCompleteUntilFirstUserAuthentication`；账本**不得**放入 iCloud 同步容器或"文稿"共享目录（D4 纯本地）。
 - **不做**：不做 UI；不做导入；不接 AI。
 - **验收**：**跨端一致性用例逐项相等**（金额/日期/类目树/分类/规则/去重/字段语义/删除保护），明细可复核。
 - **测试要求**：对既有金标资产（`golden.json` 与规则资产）逐条比对；输出"基准 vs iOS 实际"明细；失败即报，不得放宽断言。
@@ -111,18 +120,28 @@
 ### iOS-2 · 手动记账 + 流水 + 个人余额（对应 6.3 前半 + 6.8 余额）
 
 - **目标**：无 AI 也完全可用的记账闭环。
-- **范围**：`TransactionService` 等价口径（新增/编辑/删除；编辑默认不重分类；明确重跑才重分类；改类目 → source=manual 并写 UserRule 防误学）；
+- **范围**：`TransactionService` 等价口径（新增/编辑/删除；编辑默认不重分类；明确重跑才重分类）；
   列表（日期闭区间/类目/类型筛选、每页 20、`tx_date DESC, id DESC`）；个人余额（未设置不联动、收入+支出−、删除撤销、编辑按差额、手动可改、批量导入不联动）。
+- **UserRule 防误学条件（v1.1 修正，必须与冻结实现逐条一致）**——仅当**同时满足**下列全部条件才写入 UserRule：
+  1. **原分类来源必须是规则命中结果**：`classification_source ∈ {builtin_rule, user_rule}`；
+  2. **用户主动推翻该分类**（编辑时改选了不同的类目）；
+  3. **能从原备注识别出商户**（`detect_merchant` 成功，即 `merchant_token` 非空）；
+  4. 满足以上才 `upsert_user_rule(merchant_token, new_category_id)`，且**同一商户再次纠正时覆盖更新**（不新增行），
+     因此"改 A → 改回 B"始终保留**最近一次**用户决定。
+  **不学习的情形**：① 纯手动选择分类（原来源 `manual`）不学习；② 无法识别商户名不学习；
+  ③ 类目未变（仅改备注/金额/日期）不重分类也不学习；④ `auto` 重跑未命中时保留原分类与来源，不学习。
+  无论是否学习，**用户改选类目后 `classification_source` 一律记为 `manual`**。
 - **不做**：不做 AI 入口；不做导入；不做报表。
 - **验收**：与 6.3 手动记账用例 + 余额用例逐项一致（含边界：未设置、负值、手动修正后继续联动）。
-- **测试要求**：等价用例集（新增/编辑/列表/余额），含"改动前后一致性"断言。
+- **测试要求**：等价用例集（新增/编辑/列表/余额），含"改动前后一致性"断言；**UserRule 防误学用例必须覆盖四类不学习情形 + 覆盖更新（改 A→改回 B 保留最近一次决定）**。
 - **对应关系**：对应 6.3 与 6.8 余额部分。
 
 ### iOS-3 · 账单导入（对应 6.3 后半）
 
 - **目标**：导入微信/支付宝账单，口径与基准完全一致。
-- **范围**：支付宝 CSV（GBK/UTF-8 自适应、表头定位、噪音过滤、账户存取剔除）；微信 XLSX（最小 ZIP+XML 读取器、共享/内联字符串、Excel 日期序列换算、状态组合过滤）；
-  金额解析、去重、预览统计、单事务入库 + 整批回滚；系统文件选择器接入。
+- **范围**：支付宝 CSV（**编码基准：UTF-8（含 BOM）优先 → GBK 回退，与冻结实现一致；iOS 侧回退使用系统 GB18030 编码（GBK 超集，Apple 平台对应编码），须用例证明同一样本解出文本与基准逐字相等**；
+  表头定位、噪音过滤、账户存取剔除）；微信 XLSX（**ZIP 容器解析（本地头/中央目录）+ 条目 DEFLATE inflate（系统 `Compression`，raw deflate）**、
+  共享/内联字符串与单元格列定位、Excel 日期序列换算、状态组合过滤）；金额解析、去重、预览统计、单事务入库 + 整批回滚；系统文件选择器接入。
 - **不做**：不支持其他账单格式；不做导入去重之外的清洗；不做批量编辑。
 - **验收**：同一文件 → 同一批记录（逐字段、顺序一致）；预览统计逐项相等；坏文件/超两位金额与基准一致报错且零写入。
 - **测试要求**：合成 fixture 对金标逐条比对；真实账单**只比对计数与规范化哈希**（不提交真实数据）。
@@ -132,8 +151,13 @@
 
 - **目标**：AI-first 入口可用，且两种 AI 模式都不破坏既有边界。
 - **范围**：文字输入 + 本地解析优先 + 规则优先命中不调远端 + 三态卡片（success/confirm/error）+ 确认 ≤2 步 + 手动选类目兜底 + 草稿恢复；
-  Gateway 客户端（三端点 + 固定 Token 头 + 超时/401/429 映射）；User Key 客户端（直连 DeepSeek、提示词与冻结 prompt 逐字对齐、注入冻结种子叶子清单做 vocabulary 对齐）；模式切换与装配；
-  Key 存储与掩码显示、可删除。
+  **Gateway 客户端**：`POST /api/gateway/suggest`、`POST /api/gateway/budget-advice`、`POST /api/gateway/ask-intent`；
+  鉴权头 **`X-Gateway-Token`**；错误映射须与既有语义一致（`unauthorized`、`gateway_unconfigured`(503)、限流 429、超时、语义错误）；
+  **User Key 客户端**：直连 DeepSeek，prompt 为服务端实现的**逐字副本**并同样注入冻结种子叶子清单（vocabulary 对齐）；
+  模式切换与装配；Key 存储与掩码显示、可删除。
+- **prompt 真源与校验方式（v1.1 明确）**：真源 = **服务端实现**（`app/services/llm.py` 中的 prompt 常量，由 `app/services/gateway.py`
+  的服务端入口统一使用并注入冻结种子叶子清单）；客户端副本**不得改写**；iOS 侧须有自动化校验用例断言
+  "副本与真源文本逐字相等"（比对真源文件文本/哈希），不一致即测试失败（与 Android 侧 `DeepSeekPrompts` 逐字对齐同纪律）。
 - **不做**：不做语音（D6）；不做 OCR；不改变 AI 边界（AI 永不成为最终裁决者）。
 - **验收**：三态与错误码契约一致；候选经本地冻结树校验（非法丢弃）；Key 不进入账本/导出/日志/请求体（仅 Authorization 头）；未配置 Key 时给出提示且不清空输入。
 - **测试要求**：契约与安全单测（Key 不进数据库原始字节/导出/计数/请求体、错误不回显 Key、不硬编码）；网关与直连客户端错误路径用例。
@@ -193,16 +217,18 @@
 
 ### 5.1 模式 A · Gateway
 
-- 路径：App → **现有服务器**（`/api/gateway/suggest`、`/api/gateway/budget-advice`、`/api/gateway/intent`）→ DeepSeek。
-- 鉴权：**App 内置固定 Gateway Token**（Q1 方案 A 已裁决）；**DeepSeek Key 只在服务器**；服务器保留限流。
+- 路径：App → **现有服务器**（`POST /api/gateway/suggest`、`POST /api/gateway/budget-advice`、`POST /api/gateway/ask-intent`）→ DeepSeek。
+- 鉴权：**App 内置固定 Gateway Token，请求头 `X-Gateway-Token`**（Q1 方案 A 已裁决）；**DeepSeek Key 只在服务器**；服务器保留限流。
 - 服务器职责边界（不得扩大）：**只转发/处理 AI 请求，不读不写账本、不做账号、不做同步**。
-- 已知限制（沿用 Android 记录）：固定 Token 属可接受风险的首批方案；正式阶段需重设计（另立决策）。
+- 已知限制（沿用 Android 记录）：固定 Token 属可接受风险的首批方案；正式阶段需重设计（另立决策）。正式 HTTPS 地址与 Token 未提供前，
+  模式 A 只能做本地预检（见 §十 IOS-D3）。
 
 ### 5.2 模式 B · User Key
 
 - 路径：App → DeepSeek 直连，用户自带 API Key。
-- 提示词：**逐字对齐服务端冻结 prompt**，并同样注入冻结种子叶子清单（vocabulary 对齐）。
-- Key 安全边界（**必须单独评估**，见 §十）：
+- 提示词：真源为**服务端实现**（`app/services/llm.py` prompt 常量，经 `app/services/gateway.py` 使用），
+  **客户端为逐字副本**，并同样注入冻结种子叶子清单（vocabulary 对齐）；副本与真源的一致性由自动化用例校验（见 §四 iOS-4）。
+- Key 安全边界（**必须单独评估**，见 §十 IOS-D4）：
   - iOS 建议存 **Keychain**（比 Android 当期 `SharedPreferences` 更强的系统能力，非新增第三方依赖）；
   - Key **不得**进入账本数据库、导出文件、门禁计数、请求体（仅 Authorization 头）、日志与错误信息；仅掩码显示、可删除；
   - 建议使用**专用、可吊销、可轮换**的 Key。
@@ -224,13 +250,33 @@
 数据模型（含 schema v4 与字段语义）｜ 分类结构（91 节点）｜ 规则语义（116 条、优先级、歧义）｜ 金额/日期/类型解析（含拒绝与澄清行为）｜
 去重口径 ｜ 导入结果与预览统计 ｜ AI 候选结构与三态/错误语义 ｜ 报表计算 ｜ 预算计算 ｜ 查账语义 ｜ **导出/恢复 JSON 格式**。
 
-- 判定基准 = **Web 冻结实现 + 冻结金标资产**（`golden.json`、`builtin_rules.json`、冻结样本与哈希）；
+- 判定基准 = **Web 冻结实现 + 冻结金标/样本资产**（清单见 §6.3）；
   Android 0.1.0 已验证与 Web 一致，**iOS 直接对金标即可**（金标只读引用，不得修改）。
 - 一致性用例输出"基准 vs iOS 实际"逐条明细，作为 iOS-9 报告原始证据。
 - 任一无法等价实现 → 写 `BLOCKED.md`，**不得改口径、不得降低验收**。
 
-### 6.2 允许按 iOS 原生习惯重新设计
+### 6.3 跨端冻结金标 / 样本资产清单（只读引用，禁止修改）
 
+**金标与规则资产（Android 侧产物，机器生成，可复现）**
+
+| 资产 | 路径 | 说明 |
+|---|---|---|
+| 跨端金标 | `android/app/src/test/resources/crossend/golden.json` | 由 `tests/self/stage6_crossend_export.py` 只读调用 Web 冻结实现生成；连续两次重跑字节一致 |
+| 冻结规则资产 | `android/app/src/main/assets/builtin_rules.json` | 116 条冻结规则；`_meta.source_sha256` = `classify.py` 冻结哈希 |
+| 冻结源哈希清单 | `STAGE6-CROSSEND-VALIDATION-BOUNDARY.md` §三 | Web 冻结实现与冻结材料的 SHA-256 基线 |
+
+**Web 冻结实现（口径基准，只读）**：`app/services/amount.py`、`classify.py`、`category.py`、`importing.py`、`llm.py`、
+`transaction.py`、`report.py`、`budget.py`、`ask.py`、`app/models.py`（哈希见上表 §三）。
+
+**冻结材料（只读，禁止修改）**：`tests/self/accuracy_data.py`、`tests/self/nl_eval_data.py`、`tests/self/ask_eval_data.py`、
+`testdata/REALDATA-GOLD-6M.csv`、`testdata/STAGE2-GOLD-WX-1Y.csv`、`testdata/STAGE2-GOLD-ALI-1Y.csv`、
+`samples/REALDATA-BLIND-6M.csv`、`samples/STAGE2-PARSE-BLIND-*.csv`（22 批）、`BLIND-REPORT-6M.md`、
+`BASELINE-ALIGN-REVIEW.md`、`S3-EVAL-BASELINE.md`、`NL-EVAL-50.md`、`ASK-EVAL-1.md`、`S2-ACCEPT-REPORT.md`、`S3-EVAL-REPORT-3.md`。
+
+> `testdata/` 与 `samples/` 已 gitignored（本地只读输入，**不得入库**）；iOS 侧若需真实账单做本地复验，
+> 只比对计数与规范化哈希，不提交任何真实数据。
+
+### 6.2 允许按 iOS 原生习惯重新设计
 UI 布局与视觉 ｜ 导航结构（Tab/NavigationStack） ｜ 输入方式（键盘/表单控件） ｜ 系统交互（Pickers、Sheet、alert） ｜
 权限提示文案 ｜ 文件选择与导出交互 ｜ 图表渲染（Swift Charts） ｜ 深色模式与动效 ｜ 图标与品牌视觉。
 
@@ -242,7 +288,9 @@ UI 布局与视觉 ｜ 导航结构（Tab/NavigationStack） ｜ 输入方式（
 
 - iOS 从**独立开发线**开始（建议 `ios/` 目录 + 独立分支，见 §九）。
 - 产品版本需与 Bookkeeper 整体保持清晰关系，但**不得擅自修改 Android 0.1.0**。
-- **是否需要新的跨端产品版本号（如 `0.1.x-ios` 或统一 `0.2.0`）必须先说明理由并等领导决定**（§十）。
+- **是否需要新的跨端产品版本号（如 `0.1.x-ios` 或统一 `0.2.0`）必须先说明理由并等领导决定**（§十 IOS-D7）。
+- **构建产物命名遵守项目现行规则：只用版本号**（不含日期/时间/commit/模式后缀），与 Android 侧 `dist/bookkeeper-0.1.0.apk` 一致
+  （规则来源：`PROGRESS.md`「版本基线：Bookkeeper 0.1.0」）。
 - Android 0.1.0 的冻结基线（`dist/bookkeeper-0.1.0.apk`、内容基线 8197656）为**只读参照**，本任务书不改动其任何内容。
 
 ---
@@ -273,6 +321,7 @@ UI 布局与视觉 ｜ 导航结构（Tab/NavigationStack） ｜ 输入方式（
 | 8 | 跨端基准来源 | Web 冻结实现 + 冻结金标资产（`android/app/src/test/resources/crossend/golden.json`、`android/app/src/main/assets/builtin_rules.json`）；`testdata/`、`samples/` 为本地只读输入（gitignored，不得入库） |
 | 9 | 测试运行方式 | XCTest（模拟器 + 真机）；金标比对用例必须可在无 UI 环境下运行 |
 | 10 | AI 通道参数 | Gateway 正式 HTTPS 地址与 Token（沿用 Q1 现状；若未提供则模式 A 只能跑本地预检）；User Key 模式需确认存储与使用策略 |
+| 11 | 产物命名 | 只用版本号（不含日期/时间/commit/模式后缀），与 Android 侧现行规则一致（§七） |
 
 ---
 
@@ -285,11 +334,18 @@ UI 布局与视觉 ｜ 导航结构（Tab/NavigationStack） ｜ 输入方式（
 | **IOS-D3** | **AI Gateway 网络方案** | ① 沿用现有服务器固定 Token（同 Q1 方案 A）；② iOS 单独发放 Token；③ 等正式鉴权重设计 | 影响模式 A 能否在 iOS 首发可用 | ①（与 Android 一致），地址/Token 需提供 |
 | **IOS-D4** | **User Key 安全存储** | ① Keychain；② Keychain + 生物识别保护；③ 本期不提供 User Key 模式 | 影响模式 B 可用性与安全边界 | ①；②需确认交互成本；③需明确说明"仅模式 A" |
 | **IOS-D5** | **iOS ↔ Android 数据迁移/兼容策略** | ① 导出 JSON 双向互通（同格式，作为唯一迁移通道）；② 不承诺互通；③ 专门迁移工具 | 影响用户换机与测试数据复用 | ①（格式已兼容，成本最低） |
-| **IOS-D6** | **是否共享跨端测试数据/金标资产** | ① iOS 只读引用 Android 侧金标与 Web 冻结资产；② iOS 侧独立生成金标 | 影响验证可信度与维护成本 | ①（避免二次生成引入偏差） |
+| **IOS-D6** | ~~是否共享跨端测试数据/金标资产~~ → **已转为执行纪律**（见本节末） | — | — | 冻结资产**只读引用**，不二次生成、不修改 |
 | **IOS-D7** | **iOS 产品版本号策略** | ① `0.1.x-ios` 独立编号；② 与 Android 统一升版；③ 先不定编号（内部构建） | 影响对外交付与下载页口径 | 见 §七，需领导定 |
 | **IOS-D8** | **iOS 是否重跑门禁 A/B** | ① 不重跑（沿用 Android 0.1.0 用户基线），iOS 只做一致性 + 真机冒烟；② 重跑（需新的候选人与同意流程） | 影响工期与验证强度 | ①（用户门禁已在 Android 侧执行），但若要求端到端体验验证则应选 ② |
-| **IOS-D9** | **生物识别锁 / 本地通知是否本期做** | ① 都不做（与 Android 0.1.0 一致）；② 做生物识别；③ 做通知 | 影响范围与依赖（系统框架，但需权限与交互设计） | ①（保持范围）；如需可在 iOS-9 后单独立项 |
+| **IOS-D9** | **生物识别锁是否在 iOS 首发实现 ／ 本地通知是否本期做** | ① 实现生物识别锁（对齐 Android 0.1.0，用系统 LocalAuthentication）+ 通知后置；② 两者都后置；③ 两者都本期做 | 影响范围与权限/交互设计。**事实前提：Android 0.1.0（Stage 6.7）已实现并交付生物识别锁**；若 iOS 最终不实现，**必须在文档中记为"有意偏离 Android 0.1.0"并写明原因** | ①（对齐基线）；选②/③须由领导明确拍板（②需记录偏离理由） |
 | **IOS-D10** | **真机与签名条件** | ① 有 Mac + 真机 + 账号；② 仅模拟器；③ 需申请 | 决定验收能否含真机证据 | 至少 ①的模拟器 + 1 台 iOS 真机 |
+
+**执行纪律（非决策项，不由领导拍板）**
+
+- **冻结金标/样本资产只读引用**：iOS 侧直接引用 Android 侧金标与 Web 冻结资产（§6.3），**不二次生成、不修改、不做本地副本改写**；
+  如需新增用例，只新增"读取 + 比对"代码。若发现资产与 Web 基准不一致，写 `BLOCKED.md` 上报，不得自行改资产。
+- **构建产物命名只用版本号**（§七）。
+- 不新增未登记依赖；不改 Android 0.1.0；不改 Gateway 现有行为。
 
 ---
 
@@ -315,13 +371,15 @@ iOS-4 依赖 iOS-1/iOS-2 的确定性核心与入账通道；报表/预算/查�
 
 **开工前必须拍板**（否则 iOS-0 之后无法定稿）：
 
-1. **IOS-D1** SQLite vs SwiftData（建议 SQLite）
-2. **IOS-D2** 最低 iOS 版本（建议 16.0）
-3. **IOS-D3** AI Gateway 网络方案与正式地址/Token（模式 A 可用性）
-4. **IOS-D4** User Key 的 Keychain 方案与是否本期提供模式 B
-5. **IOS-D6** 是否只读共享 Android 侧金标与 Web 冻结资产
-6. **IOS-D10** Mac/Xcode/真机/签名条件
+1. **IOS-D10** Mac / Xcode / 真机 / Apple 签名条件
+2. **IOS-D1** SQLite vs SwiftData（建议 SQLite）
+3. **IOS-D2** 最低 iOS 版本（建议 16.0）
+4. **IOS-D3** AI Gateway 正式地址与 Token（决定模式 A 能否在 iOS 首发可用）
+5. **IOS-D4** User Key 存储策略（Keychain / 加密保护）**及本期是否支持 User Key 模式**
+6. **IOS-D9** 生物识别锁是否在 iOS 首发实现（对齐 Android 0.1.0 已交付能力）／本地通知是否本期做
+   —— 文档事实已在 v1.1 修正；**若最终不实现生物识别锁，须记录为"有意偏离 Android 0.1.0"并说明原因**
 
-**可以稍后（iOS-4 前）确认**：IOS-D5 数据互通策略、IOS-D7 版本号策略、IOS-D8 是否重跑门禁、IOS-D9 生物识别/通知。
+**可以稍后（iOS-4 前）确认**：IOS-D5 数据互通策略、IOS-D7 版本号策略、IOS-D8 是否重跑门禁 A/B。
 
 > 以上均**未由执行者自行决定**；未拍板项按"不实现、不假设"处理，必要时登记 `BLOCKED.md`。
+> 本任务书 v1.1 为**修订稿，需重新提交审批**（执行者不自行宣布批准）。
