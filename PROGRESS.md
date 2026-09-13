@@ -844,6 +844,27 @@
   逐模块对齐 `golden.json` 各分组）；② SQLite schema v4 + DAO + 事务/余额；③ 报表/预算/查账/导出；
   ④ AI 双模式客户端（User Key 默认、Gateway 保留）+ Keychain；⑤ SwiftUI 应用目标 + Xcode 工程 → 交给 CI 编译。
 
+### iOS CI 通道：私有 GitHub 仓库已接通（2026-09-13）
+
+- **远端**：`origin = https://github.com/infinity451/bookkeeper-.git`（**Private，已核验**：
+  `gh repo view` → `"isPrivate":true / "visibility":"PRIVATE"`；默认分支 `master`）。
+- **推送结果**：`master -> master` 成功；`local HEAD == origin/master == f2cfd14`，两侧均 **117 commits**（未改历史）。
+- **入库安全审计（在远端树上实测）**：无 `.env` / keystore / `.p12` / `.apk` / `.ipa` / `.zip`；
+  未入库 `.venv/`、`.toolchain/`、`dist/archive-superseded/`、`samples/`、`testdata/`、`data/`；远端共 654 个文件。
+  （命中 "UserKeyStore" 的只是源码文件名，不是密钥。）
+- **`codemagic.yaml` 规范核对（对照 docs.codemagic.io 官方文档）**：`instance_type: mac_mini_m2` 在官方实例表中存在
+  （Apple silicon M2 Mac mini）；`xcode: latest` 为官方示例中的合法写法（`# Define latest, edge or version`）；
+  未发现明确错误，**故未修改配置**。
+- **Codemagic 触发条件**：只差**账号侧接入**（领导操作）——Codemagic 用 GitHub 登录 → 给 Codemagic 授予该私有仓库访问权
+  → Add application 选 `infinity451/bookkeeper-` → 选 "Codemagic YAML" → 运行 workflow `bookkeeper-ios-core`（分支 `master`）。
+  **不需要签名、不需要公开仓库。**
+- **可选的 API 自动化（需领导提供 Codemagic API token；不得入库、不得进聊天记录）**：
+  `POST https://api.codemagic.io/apps`（`x-auth-token` 头 + `{"repositoryUrl": "…"}`）添加应用；
+  `POST https://api.codemagic.io/builds`（`{"appId": …, "workflowId": "bookkeeper-ios-core", "branch": "master"}`）触发构建
+  （官方文档：API 触发时 YAML 的 trigger/branch 配置不生效，须显式传 workflowId + branch）。
+  Token 创建位置 = Codemagic 账号/团队设置的 **Integrations → Codemagic API**；只以本机环境变量
+  （建议 `CODEMAGIC_API_TOKEN`）提供。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
