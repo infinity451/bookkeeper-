@@ -781,6 +781,37 @@
   只有收到新的明确需求并由领导确认进入下一轮正式迭代，才提升版本号（0.1.1 / 0.2.0…）后动手。
 - 本轮**未改任何业务代码、未改 UI、未改口径**；0.1.0 基线（`dist/bookkeeper-0.1.0.apk`）保持不变。
 
+## iOS 阶段（进行中：iOS-0 前置，2026-09-13）
+
+### 已完成的链路排查：独立 Reviewer（Claude Code）会话已定位并验证
+
+- **指定 Reviewer 会话（领导手动选中的那个）**：名称 `bookkeeper ai-review`，
+  **sessionId = `a0611e88-4bbf-49b1-b983-9333d667403e`**，cwd = `E:\claude-workspace`，
+  类型 = **background agent（daemon 托管）**，状态 = idle，pid = 17916，CLI v2.1.231；
+  会话记录：`E:\claude-data\projects\E--claude-workspace\a0611e88-….jsonl`（2026-09-13 最后一次写入，含
+  Bookkeeper 相关消息 900+ 条）。
+- **CLI 存储**：`CLAUDE_CONFIG_DIR=E:\claude-data`（**User 级环境变量**）→ 会话按
+  `projects/<编码后的 cwd>/<sessionId>.jsonl` 分项目存放；`C:\Users\22780\.claude` 是**旧的默认库**
+  （30 个会话、无任何 Bookkeeper 会话，且缺 `.claude.json`）。**"找不到 Reviewer" 的根因 = 之前的检索落在旧库**。
+- **官方发现方式（实测可用）**：`claude agents --all --json`（无需 TTY，脚本可调）→ 返回 `name/sessionId/cwd/kind/status`，
+  在 `D:\Learn` 下执行即可看到该会话（发现是全局的，不受 cwd 限制）。
+- **绑定方式（实测）**：`claude --resume <sessionId>` 能**正确定位**该会话；但它当前作为 background agent 运行，
+  CLI 会拒绝并发 resume 并提示：`Session … is currently running as a background agent (bg). Use claude agents
+  to find and attach to it, or add --fork-session to branch off a copy.`
+  → **正常路径用 `claude agents`（交互式 agent view）attach 该会话**；若要 `-p` 非交互调用，需先释放该 bg 会话。
+  **不要加 `--fork-session`**（会新建 session id，违反"沿用同一 Reviewer 会话"）。
+- **非破坏性验证**：上述 resume 尝试**未产生任何写入**（transcript 行数 2456 前后不变、无新增 jsonl 文件）。
+
+### 当前阻塞：iOS-0 前置环境（本机无 macOS / Xcode）
+
+- **实测（2026-09-13，本机只读探测）**：`xcodebuild`、`xcrun`、`swift`、`swiftc`、`clang`、`pod` **全部 NOT FOUND**；
+  WSL 存在但**未安装任何发行版**；`C:\Xcode`、`C:\Program Files\Xcode`、`D:\Xcode`、`\\Mac` 均不存在。
+- **结论**：iOS-0 的验收 = "模拟器/真机启动成功 + 自检通过"，而 iOS 编译 / XCTest / 模拟器**全部依赖 macOS + Xcode**；
+  在本机**无法产出任何可验证的 iOS 构建或测试结果**。按纪律**不产出未经验证的 iOS 工程/代码、不伪造构建与测试证据**。
+- **登记位置**：`BLOCKED.md` 第 5 条（iOS 开发工具链缺失）已完整记录，含三条需要领导提供的选项
+  （① 可用 macOS + Xcode 15+；② 可远程访问的 Mac / macOS CI runner（含访问方式）；③ 明确暂缓时间点）。
+- **不受阻塞可继续的**：iOS 文档/契约/依赖登记/证据整理（本文件与 `IOS-DEPENDENCIES.md` 已覆盖）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
@@ -788,4 +819,5 @@
 - **阶段 2（账单导入）✅ Final Acceptance 通过**（微信/支付宝解析各 100%、22 Batch、0 failure，见上文收口节）；**阶段 4（洞察提醒 + 问答查账）✅ 正式收口**（见上文收口节）；后续为阶段 5（预算与建议）。
 - 内置规则库已扩充并**冻结为基线**（见任务 1.3）；不得以 samples/ 判卷样本为输入，冻结后不为提分修改。
 - 后续：MVE 完成后按 PROGRESS 逐层推进阶段 2（账单导入：testdata 真实账单已备参考，格式要点见上）。
-- `BLOCKED.md`：当前无阻塞。
+- `BLOCKED.md`：**有阻塞** —— iOS-0 前置：本机无 macOS / Xcode（见 `BLOCKED.md` 第 5 条与上文「iOS 阶段」）；
+  Android 0.1.0 / Web 冻结侧无新增阻塞。
