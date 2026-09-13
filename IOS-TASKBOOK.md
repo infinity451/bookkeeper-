@@ -43,7 +43,7 @@
 | 4 | 网络层 | URLSession / 第三方（Alamofire 等） | **URLSession + async/await（零第三方）** | 仅两个调用面：Gateway 三端点、DeepSeek 直连；错误映射需与既有语义一致（unavailable/timeout/bad_response…） |
 | 5 | 本地数据层 | 直接 SQL 拼接 / DAO + Service 分层 | **DAO（表级）+ Service（业务口径）+ 迁移器**，与 Android 同层职责 | 保证"口径在 Service 层一处、UI 零计算"，便于跨端逐项对照 |
 | 6 | AI 调用方式 | Gateway 模式 / User Key 模式 | **两种模式都保留**（见 §五），切换语义与 Android 一致 | 边界不得改变：AI 只做理解与候选，最终由本地确定性校验 + 用户确认 |
-| 7 | 数据导入/导出 | 系统框架 + 自研最小解析 | 导入：**支付宝 CSV（编码基准 UTF-8（含 BOM）→ GBK 回退；iOS 侧回退使用系统 GB18030，GBK 超集）** + **微信 XLSX（ZIP 容器解析 + 条目 DEFLATE inflate，用系统 `Compression`）**；导出/恢复：**JSON 文件 + 系统文件选择器（`.fileImporter`/`.fileExporter`）** | 与 Android"零第三方依赖解析"一致；导出格式必须与 `bookkeeper-backup` v1 兼容（见 §六） |
+| 7 | 数据导入/导出 | 系统框架 + 自研最小解析 | 导入：**支付宝 CSV（编码基准 UTF-8（含 BOM）→ GBK 回退；iOS 侧回退使用系统 GB18030，GBK 超集）** + **微信 XLSX（ZIP 容器解析 + 条目 DEFLATE inflate；优先系统 `Compression`，raw deflate 不可靠时按 BLOCKED 登记改用系统 `libz`，见 §四 iOS-3）**；导出/恢复：**JSON 文件 + 系统文件选择器（`.fileImporter`/`.fileExporter`）** | 与 Android"零第三方依赖解析"一致；导出格式必须与 `bookkeeper-backup` v1 兼容（见 §六） |
 | 8 | 系统能力依赖 | — | 文件选择/导出、深色模式、Keychain（User Key）、**生物识别锁（LocalAuthentication，对齐 Android 0.1.0 已交付能力）**、本地通知（后置） | 全部为**系统框架**，不计第三方依赖；生物识别是否在 iOS 首发实现见 §十（若不实现须记为"有意偏离"） |
 | 9 | 跨平台框架 | KMP / Flutter / 共享核心 | **本期不做** | 无验证收益，且会与"原生重写 + 跨端一致性用例"的既定路线冲突 |
 | 10 | 最低 iOS 版本 | 15 / 16 / 17 | **建议 iOS 16.0** | 可用 `NavigationStack`、Swift Charts、成熟 async/await；兼顾真机覆盖率。最终由领导拍板（§十） |
@@ -78,10 +78,11 @@
 | 导出/恢复（`bookkeeper-backup` v1 JSON；校验→确认→单事务合并） | 6.7 | **已交付** | ① | 格式互通（见 §六） |
 | 个人余额（本地表 + 增删改联动 + 导出可选字段） | 6.8 | **已交付** | ① | 语义一致（含"未设置不联动"） |
 | 隐私与安全审计（账本不出设备；Key 不进账本/导出/日志/请求体） | 6.7 / 6.8 | **已交付** | ① | 审计项沿用 |
-| **生物识别锁** | 6.7 | **已交付**（系统指纹能力，零新依赖；8 个用例；覆盖 8 个账本页门禁；后台自动重新上锁；设备无可用生物识别时可显式关闭） | ①（对齐 Android 0.1.0） | **若 iOS 最终不实现，必须记为"有意偏离 Android 0.1.0"并说明原因**（见 §十 IOS-D9）；Android 侧人脸解锁未覆盖（需 `androidx.biometric`，未批准） |
+| **生物识别锁** | 6.7 | **已交付**（系统指纹能力，零新依赖；8 个用例；覆盖**全部相关账本页面**——实测 9 个接入页面：首页/AI 记账/查账/流水/手动记一笔/导入/月报/预算/数据与安全；后台自动重新上锁；设备无可用生物识别时可显式关闭） | ①（对齐 Android 0.1.0） | **若 iOS 最终不实现，必须记为"有意偏离 Android 0.1.0"并说明原因**（见 §十 IOS-D9）；Android 侧人脸解锁未覆盖（需 `androidx.biometric`，未批准） |
 | 深色模式适配 | 6.8 | **已交付** | ①（成本低） | iOS 系统级，建议首发即适配 |
 | 首页 V1（Material 3 风格）与品牌图标 | 6.8 | **已交付** | ② | iOS 需自有图标与视觉，按 Apple 习惯重做；**不照搬 Android 视觉** |
-| 门禁 A/B 材料与本地计数（gate_counters） | 6.8 | **已准备**（真实用户门禁为当前基线工作） | ② | 是否在 iOS 重跑见 §十 IOS-D8 |
+| 门禁本地计数（`gate_counters`：确认卡展示/保存/放弃/AI 不可用） | 6.8 | **已交付**（只存本机、不含任何账务内容，随导出文件可核对） | ② | 是否在 iOS 做同类计数见 §十 IOS-D8 |
+| 门禁 A/B 材料与真实用户执行 | 6.8 | 材料（使用/验收指引、反馈收集表、记录模板）**已交付**；**真实用户执行 = 进行中/待执行** | ② | 是否在 iOS 重跑见 §十 IOS-D8 |
 | 本地通知 / 提醒触达 | 未做 | **未交付**（Android 0.1.0 亦未做） | ② | 见 §十 IOS-D9 |
 | 系统分享/云上传等增强导出 | 未做（6.x） | **未交付** | ③ | 不在本期 |
 | 语音输入 / OCR | D6 不做 | **未交付** | ③ | 明确不实现 |
@@ -140,7 +141,9 @@
 
 - **目标**：导入微信/支付宝账单，口径与基准完全一致。
 - **范围**：支付宝 CSV（**编码基准：UTF-8（含 BOM）优先 → GBK 回退，与冻结实现一致；iOS 侧回退使用系统 GB18030 编码（GBK 超集，Apple 平台对应编码），须用例证明同一样本解出文本与基准逐字相等**；
-  表头定位、噪音过滤、账户存取剔除）；微信 XLSX（**ZIP 容器解析（本地头/中央目录）+ 条目 DEFLATE inflate（系统 `Compression`，raw deflate）**、
+  表头定位、噪音过滤、账户存取剔除）；微信 XLSX（**ZIP 容器解析（本地头/中央目录）+ 条目 DEFLATE inflate**：
+  **优先用系统 `Compression` 处理 raw deflate；若实测无法可靠处理，则按 `BLOCKED.md` 流程登记后改用系统 `libz` 的
+  `inflateInit2(-MAX_WBITS)`（libz 属系统库，不视为新增第三方依赖，零第三方目标不变）**、
   共享/内联字符串与单元格列定位、Excel 日期序列换算、状态组合过滤）；金额解析、去重、预览统计、单事务入库 + 整批回滚；系统文件选择器接入。
 - **不做**：不支持其他账单格式；不做导入去重之外的清洗；不做批量编辑。
 - **验收**：同一文件 → 同一批记录（逐字段、顺序一致）；预览统计逐项相等；坏文件/超两位金额与基准一致报错且零写入。
@@ -152,7 +155,9 @@
 - **目标**：AI-first 入口可用，且两种 AI 模式都不破坏既有边界。
 - **范围**：文字输入 + 本地解析优先 + 规则优先命中不调远端 + 三态卡片（success/confirm/error）+ 确认 ≤2 步 + 手动选类目兜底 + 草稿恢复；
   **Gateway 客户端**：`POST /api/gateway/suggest`、`POST /api/gateway/budget-advice`、`POST /api/gateway/ask-intent`；
-  鉴权头 **`X-Gateway-Token`**；错误映射须与既有语义一致（`unauthorized`、`gateway_unconfigured`(503)、限流 429、超时、语义错误）；
+  鉴权头 **`X-Gateway-Token`**；**错误语义的唯一事实依据 = 服务端 `app/services/gateway.py` 的 `_ERROR_STATUS`**（iOS 侧照此映射，不得自行改动）：
+  `unauthorized`→401、`rate_limited`→429、`gateway_unconfigured`→503、`llm_unconfigured`→503、`llm_unavailable`→503、
+  `timeout`→504、`bad_response`→502、`bad_request`/`empty_text`→400、**未知错误码→502**；
   **User Key 客户端**：直连 DeepSeek，prompt 为服务端实现的**逐字副本**并同样注入冻结种子叶子清单（vocabulary 对齐）；
   模式切换与装配；Key 存储与掩码显示、可删除。
 - **prompt 真源与校验方式（v1.1 明确）**：真源 = **服务端实现**（`app/services/llm.py` 中的 prompt 常量，由 `app/services/gateway.py`
@@ -255,15 +260,30 @@
 - 一致性用例输出"基准 vs iOS 实际"逐条明细，作为 iOS-9 报告原始证据。
 - 任一无法等价实现 → 写 `BLOCKED.md`，**不得改口径、不得降低验收**。
 
+### 6.2 允许按 iOS 原生习惯重新设计
+UI 布局与视觉 ｜ 导航结构（Tab/NavigationStack） ｜ 输入方式（键盘/表单控件） ｜ 系统交互（Pickers、Sheet、alert） ｜
+权限提示文案 ｜ 文件选择与导出交互 ｜ 图表渲染（Swift Charts） ｜ 深色模式与动效 ｜ 图标与品牌视觉。
+
+- 允许重设计的前提：**不影响 §6.1 的任何结果**，且不引入"UI 计算业务数字"（UI 零计算纪律保持）。
+
 ### 6.3 跨端冻结金标 / 样本资产清单（只读引用，禁止修改）
 
 **金标与规则资产（Android 侧产物，机器生成，可复现）**
 
+跨端金标共 **6 份**：主金标 1 份 + 子金标 5 份。
+
 | 资产 | 路径 | 说明 |
 |---|---|---|
-| 跨端金标 | `android/app/src/test/resources/crossend/golden.json` | 由 `tests/self/stage6_crossend_export.py` 只读调用 Web 冻结实现生成；连续两次重跑字节一致 |
+| 跨端金标（主） | `android/app/src/test/resources/crossend/golden.json` | 由 `tests/self/stage6_crossend_export.py` 只读调用 Web 冻结实现生成；连续两次重跑字节一致 |
+| 跨端子金标 ① 查账 | `android/app/src/test/resources/crossend/ask/golden_ask.json` | 6.6 查账样本与期望事实 |
+| 跨端子金标 ② 预算 | `android/app/src/test/resources/crossend/budget/golden_budget.json` | 6.5 预算进度与建议摘要 |
+| 跨端子金标 ③ 导入 | `android/app/src/test/resources/crossend/import/golden_import.json` | 6.3 微信/支付宝导入结果与预览统计 |
+| 跨端子金标 ④ 手动记账 | `android/app/src/test/resources/crossend/import/golden_manual.json` | 6.3 手动记账（新增/编辑/列表） |
+| 跨端子金标 ⑤ 月报 | `android/app/src/test/resources/crossend/report/golden_report.json` | 6.4 月报与异常提醒 |
 | 冻结规则资产 | `android/app/src/main/assets/builtin_rules.json` | 116 条冻结规则；`_meta.source_sha256` = `classify.py` 冻结哈希 |
 | 冻结源哈希清单 | `STAGE6-CROSSEND-VALIDATION-BOUNDARY.md` §三 | Web 冻结实现与冻结材料的 SHA-256 基线 |
+
+> 上述 6 份金标全部**只读引用**：iOS 侧只新增"读取 + 比对"代码，**不得二次生成、不得修改、不得本地改写**。
 
 **Web 冻结实现（口径基准，只读）**：`app/services/amount.py`、`classify.py`、`category.py`、`importing.py`、`llm.py`、
 `transaction.py`、`report.py`、`budget.py`、`ask.py`、`app/models.py`（哈希见上表 §三）。
@@ -275,12 +295,6 @@
 
 > `testdata/` 与 `samples/` 已 gitignored（本地只读输入，**不得入库**）；iOS 侧若需真实账单做本地复验，
 > 只比对计数与规范化哈希，不提交任何真实数据。
-
-### 6.2 允许按 iOS 原生习惯重新设计
-UI 布局与视觉 ｜ 导航结构（Tab/NavigationStack） ｜ 输入方式（键盘/表单控件） ｜ 系统交互（Pickers、Sheet、alert） ｜
-权限提示文案 ｜ 文件选择与导出交互 ｜ 图表渲染（Swift Charts） ｜ 深色模式与动效 ｜ 图标与品牌视觉。
-
-- 允许重设计的前提：**不影响 §6.1 的任何结果**，且不引入"UI 计算业务数字"（UI 零计算纪律保持）。
 
 ---
 
