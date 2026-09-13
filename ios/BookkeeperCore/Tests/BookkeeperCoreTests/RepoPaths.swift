@@ -1,0 +1,76 @@
+// 测试用路径与哈希工具：iOS 金标/冻结资产**只读引用**仓库内既有文件，不复制、不改写。
+import CryptoKit
+import Foundation
+
+enum RepoPaths {
+
+    /// 仓库根目录（由本文件的编译期路径上溯 5 层：repo/ios/BookkeeperCore/Tests/BookkeeperCoreTests/X.swift）。
+    static let root: URL = {
+        var url = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 {
+            url = url.deletingLastPathComponent()
+        }
+        return url
+    }()
+
+    static func url(_ relativePath: String) -> URL {
+        root.appendingPathComponent(relativePath)
+    }
+
+    static func exists(_ relativePath: String) -> Bool {
+        FileManager.default.fileExists(atPath: url(relativePath).path)
+    }
+
+    static func data(_ relativePath: String) throws -> Data {
+        try Data(contentsOf: url(relativePath))
+    }
+
+    static func text(_ relativePath: String) throws -> String {
+        guard let text = String(data: try data(relativePath), encoding: .utf8) else {
+            throw NSError(domain: "RepoPaths", code: 1, userInfo: [NSLocalizedDescriptionKey: "非 UTF-8 文本：\(relativePath)"])
+        }
+        return text
+    }
+
+    static func sha256Hex(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func sha256Hex(fileAt relativePath: String) throws -> String {
+        sha256Hex(try data(relativePath))
+    }
+
+    /// 从边界文档里取"`路径`：SHA-256 `哈希`"或表格行（`路径` | `哈希`）形式的期望值。
+    static func expectedHash(inBoundaryDocFor path: String) throws -> String? {
+        let text = try text("STAGE6-CROSSEND-VALIDATION-BOUNDARY.md")
+        let escaped = NSRegularExpression.escapedPattern(for: path)
+        // 文档里两种写法都要支持：
+        //   1) 表格行：| `路径` | `哈希` |
+        //   2) 行内：`路径`：SHA-256\n  `哈希`；   ← 中间可能换行，故用 [\s\S] 限窗匹配
+        let patterns = [
+            "`\(escaped)`[\\s\\S]{0,200}?`([0-9A-Fa-f]{64})`",
+            "`\(escaped)`[\\s\\S]{0,200}?([0-9A-Fa-f]{64})",
+        ]
+        for pattern in patterns {
+            let regex = try NSRegularExpression(pattern: pattern)
+            let range = NSRange(text.startIndex..<text.endIndex, in: text)
+            if let match = regex.firstMatch(in: text, range: range),
+               let hashRange = Range(match.range(at: 1), in: text) {
+                return String(text[hashRange]).lowercased()
+            }
+        }
+        return nil
+    }
+
+    /// 跨端金标（6 份，全部只读）。
+    static let crossEndGoldens: [String] = [
+        "android/app/src/test/resources/crossend/golden.json",
+        "android/app/src/test/resources/crossend/ask/golden_ask.json",
+        "android/app/src/test/resources/crossend/budget/golden_budget.json",
+        "android/app/src/test/resources/crossend/import/golden_import.json",
+        "android/app/src/test/resources/crossend/import/golden_manual.json",
+        "android/app/src/test/resources/crossend/report/golden_report.json",
+    ]
+
+    static let frozenRulesAsset = "android/app/src/main/assets/builtin_rules.json"
+}

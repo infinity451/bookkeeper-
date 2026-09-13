@@ -1,0 +1,1226 @@
+{
+  "_meta": {
+    "source": "app/services/classify.py:BUILTIN_RULES",
+    "source_sha256": "5f00aa3add0422c5d9d6ecd0567a7c12f1b55978d4760b5ad6ef8f7fc49ab4d7",
+    "count": 116,
+    "note": "Stage 1.3 冻结规则库的只读导出；不得手工修改，重跑 stage6_crossend_export.py 生成。"
+  },
+  "rules": [
+    {
+      "merchant": "美团",
+      "keywords": [
+        "美团外卖",
+        "美团"
+      ],
+      "category_path": [
+        "餐饮",
+        "外卖"
+      ]
+    },
+    {
+      "merchant": "饿了么",
+      "keywords": [
+        "饿了么"
+      ],
+      "category_path": [
+        "餐饮",
+        "外卖"
+      ]
+    },
+    {
+      "merchant": "肯德基",
+      "keywords": [
+        "肯德基",
+        "kfc"
+      ],
+      "category_path": [
+        "餐饮",
+        "三餐"
+      ]
+    },
+    {
+      "merchant": "麦当劳",
+      "keywords": [
+        "麦当劳",
+        "金拱门"
+      ],
+      "category_path": [
+        "餐饮",
+        "三餐"
+      ]
+    },
+    {
+      "merchant": "汉堡王",
+      "keywords": [
+        "汉堡王"
+      ],
+      "category_path": [
+        "餐饮",
+        "三餐"
+      ]
+    },
+    {
+      "merchant": "沙县小吃",
+      "keywords": [
+        "沙县小吃"
+      ],
+      "category_path": [
+        "餐饮",
+        "三餐"
+      ]
+    },
+    {
+      "merchant": "兰州拉面",
+      "keywords": [
+        "兰州拉面"
+      ],
+      "category_path": [
+        "餐饮",
+        "三餐"
+      ]
+    },
+    {
+      "merchant": "老乡鸡",
+      "keywords": [
+        "老乡鸡"
+      ],
+      "category_path": [
+        "餐饮",
+        "三餐"
+      ]
+    },
+    {
+      "merchant": "星巴克",
+      "keywords": [
+        "星巴克",
+        "starbucks"
+      ],
+      "category_path": [
+        "餐饮",
+        "咖啡奶茶"
+      ]
+    },
+    {
+      "merchant": "瑞幸咖啡",
+      "keywords": [
+        "瑞幸"
+      ],
+      "category_path": [
+        "餐饮",
+        "咖啡奶茶"
+      ]
+    },
+    {
+      "merchant": "喜茶",
+      "keywords": [
+        "喜茶"
+      ],
+      "category_path": [
+        "餐饮",
+        "咖啡奶茶"
+      ]
+    },
+    {
+      "merchant": "奈雪的茶",
+      "keywords": [
+        "奈雪"
+      ],
+      "category_path": [
+        "餐饮",
+        "咖啡奶茶"
+      ]
+    },
+    {
+      "merchant": "蜜雪冰城",
+      "keywords": [
+        "蜜雪冰城"
+      ],
+      "category_path": [
+        "餐饮",
+        "咖啡奶茶"
+      ]
+    },
+    {
+      "merchant": "古茗",
+      "keywords": [
+        "古茗"
+      ],
+      "category_path": [
+        "餐饮",
+        "咖啡奶茶"
+      ]
+    },
+    {
+      "merchant": "海底捞",
+      "keywords": [
+        "海底捞"
+      ],
+      "category_path": [
+        "餐饮",
+        "聚餐"
+      ]
+    },
+    {
+      "merchant": "小龙坎",
+      "keywords": [
+        "小龙坎"
+      ],
+      "category_path": [
+        "餐饮",
+        "聚餐"
+      ]
+    },
+    {
+      "merchant": "巴奴火锅",
+      "keywords": [
+        "巴奴"
+      ],
+      "category_path": [
+        "餐饮",
+        "聚餐"
+      ]
+    },
+    {
+      "merchant": "外婆家",
+      "keywords": [
+        "外婆家"
+      ],
+      "category_path": [
+        "餐饮",
+        "聚餐"
+      ]
+    },
+    {
+      "merchant": "叮咚买菜",
+      "keywords": [
+        "叮咚买菜"
+      ],
+      "category_path": [
+        "餐饮",
+        "买菜"
+      ]
+    },
+    {
+      "merchant": "盒马鲜生",
+      "keywords": [
+        "盒马"
+      ],
+      "category_path": [
+        "餐饮",
+        "买菜"
+      ]
+    },
+    {
+      "merchant": "朴朴超市",
+      "keywords": [
+        "朴朴"
+      ],
+      "category_path": [
+        "餐饮",
+        "买菜"
+      ]
+    },
+    {
+      "merchant": "良品铺子",
+      "keywords": [
+        "良品铺子"
+      ],
+      "category_path": [
+        "餐饮",
+        "零食饮料"
+      ]
+    },
+    {
+      "merchant": "三只松鼠",
+      "keywords": [
+        "三只松鼠"
+      ],
+      "category_path": [
+        "餐饮",
+        "零食饮料"
+      ]
+    },
+    {
+      "merchant": "百草味",
+      "keywords": [
+        "百草味"
+      ],
+      "category_path": [
+        "餐饮",
+        "零食饮料"
+      ]
+    },
+    {
+      "merchant": "滴滴",
+      "keywords": [
+        "滴滴出行",
+        "滴滴打车",
+        "滴滴"
+      ],
+      "category_path": [
+        "交通出行",
+        "打车"
+      ]
+    },
+    {
+      "merchant": "高德打车",
+      "keywords": [
+        "高德打车"
+      ],
+      "category_path": [
+        "交通出行",
+        "打车"
+      ]
+    },
+    {
+      "merchant": "T3出行",
+      "keywords": [
+        "t3出行"
+      ],
+      "category_path": [
+        "交通出行",
+        "打车"
+      ]
+    },
+    {
+      "merchant": "曹操出行",
+      "keywords": [
+        "曹操出行"
+      ],
+      "category_path": [
+        "交通出行",
+        "打车"
+      ]
+    },
+    {
+      "merchant": "花小猪",
+      "keywords": [
+        "花小猪"
+      ],
+      "category_path": [
+        "交通出行",
+        "打车"
+      ]
+    },
+    {
+      "merchant": "共享单车",
+      "keywords": [
+        "哈啰单车",
+        "哈啰出行",
+        "青桔单车",
+        "美团单车"
+      ],
+      "category_path": [
+        "交通出行",
+        "公共交通"
+      ]
+    },
+    {
+      "merchant": "公共交通",
+      "keywords": [
+        "地铁",
+        "公交车",
+        "公交",
+        "有轨电车"
+      ],
+      "category_path": [
+        "交通出行",
+        "公共交通"
+      ]
+    },
+    {
+      "merchant": "12306",
+      "keywords": [
+        "12306",
+        "铁路12306"
+      ],
+      "category_path": [
+        "交通出行",
+        "火车飞机"
+      ]
+    },
+    {
+      "merchant": "国航",
+      "keywords": [
+        "中国国航",
+        "国航"
+      ],
+      "category_path": [
+        "交通出行",
+        "火车飞机"
+      ]
+    },
+    {
+      "merchant": "南航",
+      "keywords": [
+        "南方航空",
+        "南航"
+      ],
+      "category_path": [
+        "交通出行",
+        "火车飞机"
+      ]
+    },
+    {
+      "merchant": "东航",
+      "keywords": [
+        "东方航空",
+        "东航"
+      ],
+      "category_path": [
+        "交通出行",
+        "火车飞机"
+      ]
+    },
+    {
+      "merchant": "春秋航空",
+      "keywords": [
+        "春秋航空"
+      ],
+      "category_path": [
+        "交通出行",
+        "火车飞机"
+      ]
+    },
+    {
+      "merchant": "中石化",
+      "keywords": [
+        "中石化",
+        "中国石化"
+      ],
+      "category_path": [
+        "交通出行",
+        "加油"
+      ]
+    },
+    {
+      "merchant": "中石油",
+      "keywords": [
+        "中石油",
+        "中国石油"
+      ],
+      "category_path": [
+        "交通出行",
+        "加油"
+      ]
+    },
+    {
+      "merchant": "壳牌",
+      "keywords": [
+        "壳牌"
+      ],
+      "category_path": [
+        "交通出行",
+        "加油"
+      ]
+    },
+    {
+      "merchant": "途虎养车",
+      "keywords": [
+        "途虎"
+      ],
+      "category_path": [
+        "交通出行",
+        "车辆"
+      ]
+    },
+    {
+      "merchant": "洗车",
+      "keywords": [
+        "洗车"
+      ],
+      "category_path": [
+        "交通出行",
+        "车辆"
+      ]
+    },
+    {
+      "merchant": "停车缴费",
+      "keywords": [
+        "停车费",
+        "停车缴费",
+        "停车场"
+      ],
+      "category_path": [
+        "交通出行",
+        "停车"
+      ]
+    },
+    {
+      "merchant": "京东",
+      "keywords": [
+        "京东商城",
+        "京东"
+      ],
+      "category_path": [
+        "购物消费",
+        "数码家电"
+      ]
+    },
+    {
+      "merchant": "华为商城",
+      "keywords": [
+        "华为商城",
+        "华为官网"
+      ],
+      "category_path": [
+        "购物消费",
+        "数码家电"
+      ]
+    },
+    {
+      "merchant": "小米商城",
+      "keywords": [
+        "小米商城",
+        "小米官网"
+      ],
+      "category_path": [
+        "购物消费",
+        "数码家电"
+      ]
+    },
+    {
+      "merchant": "苏宁易购",
+      "keywords": [
+        "苏宁"
+      ],
+      "category_path": [
+        "购物消费",
+        "数码家电"
+      ]
+    },
+    {
+      "merchant": "优衣库",
+      "keywords": [
+        "优衣库",
+        "uniqlo"
+      ],
+      "category_path": [
+        "购物消费",
+        "服装鞋包"
+      ]
+    },
+    {
+      "merchant": "ZARA",
+      "keywords": [
+        "zara"
+      ],
+      "category_path": [
+        "购物消费",
+        "服装鞋包"
+      ]
+    },
+    {
+      "merchant": "耐克",
+      "keywords": [
+        "耐克",
+        "nike"
+      ],
+      "category_path": [
+        "购物消费",
+        "服装鞋包"
+      ]
+    },
+    {
+      "merchant": "阿迪达斯",
+      "keywords": [
+        "阿迪达斯",
+        "adidas"
+      ],
+      "category_path": [
+        "购物消费",
+        "服装鞋包"
+      ]
+    },
+    {
+      "merchant": "李宁",
+      "keywords": [
+        "李宁"
+      ],
+      "category_path": [
+        "购物消费",
+        "服装鞋包"
+      ]
+    },
+    {
+      "merchant": "海澜之家",
+      "keywords": [
+        "海澜之家"
+      ],
+      "category_path": [
+        "购物消费",
+        "服装鞋包"
+      ]
+    },
+    {
+      "merchant": "名创优品",
+      "keywords": [
+        "名创优品"
+      ],
+      "category_path": [
+        "购物消费",
+        "日用品"
+      ]
+    },
+    {
+      "merchant": "无印良品",
+      "keywords": [
+        "无印良品"
+      ],
+      "category_path": [
+        "购物消费",
+        "日用品"
+      ]
+    },
+    {
+      "merchant": "沃尔玛",
+      "keywords": [
+        "沃尔玛"
+      ],
+      "category_path": [
+        "购物消费",
+        "日用品"
+      ]
+    },
+    {
+      "merchant": "大润发",
+      "keywords": [
+        "大润发"
+      ],
+      "category_path": [
+        "购物消费",
+        "日用品"
+      ]
+    },
+    {
+      "merchant": "丝芙兰",
+      "keywords": [
+        "丝芙兰"
+      ],
+      "category_path": [
+        "购物消费",
+        "美妆"
+      ]
+    },
+    {
+      "merchant": "屈臣氏",
+      "keywords": [
+        "屈臣氏"
+      ],
+      "category_path": [
+        "购物消费",
+        "美妆"
+      ]
+    },
+    {
+      "merchant": "完美日记",
+      "keywords": [
+        "完美日记"
+      ],
+      "category_path": [
+        "购物消费",
+        "美妆"
+      ]
+    },
+    {
+      "merchant": "孩子王",
+      "keywords": [
+        "孩子王"
+      ],
+      "category_path": [
+        "购物消费",
+        "母婴"
+      ]
+    },
+    {
+      "merchant": "自如租房",
+      "keywords": [
+        "自如"
+      ],
+      "category_path": [
+        "居住缴费",
+        "房租房贷"
+      ]
+    },
+    {
+      "merchant": "贝壳找房",
+      "keywords": [
+        "贝壳找房",
+        "链家"
+      ],
+      "category_path": [
+        "居住缴费",
+        "房租房贷"
+      ]
+    },
+    {
+      "merchant": "水电燃气",
+      "keywords": [
+        "电费",
+        "水费",
+        "燃气费",
+        "天然气费"
+      ],
+      "category_path": [
+        "居住缴费",
+        "水电燃气"
+      ]
+    },
+    {
+      "merchant": "物业费",
+      "keywords": [
+        "物业费"
+      ],
+      "category_path": [
+        "居住缴费",
+        "物业"
+      ]
+    },
+    {
+      "merchant": "移动通信",
+      "keywords": [
+        "中国移动",
+        "移动话费"
+      ],
+      "category_path": [
+        "居住缴费",
+        "网络通信"
+      ]
+    },
+    {
+      "merchant": "联通通信",
+      "keywords": [
+        "中国联通",
+        "联通话费"
+      ],
+      "category_path": [
+        "居住缴费",
+        "网络通信"
+      ]
+    },
+    {
+      "merchant": "电信宽带",
+      "keywords": [
+        "中国电信",
+        "电信宽带"
+      ],
+      "category_path": [
+        "居住缴费",
+        "网络通信"
+      ]
+    },
+    {
+      "merchant": "Steam",
+      "keywords": [
+        "steam"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "游戏"
+      ]
+    },
+    {
+      "merchant": "王者荣耀",
+      "keywords": [
+        "王者荣耀"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "游戏"
+      ]
+    },
+    {
+      "merchant": "米哈游",
+      "keywords": [
+        "米哈游",
+        "原神"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "游戏"
+      ]
+    },
+    {
+      "merchant": "腾讯视频",
+      "keywords": [
+        "腾讯视频"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "影视音乐"
+      ]
+    },
+    {
+      "merchant": "爱奇艺",
+      "keywords": [
+        "爱奇艺"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "影视音乐"
+      ]
+    },
+    {
+      "merchant": "优酷",
+      "keywords": [
+        "优酷"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "影视音乐"
+      ]
+    },
+    {
+      "merchant": "哔哩哔哩",
+      "keywords": [
+        "哔哩哔哩",
+        "b站"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "影视音乐"
+      ]
+    },
+    {
+      "merchant": "芒果TV",
+      "keywords": [
+        "芒果tv"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "影视音乐"
+      ]
+    },
+    {
+      "merchant": "网易云音乐",
+      "keywords": [
+        "网易云音乐"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "影视音乐"
+      ]
+    },
+    {
+      "merchant": "QQ音乐",
+      "keywords": [
+        "qq音乐"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "影视音乐"
+      ]
+    },
+    {
+      "merchant": "电影院线",
+      "keywords": [
+        "影城",
+        "电影院"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "影视音乐"
+      ]
+    },
+    {
+      "merchant": "淘票票",
+      "keywords": [
+        "淘票票"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "影视音乐"
+      ]
+    },
+    {
+      "merchant": "百度网盘",
+      "keywords": [
+        "百度网盘"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "会员订阅"
+      ]
+    },
+    {
+      "merchant": "WPS",
+      "keywords": [
+        "wps"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "会员订阅"
+      ]
+    },
+    {
+      "merchant": "知乎盐选",
+      "keywords": [
+        "知乎盐选",
+        "盐选会员"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "会员订阅"
+      ]
+    },
+    {
+      "merchant": "KTV",
+      "keywords": [
+        "ktv"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "娱乐活动"
+      ]
+    },
+    {
+      "merchant": "剧本杀",
+      "keywords": [
+        "剧本杀"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "娱乐活动"
+      ]
+    },
+    {
+      "merchant": "密室逃脱",
+      "keywords": [
+        "密室逃脱"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "娱乐活动"
+      ]
+    },
+    {
+      "merchant": "携程旅行",
+      "keywords": [
+        "携程"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "旅游"
+      ]
+    },
+    {
+      "merchant": "去哪儿旅行",
+      "keywords": [
+        "去哪儿"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "旅游"
+      ]
+    },
+    {
+      "merchant": "同程旅行",
+      "keywords": [
+        "同程"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "旅游"
+      ]
+    },
+    {
+      "merchant": "飞猪旅行",
+      "keywords": [
+        "飞猪"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "旅游"
+      ]
+    },
+    {
+      "merchant": "华住酒店",
+      "keywords": [
+        "华住"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "旅游"
+      ]
+    },
+    {
+      "merchant": "如家酒店",
+      "keywords": [
+        "如家"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "旅游"
+      ]
+    },
+    {
+      "merchant": "汉庭酒店",
+      "keywords": [
+        "汉庭"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "旅游"
+      ]
+    },
+    {
+      "merchant": "亚朵酒店",
+      "keywords": [
+        "亚朵"
+      ],
+      "category_path": [
+        "娱乐休闲",
+        "旅游"
+      ]
+    },
+    {
+      "merchant": "医院门诊",
+      "keywords": [
+        "人民医院",
+        "中心医院",
+        "医院"
+      ],
+      "category_path": [
+        "医疗健康",
+        "医疗"
+      ]
+    },
+    {
+      "merchant": "药店",
+      "keywords": [
+        "大药房",
+        "叮当快药",
+        "药店"
+      ],
+      "category_path": [
+        "医疗健康",
+        "药品"
+      ]
+    },
+    {
+      "merchant": "口腔眼科",
+      "keywords": [
+        "口腔医院",
+        "牙科",
+        "眼科医院"
+      ],
+      "category_path": [
+        "医疗健康",
+        "牙科眼科"
+      ]
+    },
+    {
+      "merchant": "保险",
+      "keywords": [
+        "保险费",
+        "保费"
+      ],
+      "category_path": [
+        "医疗健康",
+        "保险"
+      ]
+    },
+    {
+      "merchant": "健身房",
+      "keywords": [
+        "超级猩猩",
+        "乐刻",
+        "健身房"
+      ],
+      "category_path": [
+        "医疗健康",
+        "健身运动"
+      ]
+    },
+    {
+      "merchant": "新东方",
+      "keywords": [
+        "新东方"
+      ],
+      "category_path": [
+        "学习工作",
+        "教育培训"
+      ]
+    },
+    {
+      "merchant": "学而思",
+      "keywords": [
+        "学而思"
+      ],
+      "category_path": [
+        "学习工作",
+        "教育培训"
+      ]
+    },
+    {
+      "merchant": "猿辅导",
+      "keywords": [
+        "猿辅导"
+      ],
+      "category_path": [
+        "学习工作",
+        "教育培训"
+      ]
+    },
+    {
+      "merchant": "驾校培训",
+      "keywords": [
+        "驾校"
+      ],
+      "category_path": [
+        "学习工作",
+        "教育培训"
+      ]
+    },
+    {
+      "merchant": "当当",
+      "keywords": [
+        "当当"
+      ],
+      "category_path": [
+        "学习工作",
+        "书籍"
+      ]
+    },
+    {
+      "merchant": "西西弗书店",
+      "keywords": [
+        "西西弗"
+      ],
+      "category_path": [
+        "学习工作",
+        "书籍"
+      ]
+    },
+    {
+      "merchant": "文具办公",
+      "keywords": [
+        "办公用品",
+        "文具店"
+      ],
+      "category_path": [
+        "学习工作",
+        "办公"
+      ]
+    },
+    {
+      "merchant": "得力文具",
+      "keywords": [
+        "得力"
+      ],
+      "category_path": [
+        "学习工作",
+        "办公"
+      ]
+    },
+    {
+      "merchant": "印象笔记",
+      "keywords": [
+        "印象笔记"
+      ],
+      "category_path": [
+        "学习工作",
+        "软件服务"
+      ]
+    },
+    {
+      "merchant": "Adobe",
+      "keywords": [
+        "adobe"
+      ],
+      "category_path": [
+        "学习工作",
+        "软件服务"
+      ]
+    },
+    {
+      "merchant": "语雀",
+      "keywords": [
+        "语雀"
+      ],
+      "category_path": [
+        "学习工作",
+        "软件服务"
+      ]
+    },
+    {
+      "merchant": "红包",
+      "keywords": [
+        "微信红包",
+        "发红包"
+      ],
+      "category_path": [
+        "人情往来",
+        "红包礼金"
+      ]
+    },
+    {
+      "merchant": "鲜花礼物",
+      "keywords": [
+        "野兽派",
+        "鲜花",
+        "花店"
+      ],
+      "category_path": [
+        "人情往来",
+        "礼物"
+      ]
+    },
+    {
+      "merchant": "请客",
+      "keywords": [
+        "请客"
+      ],
+      "category_path": [
+        "人情往来",
+        "请客聚会"
+      ]
+    },
+    {
+      "merchant": "聚会",
+      "keywords": [
+        "聚餐",
+        "聚会"
+      ],
+      "category_path": [
+        "人情往来",
+        "请客聚会"
+      ]
+    },
+    {
+      "merchant": "慈善捐赠",
+      "keywords": [
+        "腾讯公益",
+        "水滴筹",
+        "轻松筹"
+      ],
+      "category_path": [
+        "人情往来",
+        "慈善"
+      ]
+    },
+    {
+      "merchant": "手续费",
+      "keywords": [
+        "手续费",
+        "服务费"
+      ],
+      "category_path": [
+        "其他",
+        "税费手续费"
+      ]
+    },
+    {
+      "merchant": "罚款",
+      "keywords": [
+        "违章罚款",
+        "交通罚单",
+        "罚款"
+      ],
+      "category_path": [
+        "其他",
+        "罚款"
+      ]
+    }
+  ]
+}

@@ -812,6 +812,38 @@
   （① 可用 macOS + Xcode 15+；② 可远程访问的 Mac / macOS CI runner（含访问方式）；③ 明确暂缓时间点）。
 - **不受阻塞可继续的**：iOS 文档/契约/依赖登记/证据整理（本文件与 `IOS-DEPENDENCIES.md` 已覆盖）。
 
+### iOS-0 落地（2026-09-13，Windows 侧可交付部分；编译验证待 CI）
+
+按领导裁决"不等 Mac、先把不依赖 macOS 的工作做到可交付"，本轮**已实际产出**（不再只是方案）：
+
+- **`ios/BookkeeperCore`（SwiftPM 包，零第三方）**：`Package.swift`（iOS 16+ / macOS 13+）、
+  `Models.swift`（金额=整数分 `Cents`、`LocalDate` 自然日无时区歧义、枚举 wire 与 Web/Android 一致）、
+  `CategoryCatalog.swift`（两级类目索引，口径对齐 Web `category.py` / Android `CategoryCatalog`）。
+- **类目树用"生成"而非手抄**：`ios/tools/generate_ios_contract.py` 只读 Web `app/services/category.py`
+  与 Android `CategorySeed.kt`，**交叉校验两侧一致后**产出 `Categories.generated.swift` 与测试 fixture
+  `category_tree_frozen.json`（含两侧源文件 SHA-256 溯源）。实测：16 一级 + 75 二级 = 91，两侧一致。
+- **跨端测试（XCTest，待 CI 执行）**：`CategoryTreeCrossEndTests`（数量 16/75/91、逐项名称/顺序/kind/isSystem、
+  兜底叶子恰为"其他·其他"与"其他收入·其他"、fixture 溯源哈希与当前冻结源一致、目录索引行为）、
+  `FrozenAssetIntegrityTests`（包内规则资产与冻结 Android 资产**字节相同**、116 条规则、
+  `_meta.source_sha256` == `classify.py` 哈希、6 份跨端金标存在且主金标哈希与边界文档一致）。
+- **冻结资产零改动校验器**：`ios/tools/verify_frozen_assets.py`（解析边界文档里固化的哈希表）。
+  **本机实测：通过 23 项 / 失败 0 项**（含 `samples/STAGE2-PARSE-BLIND-*.csv` 22 批"逐文件哈希拼接后再哈希"规则）。
+- **规则资产**：iOS 包内 `Resources/builtin_rules.json` 为冻结资产的**字节级复制**
+  （SHA-256 `893027BC…FAA27`，与 Android 资产及边界文档记录一致），由测试断言两者恒等。
+- **CI（Codemagic 免费 macOS M2）**：仓库根 `codemagic.yaml`（workflow `bookkeeper-ios-core`）：
+  工具链信息 → 冻结资产校验 → 生成物未过期校验 → `swift test --parallel`（核心包真实编译+测试）→
+  若 Xcode 工程存在则 `xcodebuild ... test`（模拟器、`CODE_SIGNING_ALLOWED=NO`），否则显式 SKIPPED。
+  **不含任何凭据**；需要签名/TestFlight 时改用 Codemagic 加密环境变量组。
+- **本轮在 Windows 上的实测结果（不是推断）**：
+  ① `generate_ios_contract.py` 生成并 `--check` 通过；② `verify_frozen_assets.py` 23/23 通过；
+  ③ 6 个 Swift 源文件括号/圆括号平衡检查通过（**仅为结构检查，不等于编译通过**）。
+- **明确未验证（必须由 macOS/CI 产出）**：`swift test`、`xcodebuild build/test`、模拟器启动、签名、真机。
+  本机无任何 iOS 工具链，**不得声称已编译或已通过测试**。仓库暂无 git remote，故 CI 尚未实际运行。
+- **下一步（按序，不依赖领导）**：① iOS-1 确定性核心移植（`Normalizer` → `AmountParser`/`NaturalLanguageAmountParser`
+  → `DateParser`/`DirectionDetector` → `Classify`/`BuiltinRuleRepository` → `DuplicateDetector`/`LedgerValidators`，
+  逐模块对齐 `golden.json` 各分组）；② SQLite schema v4 + DAO + 事务/余额；③ 报表/预算/查账/导出；
+  ④ AI 双模式客户端（User Key 默认、Gateway 保留）+ Keychain；⑤ SwiftUI 应用目标 + Xcode 工程 → 交给 CI 编译。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

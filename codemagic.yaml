@@ -1,0 +1,76 @@
+# Bookkeeper · iOS CI（Codemagic）
+#
+# 目的：在没有本机 Mac 的情况下，用 Codemagic 的**免费 macOS M2**额度完成 iOS 侧的
+# "工程可编译 + 测试真实执行"，作为 iOS-0 起各阶段的验收通道。
+#
+# 纪律（与 IOS-TASKBOOK.md v1.1 一致）：
+# - 不写入任何凭据：Apple Developer Key / DeepSeek API Key / Gateway Token 都**不在本文件**；
+#   需要签名或 TestFlight 时，改用 Codemagic 的加密环境变量（`environment.groups`）注入，
+#   并在本文件里只引用变量名。
+# - 默认 workflow **不做签名**：只验证"工程能编译、测试能跑"，不产出可分发包。
+# - 冻结资产与生成物在 CI 里先校验，再跑测试（防止悄悄改动冻结口径）。
+
+workflows:
+  bookkeeper-ios-core:
+    name: Bookkeeper iOS · Core build + tests (no signing)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      vars:
+        IOS_APP_DIR: "ios/BookkeeperApp"
+        IOS_PROJECT: "ios/BookkeeperApp/Bookkeeper.xcodeproj"
+        IOS_SCHEME: "Bookkeeper"
+        IOS_SIMULATOR: "iPhone 15"
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: "*"
+          include: true
+    scripts:
+      - name: Toolchain info
+        script: |
+          set -e
+          xcodebuild -version
+          swift --version
+          python3 --version
+
+      - name: Frozen assets unchanged (Stage 1-5 baseline + goldens)
+        script: |
+          set -e
+          python3 ios/tools/verify_frozen_assets.py
+
+      - name: Generated iOS contracts are up to date
+        script: |
+          set -e
+          python3 ios/tools/generate_ios_contract.py --check
+
+      - name: Core (SwiftPM) build + tests
+        script: |
+          set -e
+          cd ios/BookkeeperCore
+          swift test --parallel
+
+      - name: App (SwiftUI) build + tests — requires the Xcode project
+        script: |
+          set -e
+          if [ ! -d "$CM_BUILD_DIR/$IOS_PROJECT" ]; then
+            echo "SKIPPED: $IOS_PROJECT not present yet."
+            echo "         iOS app target is pending（见 PROGRESS.md「iOS 阶段」与 BLOCKED.md）。"
+            exit 0
+          fi
+          cd "$IOS_APP_DIR"
+          xcodebuild \
+            -project Bookkeeper.xcodeproj \
+            -scheme "$IOS_SCHEME" \
+            -destination "platform=iOS Simulator,name=$IOS_SIMULATOR" \
+            -resultBundlePath "$CM_BUILD_DIR/build/BookkeeperApp.xcresult" \
+            CODE_SIGNING_ALLOWED=NO \
+            test
+
+    artifacts:
+      - ios/BookkeeperCore/.build/**/*.xctest
+      - build/*.xcresult
+      - /tmp/xcodebuild_logs/*.log

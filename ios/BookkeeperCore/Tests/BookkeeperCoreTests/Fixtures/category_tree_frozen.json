@@ -1,0 +1,595 @@
+{
+  "provenance": {
+    "generator": "ios/tools/generate_ios_contract.py",
+    "web_source": "app/services/category.py",
+    "web_source_sha256": "cce4d27ca5a6c981eb3942e7dcb6fe0974d1e3dc5def78825ac1709e84c48360",
+    "android_source": "android/app/src/main/java/com/bookkeeper/app/core/category/CategorySeed.kt",
+    "android_source_sha256": "e5b4da8e65f0b261797bf17a6c72a34e5d9a1a8ab4f98303da4dbf7ffd638c3e",
+    "note": "两侧口径交叉校验一致后生成；iOS 侧断言自己的种子与本 fixture 完全相等。"
+  },
+  "tops": [
+    {
+      "name": "餐饮",
+      "kind": "expense",
+      "isSystem": false,
+      "sortOrder": 0,
+      "leaves": [
+        {
+          "name": "三餐",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "外卖",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "零食饮料",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "咖啡奶茶",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 3
+        },
+        {
+          "name": "买菜",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 4
+        },
+        {
+          "name": "聚餐",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 5
+        }
+      ]
+    },
+    {
+      "name": "交通出行",
+      "kind": "expense",
+      "isSystem": false,
+      "sortOrder": 1,
+      "leaves": [
+        {
+          "name": "公共交通",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "打车",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "加油",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "停车",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 3
+        },
+        {
+          "name": "车辆",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 4
+        },
+        {
+          "name": "火车飞机",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 5
+        }
+      ]
+    },
+    {
+      "name": "购物消费",
+      "kind": "expense",
+      "isSystem": false,
+      "sortOrder": 2,
+      "leaves": [
+        {
+          "name": "日用品",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "服装鞋包",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "数码家电",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "美妆",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 3
+        },
+        {
+          "name": "母婴",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 4
+        },
+        {
+          "name": "其他购物",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 5
+        }
+      ]
+    },
+    {
+      "name": "居住缴费",
+      "kind": "expense",
+      "isSystem": false,
+      "sortOrder": 3,
+      "leaves": [
+        {
+          "name": "房租房贷",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "水电燃气",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "物业",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "网络通信",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 3
+        },
+        {
+          "name": "家居维修",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": "娱乐休闲",
+      "kind": "expense",
+      "isSystem": false,
+      "sortOrder": 4,
+      "leaves": [
+        {
+          "name": "游戏",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "影视音乐",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "会员订阅",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "娱乐活动",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 3
+        },
+        {
+          "name": "旅游",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": "医疗健康",
+      "kind": "expense",
+      "isSystem": false,
+      "sortOrder": 5,
+      "leaves": [
+        {
+          "name": "医疗",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "药品",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "牙科眼科",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "保险",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 3
+        },
+        {
+          "name": "健身运动",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": "学习工作",
+      "kind": "expense",
+      "isSystem": false,
+      "sortOrder": 6,
+      "leaves": [
+        {
+          "name": "教育培训",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "书籍",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "办公",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "软件服务",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 3
+        },
+        {
+          "name": "职业发展",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": "人情往来",
+      "kind": "expense",
+      "isSystem": false,
+      "sortOrder": 7,
+      "leaves": [
+        {
+          "name": "红包礼金",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "礼物",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "请客聚会",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "慈善",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "name": "其他",
+      "kind": "expense",
+      "isSystem": true,
+      "sortOrder": 8,
+      "leaves": [
+        {
+          "name": "税费手续费",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "罚款",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "无法分类",
+          "kind": "expense",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "其他",
+          "kind": "expense",
+          "isSystem": true,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "name": "工资薪酬",
+      "kind": "income",
+      "isSystem": false,
+      "sortOrder": 9,
+      "leaves": [
+        {
+          "name": "工资",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "加班工资",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "奖金",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "津贴补贴",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "name": "兼职经营",
+      "kind": "income",
+      "isSystem": false,
+      "sortOrder": 10,
+      "leaves": [
+        {
+          "name": "兼职收入",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "自由职业",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "生意经营",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "内容创作",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "name": "投资理财",
+      "kind": "income",
+      "isSystem": false,
+      "sortOrder": 11,
+      "leaves": [
+        {
+          "name": "股票收益",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "基金收益",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "银行利息",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "债券收益",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 3
+        },
+        {
+          "name": "其他投资收益",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": "资产收入",
+      "kind": "income",
+      "isSystem": false,
+      "sortOrder": 12,
+      "leaves": [
+        {
+          "name": "房租",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "车位租金",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "设备/物品出租",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "其他租赁收入",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "name": "退款报销",
+      "kind": "income",
+      "isSystem": false,
+      "sortOrder": 13,
+      "leaves": [
+        {
+          "name": "商品退款",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "服务退款",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "消费报销",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "其他退款报销",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "name": "红包礼金",
+      "kind": "income",
+      "isSystem": false,
+      "sortOrder": 14,
+      "leaves": [
+        {
+          "name": "红包",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "礼金",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "长辈赠与",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "其他赠与",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "name": "其他收入",
+      "kind": "income",
+      "isSystem": true,
+      "sortOrder": 15,
+      "leaves": [
+        {
+          "name": "意外收入",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 0
+        },
+        {
+          "name": "奖励",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 1
+        },
+        {
+          "name": "返利优惠",
+          "kind": "income",
+          "isSystem": false,
+          "sortOrder": 2
+        },
+        {
+          "name": "其他",
+          "kind": "income",
+          "isSystem": true,
+          "sortOrder": 3
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "tops": 16,
+    "leaves": 75,
+    "nodes": 91
+  }
+}
