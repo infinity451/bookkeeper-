@@ -908,6 +908,22 @@
 - **仍未处理（保持开放，按此前领导决定顺延）**：iOS-0 的 P2-2（冻结扩展哈希）、P2-3（Swift 负例）、P2-4（CI EXIT/汇总增强）；
   Reviewer 提出的 P3（"约 5200 字"表述、命名偏好、无法确认的历史事实）**按领导指定本轮不处理**。
 
+### iOS-1 / 1a 数据层骨架 · 切片 1：schema 结构 + 跨端 DDL 一致性（2026-09-14）
+
+- **新增 `ios/BookkeeperCore/Sources/BookkeeperCore/LedgerSchema.swift`**：schema v4 的 DDL（6 张表：`app_meta` /
+  `categories` / `transactions` / `user_rules` / `budgets` / `account_balance`；3 个索引）+ 版本常量
+  （`version = 4`、`databaseName = "bookkeeper.db"`）+ **显式迁移计划**（`LedgerMigrationStep`：1→2、2→3、3→4，
+  与 Android `onUpgrade` 三段一一对应）+ `supportsMigration(from:to:)`（拒绝降级与未实现区间）。
+  本文件**只放结构与迁移计划，不执行任何数据库操作**（打开/迁移/seed 属切片 2 的 `LedgerStore`）。
+- **新增 `ios/tools/verify_schema_parity.py`**：Android（`LedgerSchema.kt` + `LedgerDatabaseHelper.kt`）与 iOS 的
+  DDL **机器比对**——逐表、逐列（顺序敏感）、索引目标、schema 版本、迁移区间；**含 `--self-test` 失败敏感性检查**
+  （临时删一列 → 必须报不一致）。
+- **Windows 实测（本次）**：`verify_schema_parity.py --self-test` → `schema parity: OK（表 6 / 索引 3 / 列定义 34 / 版本 4）`、
+  `self-test: OK（删列后按预期报不一致）`；逐表明细全部 `与Android一致=True`；迁移步骤 iOS = `[(1,2),(2,3),(3,4)]`。
+  既有检查未受影响：`verify_frozen_assets.py` 23 项通过 / 0 失败；`generate_ios_contract.py --check` OK。
+- **未做（属切片 2/3）**：`LedgerStore.swift`（打开 / 迁移执行 / `foreign_keys=ON` / seed 幂等 / 健康自检 / 本地优先标记）与
+  对应 XCTest；**本轮未新增 Swift 测试**，故 `swift test` 侧暂无新增用例（Swift/XCTest 以 Codemagic/macOS 为唯一权威）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
