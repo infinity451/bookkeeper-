@@ -46,6 +46,35 @@ enum RepoPaths {
         sha256Hex(normalizedLF(try data(relativePath)))
     }
 
+    /// 内容等价匹配：文件按 **原样 / LF 归一化 / CRLF 归一化** 三种形态各算一次哈希，
+    /// 命中任一即视为与录制基线等价。
+    ///
+    /// 规则与 `ios/tools/verify_frozen_assets.py` **完全一致**（同一件事不许两套判定）：
+    /// 冻结基线里文本类记录的是 LF 形态、JSON 资源记录的是 CRLF 形态，而 macOS CI 克隆是 LF、
+    /// Windows 工作树是 CRLF —— 只有按"内容等价"判定，两个平台才能得出同一结论。
+    /// 真实内容改动会同时改变三种形态 → 仍然失败。
+    static func matchesRecordedHash(fileAt relativePath: String, expected: String) throws -> Bool {
+        // 注意：局部变量不能叫 `data`，否则会遮蔽本类型的静态方法 `data(_:)`（同名查找风险）。
+        let bytes = try data(relativePath)
+        let target = expected.lowercased()
+        if sha256Hex(bytes) == target { return true }
+        let lf = normalizedLF(bytes)
+        if sha256Hex(lf) == target { return true }
+        if sha256Hex(normalizedCRLF(fromLF: lf)) == target { return true }
+        return false
+    }
+
+    /// LF 形态 → CRLF 形态（逐字节；仅把 `LF` 展开为 `CRLF`，用不到 Foundation 的字符串 API）。
+    static func normalizedCRLF(fromLF data: Data) -> Data {
+        var output = [UInt8]()
+        output.reserveCapacity(data.count + 16)
+        for byte in data {
+            if byte == 0x0A { output.append(0x0D) }
+            output.append(byte)
+        }
+        return Data(output)
+    }
+
     /// 把 `CRLF` 归一化为 `LF`（逐字节处理，二进制安全；孤立的 `CR`/`LF` 原样保留）。
     ///
     /// 注：Foundation 的 `Data` 没有 `replacingOccurrences(of:with:)`（该 API 只存在于 `String`/`NSString`），

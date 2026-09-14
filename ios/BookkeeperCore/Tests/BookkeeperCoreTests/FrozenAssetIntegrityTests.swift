@@ -5,10 +5,12 @@ import XCTest
 final class FrozenAssetIntegrityTests: XCTestCase {
 
     func testBundledRulesAssetIsByteIdenticalToFrozenAndroidAsset() throws {
-        guard let bundled = Bundle.module.url(forResource: "builtin_rules", withExtension: "json") else {
-            XCTFail("包内缺少 builtin_rules.json")
-            return
-        }
+        // 注意：必须用 core 模块的资源访问器 —— 测试 target 的 `Bundle.module` 指向测试 bundle，
+        // 读不到 core 的资源（首次 macOS CI 的失败根因）。
+        let bundled = try XCTUnwrap(
+            BookkeeperResources.builtinRulesURL,
+            "core 包内缺少 builtin_rules.json（资源未随包）"
+        )
         let bundledData = try Data(contentsOf: bundled)
         let frozenData = try RepoPaths.data(RepoPaths.frozenRulesAsset)
         XCTAssertEqual(
@@ -19,10 +21,10 @@ final class FrozenAssetIntegrityTests: XCTestCase {
     }
 
     func testRulesAssetHas116FrozenRulesAndSourceHash() throws {
-        guard let bundled = Bundle.module.url(forResource: "builtin_rules", withExtension: "json") else {
-            XCTFail("包内缺少 builtin_rules.json")
-            return
-        }
+        let bundled = try XCTUnwrap(
+            BookkeeperResources.builtinRulesURL,
+            "core 包内缺少 builtin_rules.json（资源未随包）"
+        )
         let object = try JSONSerialization.jsonObject(with: Data(contentsOf: bundled))
         guard let root = object as? [String: Any] else {
             XCTFail("规则资产不是 JSON 对象")
@@ -53,7 +55,10 @@ final class FrozenAssetIntegrityTests: XCTestCase {
             RepoPaths.expectedHash(inBoundaryDocFor: mainGolden),
             "边界文档未记录主金标哈希"
         )
-        XCTAssertEqual(try RepoPaths.sha256Hex(fileAt: mainGolden), expected)
+        XCTAssertTrue(
+            try RepoPaths.matchesRecordedHash(fileAt: mainGolden, expected: expected),
+            "主金标内容与录制基线不等价（已按原样/LF/CRLF 三种形态比对）"
+        )
     }
 
     func testFrozenRulesAssetMatchesRecordedHash() throws {
@@ -61,6 +66,9 @@ final class FrozenAssetIntegrityTests: XCTestCase {
             RepoPaths.expectedHash(inBoundaryDocFor: RepoPaths.frozenRulesAsset),
             "边界文档未记录规则资产哈希"
         )
-        XCTAssertEqual(try RepoPaths.sha256Hex(fileAt: RepoPaths.frozenRulesAsset), expected)
+        XCTAssertTrue(
+            try RepoPaths.matchesRecordedHash(fileAt: RepoPaths.frozenRulesAsset, expected: expected),
+            "规则资产内容与录制基线不等价（已按原样/LF/CRLF 三种形态比对）"
+        )
     }
 }
