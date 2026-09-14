@@ -171,20 +171,33 @@ public final class LedgerStore {
     }
 
     private func findCategoryId(name: String, parentId: String?, kind: String) throws -> String? {
+        // 注意：两个分支的占位符顺序必须一致，绑定索引才能固定为 1=name / 2=kind / 3=parentId。
+        // 首次失败根因：`parent_id IS NULL` 分支只有 2 个占位符，却把 kind 绑到索引 3 →
+        // sqlite3_bind_text 返回 SQLITE_RANGE（当时未检查）→ kind 占位符保持 NULL → `kind=NULL` 永不成立 →
+        // 每次 seed 都查不到已有一级类目，于是重复插入 91 条（91→182→273→364）。
         let sql = parentId == nil
-            ? "SELECT id FROM categories WHERE name=? AND parent_id IS NULL AND kind=?"
-            : "SELECT id FROM categories WHERE name=? AND parent_id=? AND kind=?"
+            ? "SELECT id FROM categories WHERE name=? AND kind=? AND parent_id IS NULL"
+            : "SELECT id FROM categories WHERE name=? AND kind=? AND parent_id=?"
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError() }
         defer { sqlite3_finalize(statement) }
-        sqlite3_bind_text(statement, 1, name, -1, ledgerSQLiteTransient)
+        try bindText(statement, 1, name)
+        try bindText(statement, 2, kind)
         if let parentId {
-            sqlite3_bind_text(statement, 2, parentId, -1, ledgerSQLiteTransient)
+            try bindText(statement, 3, parentId)
         }
-        sqlite3_bind_text(statement, 3, kind, -1, ledgerSQLiteTransient)
         guard sqlite3_step(statement) == SQLITE_ROW else { return nil }
         guard let text = sqlite3_column_text(statement, 0) else { return nil }
         return String(cString: text)
+    }
+
+    /// 绑定文本参数；**绑定失败必须抛错**（索引越界等会返回 SQLITE_RANGE）。
+    /// 为什么必须检查：SQLite 在越界时只是"忽略这次绑定"，若吞掉返回值，占位符会静默变 NULL，
+    /// 查询条件失效却不报错（本轮 seed 非幂等就是这么发生的）。
+    private func bindText(_ statement: OpaquePointer?, _ index: Int32, _ value: String) throws {
+        guard sqlite3_bind_text(statement, index, value, -1, ledgerSQLiteTransient) == SQLITE_OK else {
+            throw lastError()
+        }
     }
 
     private func insertCategory(id: String, name: String, parentId: String?, sortOrder: Int,
@@ -193,10 +206,10 @@ public final class LedgerStore {
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError() }
         defer { sqlite3_finalize(statement) }
-        sqlite3_bind_text(statement, 1, id, -1, ledgerSQLiteTransient)
-        sqlite3_bind_text(statement, 2, name, -1, ledgerSQLiteTransient)
+        try bindText(statement, 1, id)
+        try bindText(statement, 2, name)
         if let parentId {
-            sqlite3_bind_text(statement, 3, parentId, -1, ledgerSQLiteTransient)
+            try bindText(statement, 3, parentId)
         } else {
             sqlite3_bind_null(statement, 3)
         }
