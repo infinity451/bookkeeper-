@@ -865,6 +865,29 @@
   Token 创建位置 = Codemagic 账号/团队设置的 **Integrations → Codemagic API**；只以本机环境变量
   （建议 `CODEMAGIC_API_TOKEN`）提供。
 
+### iOS-0 完成：真实 macOS CI 已通过（编译 + 10 XCTest）——待 Reviewer
+
+**状态**：iOS-0 的"可构建 + 测试框架跑通"部分**已取得真实 macOS 证据**；
+**剩余未验证**：SwiftUI 应用目标/模拟器/真机（App 步骤在 CI 中为 SKIPPED，属预期）。
+
+- **CI**：Codemagic **Mac mini M2**，workflow `bookkeeper-ios-core`，分支 `master`，commit **`34fa2f5`**（第 3 次构建）。
+  步骤：Toolchain info / Frozen assets unchanged / Generated iOS contracts / **Core (SwiftPM) build + tests = PASS**；App (SwiftUI) = SKIPPED（无 Xcode 工程，预期）。
+- **编译**：`Build complete! (16.74s)`；`BookkeeperCore`（含新增 `BookkeeperResources.swift`）、`BookkeeperCoreTests`、`BookkeeperCorePackageTests` 编译链接全部成功、无 `error:`。
+- **测试**：日志逐条打印 `[1/10]…[10/10] Testing <类>/<用例>`（CategoryTreeCrossEnd 6 + FrozenAssetIntegrity 4），
+  全步骤 **failure/error/XCTAssert/fatal 计数 = 0**；该步骤为 `set -e` + 末条命令 `swift test --parallel` → 步骤通过即 `swift test` 退出 0。
+  **对照证据**：第 2 次构建（`eb160ae`）4 条断言失败时同一步骤确实失败 → 该门禁对测试失败敏感，非"绿灯即通过"的假象。
+- **`✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.` 的正解**：这是 **swift-testing** 的空汇总
+  （同段日志有 `◇ Test run started.` + `Testing Library Version: 1902`）；本项目 10 项全是 `XCTestCase`，故 swift-testing 侧必然 0/0，
+  **不代表 XCTest 未执行**。如实限制：`--parallel` 模式不打印经典 XCTest 的 `Executed N tests…` 行，
+  故本次"通过"由「逐条 Testing 行 + 零失败 + 退出码 0 + 失败即失败的对照证据」共同支撑。
+- **冻结纪律**：CI 的 `Frozen assets unchanged` PASS（干净克隆 18 通过 / 5 SKIP（未入库本地输入）/ 0 失败）、
+  `Generated iOS contracts` PASS（16+75=91 与冻结源一致）；本机复跑 23 项通过 0 失败。
+- **iOS-0 期间的最小修复（4 个 commit）**：`8a02e47`（入库资产 vs 未入库本地输入的判定分离 + XCTUnwrap）、
+  `eb160ae`（行尾无关校验：冻结基线是混合行尾）、`bacfed3`（首个编译错误：`Data` 无 `replacingOccurrences`，改逐字节归一化）、
+  `34fa2f5`（新增 core 资源访问器 `BookkeeperResources`；两条冻结哈希断言改按内容等价判定）。
+- **证据文件**：`IOS-0-EVIDENCE.md` + `evidence/ios-0/ci-34fa2f5-core-step.log`。
+- **下一步（未开始）**：调用固定独立 Reviewer `bookkeeper ai-review` 审查 iOS-0；**Reviewer 无 P0/P1/P2 前不进入 iOS-1**。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

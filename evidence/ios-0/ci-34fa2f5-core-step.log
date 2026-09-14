@@ -1,0 +1,36 @@
+Building for debugging...
+[0/9] /Users/builder/clone/ios/BookkeeperCore/.build/arm64-apple-macosx/debug/BookkeeperCorePackageTests.derived/runner.swift
+[0/9] Copying Fixtures
+[0/9] Copying builtin_rules.json
+[3/9] Write sources
+[6/9] Write swift-version--112E4EF74740DA65.txt
+[8/14] Compiling BookkeeperCore CategoryCatalog.swift
+[9/14] Compiling BookkeeperCore Models.swift
+[10/15] Emitting module BookkeeperCore
+[11/15] Compiling BookkeeperCore BookkeeperResources.swift
+[12/15] Compiling BookkeeperCore Categories.generated.swift
+[13/15] Compiling BookkeeperCore resource_bundle_accessor.swift
+[14/19] Compiling BookkeeperCoreTests CategoryTreeCrossEndTests.swift
+[15/19] Compiling BookkeeperCoreTests FrozenAssetIntegrityTests.swift
+[16/19] Compiling BookkeeperCoreTests RepoPaths.swift
+[17/19] Emitting module BookkeeperCoreTests
+[18/20] Compiling BookkeeperCoreTests resource_bundle_accessor.swift
+[19/22] Compiling BookkeeperCorePackageTests runner.swift
+[20/22] Emitting module BookkeeperCorePackageTests
+[20/22] Write Objects.LinkFileList
+[21/22] Linking BookkeeperCorePackageTests
+Build complete! (16.74s)
+[1/10] Testing BookkeeperCoreTests.CategoryTreeCrossEndTests/testFixtureProvenanceMatchesCurrentFrozenSources
+[2/10] Testing BookkeeperCoreTests.CategoryTreeCrossEndTests/testCatalogIndexBehavesLikeAndroid
+[3/10] Testing BookkeeperCoreTests.CategoryTreeCrossEndTests/testFrozenCountsAre16And75And91
+[4/10] Testing BookkeeperCoreTests.CategoryTreeCrossEndTests/testTreeHasNoDuplicateNamesAtSameLevel
+[5/10] Testing BookkeeperCoreTests.CategoryTreeCrossEndTests/testOnlyTwoSystemFallbackLeaves
+[6/10] Testing BookkeeperCoreTests.CategoryTreeCrossEndTests/testSwiftSeedMatchesFrozenTreeExactly
+[7/10] Testing BookkeeperCoreTests.FrozenAssetIntegrityTests/testFrozenRulesAssetMatchesRecordedHash
+[8/10] Testing BookkeeperCoreTests.FrozenAssetIntegrityTests/testBundledRulesAssetIsByteIdenticalToFrozenAndroidAsset
+[9/10] Testing BookkeeperCoreTests.FrozenAssetIntegrityTests/testCrossEndGoldensExistAndMainGoldenMatchesRecordedHash
+[10/10] Testing BookkeeperCoreTests.FrozenAssetIntegrityTests/testRulesAssetHas116FrozenRulesAndSourceHash
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
