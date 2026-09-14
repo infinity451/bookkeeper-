@@ -49,14 +49,18 @@ final class FrozenAssetIntegrityTests: XCTestCase {
             XCTAssertNoThrow(try JSONSerialization.jsonObject(with: data), "金标不是合法 JSON：\(golden)")
         }
         let mainGolden = RepoPaths.crossEndGoldens[0]
-        let expected = try RepoPaths.expectedHash(inBoundaryDocFor: mainGolden)
-        XCTAssertNotNil(expected, "边界文档未记录主金标哈希")
+        let expected = try XCTUnwrap(
+            RepoPaths.expectedHash(inBoundaryDocFor: mainGolden),
+            "边界文档未记录主金标哈希"
+        )
         XCTAssertEqual(try RepoPaths.sha256Hex(fileAt: mainGolden), expected)
     }
 
     func testFrozenRulesAssetMatchesRecordedHash() throws {
-        let expected = try RepoPaths.expectedHash(inBoundaryDocFor: RepoPaths.frozenRulesAsset)
-        XCTAssertNotNil(expected, "边界文档未记录规则资产哈希")
+        let expected = try XCTUnwrap(
+            RepoPaths.expectedHash(inBoundaryDocFor: RepoPaths.frozenRulesAsset),
+            "边界文档未记录规则资产哈希"
+        )
         XCTAssertEqual(try RepoPaths.sha256Hex(fileAt: RepoPaths.frozenRulesAsset), expected)
     }
 }
