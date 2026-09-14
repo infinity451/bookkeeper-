@@ -4,6 +4,20 @@
 > iOS-0 验收 = 工程可构建 + 依赖白名单登记 + 启动自检框架就位；本文件只记录**真实 macOS 产出的证据**，不做推断。
 > 证据提交：`34fa2f5`（构建对象）；本文件与 `evidence/ios-0/` 为随后补录。
 
+## 〇、领导裁决与范围（2026-09-14）
+
+**领导裁决（正式生效）**：iOS-0 的**正式范围** = 「Swift 核心包可构建 + macOS CI + XCTest + 冻结资产/跨端校验 + 依赖白名单」。
+以下三项**有意顺延到 iOS-1**，**不算 iOS-0 的验收缺口**：
+① Xcode App 工程与 SwiftUI；② 模拟器/真机启动；③ SQLite 打开与健康自检（启动自检）。
+（原 `IOS-TASKBOOK.md` §四 iOS-0 里的对应表述以该裁决为准；本节即该裁决在证据侧的记录。）
+
+**有意提前实现的 iOS-1 内容（记录，不删除/不回退/不重构）**：
+为**建立 iOS 跨端一致性验证通道**，本轮提前落地了以下属于 iOS-1 范围的东西 ——
+91 节点类目树（`Categories.generated.swift`）、116 条规则资产副本（`Resources/builtin_rules.json`）、
+`Models.swift` / `CategoryCatalog.swift`、以及跨端校验相关代码（`ios/tools/generate_ios_contract.py`、
+`ios/tools/verify_frozen_assets.py` 与 `CategoryTreeCrossEndTests` / `FrozenAssetIntegrityTests`）。
+**性质 = 有意提前**（不是越界实现产品功能：无 UI、无 SQLite 数据层、无账务服务、无 AI）。
+
 ## 一、CI 环境与触发
 
 | 项 | 值 |
@@ -64,7 +78,12 @@ Build complete! (16.74s)
 1. **10 条 `Testing` 行**：运行器逐条开始执行（不是"仅列入计划"）。
 2. **全步骤日志中 failure / error / XCTAssert / fatal 计数 = 0**（用文本检索实测）。
 3. **退出码语义**：该步骤脚本为 `set -e` + 最后一条命令 `swift test --parallel` → **步骤退出码 = `swift test` 退出码**；构建标记为通过即 `swift test` 退出 0。
-   **对照证据（证明这条门禁对失败敏感）**：第 2 次构建（`eb160ae`）中 4 条断言失败时，**同一个步骤确实失败**；修复后（`bacfed3` / `34fa2f5`）转为通过。
+   **对照证据（证明这条门禁对失败敏感，commit 归属已按实际 CI 顺序更正）**：
+   - 第 1 次构建（commit **`eb160ae`**）= **编译失败**（`RepoPaths.swift` 使用了 `Data` 上不存在的 `replacingOccurrences`）；
+   - 第 2 次构建（commit **`bacfed3`**）= **4 条测试失败**（`FrozenAssetIntegrityTests` 的两条 bundle 取数 + 两条冻结哈希），**同一个步骤失败**；
+   - 第 3 次构建（commit **`34fa2f5`**）= 本文件记录的通过。
+   **诚实说明**：第 1、2 次构建的**原始日志未归档**（只存在当时的 CI 页面与本轮转述），因此这两条的 commit 归属以
+   「两次 CI 结果 + 相邻 commit 的内容」为据，**不是**从原始日志复算；**可复算的只有第 3 次（日志已归档于本目录）**。
 
 ## 五、关于 `✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.`（**不要误读**）
 
@@ -109,5 +128,8 @@ Build complete! (16.74s)
 
 ## 九、证据文件
 
-- `evidence/ios-0/ci-34fa2f5-core-step.log`：第 3 次构建 `Core (SwiftPM) build + tests` 步骤日志（36 行，含 `[1/10]…[10/10] Testing` 行与 swift-testing 空汇总）；
-- 前两次构建的失败/修复过程见 commit `8a02e47` / `eb160ae` / `bacfed3` 的提交说明。
+- `evidence/ios-0/ci-34fa2f5-core-step.log`：第 3 次构建 `Core (SwiftPM) build + tests` 步骤日志
+  （**35 个换行符 / 36 行文本，末行无尾随换行** —— 用 `wc -l` 这类按换行计数的工具会得到 **35**；
+  含 `[1/10]…[10/10] Testing` 行与 swift-testing 空汇总）；
+- 第 1、2 次构建（`eb160ae` 编译失败 / `bacfed3` 4 条测试失败）的**原始日志未归档**，
+  过程与修复见对应 commit（`8a02e47` / `eb160ae` / `bacfed3`）的提交说明。

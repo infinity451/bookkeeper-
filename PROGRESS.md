@@ -865,7 +865,7 @@
   Token 创建位置 = Codemagic 账号/团队设置的 **Integrations → Codemagic API**；只以本机环境变量
   （建议 `CODEMAGIC_API_TOKEN`）提供。
 
-### iOS-0 完成：真实 macOS CI 已通过（编译 + 10 XCTest）——待 Reviewer
+### iOS-0 收口：真实 macOS CI 已通过（编译 + 10 XCTest）；已按领导裁决收窄范围 —— 等待 Reviewer 复核
 
 **状态**：iOS-0 的"可构建 + 测试框架跑通"部分**已取得真实 macOS 证据**；
 **剩余未验证**：SwiftUI 应用目标/模拟器/真机（App 步骤在 CI 中为 SKIPPED，属预期）。
@@ -875,7 +875,10 @@
 - **编译**：`Build complete! (16.74s)`；`BookkeeperCore`（含新增 `BookkeeperResources.swift`）、`BookkeeperCoreTests`、`BookkeeperCorePackageTests` 编译链接全部成功、无 `error:`。
 - **测试**：日志逐条打印 `[1/10]…[10/10] Testing <类>/<用例>`（CategoryTreeCrossEnd 6 + FrozenAssetIntegrity 4），
   全步骤 **failure/error/XCTAssert/fatal 计数 = 0**；该步骤为 `set -e` + 末条命令 `swift test --parallel` → 步骤通过即 `swift test` 退出 0。
-  **对照证据**：第 2 次构建（`eb160ae`）4 条断言失败时同一步骤确实失败 → 该门禁对测试失败敏感，非"绿灯即通过"的假象。
+  **对照证据（commit 归属已按实际 CI 顺序更正）**：第 1 次构建（`eb160ae`）= **编译失败**；
+  **第 2 次构建（`bacfed3`）= 4 条断言失败**，同一步骤确实失败 → 该门禁对测试失败敏感，非"绿灯即通过"的假象。
+  诚实说明：第 1、2 次构建的**原始日志未归档**（只在当时的 CI 页面与本轮转述中），其 commit 归属以「两次 CI 结果 + 相邻 commit 内容」为据，
+  不是从原日志复算；**可复算的只有第 3 次（日志已归档）**。
 - **`✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.` 的正解**：这是 **swift-testing** 的空汇总
   （同段日志有 `◇ Test run started.` + `Testing Library Version: 1902`）；本项目 10 项全是 `XCTestCase`，故 swift-testing 侧必然 0/0，
   **不代表 XCTest 未执行**。如实限制：`--parallel` 模式不打印经典 XCTest 的 `Executed N tests…` 行，
@@ -886,7 +889,17 @@
   `eb160ae`（行尾无关校验：冻结基线是混合行尾）、`bacfed3`（首个编译错误：`Data` 无 `replacingOccurrences`，改逐字节归一化）、
   `34fa2f5`（新增 core 资源访问器 `BookkeeperResources`；两条冻结哈希断言改按内容等价判定）。
 - **证据文件**：`IOS-0-EVIDENCE.md` + `evidence/ios-0/ci-34fa2f5-core-step.log`。
-- **下一步（未开始）**：调用固定独立 Reviewer `bookkeeper ai-review` 审查 iOS-0；**Reviewer 无 P0/P1/P2 前不进入 iOS-1**。
+- **领导裁决（2026-09-14，正式生效，同步记录于 `IOS-TASKBOOK.md` §四 iOS-0 与 `IOS-0-EVIDENCE.md` §〇）**：
+  iOS-0 正式范围 = 「Swift 核心包可构建 + macOS CI + XCTest + 冻结资产/跨端校验 + 依赖白名单」；
+  **Xcode App 工程与 SwiftUI、模拟器/真机启动、SQLite 打开与健康自检 = 有意顺延至 iOS-1**，**不算 iOS-0 验收缺口**。
+- **有意提前实现的 iOS-1 内容（记录，不删除/不回退/不重构）**：为**建立 iOS 跨端一致性验证通道**，
+  提前落地 91 节点类目树、116 条规则资产副本、`Models.swift`/`CategoryCatalog.swift` 与跨端校验代码
+  （`generate_ios_contract.py`、`verify_frozen_assets.py`、`CategoryTreeCrossEndTests`、`FrozenAssetIntegrityTests`）。
+- **证据行数更正（P3-1）**：归档日志按换行计为 **35**（实际 36 行文本、末行无尾随换行）——`wc -l` 类工具报 35。
+- **Reviewer 状态**：固定独立 Reviewer（`bookkeeper ai-review`）对 iOS-0 的结论（领导转述）= **Conditional Pass**；
+  本轮已按领导指定的收尾项完成最小修订（裁决记录、`IOS-DEPENDENCIES.md` 原样入库、有意提前记录、失败构建 commit 归属更正、日志行数更正），
+  **等待 Reviewer 复核**；**复核通过前不进入 iOS-1**。
+- **按领导指定本轮未处理**：P2-2（冻结扩展哈希）、P2-3（Swift 负例）、P2-4（CI EXIT/汇总增强）。
 
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
