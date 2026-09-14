@@ -246,9 +246,13 @@ public final class LedgerStore {
         for candidate in [path, path + "-wal", path + "-shm"] where FileManager.default.fileExists(atPath: candidate) {
             var url = URL(fileURLWithPath: candidate)
             var values = URLResourceValues()
+            // 注意 Foundation 有两套命名空间，不能混用：
+            // - 「值」属性：`URLResourceValues.isExcludedFromBackup`
+            // - 「键」常量：`URLResourceKey.isExcludedFromBackupKey`（带 Key 后缀）
+            // 首次 macOS CI 编译失败即因把键写成了 `.isExcludedFromBackup`。
             values.isExcludedFromBackup = true
             guard (try? url.setResourceValues(values)) != nil else { continue }
-            if let readBack = try? url.resourceValues(forKeys: [.isExcludedFromBackup]),
+            if let readBack = try? url.resourceValues(forKeys: [.isExcludedFromBackupKey]),
                readBack.isExcludedFromBackup == true {
                 marked += 1
             }
