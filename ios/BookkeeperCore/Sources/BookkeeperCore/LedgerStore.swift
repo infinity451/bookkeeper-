@@ -60,6 +60,10 @@ public final class LedgerStore {
             try seedCategoriesIfNeeded()
             let report = healthCheck()
             if !report.isHealthy { throw LedgerStoreError.unhealthy(problems: report.problems) }
+            // P2-1 接线：打开成功（结构已就绪、seed 完成、健康自检通过）后，立即在**生产路径**执行本地优先保护，
+            // 复用既有实现（不重复实现、不新增失败路径）：两个 API 的既有语义是"尽力执行并回报结果"，
+            // 因此这里只调用、不吞错也不改语义。
+            applyLocalFirstProtectionsOnOpen()
         } catch {
             sqlite3_close_v2(opened)
             self.handle = nil
@@ -250,6 +254,12 @@ public final class LedgerStore {
     }
 
     // MARK: - 本地优先（D4：账本默认始终留在设备）
+
+    /// 打开成功后的本地优先保护（P2-1 接线点）：对库文件执行备份排除 + （iOS）文件保护等级。
+    private func applyLocalFirstProtectionsOnOpen() {
+        markFilesExcludedFromSystemBackup()
+        applyFileProtectionIfSupported()
+    }
 
     /// 把库文件与 `-wal`/`-shm` 标记为**不参与系统/iCloud 备份**（`isExcludedFromBackup`）。
     /// 返回实际被标记（读了回去确认为 true）的文件数。

@@ -198,6 +198,17 @@ final class LedgerSchemaTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(store.markFilesExcludedFromSystemBackup(), 1, "库文件应被标记为不参与系统/iCloud 备份")
     }
 
+    /// P2-1 接线证据：**只打开 store**（不手工调用保护 API），库文件就应已被排除系统/iCloud 备份。
+    func testOpeningStoreWiresLocalFirstProtections() throws {
+        let path = databasePath()
+        let store = try LedgerStore(path: path)
+        defer { store.close() }
+
+        let url = URL(fileURLWithPath: path)
+        let values = try url.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        XCTAssertEqual(values.isExcludedFromBackup, true, "打开库之后应已排除系统/iCloud 备份（生产路径接线）")
+    }
+
     func testFileProtectionFlagFollowsPlatform() throws {
         let store = try LedgerStore(path: databasePath())
         defer { store.close() }
