@@ -924,6 +924,31 @@
 - **未做（属切片 2/3）**：`LedgerStore.swift`（打开 / 迁移执行 / `foreign_keys=ON` / seed 幂等 / 健康自检 / 本地优先标记）与
   对应 XCTest；**本轮未新增 Swift 测试**，故 `swift test` 侧暂无新增用例（Swift/XCTest 以 Codemagic/macOS 为唯一权威）。
 
+### iOS-1 / 1a 数据层骨架 · 切片 2：LedgerStore + 真实迁移/幂等 seed/外键/健康自检 + CI 结构校验（2026-09-14）
+
+- **新增 `ios/BookkeeperCore/Sources/BookkeeperCore/LedgerStore.swift`**（系统 SQLite3，零第三方）：
+  打开库 → **每连接 `PRAGMA foreign_keys=ON`** → 读 `app_meta.schema_version` → **按显式计划逐版本真实迁移**
+  （1→2 建三表 / 2→3 建 budgets / 3→4 建 account_balance；未实现区间抛 `unsupportedMigration`、版本回退抛
+  `downgradeRefused`；**不 drop、不重建、不静默改版本**）→ **幂等 seed**（按 `(name, parent_id, kind)` 查重）→
+  **健康自检**（表齐全 / 外键 ON / 版本 4 / 类目 91，不满足即抛 `unhealthy`）；含本地优先：
+  `markFilesExcludedFromSystemBackup()`（库 + `-wal`/`-shm`，写后回读确认）与 `applyFileProtectionIfSupported()`
+  （iOS 专用 Data Protection；macOS 明确返回 false）。
+- **新增 `ios/BookkeeperCore/Tests/BookkeeperCoreTests/LedgerSchemaTests.swift`（11 条用例）**：新建库 v4 + 91 类目；
+  **幂等**（第 2/3 次 seed 插入 0、重开后仍 0、按 `(name,parent,kind)` 分组 = 91）；**真实迁移 1→4 / 2→4 / 3→4**
+  （用原生 SQLite3 构造历史版本库）；**非法区间 v0 必须失败且不改动原库**；**降级 v5 必须被拒且不改动原库**；
+  **真实外键约束**（孤立 `category_id` 插入命中 `SQLITE_CONSTRAINT`，并附"外键 OFF 的对照连接同一 SQL 会成功"，
+  证明约束来自 SQLite + PRAGMA 而非本代码）；**健康自检负例**（删空 categories → 报"预置类目数不正确"）；备份排除；文件保护按平台。
+- **CI 新增一条步骤**（`codemagic.yaml`，仅 +5 行、未重构其他步骤）：`Schema parity (Android ↔ iOS DDL)` →
+  `python3 ios/tools/verify_schema_parity.py --self-test`，让结构一致性在每次构建被强制。
+- **Windows 实测（本次，全部通过）**：① `verify_schema_parity.py --self-test` = parity OK（表 6 / 索引 3 / 列定义 34 /
+  版本 4）+ 失败敏感性 OK；② `verify_frozen_assets.py` 23 通过 / 0 失败、`generate_ios_contract.py --check` OK；
+  ③ 结构检查：`LedgerStore.swift` 花括号 75/75、圆括号 155/155，`LedgerSchemaTests.swift` 53/53、197/197；
+  ④ **算法/SQL 等价仿真**（同一份 DDL + 同一套 seed/迁移算法，在 Python `sqlite3` 上复现：26 项全部符合预期）——
+  新建库 6 表/版本 4/FK=1/91 类目；幂等 seed ×3 插入 0；FK 违规抛 `IntegrityError` 且 FK OFF 对照成功；
+  删空类目后计数 0（健康负例）；v1/v2/v3 → v4 各产生 6 表 + 91 类目；非法区间与降级分别返回对应失败。
+- **如实标注**：以上均为 **Windows 侧脚本/结构/算法仿真**，**不等于 Swift 编译或 XCTest 通过**；
+  Swift 编译、SQLite 实际运行与 XCTest 以 **Codemagic/macOS** 为唯一权威（本切片已推送，CI 结果待出）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

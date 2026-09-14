@@ -47,6 +47,11 @@ workflows:
           set -e
           python3 ios/tools/generate_ios_contract.py --check
 
+      - name: Schema parity (Android ↔ iOS DDL)
+        script: |
+          set -e
+          python3 ios/tools/verify_schema_parity.py --self-test
+
       - name: Core (SwiftPM) build + tests
         script: |
           set -e
