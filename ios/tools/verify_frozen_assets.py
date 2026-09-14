@@ -10,6 +10,13 @@ iOS 侧任何阶段开跑前/收口前都应执行本脚本；CI（Codemagic mac
 2. **本地只读输入**（`testdata/`、`samples/`，按 IOS-TASKBOOK §6.3 已 gitignored、不得入库）：
    在 CI 克隆里**本来就不存在**，此时记为 SKIP（不是失败）；若本地存在则同样要求哈希一致。
 
+**行尾（EOL）说明（2026-09-14 实测，必须保留这条判定）**：
+冻结基线是**混合行尾**的 —— 文本类（`*.py`/`*.md`）记录的是 **LF 形态**，JSON 资源
+（`builtin_rules.json`/`golden.json`）记录的是 **CRLF 形态**（仓库 blob 即 CRLF）。
+Windows 工作树与 macOS/Linux CI 克隆的行尾因此可能不同。为让"零改动"校验在两个平台都成立，
+本脚本按**内容等价**判定：文件按其**原样 / LF 归一化 / CRLF 归一化**三种形态之一匹配即通过
+（真实内容改动会同时改变三种形态 → 仍然失败）；命中的形态会打印出来以便审计。
+
 用法：python ios/tools/verify_frozen_assets.py
 退出码：0 = 入库资产全部一致（本地输入可 SKIP）；1 = 有不一致或入库资产缺失（打印明细）
 """
@@ -38,6 +45,30 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def eol_variants(data: bytes) -> list[tuple[str, str]]:
+    """返回 [(形态名, sha256)]：原样 / LF 归一化 / CRLF 归一化（内容等价判定用）。"""
+    lf = data.replace(b"\r\n", b"\n")
+    crlf = lf.replace(b"\n", b"\r\n")
+    variants: list[tuple[str, str]] = [("raw", hashlib.sha256(data).hexdigest())]
+    if lf != data:
+        variants.append(("lf", hashlib.sha256(lf).hexdigest()))
+    if crlf != data:
+        variants.append(("crlf", hashlib.sha256(crlf).hexdigest()))
+    return variants
+
+
+def match_hash(path: Path, expected: str) -> tuple[bool, str]:
+    """文件是否与期望哈希等价（容忍行尾差异）；返回 (是否通过, 命中形态或实际哈希)。"""
+    data = path.read_bytes() if path.stat().st_size <= 8 * 1024 * 1024 else None
+    if data is None:
+        actual = sha256_file(path)
+        return (actual == expected), actual
+    for name, digest in eol_variants(data):
+        if digest == expected:
+            return True, name
+    return False, sha256_file(path)
 
 
 def collect_expectations() -> list[tuple[str, str]]:
@@ -72,9 +103,18 @@ def verify_glob(pattern: str, expected: str) -> tuple[bool, str]:
     files = sorted(REPO.glob(pattern))
     if not files:
         return False, f"缺失：{pattern}（0 个文件）"
-    joined = "".join(sha256_file(path) for path in files)
-    actual = hashlib.sha256(joined.encode("utf-8")).hexdigest()
-    return (actual == expected), f"{len(files)} 个文件 → {actual}"
+    forms: dict[str, list[str]] = {"raw": [], "lf": [], "crlf": []}
+    for path in files:
+        for name, digest in eol_variants(path.read_bytes()):
+            forms[name].append(digest)
+    for name in ("raw", "lf", "crlf"):
+        if not forms[name]:
+            continue
+        actual = hashlib.sha256("".join(forms[name]).encode("utf-8")).hexdigest()
+        if actual == expected:
+            return True, f"{len(files)} 个文件（{name} 形态）一致"
+    actual = hashlib.sha256("".join(forms["raw"]).encode("utf-8")).hexdigest()
+    return False, f"{len(files)} 个文件 → {actual}"
 
 
 def main() -> int:
@@ -105,9 +145,9 @@ def main() -> int:
                 continue
             failures.append(f"{pattern}: 文件不存在")
             continue
-        actual = sha256_file(path)
-        if actual != expected:
-            failures.append(f"{pattern}: 哈希不一致\n    期望 {expected}\n    实际 {actual}")
+        ok, detail = match_hash(path, expected)
+        if not ok:
+            failures.append(f"{pattern}: 哈希不一致（原样/LF/CRLF 三种形态均不等价）\n    期望 {expected}\n    实际 {detail}")
         else:
             checked += 1
 

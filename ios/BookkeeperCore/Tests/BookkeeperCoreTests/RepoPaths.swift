@@ -40,6 +40,14 @@ enum RepoPaths {
         sha256Hex(try data(relativePath))
     }
 
+    /// 行尾无关的哈希（CRLF→LF 后计算）：与 `ios/tools/generate_ios_contract.py` 的溯源规则一致，
+    /// 保证 Windows 工作树与 macOS CI 克隆得出相同结论。
+    static func sha256HexNormalizedLF(fileAt relativePath: String) throws -> String {
+        let data = try data(relativePath)
+        let lf = data.replacingOccurrences(of: Data([0x0D, 0x0A]), with: Data([0x0A]))
+        return sha256Hex(lf)
+    }
+
     /// 从边界文档里取"`路径`：SHA-256 `哈希`"或表格行（`路径` | `哈希`）形式的期望值。
     static func expectedHash(inBoundaryDocFor path: String) throws -> String? {
         let text = try text("STAGE6-CROSSEND-VALIDATION-BOUNDARY.md")

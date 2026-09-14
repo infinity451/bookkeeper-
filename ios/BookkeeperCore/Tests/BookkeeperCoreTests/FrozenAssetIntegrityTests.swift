@@ -37,8 +37,8 @@ final class FrozenAssetIntegrityTests: XCTestCase {
         let sourceHash = (meta["source_sha256"] as? String)?.lowercased()
         XCTAssertEqual(
             sourceHash,
-            try RepoPaths.sha256Hex(fileAt: "app/services/classify.py"),
-            "_meta.source_sha256 应等于冻结 classify.py 的哈希"
+            try RepoPaths.sha256HexNormalizedLF(fileAt: "app/services/classify.py"),
+            "_meta.source_sha256 应等于冻结 classify.py 的哈希（行尾归一化形式）"
         )
     }
 

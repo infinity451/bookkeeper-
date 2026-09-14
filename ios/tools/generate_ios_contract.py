@@ -58,6 +58,15 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def sha256_normalized(path: Path) -> str:
+    """行尾无关的哈希（CRLF→LF 后计算）。
+
+    为什么必须归一化：Windows 工作树与 macOS/Linux CI 克隆的行尾可能不同，若直接对原始字节取哈希，
+    同一份冻结源在两个平台会得出不同值，导致 iOS 生成物在 CI 上被判"过期"。
+    """
+    return sha256_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
+
+
 def parse_web_tree() -> list[dict]:
     """从 category.py 的 SEED_CATEGORIES 字面量构建树（不改其内容）。"""
     source = WEB_CATEGORY.read_text(encoding="utf-8")
@@ -256,8 +265,9 @@ def main() -> int:
         print(f"FAIL: 类目树数量与冻结口径不符（期望 16/75/91，实际 {counts}）", file=sys.stderr)
         return 3
 
-    sha_web = sha256_bytes(WEB_CATEGORY.read_bytes())
-    sha_android = sha256_bytes(ANDROID_SEED.read_bytes())
+    # 溯源哈希一律使用"行尾归一化"形式，保证 Windows/macOS 生成结果一致（--check 在两端都能通过）。
+    sha_web = sha256_normalized(WEB_CATEGORY)
+    sha_android = sha256_normalized(ANDROID_SEED)
     swift_text = render_swift(web_tops, sha_web, sha_android)
     fixture_text = render_fixture(web_tops, sha_web, sha_android)
 

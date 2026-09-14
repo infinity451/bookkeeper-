@@ -100,12 +100,12 @@ final class CategoryTreeCrossEndTests: XCTestCase {
     func testFixtureProvenanceMatchesCurrentFrozenSources() throws {
         let fixture = try loadFixture()
         XCTAssertEqual(
-            try RepoPaths.sha256Hex(fileAt: "app/services/category.py"),
+            try RepoPaths.sha256HexNormalizedLF(fileAt: "app/services/category.py"),
             fixture.provenance.web_source_sha256,
             "冻结 Web 类目源已变化 → 必须重新生成 iOS 契约（不得手改）"
         )
         XCTAssertEqual(
-            try RepoPaths.sha256Hex(fileAt: "android/app/src/main/java/com/bookkeeper/app/core/category/CategorySeed.kt"),
+            try RepoPaths.sha256HexNormalizedLF(fileAt: "android/app/src/main/java/com/bookkeeper/app/core/category/CategorySeed.kt"),
             fixture.provenance.android_source_sha256,
             "Android 类目种子已变化 → 必须重新生成 iOS 契约（不得手改）"
         )
