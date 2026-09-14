@@ -43,9 +43,36 @@ enum RepoPaths {
     /// 行尾无关的哈希（CRLF→LF 后计算）：与 `ios/tools/generate_ios_contract.py` 的溯源规则一致，
     /// 保证 Windows 工作树与 macOS CI 克隆得出相同结论。
     static func sha256HexNormalizedLF(fileAt relativePath: String) throws -> String {
-        let data = try data(relativePath)
-        let lf = data.replacingOccurrences(of: Data([0x0D, 0x0A]), with: Data([0x0A]))
-        return sha256Hex(lf)
+        sha256Hex(normalizedLF(try data(relativePath)))
+    }
+
+    /// 把 `CRLF` 归一化为 `LF`（逐字节处理，二进制安全；孤立的 `CR`/`LF` 原样保留）。
+    ///
+    /// 注：Foundation 的 `Data` 没有 `replacingOccurrences(of:with:)`（该 API 只存在于 `String`/`NSString`），
+    /// 因此这里手写字节扫描（首次 CI 构建即因此报错，改为不依赖该 API）。
+    static func normalizedLF(_ data: Data) -> Data {
+        var output = [UInt8]()
+        output.reserveCapacity(data.count)
+        var pendingCarriageReturn = false
+        for byte in data {
+            if pendingCarriageReturn {
+                pendingCarriageReturn = false
+                if byte == 0x0A {
+                    // CRLF → LF
+                    output.append(0x0A)
+                    continue
+                }
+                // 孤立 CR → 原样保留 CR
+                output.append(0x0D)
+            }
+            if byte == 0x0D {
+                pendingCarriageReturn = true
+            } else {
+                output.append(byte)
+            }
+        }
+        if pendingCarriageReturn { output.append(0x0D) }
+        return Data(output)
     }
 
     /// 从边界文档里取"`路径`：SHA-256 `哈希`"或表格行（`路径` | `哈希`）形式的期望值。
