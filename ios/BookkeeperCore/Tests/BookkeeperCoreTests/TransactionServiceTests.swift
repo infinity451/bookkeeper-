@@ -374,8 +374,9 @@ final class TransactionServiceTests: XCTestCase {
             switch error {
             case .autoClassificationNeedsFallback, .categoryRequired, .invalidAmount:
                 return "error"
-            case .fallbackCategoryMissing:
-                XCTFail("\(id)：抛出兜底类目缺失（预置类目异常），非金标期望的校验失败")
+            case .fallbackCategoryMissing, .transactionNotFound:
+                // 这两个错误在"新增"路径上都不应该出现（预置类目异常 / 目标交易不存在）→ 必须显式失败。
+                XCTFail("\(id)：抛出 \(error)，非金标期望的校验失败")
                 return "error"
             }
         } catch is LedgerValidationError {
