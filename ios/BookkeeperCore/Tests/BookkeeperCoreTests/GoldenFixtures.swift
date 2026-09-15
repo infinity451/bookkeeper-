@@ -13,6 +13,7 @@ enum GoldenError: Error, CustomStringConvertible {
     case groupIsNotArray(group: String)
     case missingField(group: String, index: Int, field: String)
     case wrongType(group: String, index: Int, field: String, expected: String)
+    case unresolvableReference(group: String, index: Int, field: String, value: String)
 
     var description: String {
         switch self {
@@ -26,6 +27,8 @@ enum GoldenError: Error, CustomStringConvertible {
             return "冻结金标 \(group)[\(index)] 缺少字段：\(field)"
         case .wrongType(let group, let index, let field, let expected):
             return "冻结金标 \(group)[\(index)].\(field) 类型不符，期望：\(expected)"
+        case .unresolvableReference(let group, let index, let field, let value):
+            return "冻结金标 \(group)[\(index)].\(field) 引用的对象无法定位：\(value)"
         }
     }
 }
@@ -99,6 +102,15 @@ enum GoldenFixtures {
         let rawValue = try raw(item, field, group: group, index: index)
         guard let value = rawValue as? [String: Any] else {
             throw GoldenError.wrongType(group: group, index: index, field: field, expected: "object")
+        }
+        return value
+    }
+
+    /// 嵌套对象数组（例如 `classify_user_rules` 分组的 `user_rules`）。
+    static func objects(_ item: [String: Any], _ field: String, group: String, index: Int) throws -> [[String: Any]] {
+        let rawValue = try raw(item, field, group: group, index: index)
+        guard let value = rawValue as? [[String: Any]] else {
+            throw GoldenError.wrongType(group: group, index: index, field: field, expected: "object 数组")
         }
         return value
     }

@@ -71,6 +71,31 @@ public enum Classify {
         return unclassified(isUnclassified: true)
     }
 
+    /// 从备注识别命中的内置商户名（纠错学习的"可识别商户"判定，防误学）。
+    ///
+    /// 返回命中关键词中**最长**者对应的 `merchant`；多个等长关键词命中**不同商户** → nil（不猜）；无命中 → nil。
+    /// 口径与 Web `classify.detect_merchant` / Android `Classify.detectMerchant` 一致：
+    /// 只看"关键词 → merchant"，**不做类目解析**（也不涉及 txType / 金额）。
+    public static func detectMerchant(rules: [BuiltinRule], remark: String?) -> String? {
+        let norm = normalize(remark)
+        if norm.isEmpty { return nil }
+
+        var hits: [(keyword: String, merchant: String)] = []
+        for rule in rules {
+            for keyword in rule.keywords {
+                let normalizedKeyword = normalize(keyword)
+                if !normalizedKeyword.isEmpty, norm.contains(normalizedKeyword) {
+                    hits.append((normalizedKeyword, rule.merchant))
+                }
+            }
+        }
+
+        guard let longest = hits.map({ keywordLength($0.keyword) }).max() else { return nil }
+        let top = hits.filter { keywordLength($0.keyword) == longest }
+        let merchants = Set(top.map { $0.merchant })
+        return merchants.count == 1 ? top[0].merchant : nil
+    }
+
     // MARK: - 内部
 
     private struct Match {
