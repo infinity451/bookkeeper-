@@ -84,6 +84,16 @@ enum GoldenFixtures {
         return value
     }
 
+    /// 可空字符串（金标里 `null` = 该场景无该值，例如 `date` 分组里"无日期/歧义"）。
+    static func stringOrNull(_ item: [String: Any], _ field: String, group: String, index: Int) throws -> String? {
+        let rawValue = try raw(item, field, group: group, index: index)
+        if rawValue is NSNull { return nil }
+        guard let value = rawValue as? String else {
+            throw GoldenError.wrongType(group: group, index: index, field: field, expected: "string 或 null")
+        }
+        return value
+    }
+
     /// 可空整数（金标里 `null` = 该场景无期望值，例如 `amount_form` 的"应当拒绝"）。
     static func int64Optional(_ item: [String: Any], _ field: String, group: String, index: Int) throws -> Int64? {
         let value = try raw(item, field, group: group, index: index)
