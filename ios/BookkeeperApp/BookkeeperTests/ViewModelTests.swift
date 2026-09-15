@@ -59,7 +59,11 @@ final class ViewModelTests: XCTestCase {
         model.remark = "美团外卖"
         model.classificationMethod = .auto
         XCTAssertTrue(model.save())
-        let hit = try XCTUnwrap(try environment.dao.listTransactions().items.first)
+        // 注意：列表排序是 `tx_date DESC, id DESC`，同日期的记录按（随机）id 序 → 不能假设"第一条是刚写入的"，
+        // 这里按备注定位这一笔（与 Web/Android 的排序口径一致，产品不为此改变）。
+        let hit = try XCTUnwrap(
+            try environment.dao.listTransactions().items.first { $0.remark == "美团外卖" }
+        )
         XCTAssertEqual(environment.catalog.pathOf(hit.categoryId), "餐饮·外卖")
         XCTAssertEqual(hit.classificationSource, .builtinRule)
 
@@ -69,7 +73,9 @@ final class ViewModelTests: XCTestCase {
         model.classificationMethod = .auto
         model.useFallbackOnMiss = true
         XCTAssertTrue(model.save())
-        let fallback = try XCTUnwrap(try environment.dao.listTransactions().items.first)
+        let fallback = try XCTUnwrap(
+            try environment.dao.listTransactions().items.first { $0.remark == "某不知名小店 xyz" }
+        )
         XCTAssertEqual(environment.catalog.pathOf(fallback.categoryId), "其他·其他")
         XCTAssertEqual(fallback.classificationSource, .manual)
 
