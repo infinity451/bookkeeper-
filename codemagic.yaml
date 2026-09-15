@@ -21,7 +21,6 @@ workflows:
         IOS_APP_DIR: "ios/BookkeeperApp"
         IOS_PROJECT: "ios/BookkeeperApp/Bookkeeper.xcodeproj"
         IOS_SCHEME: "Bookkeeper"
-        IOS_SIMULATOR: "iPhone 15"
     triggering:
       events:
         - push
@@ -66,11 +65,15 @@ workflows:
             echo "         iOS app target is pending（见 PROGRESS.md「iOS 阶段」与 BLOCKED.md）。"
             exit 0
           fi
+          # 模拟器名称随 CI 镜像的 Xcode 版本变化，写死设备名会在环境变化时莫名失败 →
+          # 运行时挑选最新可用的 iPhone 模拟器（候选列表打印到 stderr 便于排查）。
+          DEVICE_ID=$(python3 ios/tools/pick_simulator.py)
+          echo "使用模拟器 UDID: $DEVICE_ID"
           cd "$IOS_APP_DIR"
           xcodebuild \
             -project Bookkeeper.xcodeproj \
             -scheme "$IOS_SCHEME" \
-            -destination "platform=iOS Simulator,name=$IOS_SIMULATOR" \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
             -resultBundlePath "$CM_BUILD_DIR/build/BookkeeperApp.xcresult" \
             CODE_SIGNING_ALLOWED=NO \
             test
