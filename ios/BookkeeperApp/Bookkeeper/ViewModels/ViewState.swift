@@ -1,5 +1,6 @@
 // 统一的加载/空/错误/成功反馈状态（各 ViewModel 共用；只是 UI 状态，不含业务规则）。
 import Foundation
+import BookkeeperCore   // Cents / LocalDate / 领域错误类型来自 Core
 
 enum ViewState: Equatable {
     case idle
