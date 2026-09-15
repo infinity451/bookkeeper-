@@ -38,17 +38,30 @@ enum GoldenFixtures {
     /// 主金标（由 Web 冻结实现机器生成，见 `STAGE6-CROSSEND-VALIDATION-BOUNDARY.md`）。
     static let mainGoldenPath = "android/app/src/test/resources/crossend/golden.json"
 
+    /// 手动记账/导入金标（冻结资产，见同一份边界文档）。
+    static let manualGoldenPath = "android/app/src/test/resources/crossend/import/golden_manual.json"
+
     static func mainGolden() throws -> [String: Any] {
-        let data = try RepoPaths.data(mainGoldenPath)
+        try golden(at: mainGoldenPath)
+    }
+
+    /// 读取任意冻结金标文件（只读引用，不复制、不改写）。
+    static func golden(at path: String) throws -> [String: Any] {
+        let data = try RepoPaths.data(path)
         guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw GoldenError.malformedGolden(path: mainGoldenPath)
+            throw GoldenError.malformedGolden(path: path)
         }
         return object
     }
 
     /// 读取一个分组（每个用例是一个 JSON 对象）。
     static func cases(_ group: String) throws -> [[String: Any]] {
-        let golden = try mainGolden()
+        try cases(group, from: mainGoldenPath)
+    }
+
+    /// 读取指定金标文件里的分组（例如 `golden_manual.json` 的 `create`）。
+    static func cases(_ group: String, from path: String) throws -> [[String: Any]] {
+        let golden = try golden(at: path)
         guard let raw = golden[group] else { throw GoldenError.missingGroup(group: group) }
         guard let list = raw as? [[String: Any]] else { throw GoldenError.groupIsNotArray(group: group) }
         return list

@@ -186,6 +186,50 @@ public final class LedgerDao {
         }
     }
 
+    /// 按 id 取单笔交易（含分类来源/支付方式）；不存在返回 nil。
+    /// 记录字段读到非法枚举值即抛错（**不静默回落默认值**，避免脏数据被悄悄改写）。
+    public func transaction(_ id: String) throws -> TransactionRecord? {
+        let statement = try prepare(
+            "SELECT id, amount, tx_type, category_id, tx_date, remark, pay_method, classification_source, created_at, updated_at "
+                + "FROM transactions WHERE id = ?"
+        )
+        defer { sqlite3_finalize(statement) }
+        try bindText(statement, 1, id)
+
+        switch sqlite3_step(statement) {
+        case SQLITE_ROW:
+            guard let rowId = columnText(statement, 0),
+                  let typeText = columnText(statement, 2),
+                  let txType = TxType(rawValue: typeText),
+                  let categoryId = columnText(statement, 3),
+                  let dateText = columnText(statement, 4),
+                  let txDate = LocalDate(iso: dateText),
+                  let payMethodText = columnText(statement, 6),
+                  let payMethod = PayMethod(rawValue: payMethodText),
+                  let sourceText = columnText(statement, 7),
+                  let source = ClassificationSource(rawValue: sourceText),
+                  let createdAt = columnText(statement, 8),
+                  let updatedAt = columnText(statement, 9)
+            else { throw LedgerDaoError.invalidRow(table: "transactions") }
+            return TransactionRecord(
+                id: rowId,
+                amountCents: sqlite3_column_int64(statement, 1),
+                txType: txType,
+                categoryId: categoryId,
+                txDate: txDate,
+                remark: columnText(statement, 5),
+                payMethod: payMethod,
+                classificationSource: source,
+                createdAtUtc: createdAt,
+                updatedAtUtc: updatedAt
+            )
+        case SQLITE_DONE:
+            return nil
+        default:
+            throw currentError()
+        }
+    }
+
     // MARK: - 用户规则
 
     /// 用户纠错规则：同 `merchant_token` **覆盖更新**（保留一行，不新增），与 Web/Android 一致。
