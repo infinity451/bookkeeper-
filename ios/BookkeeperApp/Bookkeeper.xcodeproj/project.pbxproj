@@ -1,0 +1,450 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		515DFFE46595B3B9739FAF44 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F5A28A33138EFFD2FF160EE /* AppEnvironment.swift */; };
+		B2CA029B6D18E5D1CCDE8E74 /* BookkeeperApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9742CB9CAD3D65B469846D5B /* BookkeeperApp.swift */; };
+		0E1C74262FFBCF2BB30B258E /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF3A5B453F65819F9D5EF3B1 /* Components.swift */; };
+		B2250E4442213D69EE947491 /* EntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 898A1890137B41E2A554F380 /* EntryView.swift */; };
+		1C21FB6F6048409CB7175D4E /* LedgerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FB31BCC756EC57D7FA0334 /* LedgerListView.swift */; };
+		E2F9CEFF20B32F03F7E2BC38 /* MonthlyHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8ED62A88E5A32D71EA99FB /* MonthlyHomeView.swift */; };
+		88D23C9D034B23B75C50D0BA /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB8A0B08529079EFCE7A686 /* RootView.swift */; };
+		39985C9F59333F7CBCAB5C5D /* TransactionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53E7DEBF07B8A3FC56DF0D7 /* TransactionDetailView.swift */; };
+		B374ACF7EDB249784BF2D851 /* EntryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7803C7D04287032675AA2E2A /* EntryViewModel.swift */; };
+		BDDED120B719568CE664774F /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE14D85E8FD21D04C0FB93CB /* HomeViewModel.swift */; };
+		87CD9737C396A6D6538DAD3A /* LedgerListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E27A3FD57BD9B2662D6EAED1 /* LedgerListViewModel.swift */; };
+		190E855A728D449727AD83DF /* TransactionDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EAE845952052D74CF78817 /* TransactionDetailViewModel.swift */; };
+		0F3B1E78ADCC1CC3C7D02075 /* ViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0F4D7FD479A834412D0DDB2 /* ViewState.swift */; };
+		581CB06797359DEDD7FAFEF0 /* MapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 441BD6AE8935F4F0ECADCDF1 /* MapperTests.swift */; };
+		B631A82F019BF6FE7BA3AF3B /* ViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD97C8DE677C9CDC539E925A /* ViewModelTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		ADA9FD1B55A1A6F80780CA79 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3740330C17273E1DF361648A;
+			remoteInfo = Bookkeeper;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		3F5A28A33138EFFD2FF160EE /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		9742CB9CAD3D65B469846D5B /* BookkeeperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookkeeperApp.swift; sourceTree = "<group>"; };
+		DF3A5B453F65819F9D5EF3B1 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		898A1890137B41E2A554F380 /* EntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryView.swift; sourceTree = "<group>"; };
+		D7FB31BCC756EC57D7FA0334 /* LedgerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerListView.swift; sourceTree = "<group>"; };
+		4A8ED62A88E5A32D71EA99FB /* MonthlyHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthlyHomeView.swift; sourceTree = "<group>"; };
+		9BB8A0B08529079EFCE7A686 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		C53E7DEBF07B8A3FC56DF0D7 /* TransactionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailView.swift; sourceTree = "<group>"; };
+		7803C7D04287032675AA2E2A /* EntryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryViewModel.swift; sourceTree = "<group>"; };
+		FE14D85E8FD21D04C0FB93CB /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
+		E27A3FD57BD9B2662D6EAED1 /* LedgerListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerListViewModel.swift; sourceTree = "<group>"; };
+		67EAE845952052D74CF78817 /* TransactionDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailViewModel.swift; sourceTree = "<group>"; };
+		B0F4D7FD479A834412D0DDB2 /* ViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewState.swift; sourceTree = "<group>"; };
+		441BD6AE8935F4F0ECADCDF1 /* MapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapperTests.swift; sourceTree = "<group>"; };
+		BD97C8DE677C9CDC539E925A /* ViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelTests.swift; sourceTree = "<group>"; };
+		3C04423AB1F60EBFBE9BD2EB /* Bookkeeper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bookkeeper.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		750CCD0A01274197CE4E0AD7 /* BookkeeperTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BookkeeperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		07BA01F192F6BDF8AD98B470 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7AD3F5767E3047BF2F5441A3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B09C121C7C76A22B50478A74 = {
+			isa = PBXGroup;
+			children = (
+				CB7C5C52E95F39F3763E3617 /* Bookkeeper */,
+				7504E1F0351CD8E148F1CF75 /* BookkeeperTests */,
+				AC286E2C69B13A76058B5824 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AC286E2C69B13A76058B5824 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3C04423AB1F60EBFBE9BD2EB /* Bookkeeper.app */,
+				750CCD0A01274197CE4E0AD7 /* BookkeeperTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CB7C5C52E95F39F3763E3617 /* Bookkeeper */ = {
+			isa = PBXGroup;
+			children = (
+				3F8B68BAB84543298B95301F /* ViewModels */,
+				3F5A28A33138EFFD2FF160EE /* AppEnvironment.swift */,
+				9742CB9CAD3D65B469846D5B /* BookkeeperApp.swift */,
+				DF3A5B453F65819F9D5EF3B1 /* Components.swift */,
+				898A1890137B41E2A554F380 /* EntryView.swift */,
+				D7FB31BCC756EC57D7FA0334 /* LedgerListView.swift */,
+				4A8ED62A88E5A32D71EA99FB /* MonthlyHomeView.swift */,
+				9BB8A0B08529079EFCE7A686 /* RootView.swift */,
+				C53E7DEBF07B8A3FC56DF0D7 /* TransactionDetailView.swift */,
+			);
+			path = Bookkeeper;
+			sourceTree = "<group>";
+		};
+		3F8B68BAB84543298B95301F /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				7803C7D04287032675AA2E2A /* EntryViewModel.swift */,
+				FE14D85E8FD21D04C0FB93CB /* HomeViewModel.swift */,
+				E27A3FD57BD9B2662D6EAED1 /* LedgerListViewModel.swift */,
+				67EAE845952052D74CF78817 /* TransactionDetailViewModel.swift */,
+				B0F4D7FD479A834412D0DDB2 /* ViewState.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		7504E1F0351CD8E148F1CF75 /* BookkeeperTests */ = {
+			isa = PBXGroup;
+			children = (
+				441BD6AE8935F4F0ECADCDF1 /* MapperTests.swift */,
+				BD97C8DE677C9CDC539E925A /* ViewModelTests.swift */,
+			);
+			path = BookkeeperTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3740330C17273E1DF361648A /* Bookkeeper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ED07394AE16C81BFC94151DF /* Build configuration list for PBXNativeTarget "Bookkeeper" */;
+			buildPhases = (
+				679D75C4296C99220196B04A /* Sources */,
+				07BA01F192F6BDF8AD98B470 /* Frameworks */,
+				4C1F6CDF3DB19E9509CA0D8E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Bookkeeper;
+			packageProductDependencies = (
+				6D1512F6EB7CBFC8C25A0F4D /* BookkeeperCore */,
+			);
+			productName = Bookkeeper;
+			productReference = 3C04423AB1F60EBFBE9BD2EB /* Bookkeeper.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5102CFDCB83DEA8B55D7BF79 /* BookkeeperTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3A4B67BD59D0E916605059F9 /* Build configuration list for PBXNativeTarget "BookkeeperTests" */;
+			buildPhases = (
+				0BD7186A83EBDC6A2DD43CD1 /* Sources */,
+				7AD3F5767E3047BF2F5441A3 /* Frameworks */,
+				E9F6319DD96582FC43145033 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C27E415B0CB9D4645AA6885B /* PBXTargetDependency */,
+			);
+			name = BookkeeperTests;
+			productName = BookkeeperTests;
+			productReference = 750CCD0A01274197CE4E0AD7 /* BookkeeperTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					3740330C17273E1DF361648A = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					5102CFDCB83DEA8B55D7BF79 = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = 3740330C17273E1DF361648A;
+					};
+				};
+			};
+			buildConfigurationList = 2A56F439F069B689515CAFAC /* Build configuration list for PBXProject "Bookkeeper" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B09C121C7C76A22B50478A74;
+			packageReferences = (
+				557472DF69E507213B19BD9B /* XCLocalSwiftPackageReference "../BookkeeperCore" */,
+			);
+			productRefGroup = AC286E2C69B13A76058B5824 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3740330C17273E1DF361648A /* Bookkeeper */,
+				5102CFDCB83DEA8B55D7BF79 /* BookkeeperTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4C1F6CDF3DB19E9509CA0D8E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F6319DD96582FC43145033 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		679D75C4296C99220196B04A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				515DFFE46595B3B9739FAF44 /* AppEnvironment.swift in Sources */,
+				B2CA029B6D18E5D1CCDE8E74 /* BookkeeperApp.swift in Sources */,
+				0E1C74262FFBCF2BB30B258E /* Components.swift in Sources */,
+				B2250E4442213D69EE947491 /* EntryView.swift in Sources */,
+				1C21FB6F6048409CB7175D4E /* LedgerListView.swift in Sources */,
+				E2F9CEFF20B32F03F7E2BC38 /* MonthlyHomeView.swift in Sources */,
+				88D23C9D034B23B75C50D0BA /* RootView.swift in Sources */,
+				39985C9F59333F7CBCAB5C5D /* TransactionDetailView.swift in Sources */,
+				B374ACF7EDB249784BF2D851 /* EntryViewModel.swift in Sources */,
+				BDDED120B719568CE664774F /* HomeViewModel.swift in Sources */,
+				87CD9737C396A6D6538DAD3A /* LedgerListViewModel.swift in Sources */,
+				190E855A728D449727AD83DF /* TransactionDetailViewModel.swift in Sources */,
+				0F3B1E78ADCC1CC3C7D02075 /* ViewState.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0BD7186A83EBDC6A2DD43CD1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				581CB06797359DEDD7FAFEF0 /* MapperTests.swift in Sources */,
+				B631A82F019BF6FE7BA3AF3B /* ViewModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C27E415B0CB9D4645AA6885B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3740330C17273E1DF361648A /* Bookkeeper */;
+			targetProxy = ADA9FD1B55A1A6F80780CA79 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		15364C7B1EFAC31847DFF0C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		3D3DF20872016DDA2E707434 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E5FDDF9DFA509AAD9CBD3BAC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bookkeeper.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8864B1BF1B5DF4BD8CEFDA77 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bookkeeper.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E051E1ABD259BC576886C891 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bookkeeper.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bookkeeper.app/Bookkeeper";
+			};
+			name = Debug;
+		};
+		7C047841512C5B4DD3B0ECF8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bookkeeper.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bookkeeper.app/Bookkeeper";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2A56F439F069B689515CAFAC /* Build configuration list for PBXProject "Bookkeeper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				15364C7B1EFAC31847DFF0C3 /* Debug */,
+				3D3DF20872016DDA2E707434 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		ED07394AE16C81BFC94151DF /* Build configuration list for PBXNativeTarget "Bookkeeper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E5FDDF9DFA509AAD9CBD3BAC /* Debug */,
+				8864B1BF1B5DF4BD8CEFDA77 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3A4B67BD59D0E916605059F9 /* Build configuration list for PBXNativeTarget "BookkeeperTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E051E1ABD259BC576886C891 /* Debug */,
+				7C047841512C5B4DD3B0ECF8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		557472DF69E507213B19BD9B /* XCLocalSwiftPackageReference "../BookkeeperCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../BookkeeperCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		6D1512F6EB7CBFC8C25A0F4D /* BookkeeperCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BookkeeperCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
