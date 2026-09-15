@@ -119,10 +119,16 @@ struct GoldenComparison {
     }
 
     /// 记录一条"基准 vs iOS 实际"；相等只计数，不等则留证。
-    mutating func expect(_ label: String, expected: String, actual: String) {
+    ///
+    /// `expected` / `actual` 必须是**同一套口径**的规范化结果（两侧格式必须对称），否则会把"结果一致但措辞不同"
+    /// 误判为不一致（1b 第一批 amount_form 曾因此在 27/27 全对的日志下报 `27 != 0`）。
+    /// 人类可读的补充说明放 `detail`，只在确实不一致时打印。
+    mutating func expect(_ label: String, expected: String, actual: String, detail: String? = nil) {
         compared += 1
         if expected != actual {
-            mismatches.append("- \(label)\n    基准: \(expected)\n    iOS : \(actual)")
+            var entry = "- \(label)\n    基准: \(expected)\n    iOS : \(actual)"
+            if let detail { entry += "\n    明细: \(detail)" }
+            mismatches.append(entry)
         }
     }
 

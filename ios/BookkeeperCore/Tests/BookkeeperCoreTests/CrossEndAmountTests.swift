@@ -18,14 +18,11 @@ final class CrossEndAmountTests: XCTestCase {
             let expectedCents = try GoldenFixtures.int64Optional(item, "cents", group: group, index: index)
             let input = try amountInput(valueType, item: item, group: group, index: index)
             let label = "\(group)[\(index)] \(valueType)=\(describe(item["value"]))"
-            let expectedText = expectsError ? "拒绝" : "\(expectedCents.map { "\($0) 分" } ?? "—")"
-
-            do {
-                let actual = try AmountParser.parse(input)
-                comparison.expect(label, expected: expectedText, actual: "接受 → \(actual) 分")
-            } catch {
-                comparison.expect(label, expected: expectedText, actual: "拒绝（\(error)）")
-            }
+            // 两侧都用同一套"结果口径"字符串比较（`接受(分)` / `拒绝`）；可读文案只作为不一致时的明细，
+            // 否则"基准 1000 分"与"接受 → 1000 分"这种措辞差异会被误判成不一致。
+            let expectedOutcome = expectsError ? "拒绝" : "接受(\(expectedCents.map { "\($0)" } ?? "—"))"
+            let actual = outcome(of: input)
+            comparison.expect(label, expected: expectedOutcome, actual: actual.outcome, detail: actual.detail)
         }
         comparison.assertAllMatched("表单金额（\(group)）")
     }
@@ -51,6 +48,16 @@ final class CrossEndAmountTests: XCTestCase {
     }
 
     // MARK: - 辅助
+
+    /// 把解析结果规约成可比较的口径字符串；`detail` 仅供失败时人工阅读。
+    private func outcome(of input: AmountInput) -> (outcome: String, detail: String) {
+        do {
+            let cents = try AmountParser.parse(input)
+            return ("接受(\(cents))", "接受 → \(cents) 分")
+        } catch {
+            return ("拒绝", "拒绝（\(error)）")
+        }
+    }
 
     private func amountInput(_ type: String, item: [String: Any], group: String, index: Int) throws -> AmountInput {
         switch type {
