@@ -94,6 +94,15 @@ enum GoldenFixtures {
         return value
     }
 
+    /// 嵌套对象（例如 `classify` 分组的 `expected`）。
+    static func object(_ item: [String: Any], _ field: String, group: String, index: Int) throws -> [String: Any] {
+        let rawValue = try raw(item, field, group: group, index: index)
+        guard let value = rawValue as? [String: Any] else {
+            throw GoldenError.wrongType(group: group, index: index, field: field, expected: "object")
+        }
+        return value
+    }
+
     /// 可空整数（金标里 `null` = 该场景无期望值，例如 `amount_form` 的"应当拒绝"）。
     static func int64Optional(_ item: [String: Any], _ field: String, group: String, index: Int) throws -> Int64? {
         let value = try raw(item, field, group: group, index: index)
