@@ -159,6 +159,115 @@ final class BalanceServiceTests: XCTestCase {
         XCTAssertEqual(try BalanceService.currentCents(dao: secondDao), 121456, "重开数据库后余额必须保持")
     }
 
+    // MARK: - 清空余额（回到未设置，而不是 0）
+
+    func testClearBalanceReturnsToUnsetStateInsteadOfZero() throws {
+        try BalanceService.setManual(dao: dao, amountCents: 5000)
+        try createTx(amount: 1000, type: .expense)
+        XCTAssertEqual(try BalanceService.currentCents(dao: dao), 4000)
+
+        XCTAssertTrue(try dao.clearBalance(), "清空应删除余额行")
+        XCTAssertNil(try BalanceService.currentCents(dao: dao), "清空后必须是'未设置'而不是 0")
+        XCTAssertFalse(try BalanceService.isConfigured(dao: dao))
+
+        // 未设置状态下继续记账：不得自动创建余额行（不拿 0 当基数）
+        try createTx(amount: 2000, type: .expense)
+        XCTAssertNil(try BalanceService.currentCents(dao: dao))
+        XCTAssertFalse(try dao.clearBalance(), "没有余额行时清空返回 false（幂等）")
+    }
+
+    func testEditAndDeleteNeverMaterializeBalanceWhenUnset() throws {
+        let id = try createTx(amount: 1500, type: .expense)
+        XCTAssertNil(try BalanceService.currentCents(dao: dao))
+
+        try editAmount(id: id, amount: 2500)
+        XCTAssertNil(try BalanceService.currentCents(dao: dao), "未设置时编辑不得凭空造出余额")
+
+        XCTAssertTrue(try TransactionService.deleteTransaction(dao: dao, id: id))
+        XCTAssertNil(try BalanceService.currentCents(dao: dao), "未设置时删除不得凭空造出余额")
+        XCTAssertFalse(try BalanceService.isConfigured(dao: dao))
+    }
+
+    // MARK: - 失败路径不得改动余额
+
+    func testFailedCreateDoesNotChangeBalance() throws {
+        try BalanceService.setManual(dao: dao, amountCents: 100000)
+        let before = try dao.existingTransactions().count
+
+        // 金额非法
+        XCTAssertThrowsError(
+            try TransactionService.createTransaction(
+                dao: dao, catalog: catalog, rules: rules, userRules: [],
+                amountCents: 0, txType: .expense, txDate: day, remark: "x",
+                categoryId: try XCTUnwrap(catalog.leafByName(top: "餐饮", leaf: "外卖")).id
+            )
+        )
+        // auto 未命中且无兜底
+        XCTAssertThrowsError(
+            try TransactionService.createTransaction(
+                dao: dao, catalog: catalog, rules: rules, userRules: [],
+                amountCents: 1000, txType: .expense, txDate: day,
+                remark: "某不知名小店 xyz", classificationMethod: .auto
+            )
+        )
+        // 类目 kind 不一致
+        XCTAssertThrowsError(
+            try TransactionService.createTransaction(
+                dao: dao, catalog: catalog, rules: rules, userRules: [],
+                amountCents: 1000, txType: .expense, txDate: day, remark: "x",
+                categoryId: try XCTUnwrap(catalog.leafByName(top: "工资薪酬", leaf: "工资")).id
+            )
+        )
+
+        XCTAssertEqual(try BalanceService.currentCents(dao: dao), 100000, "失败的记账不得改动余额")
+        XCTAssertEqual(try dao.existingTransactions().count, before, "失败的记账不得写入交易")
+    }
+
+    // MARK: - 交易 + UserRule + 余额在同一事务内联动（学习路径）
+
+    func testLearningEditAdjustsBalanceAndWritesUserRuleInSameTransaction() throws {
+        try BalanceService.setManual(dao: dao, amountCents: 100000)
+        let id = try TransactionService.createTransaction(
+            dao: dao, catalog: catalog, rules: rules, userRules: [],
+            amountCents: 3000, txType: .expense, txDate: day, remark: "美团外卖",
+            classificationMethod: .auto
+        )
+        XCTAssertEqual(try dao.transaction(id)?.classificationSource, .builtinRule)
+        XCTAssertEqual(try BalanceService.currentCents(dao: dao), 97000)
+
+        // 改选不同类目 → 学习（写 UserRule）+ 来源记 manual + 按差额联动余额
+        let target = try XCTUnwrap(catalog.leafByName(top: "餐饮", leaf: "三餐"))
+        let outcome = try TransactionService.updateTransaction(
+            dao: dao, catalog: catalog, rules: rules, userRules: [], id: id,
+            amountCents: 5000, txDate: day, remark: "美团外卖", categoryId: target.id
+        )
+
+        XCTAssertEqual(try dao.transaction(id)?.categoryId, target.id)
+        XCTAssertEqual(try dao.transaction(id)?.classificationSource, .manual)
+        XCTAssertEqual(outcome.learnedToken, "美团")
+        let learned = try dao.userRules()
+        XCTAssertEqual(learned.count, 1)
+        XCTAssertEqual(learned.first?.merchantToken, "美团")
+        XCTAssertEqual(learned.first?.categoryId, target.id)
+        XCTAssertEqual(try BalanceService.currentCents(dao: dao), 95000, "差额 -2000 应只扣一次")
+    }
+
+    // MARK: - 全生命周期不变量：清空交易后余额回到手动设定值
+
+    func testBalanceReconcilesBackToManualValueAfterFullLifecycle() throws {
+        try BalanceService.setManual(dao: dao, amountCents: 100000)
+        let expenseId = try createTx(amount: 1500, type: .expense)
+        let incomeId = try createTx(amount: 5000, type: .income)
+        try editAmount(id: expenseId, amount: 2000)
+        XCTAssertEqual(try BalanceService.currentCents(dao: dao), 103000)
+
+        XCTAssertTrue(try TransactionService.deleteTransaction(dao: dao, id: incomeId))
+        XCTAssertEqual(try BalanceService.currentCents(dao: dao), 98000)
+        XCTAssertTrue(try TransactionService.deleteTransaction(dao: dao, id: expenseId))
+        XCTAssertEqual(try BalanceService.currentCents(dao: dao), 100000, "删除全部交易后应回到手动设定值")
+        XCTAssertEqual(try dao.existingTransactions().count, 0)
+    }
+
     // MARK: - 写操作原子性（同一事务）
 
     func testFailedWriteRollsBackAtomically() throws {

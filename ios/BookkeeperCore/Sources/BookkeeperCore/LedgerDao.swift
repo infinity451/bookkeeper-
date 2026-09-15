@@ -337,6 +337,16 @@ public final class LedgerDao {
         }
     }
 
+    /// 清空余额（回到"未设置"状态，而不是置 0）；返回是否真的删除了行。
+    /// 与 Android `LedgerDao.clearBalance()` 同语义：删除单行后 `balanceCents()` 返回 nil。
+    @discardableResult
+    public func clearBalance() throws -> Bool {
+        try execute("DELETE FROM account_balance WHERE id = ?") { statement in
+            try self.bindText(statement, 1, Self.balanceRowId)
+        }
+        return sqlite3_changes(store.db) > 0
+    }
+
     // MARK: - 用户规则
 
     /// 用户纠错规则：同 `merchant_token` **覆盖更新**（保留一行，不新增），与 Web/Android 一致。
