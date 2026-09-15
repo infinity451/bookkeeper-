@@ -62,8 +62,28 @@ enum GoldenFixtures {
     /// 读取指定金标文件里的分组（例如 `golden_manual.json` 的 `create`）。
     static func cases(_ group: String, from path: String) throws -> [[String: Any]] {
         let golden = try golden(at: path)
-        guard let raw = golden[group] else { throw GoldenError.missingGroup(group: group) }
-        guard let list = raw as? [[String: Any]] else { throw GoldenError.groupIsNotArray(group: group) }
+        return try cases(group, in: golden, qualifiedName: group)
+    }
+
+    /// 读取**嵌套**分组（例如 `golden_manual.json` 的 `manual.create`）：
+    /// 该金标的分组挂在 `manual` 之下，与 Android `golden("golden_manual.json").getJSONObject("manual")` 同寻址。
+    static func cases(_ group: String, in parent: String, from path: String) throws -> [[String: Any]] {
+        let golden = try golden(at: path)
+        guard let parentObject = golden[parent] as? [String: Any] else {
+            throw GoldenError.missingGroup(group: parent)
+        }
+        return try cases(group, in: parentObject, qualifiedName: "\(parent).\(group)")
+    }
+
+    private static func cases(
+        _ group: String,
+        in container: [String: Any],
+        qualifiedName: String
+    ) throws -> [[String: Any]] {
+        guard let raw = container[group] else { throw GoldenError.missingGroup(group: qualifiedName) }
+        guard let list = raw as? [[String: Any]] else {
+            throw GoldenError.groupIsNotArray(group: qualifiedName)
+        }
         return list
     }
 

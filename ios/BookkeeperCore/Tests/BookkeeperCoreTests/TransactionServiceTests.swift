@@ -45,7 +45,8 @@ final class TransactionServiceTests: XCTestCase {
 
     func testCreateMatchesFrozenGolden() throws {
         let group = "manual.create"
-        let cases = try GoldenFixtures.cases("create", from: GoldenFixtures.manualGoldenPath)
+        // 寻址与 Android 一致：金标分组挂在 `manual` 之下（`manual.create`）。
+        let cases = try GoldenFixtures.cases("create", in: "manual", from: GoldenFixtures.manualGoldenPath)
         XCTAssertEqual(cases.count, 9, "冻结金标 golden_manual.manual.create 用例数应为 9")
 
         var comparison = GoldenComparison(group: group)
