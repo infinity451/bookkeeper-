@@ -198,35 +198,142 @@ public final class LedgerDao {
 
         switch sqlite3_step(statement) {
         case SQLITE_ROW:
-            guard let rowId = columnText(statement, 0),
-                  let typeText = columnText(statement, 2),
-                  let txType = TxType(rawValue: typeText),
-                  let categoryId = columnText(statement, 3),
-                  let dateText = columnText(statement, 4),
-                  let txDate = LocalDate(iso: dateText),
-                  let payMethodText = columnText(statement, 6),
-                  let payMethod = PayMethod(rawValue: payMethodText),
-                  let sourceText = columnText(statement, 7),
-                  let source = ClassificationSource(rawValue: sourceText),
-                  let createdAt = columnText(statement, 8),
-                  let updatedAt = columnText(statement, 9)
-            else { throw LedgerDaoError.invalidRow(table: "transactions") }
-            return TransactionRecord(
-                id: rowId,
-                amountCents: sqlite3_column_int64(statement, 1),
-                txType: txType,
-                categoryId: categoryId,
-                txDate: txDate,
-                remark: columnText(statement, 5),
-                payMethod: payMethod,
-                classificationSource: source,
-                createdAtUtc: createdAt,
-                updatedAtUtc: updatedAt
-            )
+            return try transactionRecord(from: statement)
         case SQLITE_DONE:
             return nil
         default:
             throw currentError()
+        }
+    }
+
+    /// 编辑一笔交易（对齐 Android `LedgerDao.updateTransaction`：同字段集、更新时间戳）。
+    @discardableResult
+    public func updateTransaction(
+        id: String,
+        amountCents: Cents,
+        txDate: LocalDate,
+        remark: String?,
+        payMethod: PayMethod,
+        categoryId: String,
+        classificationSource: ClassificationSource
+    ) throws -> Bool {
+        try execute(
+            "UPDATE transactions SET amount = ?, tx_date = ?, remark = ?, pay_method = ?, category_id = ?, "
+                + "classification_source = ?, updated_at = ? WHERE id = ?"
+        ) { statement in
+            sqlite3_bind_int64(statement, 1, amountCents)
+            try self.bindText(statement, 2, txDate.description)
+            try self.bindTextOrNull(statement, 3, remark)
+            try self.bindText(statement, 4, payMethod.rawValue)
+            try self.bindText(statement, 5, categoryId)
+            try self.bindText(statement, 6, classificationSource.rawValue)
+            try self.bindText(statement, 7, Self.utcNow())
+            try self.bindText(statement, 8, id)
+        }
+        return sqlite3_changes(store.db) > 0
+    }
+
+    /// 删除一笔交易；返回是否真的删除了行。
+    @discardableResult
+    public func deleteTransaction(_ id: String) throws -> Bool {
+        try execute("DELETE FROM transactions WHERE id = ?") { statement in
+            try self.bindText(statement, 1, id)
+        }
+        return sqlite3_changes(store.db) > 0
+    }
+
+    /// 流水分页查询（对齐 Web `list_transactions` / Android `listTransactions`）：
+    /// 日期**闭区间**、类目/类型筛选、每页默认 20、`tx_date DESC, id DESC`；页码越界自动收敛。
+    public func listTransactions(
+        start: LocalDate? = nil,
+        end: LocalDate? = nil,
+        categoryId: String? = nil,
+        txType: TxType? = nil,
+        page: Int = 1,
+        pageSize: Int = 20
+    ) throws -> TransactionPage {
+        var conditions: [String] = []
+        var arguments: [String] = []
+        if let start { conditions.append("tx_date >= ?"); arguments.append(start.description) }
+        if let end { conditions.append("tx_date <= ?"); arguments.append(end.description) }
+        if let categoryId { conditions.append("category_id = ?"); arguments.append(categoryId) }
+        if let txType { conditions.append("tx_type = ?"); arguments.append(txType.rawValue) }
+        let whereClause = conditions.isEmpty ? "" : " WHERE " + conditions.joined(separator: " AND ")
+
+        let countStatement = try prepare("SELECT COUNT(*) FROM transactions" + whereClause)
+        defer { sqlite3_finalize(countStatement) }
+        try bindTexts(countStatement, arguments)
+        guard sqlite3_step(countStatement) == SQLITE_ROW else { throw currentError() }
+        let total = Int(sqlite3_column_int64(countStatement, 0))
+
+        let pages = max(1, (total + pageSize - 1) / pageSize)
+        let safePage = min(max(page, 1), pages)
+        let offset = (safePage - 1) * pageSize
+
+        let statement = try prepare(
+            "SELECT id, amount, tx_type, category_id, tx_date, remark, pay_method, classification_source, created_at, updated_at "
+                + "FROM transactions" + whereClause + " ORDER BY tx_date DESC, id DESC LIMIT ? OFFSET ?"
+        )
+        defer { sqlite3_finalize(statement) }
+        try bindTexts(statement, arguments)
+        var index = Int32(arguments.count + 1)
+        sqlite3_bind_int64(statement, index, Int64(pageSize)); index += 1
+        sqlite3_bind_int64(statement, index, Int64(offset))
+
+        var items: [TransactionRecord] = []
+        while true {
+            switch sqlite3_step(statement) {
+            case SQLITE_ROW:
+                items.append(try transactionRecord(from: statement))
+            case SQLITE_DONE:
+                return TransactionPage(items: items, total: total, page: safePage, pages: pages)
+            default:
+                throw currentError()
+            }
+        }
+    }
+
+    /// 事务包裹（与 Android `LedgerDao.inTransaction` 同语义）：块内抛错整体回滚，否则统一提交。
+    /// 多写步骤（改交易 + 写 UserRule + 余额联动）必须走这里，避免出现半完成的账本。
+    public func inTransaction<T>(_ block: () throws -> T) throws -> T {
+        try store.execute("BEGIN")
+        do {
+            let result = try block()
+            try store.execute("COMMIT")
+            return result
+        } catch {
+            try? store.execute("ROLLBACK")
+            throw error
+        }
+    }
+
+    // MARK: - 个人余额（account_balance 单行：id = "current"）
+
+    /// 余额行主键（与 Android `LedgerDao.BALANCE_ROW_ID` 一致）。
+    public static let balanceRowId = "current"
+
+    /// 当前余额（分）；nil = **未设置**（不是 0）。
+    public func balanceCents() throws -> Cents? {
+        let statement = try prepare("SELECT amount_cents FROM account_balance WHERE id = ?")
+        defer { sqlite3_finalize(statement) }
+        try bindText(statement, 1, Self.balanceRowId)
+
+        switch sqlite3_step(statement) {
+        case SQLITE_ROW:
+            return sqlite3_column_int64(statement, 0)
+        case SQLITE_DONE:
+            return nil
+        default:
+            throw currentError()
+        }
+    }
+
+    /// 写入/覆盖余额（整数分；允许 0 与负数）。
+    public func setBalanceCents(_ amountCents: Cents) throws {
+        try execute("INSERT OR REPLACE INTO account_balance(id, amount_cents, updated_at) VALUES(?,?,?)") { statement in
+            try self.bindText(statement, 1, Self.balanceRowId)
+            sqlite3_bind_int64(statement, 2, amountCents)
+            try self.bindText(statement, 3, Self.utcNow())
         }
     }
 
@@ -249,6 +356,40 @@ public final class LedgerDao {
                 try self.bindText(statement, 3, categoryId)
                 try self.bindText(statement, 4, now)
                 try self.bindText(statement, 5, now)
+            }
+        }
+    }
+
+    /// 全部用户规则（按 `created_at ASC`，与 Android `LedgerDao.userRules()` 同序）。
+    public func userRules() throws -> [UserRuleRecord] {
+        let statement = try prepare(
+            "SELECT id, merchant_token, category_id, created_at, updated_at FROM user_rules ORDER BY created_at ASC"
+        )
+        defer { sqlite3_finalize(statement) }
+
+        var rows: [UserRuleRecord] = []
+        while true {
+            switch sqlite3_step(statement) {
+            case SQLITE_ROW:
+                guard let id = columnText(statement, 0),
+                      let token = columnText(statement, 1),
+                      let categoryId = columnText(statement, 2),
+                      let createdAt = columnText(statement, 3),
+                      let updatedAt = columnText(statement, 4)
+                else { throw LedgerDaoError.invalidRow(table: "user_rules") }
+                rows.append(
+                    UserRuleRecord(
+                        id: id,
+                        merchantToken: token,
+                        categoryId: categoryId,
+                        createdAtUtc: createdAt,
+                        updatedAtUtc: updatedAt
+                    )
+                )
+            case SQLITE_DONE:
+                return rows
+            default:
+                throw currentError()
             }
         }
     }
@@ -291,6 +432,46 @@ public final class LedgerDao {
               let text = sqlite3_column_text(statement, index)
         else { return nil }
         return String(cString: text)
+    }
+
+    /// 按参数顺序从 1 开始绑定文本（用于动态 WHERE 条件）。
+    private func bindTexts(_ statement: OpaquePointer?, _ values: [String]) throws {
+        var index: Int32 = 1
+        for value in values {
+            try bindText(statement, index, value)
+            index += 1
+        }
+    }
+
+    /// `transactions` 行 → `TransactionRecord`（编辑/删除/列表共用的字段口径）。
+    /// 非法枚举/日期即抛错（不静默回落默认值）。
+    private func transactionRecord(from statement: OpaquePointer?) throws -> TransactionRecord {
+        guard let rowId = columnText(statement, 0),
+              let typeText = columnText(statement, 2),
+              let txType = TxType(rawValue: typeText),
+              let categoryId = columnText(statement, 3),
+              let dateText = columnText(statement, 4),
+              let txDate = LocalDate(iso: dateText),
+              let payMethodText = columnText(statement, 6),
+              let payMethod = PayMethod(rawValue: payMethodText),
+              let sourceText = columnText(statement, 7),
+              let source = ClassificationSource(rawValue: sourceText),
+              let createdAt = columnText(statement, 8),
+              let updatedAt = columnText(statement, 9)
+        else { throw LedgerDaoError.invalidRow(table: "transactions") }
+
+        return TransactionRecord(
+            id: rowId,
+            amountCents: sqlite3_column_int64(statement, 1),
+            txType: txType,
+            categoryId: categoryId,
+            txDate: txDate,
+            remark: columnText(statement, 5),
+            payMethod: payMethod,
+            classificationSource: source,
+            createdAtUtc: createdAt,
+            updatedAtUtc: updatedAt
+        )
     }
 
     private func count(_ table: String, where clause: String, value: String) throws -> Int {
