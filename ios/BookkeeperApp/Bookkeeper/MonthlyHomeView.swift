@@ -37,6 +37,15 @@ struct MonthlyHomeView: View {
                     LabeledContent("支出", value: model.monthExpenseDisplay)
                 }
 
+                // 月报（默认最近已完成月、部分月"截至今日"）+ 异常提醒：数字全部来自 Core `ReportService`。
+                Section("月报") {
+                    NavigationLink {
+                        ReportView(environment: environment)
+                    } label: {
+                        Label("月报与异常提醒", systemImage: "chart.bar.xaxis")
+                    }
+                }
+
                 Section("最近流水") {
                     if model.recentItems.isEmpty {
                         EmptyStateView(text: "本月暂无流水")

@@ -186,6 +186,28 @@ public final class LedgerDao {
         }
     }
 
+    /// 账本全部交易（**不落库、只读**；`tx_date DESC, id DESC`，与 Android `LedgerDao.transactions()` 同 SQL/排序）。
+    /// 供月报/异常提醒按自然月聚合使用（服务层只读消费，不在 SQL 里做任何业务口径）。
+    public func transactions() throws -> [TransactionRecord] {
+        let statement = try prepare(
+            "SELECT id, amount, tx_type, category_id, tx_date, remark, pay_method, classification_source, created_at, updated_at "
+                + "FROM transactions ORDER BY tx_date DESC, id DESC"
+        )
+        defer { sqlite3_finalize(statement) }
+
+        var rows: [TransactionRecord] = []
+        while true {
+            switch sqlite3_step(statement) {
+            case SQLITE_ROW:
+                rows.append(try transactionRecord(from: statement))
+            case SQLITE_DONE:
+                return rows
+            default:
+                throw currentError()
+            }
+        }
+    }
+
     /// 按 id 取单笔交易（含分类来源/支付方式）；不存在返回 nil。
     /// 记录字段读到非法枚举值即抛错（**不静默回落默认值**，避免脏数据被悄悄改写）。
     public func transaction(_ id: String) throws -> TransactionRecord? {
