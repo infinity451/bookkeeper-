@@ -67,11 +67,21 @@ final class ReportCrossEndTests: XCTestCase {
 
     // MARK: - 结果 → 金标同构 JSON
 
+    /// 可空字符串 → JSON 值（nil → NSNull）；避免 `?? NSNull()` 触发 `Any?` 隐式转换警告。
+    private func jsonOrNull(_ value: String?) -> Any {
+        value.map { $0 as Any } ?? NSNull()
+    }
+
+    /// 可空数值 → JSON 值（nil → NSNull）。
+    private func jsonOrNull(_ value: Double?) -> Any {
+        value.map { $0 as Any } ?? NSNull()
+    }
+
     private func reportJSON(_ report: MonthlyReport) -> [String: Any] {
         [
             "month": report.month,
             "is_partial": report.isPartial,
-            "as_of": report.asOf ?? NSNull(),
+            "as_of": jsonOrNull(report.asOf),
             "expense_total": report.expenseTotalCents,
             "income_total": report.incomeTotalCents,
             "expense_by_category": report.expenseByCategory.map(categoryJSON),
@@ -81,7 +91,7 @@ final class ReportCrossEndTests: XCTestCase {
             },
             "comparison": [
                 "applicable": report.comparison.applicable,
-                "reason": report.comparison.reason ?? NSNull(),
+                "reason": jsonOrNull(report.comparison.reason),
                 "expense": sideJSON(report.comparison.expense),
                 "income": sideJSON(report.comparison.income),
             ],
@@ -97,8 +107,8 @@ final class ReportCrossEndTests: XCTestCase {
             "this": side.thisCents,
             "last": side.lastCents,
             "comparable": side.comparable,
-            "pct": side.pct ?? NSNull(),
-            "reason": side.reason ?? NSNull(),
+            "pct": jsonOrNull(side.pct),
+            "reason": jsonOrNull(side.reason),
         ]
     }
 
@@ -108,7 +118,7 @@ final class ReportCrossEndTests: XCTestCase {
             "is_partial": alerts.isPartial,
             "threshold_n": alerts.thresholdN,
             "evaluated": alerts.evaluated,
-            "reason": alerts.reason ?? NSNull(),
+            "reason": jsonOrNull(alerts.reason),
             "alerts": alerts.alerts.map { item in
                 [
                     "category_id": item.categoryId,
@@ -197,10 +207,10 @@ final class ReportCrossEndTests: XCTestCase {
     func testAlertsOnEmptyLedgerMatchWebGolden() throws {
         let golden = try golden()
         let today = try goldenToday(golden)
-        let case = try XCTUnwrap(golden["alerts_empty"] as? [String: Any])
-        let month = case["month"] as? String
-        let n = try XCTUnwrap((case["n"] as? NSNumber)?.doubleValue)
-        let expected = try XCTUnwrap(case["expected"] as? [String: Any])
+        let alertsEmptyCase = try XCTUnwrap(golden["alerts_empty"] as? [String: Any])
+        let month = alertsEmptyCase["month"] as? String
+        let n = try XCTUnwrap((alertsEmptyCase["n"] as? NSNumber)?.doubleValue)
+        let expected = try XCTUnwrap(alertsEmptyCase["expected"] as? [String: Any])
         let actual = alertJSON(
             try ReportService.alertMonthlyCategories(transactions: [], catalog: catalog,
                                                     month: month, today: today, n: n)

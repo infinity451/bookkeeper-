@@ -59,7 +59,7 @@ struct ReportView: View {
                     }
                 }
 
-                Section(model.alertThresholdText) {
+                Section(header: Text(model.alertThresholdText)) {
                     alertsContent
                 }
             }
