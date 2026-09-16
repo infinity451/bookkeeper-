@@ -59,6 +59,19 @@ final class ReportServiceTests: XCTestCase {
         LocalDate(year: year, month: month, day: day)
     }
 
+    /// 展示衍生值是 double：以 1e-9 容差逐项比较（与跨端金标的 1e-6 容差同思路，避免 ULP 级误判）。
+    private func assertClose(
+        _ actual: [Double],
+        _ expected: [Double],
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertEqual(actual.count, expected.count, "元素个数不一致", file: file, line: line)
+        for (index, pair) in zip(actual, expected).enumerated() {
+            XCTAssertEqual(pair.0, pair.1, accuracy: 1e-9, "第 \(index) 项不一致", file: file, line: line)
+        }
+    }
+
     // MARK: - 默认月与月份解析
 
     func testDefaultMonthIsLatestCompletedNaturalMonth() throws {
@@ -146,7 +159,7 @@ final class ReportServiceTests: XCTestCase {
         XCTAssertEqual(report.incomeTotalCents, 0)
         XCTAssertEqual(report.expenseByCategory.map { $0.name }, ["餐饮", "交通出行"], "按树序")
         XCTAssertEqual(report.expenseByCategory.map { $0.amountCents }, [600, 50])
-        XCTAssertEqual(report.expenseByCategory.map { $0.sharePct }, [92.3, 7.7])
+        assertClose(report.expenseByCategory.map { $0.sharePct }, [92.3, 7.7])
         XCTAssertFalse(report.comparison.applicable)
         XCTAssertEqual(report.comparison.reason, "目标月为部分月（数据截至今日），不做环比")
         XCTAssertEqual(report.trend.last?.month, "2026-09")
@@ -167,9 +180,7 @@ final class ReportServiceTests: XCTestCase {
         try insert("购物消费·日用品", 400, .expense, date(2026, 8, 7))
         try insert("学习工作·书籍", 2001, .expense, date(2026, 8, 8))
         try insert("工资薪酬·工资", 100000, .income, date(2026, 8, 20))
-        try insert("餐饮·三餐", 1000, .expense, date(2026, 7, 5))
-        try insert("餐饮·三餐", 1000, .expense, date(2026, 6, 5))
-        try insert("餐饮·三餐", 600, .expense, date(2026, 5, 5))
+        try insert("餐饮·三餐", 2600, .expense, date(2026, 7, 5))   // 上月支出合计（环比基数）
         try insert("工资薪酬·工资", 100000, .income, date(2026, 7, 20))
 
         let report = try report(month: "2026-08", today: today)
@@ -179,9 +190,9 @@ final class ReportServiceTests: XCTestCase {
         XCTAssertEqual(report.incomeTotalCents, 100000)
         XCTAssertEqual(report.expenseByCategory.map { $0.name }, ["餐饮", "交通出行", "购物消费", "学习工作"])
         XCTAssertEqual(report.expenseByCategory.map { $0.amountCents }, [2000, 100, 400, 2001])
-        XCTAssertEqual(report.expenseByCategory.map { $0.sharePct }, [44.4, 2.2, 8.9, 44.5])
+        assertClose(report.expenseByCategory.map { $0.sharePct }, [44.4, 2.2, 8.9, 44.5])
         XCTAssertEqual(report.incomeByCategory.map { $0.name }, ["工资薪酬"])
-        XCTAssertEqual(report.incomeByCategory.map { $0.sharePct }, [100.0])
+        assertClose(report.incomeByCategory.map { $0.sharePct }, [100.0])
 
         XCTAssertTrue(report.comparison.applicable)
         XCTAssertNil(report.comparison.reason)
@@ -340,21 +351,22 @@ final class ReportServiceTests: XCTestCase {
 
         let result = try alerts(month: "2026-08", today: today)
         XCTAssertEqual(result.alerts.map { $0.categoryName }, ["餐饮", "交通出行"], "最异常在前")
-        XCTAssertEqual(result.alerts.map { $0.ratio }, [3.0, 2.01])
+        assertClose(result.alerts.map { $0.ratio }, [3.0, 2.01])
     }
 
     // MARK: - 舍入（与 Python `round` / Android `BigDecimal HALF_EVEN` 同口径）
 
     func testPythonRoundMatchesReferenceHalfEven() throws {
-        XCTAssertEqual(ReportService.pythonRound(0.5, digits: 0), 0.0)
-        XCTAssertEqual(ReportService.pythonRound(1.5, digits: 0), 2.0)
-        XCTAssertEqual(ReportService.pythonRound(2.5, digits: 0), 2.0)
-        XCTAssertEqual(ReportService.pythonRound(-2.5, digits: 0), -2.0)
-        XCTAssertEqual(ReportService.pythonRound(0.375, digits: 2), 0.38)
-        XCTAssertEqual(ReportService.pythonRound(0.125, digits: 2), 0.12)
-        XCTAssertEqual(ReportService.pythonRound(0.125, digits: 1), 0.1)
-        XCTAssertEqual(ReportService.pythonRound(44.44444444444444, digits: 1), 44.4)
-        XCTAssertEqual(ReportService.pythonRound(73.11538461538461, digits: 2), 73.12)
+        // NSDecimalNumber.doubleValue 可能偏差 1 ULP，故用 1e-12 容差（半偶/半上仍可区分）。
+        XCTAssertEqual(ReportService.pythonRound(0.5, digits: 0), 0.0, accuracy: 1e-12)
+        XCTAssertEqual(ReportService.pythonRound(1.5, digits: 0), 2.0, accuracy: 1e-12)
+        XCTAssertEqual(ReportService.pythonRound(2.5, digits: 0), 2.0, accuracy: 1e-12)
+        XCTAssertEqual(ReportService.pythonRound(-2.5, digits: 0), -2.0, accuracy: 1e-12)
+        XCTAssertEqual(ReportService.pythonRound(0.375, digits: 2), 0.38, accuracy: 1e-12)
+        XCTAssertEqual(ReportService.pythonRound(0.125, digits: 2), 0.12, accuracy: 1e-12)
+        XCTAssertEqual(ReportService.pythonRound(0.125, digits: 1), 0.1, accuracy: 1e-12)
+        XCTAssertEqual(ReportService.pythonRound(44.44444444444444, digits: 1), 44.4, accuracy: 1e-12)
+        XCTAssertEqual(ReportService.pythonRound(73.11538461538461, digits: 2), 73.12, accuracy: 1e-12)
     }
 
     // MARK: - DAO 全量读取（月报数据入口）

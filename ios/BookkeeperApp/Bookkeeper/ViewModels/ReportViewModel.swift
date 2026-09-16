@@ -131,10 +131,15 @@ final class ReportViewModel: ObservableObject {
         guard let side = side else { return "-" }
         guard side.comparable, let pct = side.pct else { return side.reason ?? "不可比" }
         let sign = pct > 0 ? "+" : ""
-        return "\(sign)\(pct)%（上月 \(Self.yuanText(side.lastCents))）"
+        // 环比百分比是 round(…, 2) 的展示衍生值：固定两位文本，避免 double 尾数外泄。
+        return "\(sign)\(String(format: "%.2f", abs(pct)))%（上月 \(Self.yuanText(side.lastCents))）"
     }
 
-    func shareText(_ pct: Double) -> String { "\(pct)%" }
+    /// 占比是 round(…, 1) 的展示衍生值：固定一位文本。
+    func shareText(_ pct: Double) -> String { String(format: "%.1f%%", pct) }
+
+    /// 异常倍数 `ratio` 是 round(…, 2) 的展示衍生值：固定两位文本。
+    static func ratioText(_ ratio: Double) -> String { String(format: "%.2f", ratio) }
 
     func trendLine(_ point: TrendPoint) -> String {
         "\(point.month) · 支出 \(Self.yuanText(point.expenseCents)) ｜ 收入 \(Self.yuanText(point.incomeCents))"

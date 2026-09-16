@@ -166,7 +166,7 @@ struct ReportView: View {
                                 .monospacedDigit()
                                 .foregroundStyle(.orange)
                         }
-                        Text("前 3 个月月均 \(ReportViewModel.derivedCentsText(item.baselineAvg)) ｜ \(item.ratio)×")
+                        Text("前 3 个月月均 \(ReportViewModel.derivedCentsText(item.baselineAvg)) ｜ \(ReportViewModel.ratioText(item.ratio))×")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

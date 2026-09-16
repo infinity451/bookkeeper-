@@ -139,8 +139,8 @@ final class ReportViewModelTests: XCTestCase {
         XCTAssertTrue(alerts.evaluated)
         XCTAssertEqual(alerts.alerts.map { $0.categoryName }, ["餐饮"])
         XCTAssertEqual(alerts.alerts.first?.monthTotalCents, 2001)
-        XCTAssertEqual(alerts.alerts.first?.baselineAvg, 1000.0)
-        XCTAssertEqual(alerts.alerts.first?.ratio, 2.0)
+        XCTAssertEqual(try XCTUnwrap(alerts.alerts.first?.baselineAvg), 1000.0, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(alerts.alerts.first?.ratio), 2.0, accuracy: 1e-9)
         XCTAssertEqual(alerts.notes.map { $0.categoryName }, ["购物消费"])
         XCTAssertEqual(model.alerts, try serviceAlerts(environment, month: "2026-08"))
         XCTAssertTrue(model.alertThresholdText.contains("2.0"))
@@ -191,6 +191,9 @@ final class ReportViewModelTests: XCTestCase {
         let side = try XCTUnwrap(model.report?.comparison.expense)
         XCTAssertEqual(model.comparisonText(applicable: true, reason: nil, side: side), "+73.12%（上月 ¥26.00）")
         XCTAssertEqual(model.shareText(44.4), "44.4%")
+        // 展示衍生值固定小数位：double 尾数不外泄（NSDecimalNumber.doubleValue 可差 1 ULP）。
+        XCTAssertEqual(model.shareText(92.30000000000001), "92.3%")
+        XCTAssertEqual(ReportViewModel.ratioText(2.0100000000000002), "2.01")
         XCTAssertEqual(model.trendLine(TrendPoint(month: "2026-08", expenseCents: 4501, incomeCents: 100000)),
                        "2026-08 · 支出 ¥45.01 ｜ 收入 ¥1000.00")
     }
