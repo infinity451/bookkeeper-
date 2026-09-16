@@ -63,11 +63,12 @@ final class EntryViewModel: ObservableObject {
         }
 
         do {
+            let userRules = try environment.userRuleMatches()
             _ = try TransactionService.createTransaction(
                 dao: environment.dao,
                 catalog: environment.catalog,
                 rules: environment.rules,
-                userRules: [],
+                userRules: userRules,
                 amountCents: amountCents,
                 txType: txType,
                 txDate: DateMapper.localDate(from: txDate),

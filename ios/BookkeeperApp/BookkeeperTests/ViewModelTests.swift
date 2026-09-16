@@ -105,6 +105,96 @@ final class ViewModelTests: XCTestCase {
         XCTAssertTrue(model.selectableLeaves.contains { model.path(of: $0.id) == "工资薪酬·工资" })
     }
 
+    /// P1-1 回归：App 层自动分类必须带上**已学习**的 UserRule（user_rule > builtin_rule）。
+    /// 先由"用户手动改类目"触发学习，再记同商户的新交易并选 auto，必须命中 user_rule。
+    @MainActor
+    func testUserRuleLearnedFromCorrectionIsUsedByAutoEntry() throws {
+        let environment = try AppEnvironment.inMemory()
+        defer { environment.close() }
+
+        // 1) 自动分类记一笔：命中内置规则 美团外卖 → 餐饮·外卖
+        let entry = EntryViewModel(environment: environment)
+        entry.amountText = "30"
+        entry.remark = "美团外卖"
+        entry.classificationMethod = .auto
+        XCTAssertTrue(entry.save())
+        let first = try XCTUnwrap(
+            try environment.dao.listTransactions().items.first { $0.remark == "美团外卖" }
+        )
+        XCTAssertEqual(environment.catalog.pathOf(first.categoryId), "餐饮·外卖")
+        XCTAssertEqual(first.classificationSource, .builtinRule)
+
+        // 2) 用户手动改类目 → 触发纠错学习（UserRule：美团 → 餐饮·三餐）
+        let detail = TransactionDetailViewModel(environment: environment, id: first.id)
+        detail.load()
+        detail.selectedLeafId = try XCTUnwrap(environment.catalog.leafByName(top: "餐饮", leaf: "三餐")).id
+        XCTAssertTrue(detail.save())
+        let learned = try environment.dao.userRules()
+        XCTAssertEqual(learned.count, 1, "改类目应学习一条 UserRule")
+        XCTAssertEqual(learned.first?.merchantToken, "美团")
+
+        // 3) 同商户再来一笔 + auto → 必须命中 user_rule（若 App 层漏传 UserRule 会退回 builtin_rule）
+        entry.amountText = "50"
+        entry.remark = "美团外卖 晚餐"
+        entry.classificationMethod = .auto
+        XCTAssertTrue(entry.save())
+        let second = try XCTUnwrap(
+            try environment.dao.listTransactions().items.first { $0.remark == "美团外卖 晚餐" }
+        )
+        XCTAssertEqual(second.classificationSource, .userRule, "自动分类必须使用已学习的 UserRule")
+        XCTAssertEqual(environment.catalog.pathOf(second.categoryId), "餐饮·三餐", "应得到学习后的类目")
+    }
+
+    /// P2-1：流水筛选接入日期区间与类目（只透出 Core 既有能力；排序/分页/收支语义不变）。
+    @MainActor
+    func testLedgerListDateRangeAndCategoryFilters() throws {
+        let environment = try AppEnvironment.inMemory()
+        defer { environment.close() }
+        let mealLeaf = try XCTUnwrap(environment.catalog.leafByName(top: "餐饮", leaf: "三餐")).id
+        let deliveryLeaf = try XCTUnwrap(environment.catalog.leafByName(top: "餐饮", leaf: "外卖")).id
+        let salaryLeaf = try XCTUnwrap(environment.catalog.leafByName(top: "工资薪酬", leaf: "工资")).id
+
+        func add(_ amount: Cents, _ type: TxType, _ day: Int, _ leaf: String, _ remark: String) throws {
+            _ = try TransactionService.createTransaction(
+                dao: environment.dao, catalog: environment.catalog, rules: environment.rules, userRules: [],
+                amountCents: amount, txType: type,
+                txDate: LocalDate(year: 2026, month: 3, day: day), remark: remark, categoryId: leaf
+            )
+        }
+        try add(100, .expense, 1, mealLeaf, "三餐A")
+        try add(200, .expense, 2, deliveryLeaf, "外卖B")
+        try add(300, .expense, 3, mealLeaf, "三餐C")
+        try add(50000, .income, 4, salaryLeaf, "工资")
+
+        let model = LedgerListViewModel(environment: environment)
+        model.load()
+        XCTAssertEqual(model.total, 4)
+
+        // 日期闭区间（3/2–3/3）
+        model.filterStart = DateMapper.date(from: LocalDate(year: 2026, month: 3, day: 2))
+        model.filterEnd = DateMapper.date(from: LocalDate(year: 2026, month: 3, day: 3))
+        model.applyFilters()
+        XCTAssertEqual(model.total, 2)
+        XCTAssertEqual(model.items.map { $0.remark ?? "" }, ["三餐C", "外卖B"], "仍是 tx_date DESC 排序")
+
+        // 类目筛选（餐饮·三餐）
+        model.filterStart = nil
+        model.filterEnd = nil
+        model.filterCategoryId = mealLeaf
+        model.applyFilters()
+        XCTAssertEqual(model.total, 2)
+        XCTAssertEqual(Set(model.items.map { $0.remark ?? "" }), ["三餐A", "三餐C"])
+
+        // 与收支筛选叠加 → 无命中
+        model.filterTxType = .income
+        model.applyFilters()
+        XCTAssertEqual(model.total, 0)
+
+        // 清除全部筛选
+        model.clearFilters()
+        XCTAssertEqual(model.total, 4)
+    }
+
     // MARK: - 「流水」列表 / 分页 / 删除
 
     @MainActor

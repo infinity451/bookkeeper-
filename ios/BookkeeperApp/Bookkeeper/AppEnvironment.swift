@@ -40,6 +40,16 @@ final class AppEnvironment: ObservableObject {
         catalog = try dao.catalog()
     }
 
+    /// 已学习的用户纠错规则（映射为分类引擎的输入）。
+    ///
+    /// 自动分类必须带上它：`Classify` 的口径是 `user_rule > builtin_rule`，
+    /// 若传空数组，用户纠正过的商户会重新落回内置规则（等于学习白做）。
+    func userRuleMatches() throws -> [UserRuleMatch] {
+        try dao.userRules().map {
+            UserRuleMatch(merchantToken: $0.merchantToken, categoryId: $0.categoryId)
+        }
+    }
+
     func close() {
         store.close()
     }

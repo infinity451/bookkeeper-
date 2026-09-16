@@ -76,11 +76,12 @@ final class TransactionDetailViewModel: ObservableObject {
             return false
         }
         do {
+            let userRules = try environment.userRuleMatches()
             _ = try TransactionService.updateTransaction(
                 dao: environment.dao,
                 catalog: environment.catalog,
                 rules: environment.rules,
-                userRules: [],
+                userRules: userRules,
                 id: id,
                 amountCents: amountCents,
                 txDate: DateMapper.localDate(from: txDate),

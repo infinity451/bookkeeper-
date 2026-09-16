@@ -82,11 +82,12 @@ struct LeafCategoryPicker: View {
     let pathOf: (String) -> String
     @Binding var selection: String?
     var allowsNone: Bool = true
+    var noneLabel: String = "未选择"
 
     var body: some View {
         Picker(title, selection: $selection) {
             if allowsNone {
-                Text("未选择").tag(String?.none)
+                Text(noneLabel).tag(String?.none)
             }
             ForEach(leaves, id: \.id) { leaf in
                 Text(pathOf(leaf.id)).tag(String?.some(leaf.id))
