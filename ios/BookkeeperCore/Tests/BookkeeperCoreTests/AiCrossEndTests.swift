@@ -188,4 +188,73 @@ final class AiCrossEndTests: XCTestCase {
         XCTAssertEqual(catalog.pathOf(row2.categoryId), "其他·其他")
         XCTAssertEqual(row2.classificationSource, .unclassified)
     }
+
+    // MARK: - P1-A：无日期词 → 默认今天（对齐 Web `parse_date_from_text` docstring 与 Android `?: today()`）
+
+    /// 无日期词 → `resolve.txDate` = 传入的 `today`（不是 nil；旧实现会把它留成 nil 并在确认时落 1970-01-01）。
+    func testResolveDefaultsToTodayWhenTextHasNoDateWord() throws {
+        let (store, _, catalog, rules) = try makeEnvironment()
+        defer { store.close() }
+        let today = LocalDate(year: 2026, month: 9, day: 10)
+
+        let state = AiEntryService.resolve(
+            text: "美团外卖 30元", today: today,
+            catalog: catalog, rules: rules, userRules: [], client: nil
+        )
+
+        XCTAssertEqual(state.status, .success)
+        XCTAssertNil(state.need)
+        XCTAssertEqual(state.amountCents, 3000)
+        XCTAssertEqual(state.txDate, today, "无日期词 → 默认今天（与 Android/Web 口径一致）")
+        XCTAssertEqual(state.dateNote, "默认今天（可修改）", "默认今天时须给出可修改提示（对齐 Android）")
+    }
+
+    /// 无日期词的记账确认后，**落账日期必须是今天**（旧的 `LocalDate(1970,1,1)` 兜底会在此失败）。
+    func testConfirmWritesTodayWhenTextHasNoDateWord() throws {
+        let (store, dao, catalog, rules) = try makeEnvironment()
+        defer { store.close() }
+        let today = LocalDate(year: 2026, month: 9, day: 10)
+
+        let state = AiEntryService.resolve(
+            text: "美团外卖 30元", today: today,
+            catalog: catalog, rules: rules, userRules: [], client: nil
+        )
+        let candidate = try XCTUnwrap(state.candidates.first)
+
+        let result = AiEntryService.confirm(
+            state: state, selection: candidate, payMethod: .wechat,
+            dao: dao, catalog: catalog, rules: rules, userRules: []
+        )
+        XCTAssertTrue(result.ok)
+        let row = try XCTUnwrap(try result.transactionId.flatMap { try dao.transaction($0) })
+        XCTAssertEqual(row.txDate, today, "无日期词 → 落账日期为今天")
+        XCTAssertNotEqual(row.txDate, LocalDate(year: 1970, month: 1, day: 1), "绝不允许 1970 兜底成为落账日期")
+        XCTAssertEqual(row.amountCents, 3000)
+    }
+
+    /// 日期歧义（周几无上下文）→ 必须澄清：`need == .date`、`txDate == nil`，且确认不得落账（更不能落 1970）。
+    func testAmbiguousDateNeedsClarificationAndNeverWrites() throws {
+        let (store, dao, catalog, rules) = try makeEnvironment()
+        defer { store.close() }
+        let today = LocalDate(year: 2026, month: 9, day: 10)
+
+        let state = AiEntryService.resolve(
+            text: "周五和朋友吃饭 100元", today: today,
+            catalog: catalog, rules: rules, userRules: [], client: nil
+        )
+
+        XCTAssertEqual(state.status, .confirm)
+        XCTAssertEqual(state.need, .date)
+        XCTAssertNil(state.txDate, "歧义日期不得被『默认今天』吞掉")
+        XCTAssertEqual(state.amountCents, 10000)
+        XCTAssertNotNil(state.dateNote)
+
+        let selection = try XCTUnwrap(state.candidates.first)
+        let result = AiEntryService.confirm(
+            state: state, selection: selection, payMethod: .other,
+            dao: dao, catalog: catalog, rules: rules, userRules: []
+        )
+        XCTAssertFalse(result.ok, "日期未确定时确认必须被拒绝")
+        XCTAssertEqual(try dao.existingTransactions().count, 0, "歧义状态不得写入任何交易")
+    }
 }
