@@ -111,8 +111,12 @@ public enum AiEntryService {
             need: need,
             txType: txType,
             amountCents: amountCents,
-            txDate: dateResult.date,
-            dateNote: dateResult.ambiguous ? "日期无法唯一确定，请补充" : nil,
+            // 无日期词 → 默认今天（对齐 Web `parse_date_from_text` docstring 与 Android `dateResult.date ?: today()`）；
+            // 日期歧义 → 只给 need date，**不得**回落今天。
+            txDate: dateResult.ambiguous ? nil : (dateResult.date ?? today),
+            dateNote: dateResult.ambiguous
+                ? "日期无法唯一确定，请补充"
+                : (dateResult.date == nil ? "默认今天（可修改）" : nil),
             remark: trimmed,
             merchant: merchant,
             candidates: candidates,
@@ -139,6 +143,11 @@ public enum AiEntryService {
             return AiConfirmResult(ok: false, errorCode: AiNeed.amount.rawValue,
                                    error: "金额未确定，请先补充金额", transactionId: nil)
         }
+        // 日期未确定（歧义）→ 必须澄清；**绝不**用占位日期（曾为 1970-01-01）落账（对齐 Android `missing_date`）。
+        guard let txDate = state.txDate else {
+            return AiConfirmResult(ok: false, errorCode: AiNeed.date.rawValue,
+                                   error: "日期未确定，请补充日期后重试", transactionId: nil)
+        }
         var fallbackCategoryId: String?
         if selection.categoryId == nil {
             do {
@@ -156,7 +165,7 @@ public enum AiEntryService {
                 userRules: userRules,
                 amountCents: amountCents,
                 txType: state.txType,
-                txDate: state.txDate ?? LocalDate(year: 1970, month: 1, day: 1),
+                txDate: txDate,
                 remark: state.remark,
                 classificationMethod: .manual,
                 categoryId: selection.categoryId ?? fallbackCategoryId,

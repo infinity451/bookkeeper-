@@ -1,5 +1,7 @@
 // AI 记账入口 ViewModel：输入 → （本地解析优先）候选 → 用户确认 → 经确定性核心落账。
 // AI 只产生候选；本类不做任何账务计算，也不在未确认时写库。
+// 线程纪律：远端调用是同步 HTTP（最坏等待到超时，默认约 35 秒）→ 只在后台任务里跑，
+// 主 actor 只负责发布状态；分析期间禁止重复提交与确认（UI 同步禁用按钮）。
 import Foundation
 import BookkeeperCore
 
@@ -13,6 +15,8 @@ final class AiEntryViewModel: ObservableObject {
     @Published var selectedCandidateIndex: Int = 0
     @Published private(set) var state: ViewState = .idle
     @Published private(set) var lastConfirm: AiConfirmResult?
+    /// 分析进行中（UI 据此禁用"解析候选"/"确认记账"；期间重复提交与确认一律被忽略）。
+    @Published private(set) var isAnalyzing: Bool = false
     @Published var keyInput: String = ""
     @Published private(set) var maskedKey: String = "未配置"
 
@@ -67,8 +71,15 @@ final class AiEntryViewModel: ObservableObject {
         state = .success("Key 已删除")
     }
 
-    /// 解析输入（本地优先；必要时才触网）。不写库。
-    func analyze(today: LocalDate = DateMapper.today) {
+    /// 解析输入（本地优先；必要时才触网）。不写库，也不阻塞调用方。
+    ///
+    /// 远端调用在**后台任务**（`Task.detached`）中执行，完成后回主 actor 发布状态；
+    /// 返回的 `Task` 只是为了让调用方可等待（UI 直接忽略），不代表同步完成。
+    /// 分析进行中重复调用**直接忽略**（返回 nil，不产生第二次请求）。
+    @discardableResult
+    func analyze(today: LocalDate = DateMapper.today) -> Task<Void, Never>? {
+        guard !isAnalyzing else { return nil }
+
         state = .loading
         parsed = nil
         selectedCandidateIndex = 0
@@ -82,19 +93,20 @@ final class AiEntryViewModel: ObservableObject {
             case .userKey:
                 guard let key = keyStore.load(), !key.isEmpty else {
                     state = .failure("未配置 DeepSeek API Key：请先填写 Key，或切换到 Gateway 模式")
-                    return
+                    return nil
                 }
                 client = DeepSeekSuggestionClient(config: DeepSeekConfig(apiKey: key))
             case .gateway:
                 guard let gatewayConfig, gatewayConfig.isConfigured else {
                     state = .failure("Gateway 未配置（正式域名/Token 尚未就绪）")
-                    return
+                    return nil
                 }
                 client = GatewaySuggestionClient(config: gatewayConfig)
             }
         }
 
-        let result = AiEntryService.resolve(
+        // 入参快照：只在主 actor 上取一次（`AppEnvironment` 是 @MainActor 隔离，不能从后台线程读）。
+        let input = AnalyzeInput(
             text: text,
             today: today,
             catalog: environment.catalog,
@@ -102,17 +114,38 @@ final class AiEntryViewModel: ObservableObject {
             userRules: (try? environment.userRuleMatches()) ?? [],
             client: client
         )
+        isAnalyzing = true
+
+        return Task.detached(priority: .userInitiated) { [weak self] in
+            let result = AiEntryService.resolve(
+                text: input.text,
+                today: input.today,
+                catalog: input.catalog,
+                rules: input.rules,
+                userRules: input.userRules,
+                client: input.client
+            )
+            guard let self = self else { return }
+            await self.apply(result)
+        }
+    }
+
+    /// 后台解析结果 → 主 actor 状态（保持既有 success / need / failure 三态语义不变）。
+    private func apply(_ result: AiParseState) {
         parsed = result
         switch result.status {
         case .error: state = .failure(result.error ?? "AI 调用失败")
         case .confirm: state = .failure(result.error ?? needText(result.need))
         case .success: state = .loaded
         }
+        isAnalyzing = false
     }
 
     /// 用户确认 → 落账（走 `TransactionService` 的全部确定性校验）。
     @discardableResult
     func confirm() -> Bool {
+        // 分析进行中不得确认（UI 亦禁用按钮）；此处只拒绝，不覆盖正在进行的 loading 状态。
+        guard !isAnalyzing else { return false }
         guard let parsed, let candidate = selectedCandidate else {
             state = .failure("没有可确认的候选，请先解析")
             return false
@@ -142,5 +175,16 @@ final class AiEntryViewModel: ObservableObject {
         case .category: return "没有可用的类目候选，请手动选择类目"
         case nil: return "请补充信息后重试"
         }
+    }
+
+    /// 后台解析的入参快照（主 actor 上构造一次，之后只读）。
+    /// `@unchecked Sendable`：这些对象在分析期间不再被写入（目录/规则是只读冻结数据，`client` 只做一次同步请求）。
+    private struct AnalyzeInput: @unchecked Sendable {
+        let text: String
+        let today: LocalDate
+        let catalog: CategoryCatalog
+        let rules: [BuiltinRule]
+        let userRules: [UserRuleMatch]
+        let client: AiSuggestionClient?
     }
 }

@@ -46,6 +46,11 @@ workflows:
           set -e
           python3 ios/tools/generate_ios_contract.py --check
 
+      - name: AI contract snapshot matches server source
+        script: |
+          set -e
+          python3 ios/tools/generate_ai_contract.py --check
+
       - name: Schema parity (Android ↔ iOS DDL)
         script: |
           set -e

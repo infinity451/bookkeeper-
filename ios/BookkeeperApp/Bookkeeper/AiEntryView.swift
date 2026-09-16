@@ -24,7 +24,9 @@ struct AiEntryView: View {
                 }
                 .pickerStyle(.segmented)
                 Button("解析候选") { model.analyze() }
-                    .disabled(model.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    // 分析进行中禁用（远端调用在后台跑，避免重复提交）
+                    .disabled(model.isAnalyzing
+                              || model.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 StateBanner(state: model.state)
             }
 
@@ -90,7 +92,9 @@ struct AiEntryView: View {
                 Section {
                     Button("确认记账") { model.confirm() }
                         .buttonStyle(.borderedProminent)
-                        .disabled(parsed.amountCents == nil || parsed.candidates.isEmpty)
+                        // 金额/类目未定、日期未确定（需澄清）、分析进行中 → 均不可确认（不落 1970 占位日期）
+                        .disabled(parsed.amountCents == nil || parsed.candidates.isEmpty
+                                  || parsed.txDate == nil || model.isAnalyzing)
                     Text("确认后才调用记账核心写入本地库；AI 不会自动入账。")
                         .font(.caption)
                         .foregroundStyle(.secondary)
