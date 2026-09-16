@@ -4,26 +4,44 @@ import XCTest
 
 final class AiCrossEndTests: XCTestCase {
 
-    /// 服务端源码里抽取"相邻字符串字面量拼接"的文本（Python 隐式拼接）。
+    /// 扫描 Python 字符串字面量：支持单/双引号（单引号内可含双引号）与相邻字面量隐式拼接。
+    private func scanLiterals(_ source: String) -> [String] {
+        var out: [String] = []
+        let chars = Array(source)
+        var i = 0
+        while i < chars.count {
+            let char = chars[i]
+            guard char == "\"" || char == "'" else { i += 1; continue }
+            var buffer = ""
+            i += 1
+            while i < chars.count, chars[i] != char {
+                if chars[i] == "\\", i + 1 < chars.count {
+                    buffer.append(chars[i + 1] == "n" ? "\n" : chars[i + 1])
+                    i += 2
+                    continue
+                }
+                buffer.append(chars[i])
+                i += 1
+            }
+            out.append(buffer)
+            i += 1
+        }
+        return out
+    }
+
+    /// 取服务端源码里某个常量的**字面量文本块**（行内 `X = ("a", "b")` 与多行 `X = (` 两种写法）。
     private func literalBlock(_ name: String, in repoPath: String) throws -> String {
         let text = try RepoPaths.text(repoPath)
         let lines = text.components(separatedBy: "\n")
         guard let start = lines.firstIndex(where: { $0.hasPrefix("\(name) = (") }) else {
             throw GoldenError.missingGroup(group: name)
         }
-        var body: [String] = []
-        for line in lines[(start + 1)...] {
-            if line.hasPrefix(")") { break }
-            body.append(line)
+        if lines[start].contains(")") {   // 行内写法
+            return scanLiterals(lines[start]).joined()
         }
-        let joined = body.joined(separator: "\n")
-        let pattern = "[\"']((?:[^\"'\\\\]|\\\\.)*)[\"']"
-        let regex = try NSRegularExpression(pattern: pattern)
-        let matches = regex.matches(in: joined, range: NSRange(joined.startIndex..<joined.endIndex, in: joined))
-        return matches.compactMap { match -> String? in
-            guard let range = Range(match.range(at: 1), in: joined) else { return nil }
-            return String(joined[range])
-        }.joined().replacingOccurrences(of: "\\n", with: "\n")
+        var body: [String] = []
+        for line in lines[(start + 1)...] where !line.hasPrefix(")") { body.append(line) }
+        return scanLiterals(body.joined(separator: "\n")).joined()
     }
 
     func testSuggestPromptIsVerbatimCopyWithServerSource() throws {
@@ -37,8 +55,8 @@ final class AiCrossEndTests: XCTestCase {
     }
 
     func testIncomeHintsMatchServerSource() throws {
-        let hints = try literalBlock("_INCOME_HINT", in: "app/services/llm.py")
-            .components(separatedBy: "\", \"").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "\"")) }
+        let hintLine = try literalBlock("_INCOME_HINT", in: "app/services/llm.py")
+        let hints = hintLine.components(separatedBy: ", ")
         XCTAssertEqual(Set(AiDirectionDetector.incomeHints), Set(hints))
         XCTAssertEqual(AiDirectionDetector.detect("今天收到工资"), .income)
         XCTAssertEqual(AiDirectionDetector.detect("美团外卖"), .expense)
