@@ -200,4 +200,26 @@ final class ReportViewModelTests: XCTestCase {
         XCTAssertEqual(model.trendLine(TrendPoint(month: "2026-08", expenseCents: 4501, incomeCents: 100000)),
                        "2026-08 · 支出 ¥45.01 ｜ 收入 ¥1000.00")
     }
+
+    /// P1-1 回归：环比**下落**时必须保留负号（此前用 abs() 后负环比被显示成了正数）。
+    @MainActor
+    func testComparisonTextKeepsNegativeSign() throws {
+        let environment = try AppEnvironment.inMemory()
+        defer { environment.close() }
+        try insert(environment, "餐饮·三餐", 500, .expense, date(2026, 8, 5))    // 本月
+        try insert(environment, "餐饮·三餐", 1000, .expense, date(2026, 7, 5))   // 上月
+
+        let model = ReportViewModel(environment: environment, today: today)
+        model.load()
+
+        let side = try XCTUnwrap(model.report?.comparison.expense)
+        XCTAssertTrue(side.comparable)
+        XCTAssertEqual(try XCTUnwrap(side.pct), -50.0, accuracy: 1e-9, "服务层口径：环比 = (本月-上月)/上月")
+        XCTAssertEqual(model.comparisonText(applicable: true, reason: nil, side: side),
+                       "-50.00%（上月 ¥10.00）", "负环比必须带负号")
+
+        // 0 环比正常显示（不加正负号）；正环比仍带 +（既有用例已覆盖）
+        let flat = SideComparison(thisCents: 100, lastCents: 100, comparable: true, pct: 0.0, reason: nil)
+        XCTAssertEqual(model.comparisonText(applicable: true, reason: nil, side: flat), "0.00%（上月 ¥1.00）")
+    }
 }

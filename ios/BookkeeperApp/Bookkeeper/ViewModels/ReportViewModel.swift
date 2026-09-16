@@ -130,8 +130,16 @@ final class ReportViewModel: ObservableObject {
         guard applicable else { return reason ?? "本月不做环比" }
         guard let side = side else { return "-" }
         guard side.comparable, let pct = side.pct else { return side.reason ?? "不可比" }
-        let sign = pct > 0 ? "+" : ""
-        // 环比百分比是 round(…, 2) 的展示衍生值：固定两位文本，避免 double 尾数外泄。
+        // 环比百分比是 round(…, 2) 的展示衍生值：固定两位文本避免 double 尾数外泄，
+        // 并**保留原始正负号**（正数带 +、负数带 -、0 不带符号；-0.0 按 0 显示）。
+        let sign: String
+        if pct > 0 {
+            sign = "+"
+        } else if pct < 0 {
+            sign = "-"
+        } else {
+            sign = ""
+        }
         return "\(sign)\(String(format: "%.2f", abs(pct)))%（上月 \(Self.yuanText(side.lastCents))）"
     }
 
