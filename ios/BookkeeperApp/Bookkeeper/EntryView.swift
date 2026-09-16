@@ -15,6 +15,12 @@ struct EntryView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("AI") {
+                    NavigationLink("用一句话记账（AI 候选 → 确认后入账）") {
+                        AiEntryView(environment: environment)
+                    }
+                }
+
                 Section("金额与收支") {
                     AmountField(title: "金额（元，最多两位小数）", text: $model.amountText)
                     Picker("收支", selection: $model.txType) {

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C1D47146A88E84A8652A1BE0 /* AiEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DE2F03B598F5029F9370293 /* AiEntryView.swift */; };
+		9BDC9EF9C16C3DA2587AE08F /* AiKeyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3693C1AE5621AD6850552F0A /* AiKeyStore.swift */; };
 		515DFFE46595B3B9739FAF44 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F5A28A33138EFFD2FF160EE /* AppEnvironment.swift */; };
 		B2CA029B6D18E5D1CCDE8E74 /* BookkeeperApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9742CB9CAD3D65B469846D5B /* BookkeeperApp.swift */; };
 		0E1C74262FFBCF2BB30B258E /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF3A5B453F65819F9D5EF3B1 /* Components.swift */; };
@@ -15,11 +17,13 @@
 		E2F9CEFF20B32F03F7E2BC38 /* MonthlyHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8ED62A88E5A32D71EA99FB /* MonthlyHomeView.swift */; };
 		88D23C9D034B23B75C50D0BA /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB8A0B08529079EFCE7A686 /* RootView.swift */; };
 		39985C9F59333F7CBCAB5C5D /* TransactionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53E7DEBF07B8A3FC56DF0D7 /* TransactionDetailView.swift */; };
+		75244B6BA2ED6A817F73F26C /* AiEntryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41368D1040CEBD628AE3E3CE /* AiEntryViewModel.swift */; };
 		B374ACF7EDB249784BF2D851 /* EntryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7803C7D04287032675AA2E2A /* EntryViewModel.swift */; };
 		BDDED120B719568CE664774F /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE14D85E8FD21D04C0FB93CB /* HomeViewModel.swift */; };
 		87CD9737C396A6D6538DAD3A /* LedgerListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E27A3FD57BD9B2662D6EAED1 /* LedgerListViewModel.swift */; };
 		190E855A728D449727AD83DF /* TransactionDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EAE845952052D74CF78817 /* TransactionDetailViewModel.swift */; };
 		0F3B1E78ADCC1CC3C7D02075 /* ViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0F4D7FD479A834412D0DDB2 /* ViewState.swift */; };
+		49294885E9DC33B42731DF7B /* AiEntryViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F25AB697AB99553AE64AF6 /* AiEntryViewModelTests.swift */; };
 		581CB06797359DEDD7FAFEF0 /* MapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 441BD6AE8935F4F0ECADCDF1 /* MapperTests.swift */; };
 		B631A82F019BF6FE7BA3AF3B /* ViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD97C8DE677C9CDC539E925A /* ViewModelTests.swift */; };
 /* End PBXBuildFile section */
@@ -35,6 +39,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		2DE2F03B598F5029F9370293 /* AiEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AiEntryView.swift; sourceTree = "<group>"; };
+		3693C1AE5621AD6850552F0A /* AiKeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AiKeyStore.swift; sourceTree = "<group>"; };
 		3F5A28A33138EFFD2FF160EE /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		9742CB9CAD3D65B469846D5B /* BookkeeperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookkeeperApp.swift; sourceTree = "<group>"; };
 		DF3A5B453F65819F9D5EF3B1 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
@@ -43,11 +49,13 @@
 		4A8ED62A88E5A32D71EA99FB /* MonthlyHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthlyHomeView.swift; sourceTree = "<group>"; };
 		9BB8A0B08529079EFCE7A686 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		C53E7DEBF07B8A3FC56DF0D7 /* TransactionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailView.swift; sourceTree = "<group>"; };
+		41368D1040CEBD628AE3E3CE /* AiEntryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AiEntryViewModel.swift; sourceTree = "<group>"; };
 		7803C7D04287032675AA2E2A /* EntryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryViewModel.swift; sourceTree = "<group>"; };
 		FE14D85E8FD21D04C0FB93CB /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		E27A3FD57BD9B2662D6EAED1 /* LedgerListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerListViewModel.swift; sourceTree = "<group>"; };
 		67EAE845952052D74CF78817 /* TransactionDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailViewModel.swift; sourceTree = "<group>"; };
 		B0F4D7FD479A834412D0DDB2 /* ViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewState.swift; sourceTree = "<group>"; };
+		B6F25AB697AB99553AE64AF6 /* AiEntryViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AiEntryViewModelTests.swift; sourceTree = "<group>"; };
 		441BD6AE8935F4F0ECADCDF1 /* MapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapperTests.swift; sourceTree = "<group>"; };
 		BD97C8DE677C9CDC539E925A /* ViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelTests.swift; sourceTree = "<group>"; };
 		3C04423AB1F60EBFBE9BD2EB /* Bookkeeper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bookkeeper.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -94,6 +102,8 @@
 			isa = PBXGroup;
 			children = (
 				3F8B68BAB84543298B95301F /* ViewModels */,
+				2DE2F03B598F5029F9370293 /* AiEntryView.swift */,
+				3693C1AE5621AD6850552F0A /* AiKeyStore.swift */,
 				3F5A28A33138EFFD2FF160EE /* AppEnvironment.swift */,
 				9742CB9CAD3D65B469846D5B /* BookkeeperApp.swift */,
 				DF3A5B453F65819F9D5EF3B1 /* Components.swift */,
@@ -109,6 +119,7 @@
 		3F8B68BAB84543298B95301F /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
+				41368D1040CEBD628AE3E3CE /* AiEntryViewModel.swift */,
 				7803C7D04287032675AA2E2A /* EntryViewModel.swift */,
 				FE14D85E8FD21D04C0FB93CB /* HomeViewModel.swift */,
 				E27A3FD57BD9B2662D6EAED1 /* LedgerListViewModel.swift */,
@@ -121,6 +132,7 @@
 		7504E1F0351CD8E148F1CF75 /* BookkeeperTests */ = {
 			isa = PBXGroup;
 			children = (
+				B6F25AB697AB99553AE64AF6 /* AiEntryViewModelTests.swift */,
 				441BD6AE8935F4F0ECADCDF1 /* MapperTests.swift */,
 				BD97C8DE677C9CDC539E925A /* ViewModelTests.swift */,
 			);
@@ -231,6 +243,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C1D47146A88E84A8652A1BE0 /* AiEntryView.swift in Sources */,
+				9BDC9EF9C16C3DA2587AE08F /* AiKeyStore.swift in Sources */,
 				515DFFE46595B3B9739FAF44 /* AppEnvironment.swift in Sources */,
 				B2CA029B6D18E5D1CCDE8E74 /* BookkeeperApp.swift in Sources */,
 				0E1C74262FFBCF2BB30B258E /* Components.swift in Sources */,
@@ -239,6 +253,7 @@
 				E2F9CEFF20B32F03F7E2BC38 /* MonthlyHomeView.swift in Sources */,
 				88D23C9D034B23B75C50D0BA /* RootView.swift in Sources */,
 				39985C9F59333F7CBCAB5C5D /* TransactionDetailView.swift in Sources */,
+				75244B6BA2ED6A817F73F26C /* AiEntryViewModel.swift in Sources */,
 				B374ACF7EDB249784BF2D851 /* EntryViewModel.swift in Sources */,
 				BDDED120B719568CE664774F /* HomeViewModel.swift in Sources */,
 				87CD9737C396A6D6538DAD3A /* LedgerListViewModel.swift in Sources */,
@@ -251,6 +266,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				49294885E9DC33B42731DF7B /* AiEntryViewModelTests.swift in Sources */,
 				581CB06797359DEDD7FAFEF0 /* MapperTests.swift in Sources */,
 				B631A82F019BF6FE7BA3AF3B /* ViewModelTests.swift in Sources */,
 			);
