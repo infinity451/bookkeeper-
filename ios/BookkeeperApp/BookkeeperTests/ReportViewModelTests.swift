@@ -13,6 +13,7 @@ final class ReportViewModelTests: XCTestCase {
     }
 
     @discardableResult
+    @MainActor
     private func insert(
         _ environment: AppEnvironment,
         _ path: String,
@@ -29,6 +30,7 @@ final class ReportViewModelTests: XCTestCase {
     }
 
     /// 与 Service 直接结果逐项相等 = "UI 未自行计算"的可验证证据。
+    @MainActor
     private func serviceReport(_ environment: AppEnvironment, month: String?) throws -> MonthlyReport {
         try ReportService.buildMonthlyReport(
             transactions: try environment.dao.transactions(), catalog: environment.catalog,
@@ -36,6 +38,7 @@ final class ReportViewModelTests: XCTestCase {
         )
     }
 
+    @MainActor
     private func serviceAlerts(_ environment: AppEnvironment, month: String?) throws -> AlertResult {
         try ReportService.alertMonthlyCategories(
             transactions: try environment.dao.transactions(), catalog: environment.catalog,
