@@ -4,78 +4,34 @@ import XCTest
 
 final class AiCrossEndTests: XCTestCase {
 
-    /// 扫描 Python 字符串字面量：支持单/双引号（单引号内可含双引号）与相邻字面量隐式拼接。
-    private func scanLiterals(_ source: String) -> [String] {
-        var out: [String] = []
-        let chars = Array(source)
-        var i = 0
-        while i < chars.count {
-            let char = chars[i]
-            guard char == "\"" || char == "'" else { i += 1; continue }
-            var buffer = ""
-            i += 1
-            while i < chars.count, chars[i] != char {
-                if chars[i] == "\\", i + 1 < chars.count {
-                    buffer.append(chars[i + 1] == "n" ? "\n" : chars[i + 1])
-                    i += 2
-                    continue
-                }
-                buffer.append(chars[i])
-                i += 1
-            }
-            out.append(buffer)
-            i += 1
-        }
-        return out
-    }
-
-    /// 取服务端源码里某个常量的**字面量文本块**（行内 `X = ("a", "b")` 与多行 `X = (` 两种写法）。
-    private func literalBlock(_ name: String, in repoPath: String) throws -> String {
-        let text = try RepoPaths.text(repoPath)
-        let lines = text.components(separatedBy: "\n")
-        guard let start = lines.firstIndex(where: { $0.hasPrefix("\(name) = (") }) else {
-            throw GoldenError.missingGroup(group: name)
-        }
-        if lines[start].contains(")") {   // 行内写法
-            return scanLiterals(lines[start]).joined()
-        }
-        var body: [String] = []
-        for line in lines[(start + 1)...] where !line.hasPrefix(")") { body.append(line) }
-        return scanLiterals(body.joined(separator: "\n")).joined()
+    /// 服务端 AI 契约快照（由 `ios/tools/generate_ai_contract.py` 从服务端源码导出，仅供测试校验）。
+    /// 不在 Swift 里解析 Python 源码：两侧只做内容相等断言，真源始终是服务端代码。
+    private func aiContract() throws -> [String: Any] {
+        let data = try RepoPaths.data("ios/BookkeeperCore/Tests/BookkeeperCoreTests/Fixtures/ai_contract.json")
+        return try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                             "缺少 AI 契约快照：运行 python ios/tools/generate_ai_contract.py")
     }
 
     func testSuggestPromptIsVerbatimCopyWithServerSource() throws {
-        let template = try literalBlock("_SYSTEM_TEMPLATE", in: "app/services/llm.py")
+        let contract = try aiContract()
+        let template = try XCTUnwrap(contract["system_template"] as? String)
         XCTAssertEqual(AiPrompt.systemTemplate, template, "system prompt 副本必须与服务端逐字一致")
 
-        let hint = try literalBlock("_SCOPE_HINT", in: "app/services/llm.py")
+        let hint = try XCTUnwrap(contract["scope_hint"] as? String)
         XCTAssertEqual(AiPrompt.scopeHintPrefix + "{scope}", hint, "vocabulary 提示必须与服务端逐字一致")
         XCTAssertEqual(AiPrompt.system(scope: ""), template)
         XCTAssertEqual(AiPrompt.system(scope: "餐饮·外卖"), template + hint.replacingOccurrences(of: "{scope}", with: "餐饮·外卖"))
     }
 
     func testIncomeHintsMatchServerSource() throws {
-        let hintLine = try literalBlock("_INCOME_HINT", in: "app/services/llm.py")
-        let hints = hintLine.components(separatedBy: ", ")
+        let hints = try XCTUnwrap(try aiContract()["income_hints"] as? [String])
         XCTAssertEqual(Set(AiDirectionDetector.incomeHints), Set(hints))
         XCTAssertEqual(AiDirectionDetector.detect("今天收到工资"), .income)
         XCTAssertEqual(AiDirectionDetector.detect("美团外卖"), .expense)
     }
 
     func testErrorStatusTableMatchesGatewaySource() throws {
-        let text = try RepoPaths.text("app/services/gateway.py")
-        let pattern = "\"([a-z_]+)\":\\s*(\\d+)"
-        let regex = try NSRegularExpression(pattern: pattern)
-        let matches = regex.matches(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text))
-        var table: [String: Int] = [:]
-        for match in matches {
-            guard let keyRange = Range(match.range(at: 1), in: text),
-                  let valueRange = Range(match.range(at: 2), in: text) else { continue }
-            let key = String(text[keyRange])
-            if AiErrorCode(rawValue: key) != nil, let value = Int(text[valueRange]), table[key] == nil {
-                table[key] = value
-            }
-        }
+        let table = try XCTUnwrap(try aiContract()["error_status"] as? [String: Int])
         XCTAssertFalse(table.isEmpty, "未能从 gateway.py 抽出错误码表")
         for (code, status) in table {
             XCTAssertEqual(AiErrorStatus.table[code], status, "错误码 \(code) 的状态码必须与服务端一致")
