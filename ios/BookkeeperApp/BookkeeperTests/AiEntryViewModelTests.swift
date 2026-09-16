@@ -134,10 +134,17 @@ final class AiEntryViewModelTests: XCTestCase {
                           "analyze 不得同步等待远端（调用方被阻塞）")
         XCTAssertEqual(try environment.dao.existingTransactions().count, 0, "分析过程中不得写库")
 
+        // 等后台线程真的进入远端调用（桩在 sleep 之前计数）——避免"还没开始就断言已调用"的时序假失败。
+        var waited = 0
+        while stub.calls == 0 && waited < 300 {
+            try await Task.sleep(for: .milliseconds(10))
+            waited += 1
+        }
+
         // 进行中：重复提交被忽略（不产生第二次请求）、确认被拒绝，且仍不落账
         XCTAssertNil(model.analyze(today: today), "分析进行中禁止重复提交")
         XCTAssertFalse(model.confirm(), "分析进行中禁止确认")
-        XCTAssertEqual(stub.calls, 1)
+        XCTAssertEqual(stub.calls, 1, "分析进行中只发出一次请求")
         XCTAssertNil(model.parsed, "进行中还没有解析结果")
         XCTAssertEqual(try environment.dao.existingTransactions().count, 0)
 
