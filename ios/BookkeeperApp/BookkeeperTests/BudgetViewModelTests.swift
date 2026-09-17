@@ -14,6 +14,7 @@ final class BudgetViewModelTests: XCTestCase {
     }
 
     @discardableResult
+    @MainActor
     private func insertExpense(_ environment: AppEnvironment, _ path: String, _ amountCents: Cents,
                                _ txDate: LocalDate, remark: String? = nil) throws -> String {
         let leaf = try XCTUnwrap(environment.catalog.leafByPath(path), "预置类目缺失：\(path)")
