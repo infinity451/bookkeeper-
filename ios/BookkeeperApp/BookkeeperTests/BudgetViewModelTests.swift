@@ -107,12 +107,12 @@ final class BudgetViewModelTests: XCTestCase {
         XCTAssertTrue(model.saveCategory())
         XCTAssertEqual(model.state, .success("分类预算已保存"))
         XCTAssertEqual(model.progress?.categories.map { $0.categoryName }, ["餐饮"])
-        XCTAssertEqual(model.progress?.categories.first?.budgetCents, 500)
+        XCTAssertEqual(model.progress?.categories.first?.budgetCents, 50000, "输入为元：500 元 = 50000 分")
 
         model.categoryAmountText = "700"
         XCTAssertTrue(model.saveCategory())
         XCTAssertEqual(try environment.dao.budgets().count, 2, "分类预算覆盖更新不新增行")
-        XCTAssertEqual(model.progress?.categories.first?.budgetCents, 700)
+        XCTAssertEqual(model.progress?.categories.first?.budgetCents, 70000)
     }
 
     @MainActor
