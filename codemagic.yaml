@@ -83,7 +83,58 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             test
 
+      - name: "Release iOS Device Build → unsigned IPA"
+        script: |
+          set -e
+          # 目的：在**不引入任何签名材料**的前提下，产出可分发的**未签名** IPA
+          #（供 SideStore / AltStore 等自行签名使用），不影响上面的测试流程。
+          # 工程内已固化 CODE_SIGNING_ALLOWED=NO / CODE_SIGNING_REQUIRED=NO /
+          # CODE_SIGN_IDENTITY=""，这里再显式传一次，确保 CI 环境即使出现证书
+          # 也不会悄悄改走签名路径；本步骤不写入 Apple Team / 证书 / provisioning。
+          if [ ! -d "$CM_BUILD_DIR/$IOS_PROJECT" ]; then
+            echo "SKIPPED: $IOS_PROJECT not present yet."
+            exit 0
+          fi
+          cd "$IOS_APP_DIR"
+          DERIVED="$CM_BUILD_DIR/build/device"
+          rm -rf "$DERIVED"
+          xcodebuild \
+            -project Bookkeeper.xcodeproj \
+            -scheme "$IOS_SCHEME" \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$DERIVED" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+          APP_PATH="$DERIVED/Build/Products/Release-iphoneos/Bookkeeper.app"
+          test -d "$APP_PATH" || { echo "ERROR: 未找到设备产物 $APP_PATH"; exit 1; }
+          if [ -f "$APP_PATH/embedded.mobileprovision" ]; then
+            echo "ERROR: 期望未签名产物，但 Bookkeeper.app 内出现 embedded.mobileprovision"
+            exit 1
+          fi
+          # 仅打印签名状态供审计：未签名时 codesign 会报 "not signed at all"。
+          codesign -dv "$APP_PATH" 2>&1 || echo "codesign: 该产物未签名（符合预期）"
+
+          # 标准 ipa 结构：Payload/Bookkeeper.app
+          OUT_DIR="$CM_BUILD_DIR/build"
+          IPA="$OUT_DIR/Bookkeeper-unsigned.ipa"
+          rm -rf "$OUT_DIR/Payload" "$IPA"
+          mkdir -p "$OUT_DIR/Payload"
+          cp -R "$APP_PATH" "$OUT_DIR/Payload/Bookkeeper.app"
+          ( cd "$OUT_DIR" && /usr/bin/ditto -c -k --keepParent Payload "$IPA" )
+          rm -rf "$OUT_DIR/Payload"
+
+          test -f "$IPA" || { echo "ERROR: IPA 未生成"; exit 1; }
+          unzip -l "$IPA" | grep -q "Payload/Bookkeeper.app/Bookkeeper$" \
+            || { echo "ERROR: IPA 内缺少 Payload/Bookkeeper.app/Bookkeeper"; exit 1; }
+          echo "未签名 IPA 已生成: $IPA"
+          ls -lh "$IPA"
+
     artifacts:
       - ios/BookkeeperCore/.build/**/*.xctest
       - build/*.xcresult
+      - build/*.ipa
       - /tmp/xcodebuild_logs/*.log
