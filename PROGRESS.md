@@ -996,6 +996,27 @@
 - **P2-2 处置**：本段（iOS-5/6/7 执行事实、提交与审查结论）即为补记；iOS-2/3/4 的 PROGRESS 条目缺失属历史事实，
   本次不追溯改写。两项 P2 的处置已落地；iOS-7 的最终关闭由 Reviewer 复核确认。
 
+### iOS-8 导出 / 恢复 + 隐私与安全审计（2026-09-17 · 已完成，待 Reviewer 复核）
+
+- **范围**：Core `BackupService`/`BackupModels`（`bookkeeper-backup` v1：**不含本地 id**、类目用「一级·二级」路径、
+  可选 `account_balance`；解析 = **整体校验**、预览 = 只读、恢复 = **单事务合并**且失败**整批回滚**；
+  未知类目 / 悬空预算跳过并计数；**合并口径**不删除原账本）+ `BackupWriter` 测试注入点 +
+  App「数据与安全」页（`DataSecurityView`/`BackupViewModel`：**系统文件选择器** `.fileExporter`/`.fileImporter`；
+  恢复必须"校验 → 预览 → **用户确认**"→ 合并）+ `IOS-8-EVIDENCE.md`（隐私审计记录）。
+  **未做**：系统分享 / 云上传 / 自动备份 / 整库替换式恢复。
+- **提交**：`f96520d`（主体）+ `78c69c6`（审计测试端点清单精确化）。
+- **CI（Codemagic，真实执行）**：`6aab6fc69a4678aed7730cc6`（`f96520d`：Core 失败——审计断言误命中源文件文档注释）
+  → `6aab712bc8d8f482e78c0075`（`78c69c6`）→ **Core 150/150、App 53/53**（较 iOS-7 的 134/47 增 16/6；
+  新增 `BackupServiceTests` 11 + `LedgerEgressAuditTests` 5 + `BackupViewModelTests` 6）。
+- **无账本外传审计（机器校验）**：唯一网络出口 `AiHTTP.perform`（6 个 AI 客户端）；
+  端点**精确 4 条**（`api/gateway/suggest`、`api/gateway/budget-advice`、`api/gateway/ask-intent`、`chat/completions`×3）；
+  主机字面量仅 `api.deepseek.com`；**请求体实测**字段集合固定（`text`/`kind`、`summary_text`、
+  `model`+`messages`+`temperature`+`response_format`）且**不含**备注/商户/交易日期等明细；凭据只在请求头；
+  导出/恢复**零网络调用**；生产代码**零日志输出**。
+- **未解决问题（如实登记，非阻塞）**：① 真机未验证——系统文件选择器与 Keychain 需在真机阶段复验（本机无设备，CI 仅模拟器）；
+  ② 备份文件**未加密**（不在 iOS-8 范围，登记为后续候选）；③ iOS 导出**不含** Android 的 `gate_counters`
+  （iOS 未实现 6.8 门禁计数；两侧解析均忽略未知字段 → 双向兼容）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

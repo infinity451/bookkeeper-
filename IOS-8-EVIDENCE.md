@@ -54,9 +54,17 @@
 
 ## 四、测试与 CI 证据
 
-- Core：`BackupServiceTests`（10 条）+ `LedgerEgressAuditTests`（4 条，含审计清单与请求体实测）。
-- App：`BackupViewModelTests`（6 条：往返、旧格式、非法文件零写入、取消不写库、合并去重、空余额导出）。
-- Codemagic（真实 macOS）：见本批次 PROGRESS 记录与提交信息中的 buildId、Core/App 计数。
+- **Core（Codemagic macOS，真实执行）**：**150/150，0 失败**（较 iOS-7 的 134 增 16）
+  - 新增 `BackupServiceTests` **11** 条：往返一致 / 不含本地 id / 旧格式保留余额 / 去重合并 / 未知类目跳过 /
+    空账本 / 非法文件 10 种零写入 / 中途失败整批回滚 / 悬空预算往返 / 导出确定性 / 未知规则与预算计数。
+  - 新增 `LedgerEgressAuditTests` **5** 条：单出口与端点清单 / 生产代码零日志 / 请求体实测 /
+    凭据只在请求头 / 导出恢复零网络。
+- **App（Codemagic macOS + iOS Simulator，真实执行）**：**53/53，0 失败**，`** TEST SUCCEEDED **`（较 iOS-7 的 47 增 6）
+  - 新增 `BackupViewModelTests` **6** 条：往返 / 旧格式 / 非法文件零写入 / 取消不写库 / 合并去重 / 空余额导出。
+- **本批提交与构建（失败历史如实保留）**：`f96520d`（主体）→ 构建 `6aab6fc69a4678aed7730cc6`
+  （Core 失败：审计端点断言误命中文档注释）→ `78c69c6`（审计测试修复）→ 构建
+  **`6aab712bc8d8f482e78c0075`**（commit `78c69c6`，10/10 步骤 success；Frozen assets / Generated contracts /
+  AI contract / Schema parity / Core / App 全部通过）。
 
 ## 五、已知限制（非阻塞）
 
