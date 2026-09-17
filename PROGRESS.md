@@ -949,6 +949,53 @@
 - **如实标注**：以上均为 **Windows 侧脚本/结构/算法仿真**，**不等于 Swift 编译或 XCTest 通过**；
   Swift 编译、SQLite 实际运行与 XCTest 以 **Codemagic/macOS** 为唯一权威（本切片已推送，CI 结果待出）。
 
+### iOS-5 月报 + 异常提醒（2026-09-16 · 已完成，Reviewer 结论：PASS）
+
+- **范围**：Core `ReportService`/`ReportModels`（默认最近已完成月；部分月 `is_partial`+`as_of` 且统计上界截到 today；
+  收支分列；一级汇总含其下二级明细金额与 `share_pct`；12 月趋势空月记 0；环比仅已完成月且上月 > 0 才可比）、
+  `LedgerDao.transactions()`（全量只读）、App 月报页（Swift Charts 趋势图；UI 零业务计算）。
+- **提交**：`2b3994b`（主体）+ `c02c898`（`case` 关键字 / `jsonOrNull`）+ `e012f06`（环比基数期望、衍生值容差、
+  展示固定小数位）+ `2f73c08`（App 测试 `@MainActor`）+ `293bb15`（P1-1 最小修复：环比保留负号）。
+- **CI（Codemagic，真实执行）**：`6aaa4d9a2ab8e4561479ed78`（`2f73c08`）→ Core **91/91**、App **31/31**；
+  `6aaa5955d75dfd871f339c3c`（`293bb15`）→ Core **91/91**、App **32/32**（含负环比/零环比回归用例）。
+  测试计数：Core 91（较 iOS-4 的 69 增 22）、App 31 → 32（较 iOS-4 的 24 增 7）。
+- **Reviewer 结论**：首轮 **Conditional Pass**（P1-1：月报环比下降时显示成正数）→ `293bb15` 最小修复 →
+  复审 **Pass（P1-1 CLOSED）** ⇒ iOS-5 关闭。
+
+### iOS-6 预算 + 建议（2026-09-17 · 已完成，Reviewer 结论：PASS）
+
+- **范围**：Core `BudgetService`/`BudgetModels`（`total`/分类 upsert 且 total 全局仅 1 条；分类预算仅限 **expense 一级类目**；
+  金额整数分且 > 0；悬空预算（类目删除 `ON DELETE SET NULL`）记录保留、只标记、不参与计算；进度窗口 = 当月 1 日..today、
+  只统计支出、分类含其全部二级叶子、剩余可负、使用率 round 1、**超支 = 严格大于**、level `over/near/normal`）、
+  建议摘要（只含聚合数字；未设预算**不调用 LLM**；LLM 只回文本、不写库）、`LedgerDao` 预算四方法、
+  App `BudgetView`/`BudgetViewModel`（接入「预算」tab；建议仅用户显式点击触发、后台执行；UI 零计算）。
+- **提交**：`cdd14c2`（主体）+ `4cbe75f`（测试须用刷新后的目录）+ `49d724d`（App 测试 `@MainActor`）+
+  `6f3beba`（分类预算期望单位修正：输入为元 → 分）。
+- **CI（Codemagic，真实执行）**：`6aab47ba907b615574da9554`（`6f3beba`）→ Core **113/113**、App **40/40**
+  （Core 较 iOS-5 增 22：金标跨端 7 + 服务边界 14 + 契约 prompt 1；App 增 8）。
+- **Reviewer 结论**：**Pass**（无 P0/P1/P2；3 条 P3 记录项）⇒ iOS-6 可关闭。
+
+### iOS-7 查账（2026-09-17 · 已完成，Reviewer 结论：Conditional Pass → P2 处置见下）
+
+- **范围**：Core `AskService`/`AskModels`（四态 `ok`/`clarify`/`unsupported`/`error`；LLM 只给 `{intent, time_type}` 枚举、
+  越界或缺失即澄清；N/相对月/今天/指定月/起止范围/类目全部本地确定性解析，并与 LLM 时间类型交叉校验；
+  类目按冻结树长名覆盖短名、方向冲突/多候选澄清；金额与笔数只由本地账本聚合、**全程不写库**；预算/预测类明确 `unsupported`）、
+  查账意图通道（`GatewayAskIntentClient` / `DeepSeekAskIntentClient`，prompt 为服务端逐字副本并纳入 AI 契约快照）、
+  App `AskView`/`AskViewModel`（月报页入口；后台执行 + 防重复提交；UI 零计算）。
+- **提交**：`81a4677`（单一 commit；本批 CI 一次通过）。
+- **CI（Codemagic，真实执行）**：`6aab567c7027dd90c7d0c8f7`（`81a4677`）→ Core **134/134**、App **47/47**
+  （Core 较 iOS-6 增 21：金标跨端 7 + 服务边界 13 + 契约 prompt 1；App 增 7）。
+- **Reviewer 结论**：**Conditional Pass**（无 P0/P1；2 条 P2 + 4 条 P3）。
+- **P2-1 处置（2026-09-17 领导裁决：接受并登记为已知跨端差异，不改代码）**：
+  iOS/Android 的**生产通道**把"模型/网关解析失败（`bad_response`）"统一映射为 `IntentOutcome.badResponse` →
+  服务层返回 **clarify**（"没能理解你想查什么，请换个说法"）；Web `ask_ledger` 对 `LLMError(bad_response)` 返回 **error**。
+  影响范围：模型/网关返回垃圾内容时提示"换个说法"而非报错；**不涉及任何数字正确性**（金额/笔数始终来自本地确定性聚合）。
+  冻结金标 B30（LLM 层 `bad_response` → error）在真实链路上**不可达**，只能由测试桩触发；两端（iOS/Android）行为一致、
+  与 Web 不同 —— 本项即为此前"3 个取舍"中第 3 条的书面登记（另两条已在源码头注明：ASCII 数字类正则、
+  非法月份澄清而非崩溃）。
+- **P2-2 处置**：本段（iOS-5/6/7 执行事实、提交与审查结论）即为补记；iOS-2/3/4 的 PROGRESS 条目缺失属历史事实，
+  本次不追溯改写。两项 P2 的处置已落地；iOS-7 的最终关闭由 Reviewer 复核确认。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
