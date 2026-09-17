@@ -131,7 +131,9 @@ final class BudgetServiceTests: XCTestCase {
     func testDeletingBudgetedCategoryKeepsOrphanBudgetWithoutCalculation() throws {
         let customTop = try dao.insertCategory(name: "测试支出", parentId: nil, sortOrder: 900,
                                               kind: .expense, isSystem: false)
-        try BudgetService.setBudget(dao: dao, catalog: catalog, scopeType: .category,
+        // 新类目落库后必须用**新目录**（服务按目录校验"必须是现有一级支出类目"）。
+        let catalogAfterInsert = try dao.catalog()
+        try BudgetService.setBudget(dao: dao, catalog: catalogAfterInsert, scopeType: .category,
                                     amountCents: 500, categoryId: customTop)
 
         let deleted = try dao.deleteCategory(customTop, rules: try BuiltinRuleRepository.load())

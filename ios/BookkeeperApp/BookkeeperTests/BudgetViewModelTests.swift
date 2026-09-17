@@ -179,9 +179,11 @@ final class BudgetViewModelTests: XCTestCase {
         defer { environment.close() }
         let customTop = try environment.dao.insertCategory(name: "测试支出", parentId: nil, sortOrder: 900,
                                                           kind: .expense, isSystem: false)
+        try environment.reloadCatalog()   // 服务按目录校验"现有一级支出类目"，新类目需先进目录
         _ = try BudgetService.setBudget(dao: environment.dao, catalog: environment.catalog,
                                         scopeType: .category, amountCents: 500, categoryId: customTop)
         _ = try environment.dao.deleteCategory(customTop, rules: environment.rules)
+        try environment.reloadCatalog()   // 删除后再刷新目录（悬空预算只标记、不参与计算）
 
         let model = BudgetViewModel(environment: environment,
                                     keyStore: InMemoryAiKeyStore(key: "sk-test"), today: today)
