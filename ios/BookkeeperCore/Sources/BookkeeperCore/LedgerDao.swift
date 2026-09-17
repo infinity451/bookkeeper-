@@ -329,6 +329,80 @@ public final class LedgerDao {
         }
     }
 
+    // MARK: - 预算（iOS-6；对齐 Android `LedgerDao` 的预算四个方法）
+
+    /// 全部预算（`scope_type ASC, created_at ASC, id ASC`，与 Android `budgets()` 同序）。
+    /// 读到非法 `scope_type` 即抛错（**不静默回落默认值**）。
+    public func budgets() throws -> [BudgetRow] {
+        let statement = try prepare(
+            "SELECT id, scope_type, category_id, amount_cents, created_at, updated_at "
+                + "FROM budgets ORDER BY scope_type ASC, created_at ASC, id ASC"
+        )
+        defer { sqlite3_finalize(statement) }
+
+        var rows: [BudgetRow] = []
+        while true {
+            switch sqlite3_step(statement) {
+            case SQLITE_ROW:
+                guard let id = columnText(statement, 0),
+                      let scopeText = columnText(statement, 1),
+                      let scopeType = BudgetScope.fromWire(scopeText),
+                      let createdAt = columnText(statement, 4),
+                      let updatedAt = columnText(statement, 5)
+                else { throw LedgerDaoError.invalidRow(table: "budgets") }
+                rows.append(
+                    BudgetRow(
+                        id: id,
+                        scopeType: scopeType,
+                        categoryId: columnText(statement, 2),
+                        amountCents: sqlite3_column_int64(statement, 3),
+                        createdAtUtc: createdAt,
+                        updatedAtUtc: updatedAt
+                    )
+                )
+            case SQLITE_DONE:
+                return rows
+            default:
+                throw currentError()
+            }
+        }
+    }
+
+    /// 按 scope 定位一条预算（total 恒 `category_id IS NULL`；与 Android `findBudget` 同语义）。
+    public func findBudget(_ scopeType: BudgetScope, categoryId: String?) throws -> BudgetRow? {
+        try budgets().first { $0.scopeType == scopeType && $0.categoryId == categoryId }
+    }
+
+    /// 新增一条预算（返回新 id）。`UNIQUE(scope_type, category_id)` 冲突照常抛错（服务层负责 upsert）。
+    @discardableResult
+    public func insertBudget(scopeType: BudgetScope, categoryId: String?, amountCents: Cents) throws -> String {
+        let id = LedgerStore.newID()
+        let now = Self.utcNow()
+        try execute(
+            "INSERT INTO budgets(id, scope_type, category_id, amount_cents, created_at, updated_at) "
+                + "VALUES(?,?,?,?,?,?)"
+        ) { statement in
+            try self.bindText(statement, 1, id)
+            try self.bindText(statement, 2, scopeType.rawValue)
+            try self.bindTextOrNull(statement, 3, categoryId)
+            sqlite3_bind_int64(statement, 4, amountCents)
+            try self.bindText(statement, 5, now)
+            try self.bindText(statement, 6, now)
+        }
+        return id
+    }
+
+    /// 覆盖更新预算金额（返回是否确实改到行）。
+    @discardableResult
+    public func updateBudgetAmount(id: String, amountCents: Cents) throws -> Bool {
+        try execute("UPDATE budgets SET amount_cents = ?, updated_at = ? WHERE id = ?") { statement in
+            sqlite3_bind_int64(statement, 1, amountCents)
+            try self.bindText(statement, 2, Self.utcNow())
+            try self.bindText(statement, 3, id)
+        }
+        return sqlite3_changes(store.db) > 0
+    }
+
     // MARK: - 个人余额（account_balance 单行：id = "current"）
 
     /// 余额行主键（与 Android `LedgerDao.BALANCE_ROW_ID` 一致）。

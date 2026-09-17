@@ -30,6 +30,12 @@ final class AiCrossEndTests: XCTestCase {
         XCTAssertEqual(AiDirectionDetector.detect("美团外卖"), .expense)
     }
 
+    /// 预算建议 prompt（模式 B 直连预算建议通道用）同样必须与服务端冻结实现逐字一致。
+    func testBudgetAdvicePromptIsVerbatimCopyWithServerSource() throws {
+        let template = try XCTUnwrap(try aiContract()["budget_advice_template"] as? String)
+        XCTAssertEqual(AiPrompt.budgetAdviceTemplate, template, "预算建议 system prompt 副本必须与服务端逐字一致")
+    }
+
     func testErrorStatusTableMatchesGatewaySource() throws {
         let table = try XCTUnwrap(try aiContract()["error_status"] as? [String: Int])
         XCTAssertFalse(table.isEmpty, "未能从 gateway.py 抽出错误码表")

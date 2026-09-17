@@ -138,6 +138,133 @@ public final class DeepSeekSuggestionClient: AiSuggestionClient {
     }
 }
 
+// MARK: - 预算建议通道（iOS-6）：只回"建议文本"，不接收/不返回任何账务事实
+
+/// 模式 A：Gateway 预算建议客户端（`POST {base}/api/gateway/budget-advice`，鉴权头 `X-Gateway-Token`）。
+///
+/// 与 Android `HttpGatewayClient.budgetAdvice` + `GatewayAdviceClient` 同口径：
+/// - 只发送本地构造的**聚合摘要文本**（不含备注/商户/单笔明细）；
+/// - 通道只回建议文本；`bad_response` 统一转 `AdviceOutcome.badResponse`，由 `BudgetService` 给固定文案（不降级编建议）。
+public final class GatewayBudgetAdviceClient: BudgetAdviceClient {
+
+    private let config: GatewayConfig
+    private let timeoutSeconds: TimeInterval
+
+    public init(config: GatewayConfig, timeoutSeconds: TimeInterval = 30) {
+        self.config = config
+        self.timeoutSeconds = timeoutSeconds
+    }
+
+    public func advise(summaryText: String) -> AdviceOutcome {
+        guard config.isConfigured else {
+            return .failure(code: AiErrorCode.gatewayUnconfigured.rawValue, message: "Gateway Token 未配置")
+        }
+        var request = URLRequest(url: config.baseURL.appendingPathComponent("api/gateway/budget-advice"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(config.token, forHTTPHeaderField: "X-Gateway-Token")   // Token 只出现在请求头
+        guard let body = try? JSONSerialization.data(withJSONObject: ["summary_text": summaryText]) else {
+            return .failure(code: AiErrorCode.badRequest.rawValue, message: "摘要文本无法编码")
+        }
+        request.httpBody = body
+
+        let performed: (Data, HTTPURLResponse)
+        do {
+            performed = try AiHTTP.perform(request, timeoutSeconds: timeoutSeconds)
+        } catch let aiError as AiError {
+            return .failure(code: aiError.code.rawValue, message: aiError.message)
+        } catch {
+            return .failure(code: AiErrorCode.llmUnavailable.rawValue,
+                            message: "网络错误：\(error.localizedDescription)")
+        }
+        let (data, response) = performed
+        let payload = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        let ok = (payload?["ok"] as? Bool) ?? false
+
+        if !ok {
+            let wireCode = payload?["error_code"] as? String
+            let message = (payload?["error"] as? String) ?? "网关返回错误"
+            guard let wireCode = wireCode else {
+                // 没有错误码 = 网关本身不可用（与 Android 的非 2xx 无码分支一致）。
+                return .failure(code: AiErrorCode.llmUnavailable.rawValue,
+                                message: "网关不可用（HTTP \(response.statusCode)）")
+            }
+            if AiErrorStatus.errorCode(for: wireCode) == .badResponse {
+                return .badResponse
+            }
+            return .failure(code: wireCode, message: message)
+        }
+        guard let advice = payload?["advice"] as? String,
+              !advice.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return .badResponse
+        }
+        return .ok(advice)
+    }
+}
+
+/// 模式 B：用户自带 Key 直连 DeepSeek 的预算建议通道（system prompt 为服务端实现逐字副本）。
+///
+/// Key 只出现在 `Authorization` 头；请求体只含聚合摘要文本与 prompt，不含账本数据。
+public final class DeepSeekBudgetAdviceClient: BudgetAdviceClient {
+
+    private let config: DeepSeekConfig
+
+    public init(config: DeepSeekConfig) {
+        self.config = config
+    }
+
+    public func advise(summaryText: String) -> AdviceOutcome {
+        guard config.isConfigured else {
+            return .failure(code: AiErrorCode.llmUnconfigured.rawValue, message: "未配置 DeepSeek API Key")
+        }
+        var request = URLRequest(url: config.baseURL.appendingPathComponent("chat/completions"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(config.apiKey)", forHTTPHeaderField: "Authorization")   // Key 只在这里出现
+        guard let body = try? JSONSerialization.data(withJSONObject: [
+            "model": config.model,
+            "messages": [
+                ["role": "system", "content": AiPrompt.budgetAdviceTemplate],
+                ["role": "user", "content": summaryText],
+            ],
+            "temperature": 0,
+            "response_format": ["type": "json_object"],
+        ]) else {
+            return .failure(code: AiErrorCode.badRequest.rawValue, message: "摘要文本无法编码")
+        }
+        request.httpBody = body
+
+        let performed: (Data, HTTPURLResponse)
+        do {
+            performed = try AiHTTP.perform(request, timeoutSeconds: config.timeoutSeconds)
+        } catch let aiError as AiError {
+            return .failure(code: aiError.code.rawValue, message: aiError.message)
+        } catch {
+            return .failure(code: AiErrorCode.llmUnavailable.rawValue,
+                            message: "网络错误：\(error.localizedDescription)")
+        }
+        let (data, response) = performed
+        guard (200..<300).contains(response.statusCode) else {
+            return .failure(code: AiErrorCode.llmUnavailable.rawValue,
+                            message: "DeepSeek HTTP \(response.statusCode)")
+        }
+        guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let choices = root["choices"] as? [[String: Any]],
+              let message = choices.first?["message"] as? [String: Any],
+              let content = message["content"] as? String,
+              let contentData = content.data(using: .utf8),
+              let parsed = (try? JSONSerialization.jsonObject(with: contentData)) as? [String: Any]
+        else {
+            return .badResponse
+        }
+        guard let advice = parsed["advice"] as? String,
+              !advice.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return .badResponse
+        }
+        return .ok(advice)
+    }
+}
+
 /// 响应解析（两条路径共用口径：只接受字符串建议、至多 3 条；方向非法 → unknown）。
 extension AiSuggestionResponse {
 

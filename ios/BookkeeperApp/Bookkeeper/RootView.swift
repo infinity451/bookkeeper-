@@ -1,7 +1,7 @@
 // 底部导航：保持既有 IA —— 月报｜流水｜记｜预算｜导入账单。
 //
-// 本阶段只接通「月报（首页）」「流水」「记」；「预算」「导入账单」保留入口并明确标注后续阶段，
-// 不做假数据、不提前实现业务逻辑。
+// 本阶段接通「月报（首页）」「流水」「记」「预算」（iOS-6：设置/进度/建议全部走 Core `BudgetService`）；
+// 「导入账单」保留入口并明确标注后续阶段，不做假数据、不提前实现业务逻辑。
 import SwiftUI
 
 struct RootView: View {
@@ -31,7 +31,7 @@ struct RootView: View {
                 .tabItem { Label("记", systemImage: "plus.circle.fill") }
                 .tag(Tab.entry)
 
-            PlaceholderView(title: "预算", note: "预算功能属后续阶段（iOS-5/6），本轮不做业务逻辑。")
+            BudgetView(environment: environment)
                 .tabItem { Label("预算", systemImage: "target") }
                 .tag(Tab.budget)
 

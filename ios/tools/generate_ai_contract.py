@@ -56,6 +56,7 @@ def build() -> dict:
         "system_template": literal("app/services/llm.py", "_SYSTEM_TEMPLATE"),
         "scope_hint": literal("app/services/llm.py", "_SCOPE_HINT"),
         "income_hints": list(literal("app/services/llm.py", "_INCOME_HINT")),
+        "budget_advice_template": literal("app/services/llm.py", "_BUDGET_ADVICE_TEMPLATE"),
         "error_status": literal("app/services/gateway.py", "_ERROR_STATUS"),
     }
     path, seed = find_seed_categories()

@@ -24,6 +24,17 @@ public enum AiPrompt {
         scope.isEmpty ? systemTemplate : systemTemplate + scopeHintPrefix + scope
     }
 
+    /// `llm.py::_BUDGET_ADVICE_TEMPLATE`（相邻字符串字面量拼接后的完整文本；预算建议通道专用）。
+    ///
+    /// 模式 B 直连时作为 system prompt；模式 A 由服务端使用同一模板。硬约束：只用摘要里的数字、
+    /// 不得声称已改预算/账务、只输出 JSON。
+    public static let budgetAdviceTemplate =
+        "你是本地记账助手的预算建议助手。用户会给你一段**当月预算摘要**（由系统计算，只含聚合数字，"
+        + "不含交易明细/备注/商户）。请基于该摘要给出简短、具体、可执行的中文调整建议，最多 5 条，每条一句话。"
+        + "硬性约束：① 只能使用摘要中已给出的数字，严禁编造摘要中不存在的数字或事实；"
+        + "② 不得声称已修改预算/账务，也不得要求系统自动修改；调整须由用户自行在预算页操作；"
+        + "③ 不输出表格、代码或任何非建议内容；只输出 JSON：{\"advice\": \"建议文本\"}。"
+
     /// 等价于服务端 `_category_scope` / `gateway.build_category_scope`：
     /// 按 kind 从**冻结预置树**生成叶子清单（"一级·二级"以「、」连接，不含账本数据）。
     public static func categoryScope(kind: CategoryKind) -> String {
