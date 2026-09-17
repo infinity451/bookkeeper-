@@ -13,8 +13,10 @@ final class LedgerEgressAuditTests: XCTestCase {
 
     private static let productionRoots = ["ios/BookkeeperCore/Sources", "ios/BookkeeperApp/Bookkeeper"]
     private static let networkFile = "ios/BookkeeperCore/Sources/BookkeeperCore/AiClients.swift"
-    private static let allowedEndpointSuffixes = [
-        "/api/gateway/suggest", "/api/gateway/budget-advice", "/api/gateway/ask-intent", "/chat/completions",
+    /// 允许的出站端点（按"每个客户端一次调用"计数：2 条 Gateway 端点各 1 次 + `chat/completions` 3 次）。
+    private static let allowedEndpointCalls = [
+        "api/gateway/ask-intent", "api/gateway/budget-advice", "api/gateway/suggest",
+        "chat/completions", "chat/completions", "chat/completions",
     ]
 
     // MARK: - 源码级清单
@@ -34,9 +36,9 @@ final class LedgerEgressAuditTests: XCTestCase {
         let network = try XCTUnwrap(files.first { $0.relativePath == Self.networkFile })
         XCTAssertEqual(network.text.components(separatedBy: "AiHTTP.perform").count - 1, 6,
                        "6 个 AI 客户端都必须经由同一个 AiHTTP.perform 出口")
-        for suffix in Self.allowedEndpointSuffixes {
-            XCTAssertTrue(network.text.contains(suffix), "缺少预期端点：\(suffix)")
-        }
+        // 端点必须**精确等于**这 4 条路径（抽取 `appendingPathComponent("…")` 的真实字面量，避免被注释误导）。
+        XCTAssertEqual(Self.pathComponentLiterals(in: network.text).sorted(), Self.allowedEndpointCalls,
+                       "出站端点集合必须精确等于预期 4 条路径")
         // 除 4 条预期端点外，不允许出现其它主机（例如云同步/上报地址）；且不允许明文 http 出口。
         XCTAssertFalse(network.text.contains("http://"), "不允许明文 http 出口")
         let hosts = Self.hosts(in: network.text)
@@ -193,6 +195,16 @@ final class LedgerEgressAuditTests: XCTestCase {
             }
         }
         return found.sorted()
+    }
+
+    /// 抽取 `appendingPathComponent("…")` 的路径字面量（按出现次数返回；用于端点清单核对）。
+    private static func pathComponentLiterals(in text: String) -> [String] {
+        let pattern = try! NSRegularExpression(pattern: "appendingPathComponent\\(\"([^\"]+)\"\\)")
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        return pattern.matches(in: text, range: range).compactMap { match in
+            guard let literalRange = Range(match.range(at: 1), in: text) else { return nil }
+            return String(text[literalRange])
+        }
     }
 
     private func productionSwiftSources() throws -> [SourceFile] {
