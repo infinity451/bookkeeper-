@@ -46,6 +46,15 @@ struct MonthlyHomeView: View {
                     }
                 }
 
+                // 查账（iOS-7）：一句话问账 → 四态结果；AI 只识别意图，数字全部由本地查询产出。
+                Section("查账") {
+                    NavigationLink {
+                        AskView(environment: environment)
+                    } label: {
+                        Label("查账（自然语言）", systemImage: "text.magnifyingglass")
+                    }
+                }
+
                 Section("最近流水") {
                     if model.recentItems.isEmpty {
                         EmptyStateView(text: "本月暂无流水")

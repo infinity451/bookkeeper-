@@ -35,6 +35,22 @@ public enum AiPrompt {
         + "② 不得声称已修改预算/账务，也不得要求系统自动修改；调整须由用户自行在预算页操作；"
         + "③ 不输出表格、代码或任何非建议内容；只输出 JSON：{\"advice\": \"建议文本\"}。"
 
+    /// `llm.py::_ASK_INTENT_TEMPLATE`（查账意图识别 prompt；模式 B 直连用）。
+    ///
+    /// 硬约束：模型只输出 {intent, time_type} 两个枚举；严禁输出数字/金额/日期；
+    /// N、具体年月日与类目一律由本地确定性解析（模型不参与）。
+    public static let askIntentTemplate =
+        "你是本地记账助手的查询意图识别器。给定用户一句中文查账问句，输出 JSON（只输出 JSON，无其他内容），"
+        + "格式：{\"intent\": \"...\", \"time_type\": \"...\"}。"
+        + "intent 取值与含义：expense_total=问支出合计；income_total=问收入合计；balance=问结余（收入-支出）；"
+        + "count=问交易笔数；unsupported=预算/预测/建议/比较他人等本系统不支持的问题。"
+        + "time_type 取值与含义：this_month=本月；last_month=上月；today=今天；recent_days=近 N 天；"
+        + "month=指定某月（某年某月）；range=起止日期范围；unsupported=配合 intent=unsupported。"
+        + "约束：严禁输出任何数字、金额、日期；N、具体年月日、类目等一律不识别，由系统自行从原句解析；"
+        + "不确定时 intent 用 unsupported。示例：问“这个月花了多少”→ "
+        + "{\"intent\":\"expense_total\",\"time_type\":\"this_month\"}；问“我预算还剩多少”→ "
+        + "{\"intent\":\"unsupported\",\"time_type\":\"unsupported\"}。"
+
     /// 等价于服务端 `_category_scope` / `gateway.build_category_scope`：
     /// 按 kind 从**冻结预置树**生成叶子清单（"一级·二级"以「、」连接，不含账本数据）。
     public static func categoryScope(kind: CategoryKind) -> String {
