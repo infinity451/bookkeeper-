@@ -1017,6 +1017,33 @@
   ② 备份文件**未加密**（不在 iOS-8 范围，登记为后续候选）；③ iOS 导出**不含** Android 的 `gate_counters`
   （iOS 未实现 6.8 门禁计数；两侧解析均忽略未知字段 → 双向兼容）。
 
+### iOS-9 收口与跨端一致性报告（2026-09-17 · 已完成核对，待领导裁决 3 项开放项）
+
+- **范围**：只做最终收口与跨端一致性核对（**不新增功能、不改代码**）；产出 `IOS-9-CROSSEND-REPORT.md`
+  （逐项明细 + 金标消费矩阵 + 哈希证明 + 差异清单分类）。基线 `f441893`。
+- **零改动证明（本机实跑）**：`verify_frozen_assets.py` **23/23 通过 / 0 失败**；
+  `generate_ios_contract.py --check` / `generate_ai_contract.py --check` / `verify_schema_parity.py --self-test` 全部 OK；
+  主金标与规则资产哈希与边界文档登记**原样形态命中**。未修改 Golden / BLOCKED / Baseline / Schema / Web / Android。
+- **逐项核对结论**：**三端语义一致性通过** —— 枚举 wire 集合与默认值（`TxType`/`CategoryKind`/`PayMethod` 5 值/
+  `ClassificationSource` 4 值/`DeleteBlockReason` 8 值；默认 `pay_method=其他`、`classification_method=manual`）机读逐一相同；
+  金额/日期/分类/去重/记账/流水/月报/预算/查账由**机器生成金标**在 iOS 侧逐条比对（主金标 `golden.json` 7 组 +
+  `golden_manual`/`golden_report`/`golden_budget`/`golden_ask`；`golden_import` **无 iOS 消费**）；
+  余额与导出/恢复无冻结金标，按 Android 用例口径逐条移植对照；
+  **AI「仅候选、确认后落库」源码级验证**：`AiEntryService` 无任何 DAO 访问、唯一 `createTransaction` 调用在 `confirm` 内，
+  `AiEntryViewModel` 不直接调 `TransactionService`；隐私边界由 iOS-8 审计用例（单出口 / 4 端点 / 零日志 / 导出恢复零网络）机器校验。
+- **需要修复（P0/P1/P2）：0 项**（未发现已承诺能力与实现不符或行为不一致）。
+- **已登记并接受的三端差异：8 项**：`bad_response→clarify`（领导裁决接受）、`parseMonth` 仅 ASCII 数字、
+  非法月份澄清而非崩溃、iOS 金额未定时不调远端、首页聚合由 VM 求和、AI 模式用户可见切换（**仍待领导明确**）、
+  导出不含 `gate_counters`、"类目不在冻结树"按各自基准跳过/抛错。详见报告 §三 A。
+- **文档/范围缺口：3 项（未改代码，需领导裁决）**：① **账单导入未实现，且任务书编号与已执行批次不一致**
+  （任务书 `iOS-3 = 账单导入`；已执行并复核的「iOS-3」实为 SwiftUI UI 层；iOS 无导入解析器，`RootView` 为占位）；
+  ② **生物识别锁未实现**（Android 6.7 有；任务书 iOS-8 范围未列）；
+  ③ **5 份子金标未纳入哈希基线**（边界文档仅登记主金标；即 iOS-0 起登记的 P2-2「冻结扩展哈希」，补登记需改冻结文档）。
+- **其他开放项**：6.8 门禁计数未实现（导出不含 `gate_counters`）；无真机冒烟证据（本机无设备，结论来自 Codemagic 模拟器 +
+  源码/金标复核）；《iOS 使用/验收指引》草稿（任务书 iOS-9 范围）本轮未产出。
+- **CI 复核依据**：iOS 最近一次全绿构建 `6aab712bc8d8f482e78c0075`（commit `78c69c6`）→ Core **150/150**、
+  App **53/53**，10/10 步骤 success。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
