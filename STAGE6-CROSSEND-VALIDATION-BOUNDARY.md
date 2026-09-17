@@ -82,6 +82,21 @@
 - `android/app/src/test/resources/crossend/golden.json`：SHA-256
   `EEBB8E32B30123E00841069F915FC1772A6F5615741E59993C144329C2C0418F`；
   由 `tests/self/stage6_crossend_export.py` 只读调用 Web 冻结实现生成，**连续两次重跑字节一致**。
+- `android/app/src/test/resources/crossend/ask/golden_ask.json`：SHA-256
+  `F0ACF2E77AA0B7E7F7FA53FC3A7A7AB7941631443457D9509BEB9B01D3D9EF12`；
+- `android/app/src/test/resources/crossend/budget/golden_budget.json`：SHA-256
+  `2C6DF129507CE935378D0E0519E74B578207D552F4FFFCBC97085AF2BFD81741`；
+- `android/app/src/test/resources/crossend/import/golden_import.json`：SHA-256
+  `1E3B6A8EB6A8E562DD6DAA8A50E7C4ADBD88D59B83728F1C0B807D7C951712F7`；
+- `android/app/src/test/resources/crossend/import/golden_manual.json`：SHA-256
+  `5005A7114A9B551487B3102E230C8DD05F16FDE506E4824BB28202A706A8A76C`；
+- `android/app/src/test/resources/crossend/report/golden_report.json`：SHA-256
+  `9E2723B7955402F605D7BAA09665BEE62677C1717AE87F9A96E954BBFB27B2FE`；
+
+  （以上 5 份为 6 分片子金标，与主金标同源同规则、分别由 `tests/self/stage6_ask_export.py` /
+  `stage6_budget_export.py` / `stage6_import_export.py`（import 与 manual） / `stage6_report_export.py`
+  只读调用 Web 冻结实现生成；登记值为主金标同款**原样/CRLF 形态**，校验按"原样/LF/CRLF 三形态等价"判定。
+  iOS `FrozenAssetIntegrityTests` 自 2026-09-17 起对**全部 6 份**金标做哈希比对。）
 - `android/app/src/main/assets/builtin_rules.json`：SHA-256
   `893027BC25E6F0159C0A05BC7417D2B07A062B686022D7745F22E2464FCFAA27`；
   **116 条**冻结规则，`_meta.source_sha256` = `classify.py` 冻结哈希。

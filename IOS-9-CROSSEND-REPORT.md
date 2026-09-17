@@ -11,8 +11,10 @@
 - **冻结材料零改动：通过**（`verify_frozen_assets.py` 23/23 + 3 个生成/一致性脚本全通过）。
 - **需要修复（P0/P1/P2）：0 项**。未发现"已承诺能力与实现不符"或行为不一致的缺陷。
 - **已登记并接受的三端差异：8 项**（§三 A）。
-- **文档/范围缺口：3 项**（§三 B）——其中 **1 项需领导裁决**：**账单导入（任务书 iOS-3）未实现，且任务书编号与已执行批次不一致**。
-- **未实现能力/开放项：6 项**（§四）。
+- **文档/范围缺口：3 项**（§三 B）——**均已于 2026-09-17 按领导裁决收口**：B-3 补齐哈希基线（见 §六）、
+  B-1 账单导入登记为后续独立阶段、B-2 生物识别锁登记为已知能力差异。
+- **未实现能力/开放项**：已按裁决统一收口（§四）——B-1 后置、B-2 不实现、AI 模式记录为"用户不可见"、
+  使用/验收指引本轮不做；6.8 门禁计数与真机证据沿用既登记。
 
 ## 一、验证证据（本机可复现）
 
@@ -76,21 +78,51 @@
 | # | 缺口 | 事实与证据 | 建议处置 |
 |---|---|---|---|
 | B-1 | **账单导入未实现，且任务书编号与已执行批次不一致** | 任务书 `iOS-3 · 账单导入（对应 6.3 后半）`；但已执行并复核的「iOS-3」= **SwiftUI UI 用户操作层**（`Reviewer.md` iOS-3 条目明确写"任务书 §iOS-2 的 UI 层交付"）。iOS 侧无任何导入解析器/`ImportService`（机读：`ios/**` 无导入相关符号）；`RootView` 的「导入账单」为占位并标注后续阶段 | **需领导裁决**：① 另立阶段补做导入；或 ② 更新任务书/编号对照说明。本轮**不新增功能**，未改动 |
-| B-2 | **生物识别锁未实现**（Android 6.7 含 `LockGate`/锁屏页） | 机读：`ios/**` 无 `LocalAuthentication`/生物识别相关代码；任务书 iOS-8 范围只列"导出/恢复 + 系统文件选择器 + 账本不出设备审计"，未列锁 | 请领导确认是否属 iOS 侧必需项（若需要，属新功能，需另立阶段） |
-| B-3 | **5 份子金标未纳入哈希基线** | 边界文档仅登记主金标 `crossend/golden.json`（机读：文档中 `crossend` 命中仅 2 行）与 `builtin_rules.json`；iOS `FrozenAssetIntegrityTests` 对其余 5 份只断言"存在 + 合法 JSON"，**未做哈希比对** | 此即 iOS-0 起登记的 P2-2「冻结扩展哈希」未完成项；补登记需改冻结边界文档 → 需领导批准 |
+| B-1 | **账单导入未实现，且任务书编号与已执行批次不一致** | 任务书 `iOS-3 · 账单导入（对应 6.3 后半）`；但已执行并复核的「iOS-3」= **SwiftUI UI 用户操作层**（`Reviewer.md` iOS-3 条目明确写"任务书 §iOS-2 的 UI 层交付"）。iOS 侧无任何导入解析器/`ImportService`（机读：`ios/**` 无导入相关符号）；`RootView` 的「导入账单」为占位并标注后续阶段 | **已处置（2026-09-17 领导裁决）**：**登记为后续独立阶段，本轮不开发**（不新增功能、不扩 scope）。 |
+| B-2 | **生物识别锁未实现**（Android 6.7 含 `LockGate`/锁屏页） | 机读：`ios/**` 无 `LocalAuthentication`/生物识别相关代码；任务书 iOS-8 范围只列"导出/恢复 + 系统文件选择器 + 账本不出设备审计"，未列锁 | **已处置（2026-09-17 领导裁决）**：**不实现**，仅登记为 **iOS/Android 已知能力差异**（本表即登记位置）。 |
+| B-3 | **5 份子金标未纳入哈希基线** | 边界文档仅登记主金标 `crossend/golden.json`（机读：文档中 `crossend` 命中仅 2 行）与 `builtin_rules.json`；iOS `FrozenAssetIntegrityTests` 对其余 5 份只断言"存在 + 合法 JSON"，**未做哈希比对** | **已处置（2026-09-17 领导裁决）**：补齐 5 份 SHA-256 登记（边界文档 §6.1.2）+ iOS 测试改为校验**全部 6 份**；详见 §六「B-3 收口记录」。 |
 
 ### C. 需要修复（P0/P1/P2）
 
 - **无**。未发现"已承诺能力与实现不符"、行为不一致或安全边界缺陷。
 
-## 四、未实现能力与开放项（需领导裁决）
+## 四、未实现能力与开放项（**2026-09-17 领导裁决后的收口状态**）
 
-1. **账单导入**（= B-1；任务书 iOS-3）。
-2. **生物识别锁**（= B-2；Android 6.7 有）。
-3. **6.8 门禁计数**：iOS 未实现（故导出不含 `gate_counters`）。
-4. **真机冒烟证据**：本机无设备/模拟器，全部结论来自 Codemagic macOS CI（模拟器）+ 源码/金标复核。
-5. **《iOS 使用/验收指引》草稿**：任务书 iOS-9 范围列出，本轮指令未覆盖（未产出）。
-6. **子金标哈希基线**（= B-3）。
+| # | 项目 | 裁决 / 状态 |
+|---|---|---|
+| 1 | **账单导入**（= B-1；任务书 iOS-3） | **登记为后续独立阶段，本轮不开发**（不新增功能、不扩 scope） |
+| 2 | **生物识别锁**（= B-2；Android 6.7 有） | **不实现**，仅登记为 **iOS/Android 已知能力差异**（见 §三 B-2） |
+| 3 | **AI 模式切换**（= A-6，原"待领导明确"） | **正式记录为"用户不可见"**：AI 模式（Gateway / 用户 Key）属**产品侧控制**的接入方式，**不增加用户 API 配置**。<br>**如实标注现状差异**：当前 iOS「AI 记账」页仍有用户可见的模式 `Picker`（`AiEntryView`）与 `UserDefaults["aiMode"]` 读取（`AiEntryViewModel`）；按"用户不可见"的裁决，最小收敛为 1 处 UI 改动（移除该 Picker、模式由产品侧固定来源决定）+ 相应 ViewModel/测试调整——**本轮按"不开发/不扩 scope"未改代码**，留待后续阶段或领导指示。 |
+| 4 | **6.8 门禁计数** | iOS 未实现（故导出不含 `gate_counters`）；沿用既登记（双向兼容） |
+| 5 | **真机冒烟证据** | 本机无设备/模拟器：结论来自 Codemagic macOS CI（模拟器）+ 源码/金标复核；真机项后置 |
+| 6 | **子金标哈希基线**（= B-3） | **已收口**（见 §六） |
+| 7 | **《iOS 使用/验收指引》草稿** | **本轮不做**（依 2026-09-17 裁决；保持未产出状态） |
+
+## 六、B-3 收口记录（2026-09-17）
+
+**修改文件（仅此 2 个，金标 JSON 本身未改）**：
+
+1. `STAGE6-CROSSEND-VALIDATION-BOUNDARY.md` §6.1.2：在既有主金标与规则资产登记之后，追加 **5 份子金标**的
+   `路径：SHA-256 哈希` 内联登记（原样/CRLF 形态，与主金标同款判定规则）：
+   `ask/golden_ask.json`、`budget/golden_budget.json`、`import/golden_import.json`、
+   `import/golden_manual.json`、`report/golden_report.json`。
+2. `ios/BookkeeperCore/Tests/BookkeeperCoreTests/FrozenAssetIntegrityTests.swift`：
+   `testCrossEndGoldensExistAndMainGoldenMatchesRecordedHash` 由"仅主金标做哈希比对"扩展为
+   **对 `RepoPaths.crossEndGoldens` 全部 6 份逐一**：存在 + 合法 JSON + 与边界文档登记哈希**三形态等价**。
+   （方法名保留：`IOS-0-EVIDENCE.md` 与归档 CI 日志引用了原名，避免制造文档漂移；已在源码注释说明。）
+
+**连带效果（正向）**：登记进边界文档后，`ios/tools/verify_frozen_assets.py` **自动开始校验这 5 份**
+（其期望清单即来自该文档）→ 一处登记同时覆盖 iOS 测试与 Python 冻结门禁。
+
+**校验结果（本机实跑，退出码 0）**：
+
+| 命令 | 结果 |
+|---|---|
+| `python ios/tools/verify_frozen_assets.py` | 入库资产通过 **28 项**（原 23 + 新增 5），失败 **0** |
+| 6 份金标哈希比对（模拟 iOS `expectedHash`/`matchesRecordedHash`） | **6/6 通过**（命中形态：raw/CRLF） |
+
+**未触碰**：5 份金标 JSON 字节、主金标、`builtin_rules.json`、`S3-EVAL-BASELINE.md`、`BASELINE-ALIGN-REVIEW.md`、
+`BLIND-REPORT-6M.md`、`samples/*`、`testdata/*`、Web、Android、Schema/migration/seed。
 
 ## 五、冻结材料零改动证明（哈希）
 
@@ -99,7 +131,7 @@
 | `android/app/src/test/resources/crossend/golden.json`（主金标） | `eebb8e32b301…` | 原样形态命中 | 一致（未改动） |
 | `android/app/src/main/assets/builtin_rules.json` | `893027bc25e6…` | 原样形态命中 | 一致（未改动） |
 | 其余 21 项（`app/services/*.py`、`tests/self/*`、`testdata/*`、`samples/*`、评审文档等） | 见边界文档 | `verify_frozen_assets.py` 逐项等价 | 一致（23/23） |
-| 5 份子金标（ask/budget/import/manual/report） | **未登记** | 仅"存在 + 合法 JSON"被断言 | **基线缺口（B-3）** |
+| 5 份子金标（ask/budget/import/manual/report） | **已登记（2026-09-17 补齐，见 §六）** | 存在 + 合法 JSON + **哈希三形态等价**（`verify_frozen_assets.py` 28/28 通过） | 一致（B-3 已收口） |
 
 复现：
 

@@ -1017,13 +1017,14 @@
   ② 备份文件**未加密**（不在 iOS-8 范围，登记为后续候选）；③ iOS 导出**不含** Android 的 `gate_counters`
   （iOS 未实现 6.8 门禁计数；两侧解析均忽略未知字段 → 双向兼容）。
 
-### iOS-9 收口与跨端一致性报告（2026-09-17 · 已完成核对，待领导裁决 3 项开放项）
+### iOS-9 收口与跨端一致性报告（2026-09-17 · 已完成核对；**遗留项已按领导裁决统一收口**）
 
 - **范围**：只做最终收口与跨端一致性核对（**不新增功能、不改代码**）；产出 `IOS-9-CROSSEND-REPORT.md`
   （逐项明细 + 金标消费矩阵 + 哈希证明 + 差异清单分类）。基线 `f441893`。
-- **零改动证明（本机实跑）**：`verify_frozen_assets.py` **23/23 通过 / 0 失败**；
+- **零改动证明（本机实跑）**：核对阶段 `verify_frozen_assets.py` **23/23 通过 / 0 失败**；
   `generate_ios_contract.py --check` / `generate_ai_contract.py --check` / `verify_schema_parity.py --self-test` 全部 OK；
   主金标与规则资产哈希与边界文档登记**原样形态命中**。未修改 Golden / BLOCKED / Baseline / Schema / Web / Android。
+  （B-3 收口后同一命令为 **28/28 通过 / 0 失败**，见下。）
 - **逐项核对结论**：**三端语义一致性通过** —— 枚举 wire 集合与默认值（`TxType`/`CategoryKind`/`PayMethod` 5 值/
   `ClassificationSource` 4 值/`DeleteBlockReason` 8 值；默认 `pay_method=其他`、`classification_method=manual`）机读逐一相同；
   金额/日期/分类/去重/记账/流水/月报/预算/查账由**机器生成金标**在 iOS 侧逐条比对（主金标 `golden.json` 7 组 +
@@ -1033,14 +1034,23 @@
   `AiEntryViewModel` 不直接调 `TransactionService`；隐私边界由 iOS-8 审计用例（单出口 / 4 端点 / 零日志 / 导出恢复零网络）机器校验。
 - **需要修复（P0/P1/P2）：0 项**（未发现已承诺能力与实现不符或行为不一致）。
 - **已登记并接受的三端差异：8 项**：`bad_response→clarify`（领导裁决接受）、`parseMonth` 仅 ASCII 数字、
-  非法月份澄清而非崩溃、iOS 金额未定时不调远端、首页聚合由 VM 求和、AI 模式用户可见切换（**仍待领导明确**）、
+  非法月份澄清而非崩溃、iOS 金额未定时不调远端、首页聚合由 VM 求和、**AI 模式切换（已裁决为"用户不可见"，见下）**、
   导出不含 `gate_counters`、"类目不在冻结树"按各自基准跳过/抛错。详见报告 §三 A。
-- **文档/范围缺口：3 项（未改代码，需领导裁决）**：① **账单导入未实现，且任务书编号与已执行批次不一致**
-  （任务书 `iOS-3 = 账单导入`；已执行并复核的「iOS-3」实为 SwiftUI UI 层；iOS 无导入解析器，`RootView` 为占位）；
-  ② **生物识别锁未实现**（Android 6.7 有；任务书 iOS-8 范围未列）；
-  ③ **5 份子金标未纳入哈希基线**（边界文档仅登记主金标；即 iOS-0 起登记的 P2-2「冻结扩展哈希」，补登记需改冻结文档）。
-- **其他开放项**：6.8 门禁计数未实现（导出不含 `gate_counters`）；无真机冒烟证据（本机无设备，结论来自 Codemagic 模拟器 +
-  源码/金标复核）；《iOS 使用/验收指引》草稿（任务书 iOS-9 范围）本轮未产出。
+- **遗留项统一收口（2026-09-17 领导裁决）**：
+  - **B-3 子金标哈希基线：已收口**。改动仅 2 个文件（5 份金标 JSON 字节未动）：
+    ① `STAGE6-CROSSEND-VALIDATION-BOUNDARY.md` §6.1.2 追加 5 份子金标（`ask`/`budget`/`import`/`manual`/`report`）
+    的 `路径：SHA-256` 内联登记（原样/CRLF 形态）；② `FrozenAssetIntegrityTests` 由"仅主金标"扩展为
+    **全部 6 份逐一**做哈希比对（原样/LF/CRLF 三形态）。连带效果：`verify_frozen_assets.py` **自动开始校验这 5 份**
+    → 本机实跑 **28 项通过 / 0 失败**，6/6 金标哈希比对通过。
+  - **B-1 账单导入：登记为后续独立阶段，本轮不开发**（不新增功能、不扩 scope；`RootView` 占位保持）。
+  - **B-2 生物识别锁：不实现**，仅登记为 **iOS/Android 已知能力差异**（Android 6.7 有锁；任务书 iOS-8 未列入）。
+  - **AI 模式切换：正式记录为"用户不可见"** —— 模式（Gateway / 用户 Key）属**产品侧控制**的接入方式，
+    **不增加用户 API 配置**。**如实标注现状差异**：当前 iOS「AI 记账」页仍有用户可见模式 `Picker`（`AiEntryView`）
+    与 `UserDefaults["aiMode"]` 读取（`AiEntryViewModel`）；按裁决最小收敛为 1 处 UI 改动（移除 Picker、模式由产品侧
+    固定来源决定）+ 相应 ViewModel/测试调整 —— **本轮未改代码**，留待后续阶段或领导指示。
+  - **《iOS 使用/验收指引》草稿：本轮不做**（保持未产出状态）。
+- **其他开放项**：6.8 门禁计数未实现（导出不含 `gate_counters`，两侧解析忽略未知字段 → 双向兼容）；
+  无真机冒烟证据（本机无设备，结论来自 Codemagic 模拟器 + 源码/金标复核，真机项后置）。
 - **CI 复核依据**：iOS 最近一次全绿构建 `6aab712bc8d8f482e78c0075`（commit `78c69c6`）→ Core **150/150**、
   App **53/53**，10/10 步骤 success。
 

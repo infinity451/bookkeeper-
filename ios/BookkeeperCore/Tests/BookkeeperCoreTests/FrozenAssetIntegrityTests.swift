@@ -44,21 +44,22 @@ final class FrozenAssetIntegrityTests: XCTestCase {
         )
     }
 
+    /// 全部 6 份跨端金标：存在 + 合法 JSON + **与边界文档登记哈希等价**（原样/LF/CRLF 三形态）。
+    /// 名称保留（iOS-0 证据文档与归档 CI 日志引用了原名）；自 2026-09-17 起由"仅主金标"扩展为"全部 6 份"。
     func testCrossEndGoldensExistAndMainGoldenMatchesRecordedHash() throws {
         for golden in RepoPaths.crossEndGoldens {
             XCTAssertTrue(RepoPaths.exists(golden), "缺少跨端金标：\(golden)")
             let data = try RepoPaths.data(golden)
             XCTAssertNoThrow(try JSONSerialization.jsonObject(with: data), "金标不是合法 JSON：\(golden)")
+            let expected = try XCTUnwrap(
+                RepoPaths.expectedHash(inBoundaryDocFor: golden),
+                "边界文档未记录金标哈希：\(golden)"
+            )
+            XCTAssertTrue(
+                try RepoPaths.matchesRecordedHash(fileAt: golden, expected: expected),
+                "金标内容与录制基线不等价（已按原样/LF/CRLF 三种形态比对）：\(golden)"
+            )
         }
-        let mainGolden = RepoPaths.crossEndGoldens[0]
-        let expected = try XCTUnwrap(
-            RepoPaths.expectedHash(inBoundaryDocFor: mainGolden),
-            "边界文档未记录主金标哈希"
-        )
-        XCTAssertTrue(
-            try RepoPaths.matchesRecordedHash(fileAt: mainGolden, expected: expected),
-            "主金标内容与录制基线不等价（已按原样/LF/CRLF 三种形态比对）"
-        )
     }
 
     func testFrozenRulesAssetMatchesRecordedHash() throws {
