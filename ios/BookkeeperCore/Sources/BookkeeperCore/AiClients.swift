@@ -410,7 +410,16 @@ extension AiSuggestionResponse {
 /// 同步 HTTP 封装（超时/网络错误按契约映射为 AI 错误码）。
 enum AiHTTP {
 
+    /// 网络出口的唯一实现处；测试/审计可注入替代传输（生产为 nil）。
+    /// - Note: 生产路径永远是"同步 HTTP + 超时"，注入点只用于测试与 iOS-8 的请求体实测。
+    static var transportOverride: ((URLRequest, TimeInterval) throws -> (Data, HTTPURLResponse))?
+
     static func perform(_ request: URLRequest, timeoutSeconds: TimeInterval) throws -> (Data, HTTPURLResponse) {
+        // 测试/审计钩子（生产默认 nil，行为完全不变）：iOS-8 的"账本不出设备"审计用它**实测请求体字节**。
+        // 与 Android 侧 `AiEntryDependencies` / `LedgerUiDependencies` 的注入点同一思路。
+        if let transportOverride = transportOverride {
+            return try transportOverride(request, timeoutSeconds)
+        }
         let semaphore = DispatchSemaphore(value: 0)
         var result: Result<(Data, HTTPURLResponse), Error>?
         var request = request

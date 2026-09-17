@@ -55,6 +55,15 @@ struct MonthlyHomeView: View {
                     }
                 }
 
+                // 数据与安全（iOS-8）：本地文件导出/恢复（系统文件选择器；无分享/无云上传/无自动备份）。
+                Section("数据与安全") {
+                    NavigationLink {
+                        DataSecurityView(environment: environment)
+                    } label: {
+                        Label("导出 / 恢复（本地文件）", systemImage: "lock.doc")
+                    }
+                }
+
                 Section("最近流水") {
                     if model.recentItems.isEmpty {
                         EmptyStateView(text: "本月暂无流水")
