@@ -77,8 +77,11 @@ class SettingsUiTest {
         assertFalse(activity.findViewById<RadioButton>(R.id.settings_appearance_light).isChecked)
         assertFalse(activity.findViewById<RadioButton>(R.id.settings_appearance_dark).isChecked)
 
-        // 外观切换会即时生效（AppCompat 重建页面）；Robolectric 默认暂停 looper，需显式 idle。
-        controller.get().findViewById<RadioButton>(R.id.settings_appearance_light).performClick()
+        // 说明：页面在前台时切换外观会由 AppCompat 重建页面（框架行为，Robolectric 下会与窗口销毁竞态）。
+        // 这里让页面退到后台后再切换：AppCompat 只记录模式、不重建，仍可验证本页的契约
+        // ——「写入本机偏好 + 立即改变全局外观模式」，其余交由 AppCompat 在下次展示时应用。
+        controller.pause().stop()
+        activity.findViewById<RadioButton>(R.id.settings_appearance_light).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(LocalPrefs.APPEARANCE_LIGHT, LocalPrefs.appearance(context))
         assertEquals(
@@ -86,7 +89,7 @@ class SettingsUiTest {
             AppCompatDelegate.MODE_NIGHT_NO,
             AppCompatDelegate.getDefaultNightMode(),
         )
-        controller.get().findViewById<RadioButton>(R.id.settings_appearance_dark).performClick()
+        activity.findViewById<RadioButton>(R.id.settings_appearance_dark).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(LocalPrefs.APPEARANCE_DARK, LocalPrefs.appearance(context))
         assertEquals(
@@ -94,20 +97,24 @@ class SettingsUiTest {
             AppCompatDelegate.MODE_NIGHT_YES,
             AppCompatDelegate.getDefaultNightMode(),
         )
-        // 重建后的页面仍按已保存偏好选中（持久化 + 重建后生效）。
-        assertTrue(
-            "重建后仍应选中深色",
-            controller.get().findViewById<RadioButton>(R.id.settings_appearance_dark).isChecked,
-        )
+        controller.destroy()
 
-        controller.get().findViewById<RadioButton>(R.id.settings_appearance_system).performClick()
+        // 重新打开页面：三选一按已保存偏好选中（持久化）。
+        val reopened = launch()
+        assertTrue(
+            "重新打开后仍应选中深色",
+            reopened.get().findViewById<RadioButton>(R.id.settings_appearance_dark).isChecked,
+        )
+        reopened.pause().stop()
+        reopened.get().findViewById<RadioButton>(R.id.settings_appearance_system).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(LocalPrefs.APPEARANCE_SYSTEM, LocalPrefs.appearance(context))
         assertEquals(
             AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
             AppCompatDelegate.getDefaultNightMode(),
         )
-        controller.pause().stop().destroy()
+        reopened.destroy()
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     @Test

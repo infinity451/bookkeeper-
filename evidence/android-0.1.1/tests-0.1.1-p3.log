@@ -1,0 +1,68 @@
+
+> Configure project :app
+AI 模式 = user_key（用户自带 API Key，直连 DeepSeek）
+
+> Task :app:checkKotlinGradlePluginConfigurationErrors
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugResources
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:compileDebugKotlin
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:7:43 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:40:27 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:45:33 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:46:60 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:66:27 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/core/security/BiometricGate.kt:68:21 'FingerprintManagerCompat' is deprecated. Deprecated in Java
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/ui/ImportExportActivity.kt:99:9 'startActivityForResult(Intent, Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/ui/ImportExportActivity.kt:145:9 'startActivityForResult(Intent, Int): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)}
+      passing in a {@link StartActivityForResult} object for the {@link ActivityResultContract}.
+w: file:///D:/Learn/bookkeeper/android/app/src/main/java/com/bookkeeper/app/ui/ImportExportActivity.kt:228:18 This declaration overrides deprecated member but not marked as deprecated itself. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compileDebugUnitTestKotlin
+w: file:///D:/Learn/bookkeeper/android/app/src/test/java/com/bookkeeper/app/gate/GateCountersTest.kt:64:76 Unnecessary non-null assertion (!!) on a non-null receiver of type Any!
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+BUILD SUCCESSFUL in 2m 51s
+29 actionable tasks: 29 executed

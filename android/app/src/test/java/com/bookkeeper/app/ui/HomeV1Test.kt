@@ -218,21 +218,16 @@ class HomeV1Test {
     }
 
     @Test
-    fun homeKeepsSingleLedgerEntryAndNoSeparateAskEntry() {
+    fun homeHasNoAiCardAndNoSeparateAskEntry() {
         seedExpense("午饭", 1_000L)
         val controller = launch()
         val activity = controller.get()
 
         val texts = allTexts(contentRoot(activity))
         assertFalse("首页不应再出现独立的「查账」入口：$texts", texts.any { it.contains("查账") })
-        assertTrue("AI 助手应作为辅助模块出现：$texts", texts.contains("AI 账单小助手"))
+        // 0.1.1 决策 20 / P3：首页移除「AI 账单小助手」卡片，AI 记账只从底部中央「记」进入。
+        assertFalse("首页不应再出现 AI 账单小助手卡片：$texts", texts.any { it.contains("AI 账单小助手") })
 
-        activity.findViewById<View>(R.id.home_ai_card).performClick()
-        assertEquals(
-            "AI 卡片应进入 AI 记账/理解入口",
-            AiEntryActivity::class.java.name,
-            shadowOf(activity).nextStartedActivity?.component?.className,
-        )
         activity.findViewById<View>(R.id.home_recent_all).performClick()
         assertEquals(
             "「查看全部」应进入流水（流水即查账）",

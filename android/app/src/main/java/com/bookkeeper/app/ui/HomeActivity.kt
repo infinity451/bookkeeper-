@@ -1,5 +1,6 @@
 package com.bookkeeper.app.ui
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
@@ -12,16 +13,19 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.balance.BalanceService
-import com.bookkeeper.app.core.budget.BudgetProgress
+import com.bookkeeper.app.core.budget.BudgetProgressItem
 import com.bookkeeper.app.core.budget.BudgetService
 import com.bookkeeper.app.core.category.CategoryCatalog
 import com.bookkeeper.app.core.model.TransactionRecord
 import com.bookkeeper.app.core.model.TxType
+import com.bookkeeper.app.core.report.ReportService
 import com.bookkeeper.app.core.transaction.TransactionService
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
+import com.bookkeeper.app.data.prefs.LocalPrefs
 import java.math.BigDecimal
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -30,11 +34,18 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * 首页 V1（Material 3 / Android 原生风格）：
- * 品牌 + 月份 → 个人余额 → 本月预算 → 最近流水 → AI 账单小助手 → 底部导航。
+ * 首页 UI 2.0（Android 0.1.1 · P3）：顶部品牌 + 月份 → 4 个**可独立显隐**的模块
+ * （当前余额 / 本月支出 / 预算 / 近期流水）→ 底部导航；4 个模块全部关闭时显示统一空态提示。
  *
- * 展示纪律：所有数字来自确定性服务层（`BalanceService` / `BudgetService` / `TransactionService`），
- * 本页只做"分→元文本"格式化与进度条宽度，不做任何账务计算；AI 业务逻辑未改动（卡片仅作为入口）。
+ * 数据纪律（本页零业务计算，全部读既有服务层）：
+ * - 当前余额 ← `BalanceService`（未设置时明说"未设置"，不推算）；
+ * - 本月支出 ← `ReportService` 当月支出合计（v4.1③：独立于预算模块）；
+ * - 预算 ← `BudgetService.budgetProgress`（本月预算 / 已用 / 剩余 / 使用率），**只读**；
+ *   未设置总预算 → 空态（不与「本月支出」混合推算）；
+ * - 近期流水 ← `TransactionService.listTransactions(5)`；
+ * - 模块显隐 ← `LocalPrefs`（「我的 → 设置 → 首页显示内容」）：只影响渲染，不改动任何数据、查询与计算。
+ *
+ * 本轮移除原「AI 账单小助手」卡片（决策 20）；AI 记账统一由底部中央「记」进入。
  */
 class HomeActivity : AppCompatActivity() {
 
@@ -45,15 +56,21 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var dao: LedgerDao
 
     private lateinit var monthLabel: TextView
+    private lateinit var balanceBlock: View
     private lateinit var balanceView: TextView
+    private lateinit var monthExpenseBlock: View
+    private lateinit var monthExpenseView: TextView
+    private lateinit var budgetBlock: View
     private lateinit var budgetSpentView: TextView
     private lateinit var budgetLeftView: TextView
     private lateinit var budgetFill: View
     private lateinit var budgetTrack: FrameLayout
     private lateinit var budgetLabelView: TextView
     private lateinit var budgetPctView: TextView
+    private lateinit var recentBlock: View
     private lateinit var recentRows: LinearLayout
     private lateinit var recentEmpty: TextView
+    private lateinit var allOffView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,22 +81,27 @@ class HomeActivity : AppCompatActivity() {
         dao = LedgerDao(helper)
 
         monthLabel = findViewById(R.id.home_month_label)
+        balanceBlock = findViewById(R.id.home_block_balance)
         balanceView = findViewById(R.id.home_balance)
+        monthExpenseBlock = findViewById(R.id.home_block_month_expense)
+        monthExpenseView = findViewById(R.id.home_month_expense)
+        budgetBlock = findViewById(R.id.home_block_budget)
         budgetSpentView = findViewById(R.id.home_budget_spent)
         budgetLeftView = findViewById(R.id.home_budget_left)
         budgetFill = findViewById(R.id.home_budget_fill)
         budgetTrack = findViewById(R.id.home_budget_track)
         budgetLabelView = findViewById(R.id.home_budget_label)
         budgetPctView = findViewById(R.id.home_budget_pct)
+        recentBlock = findViewById(R.id.home_block_recent)
         recentRows = findViewById(R.id.home_recent_rows)
         recentEmpty = findViewById(R.id.home_recent_empty)
+        allOffView = findViewById(R.id.home_all_off)
 
         findViewById<View>(R.id.home_month).setOnClickListener { open(ReportActivity::class.java) }
-        findViewById<View>(R.id.home_balance_card).setOnClickListener { adjustBalance() }
+        balanceBlock.setOnClickListener { adjustBalance() }
         findViewById<View>(R.id.home_balance_action).setOnClickListener { adjustBalance() }
-        findViewById<View>(R.id.home_budget_card).setOnClickListener { open(BudgetActivity::class.java) }
+        budgetBlock.setOnClickListener { open(BudgetActivity::class.java) }
         findViewById<View>(R.id.home_recent_all).setOnClickListener { open(LedgerListActivity::class.java) }
-        findViewById<View>(R.id.home_ai_card).setOnClickListener { open(AiEntryActivity::class.java) }
         // 底部导航（0.1.1 决策 3）：月报 ｜ 流水 ｜【记】｜ 预算 ｜ 我的
         findViewById<View>(R.id.home_nav_report).setOnClickListener { open(ReportActivity::class.java) }
         findViewById<View>(R.id.home_nav_ledger).setOnClickListener { open(LedgerListActivity::class.java) }
@@ -92,6 +114,7 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // 从「首页显示内容」设置返回后立即生效（无需重启）；余额/支出/预算/流水同步刷新。
         if (this::dao.isInitialized) refresh()
     }
 
@@ -105,25 +128,47 @@ class HomeActivity : AppCompatActivity() {
         startActivity(Intent(this, activity))
     }
 
+    /** 按本机偏好应用 4 个模块的显隐；4 个全部关闭时只显示统一空态提示。 */
+    private fun applyModuleVisibility() {
+        balanceBlock.visibility = moduleVisibility(LocalPrefs.MODULE_BALANCE)
+        monthExpenseBlock.visibility = moduleVisibility(LocalPrefs.MODULE_MONTH_EXPENSE)
+        budgetBlock.visibility = moduleVisibility(LocalPrefs.MODULE_BUDGET_PROGRESS)
+        recentBlock.visibility = moduleVisibility(LocalPrefs.MODULE_RECENT)
+        allOffView.visibility =
+            if (LocalPrefs.visibleModuleCount(this) == 0) View.VISIBLE else View.GONE
+    }
+
+    private fun moduleVisibility(module: String): Int =
+        if (LocalPrefs.homeModuleVisible(this, module)) View.VISIBLE else View.GONE
+
     private fun refresh() {
+        applyModuleVisibility()
         val today = LedgerUiDependencies.todayOverride ?: LocalDate.now()
+        monthLabel.text = getString(R.string.home_month_format, today.monthValue)
+        renderBalance(BalanceService.currentCents(dao))
+        // 预算模块：只读现有 BudgetService（未设置总预算 → 空态）。
+        renderBudget(BudgetService.budgetProgress(dao, dao.catalog(), today).total)
         runAsync {
             val result = runCatching {
+                val catalog = dao.catalog()
+                // 「本月支出」= **当月**（部分月，统计上界 = today）的支出合计。
+                // 注意：月报的 month=null 语义是"最近已完成月"，因此这里必须显式传当月 key。
+                val currentMonth = ReportService.monthKey(today.year, today.monthValue)
+                val report = ReportService.buildMonthlyReport(dao.transactions(), catalog, currentMonth, today)
                 Triple(
-                    BalanceService.currentCents(dao),
-                    BudgetService.budgetProgress(dao, dao.catalog(), today),
+                    report.expenseTotalCents,
                     TransactionService.listTransactions(dao, page = 1, pageSize = RECENT_COUNT).items,
+                    catalog,
                 )
             }
             runOnUiThread {
                 result.fold(
-                    onSuccess = { (balance, progress, recent) ->
-                        monthLabel.text = getString(R.string.home_month_format, today.monthValue)
-                        renderBalance(balance)
-                        renderBudget(progress)
-                        renderRecent(recent, dao.catalog())
+                    onSuccess = { (monthExpenseCents, recent, catalog) ->
+                        monthExpenseView.text = "¥" + money(monthExpenseCents)
+                        renderRecent(recent, catalog)
                     },
-                    onFailure = { /* 首页只读展示：读取失败时保持上一次内容，不弹错误打扰 */ },
+                    // 首页只读展示：读取失败时保持上一次内容，不弹错误打扰。
+                    onFailure = { },
                 )
             }
         }
@@ -137,9 +182,11 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    /** 预算卡片：数字与使用率全部来自 `BudgetService`；未设置预算时不做任何推算。 */
-    private fun renderBudget(progress: BudgetProgress) {
-        val total = progress.total
+    /**
+     * 预算模块：本月预算 / 已用 / 剩余 / 使用率 + 进度条；数字与使用率全部来自 `BudgetService`
+     * （进度条宽度由使用率换算），未设置总预算时进入空态、不做任何推算。
+     */
+    private fun renderBudget(total: BudgetProgressItem?) {
         if (total == null) {
             budgetSpentView.text = "—"
             budgetLeftView.text = "—"
@@ -150,12 +197,14 @@ class HomeActivity : AppCompatActivity() {
         }
         budgetSpentView.text = "¥" + money(total.spentCents)
         budgetLeftView.text = "¥" + money(total.remainingCents)
-        budgetLabelView.text = getString(R.string.home_budget_label_format, "¥" + money(total.budgetCents))
+        budgetLabelView.text =
+            getString(R.string.home_budget_label_format, "¥" + money(total.budgetCents))
         val usage = total.usagePct
+        val pctText = usage?.let { getString(R.string.home_budget_pct_format, BudgetService.formatG(it)) }
         budgetPctView.text = when {
+            total.over && pctText != null -> getString(R.string.home_budget_over) + " · " + pctText
             total.over -> getString(R.string.home_budget_over)
-            // 使用率文本与预算页同一口径（BudgetService 的确定性格式化），首页不另算。
-            usage != null -> getString(R.string.home_budget_pct_format, BudgetService.formatG(usage))
+            pctText != null -> pctText
             else -> ""
         }
         setFillRatio(((usage ?: 0.0) / 100.0).coerceIn(0.0, 1.0))
@@ -171,7 +220,7 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    /** 最近流水（3～5 条）：按日期分组显示"今天/昨天/日期"，行内展示类目图标、标题、类目与金额。 */
+    /** 近期流水（3～5 条）：按日期分组显示"今天/昨天/日期"，行内展示类目图标、标题、类目与金额。 */
     private fun renderRecent(items: List<TransactionRecord>, catalog: CategoryCatalog) {
         recentRows.removeAllViews()
         recentEmpty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
@@ -269,7 +318,7 @@ class HomeActivity : AppCompatActivity() {
         else -> R.drawable.ic_cat_other
     }
 
-    /** 调整余额（与 AI 记账页同一口径：解析复用冻结 AmountParser，允许 0 与负数）。 */
+    /** 调整余额（与「我的」页同一口径：解析复用冻结 AmountParser，允许 0 与负数）。 */
     private fun adjustBalance() {
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or
@@ -279,7 +328,7 @@ class HomeActivity : AppCompatActivity() {
                 setText(BigDecimal(it).movePointLeft(2).toPlainString())
             }
         }
-        android.app.AlertDialog.Builder(this)
+        AlertDialog.Builder(this)
             .setTitle(R.string.home_balance_title)
             .setMessage(R.string.home_balance_note)
             .setView(input)
@@ -306,7 +355,7 @@ class HomeActivity : AppCompatActivity() {
         return DecimalFormat(pattern, DecimalFormatSymbols(Locale.US)).format(yuan)
     }
 
-    private fun color(resId: Int): Int = androidx.core.content.ContextCompat.getColor(this, resId)
+    private fun color(resId: Int): Int = ContextCompat.getColor(this, resId)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
