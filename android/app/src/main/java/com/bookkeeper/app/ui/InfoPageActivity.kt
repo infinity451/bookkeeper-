@@ -71,13 +71,17 @@ class InfoPageActivity : AppCompatActivity() {
     private fun renderPermissions(content: LinearLayout) {
         SettingRows.note(this, content, getString(R.string.info_permissions_note))
         val card = SettingRows.card(this, content, topMarginDp = 0)
-        for (res in listOf(
+        val permissionRows = listOf(
             R.string.info_permission_internet,
             R.string.info_permission_fingerprint,
             R.string.info_permission_biometric,
             R.string.info_permission_storage,
-        )) {
-            SettingRows.row(this, card, getString(res), id = View.NO_ID, withChevron = false)
+        )
+        permissionRows.forEachIndexed { index, res ->
+            SettingRows.row(
+                this, card, getString(res), id = View.NO_ID, withChevron = false,
+                dividerBefore = index > 0,
+            )
         }
 
         val lock = SettingRows.card(this, content)
@@ -93,7 +97,7 @@ class InfoPageActivity : AppCompatActivity() {
                 if (gate.isAvailable(this)) R.string.info_lock_available
                 else R.string.info_lock_unavailable,
             ),
-            id = View.NO_ID, withChevron = false,
+            id = View.NO_ID, withChevron = false, dividerBefore = true,
         )
     }
 
@@ -119,7 +123,7 @@ class InfoPageActivity : AppCompatActivity() {
         )
         SettingRows.row(
             this, card, getString(R.string.info_version_code, BuildConfig.VERSION_CODE),
-            id = View.NO_ID, withChevron = false,
+            id = View.NO_ID, withChevron = false, dividerBefore = true,
         )
         SettingRows.row(
             this, card,
@@ -128,7 +132,7 @@ class InfoPageActivity : AppCompatActivity() {
                 if (BuildConfig.DEBUG) "debug" else "release",
                 BuildConfig.AI_MODE,
             ),
-            id = View.NO_ID, withChevron = false,
+            id = View.NO_ID, withChevron = false, dividerBefore = true,
         )
         SettingRows.note(this, content, getString(R.string.info_version_note))
     }
@@ -154,7 +158,8 @@ class InfoPageActivity : AppCompatActivity() {
         )
         SettingRows.row(
             this, links, getString(R.string.info_about_version_row),
-            id = View.NO_ID, onClick = { startActivity(intent(this, Kind.VERSION)) },
+            id = View.NO_ID, dividerBefore = true,
+            onClick = { startActivity(intent(this, Kind.VERSION)) },
         )
     }
 

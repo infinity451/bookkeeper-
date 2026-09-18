@@ -20,6 +20,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import kotlin.math.abs
 
 /**
  * 深色模式可读性（用户反馈 #1）：同一套布局随系统主题解析到可读的语义色——
@@ -62,7 +63,16 @@ class DarkModeTest {
 
         val controller = Robolectric.buildActivity(AiEntryActivity::class.java).setup()
         val activity = controller.get()
-        assertEquals("浅色：页面背景", lightPaper, rootBackgroundColor(activity))
+        // P4（UI 2.0）起，二级页面统一使用语义底色 token `home_background`（浅色下与 paper 同族、深色下与 paper 同值）。
+        assertEquals(
+            "浅色：页面背景（P4 统一页面底色 token）",
+            ContextCompat.getColor(context, R.color.home_background),
+            rootBackgroundColor(activity),
+        )
+        assertTrue(
+            "浅色页面底色应足够亮（可读性粗检）",
+            luminance(rootBackgroundColor(activity)) > 0.85,
+        )
         assertEquals("浅色：主标题/正文", lightInk, activity.findViewById<TextView>(R.id.ai_balance).currentTextColor)
         assertEquals("浅色：输入文字", lightInk, activity.findViewById<EditText>(R.id.ai_input).currentTextColor)
         assertEquals(
@@ -106,9 +116,16 @@ class DarkModeTest {
             activity.findViewById<TextView>(R.id.ai_status).currentTextColor,
         )
         assertEquals(
-            "深色：按钮文字",
-            nightInk,
+            "深色：主按钮文字（P4 主色按钮 token）",
+            ContextCompat.getColor(context, R.color.on_primary),
             activity.findViewById<Button>(R.id.ai_submit).currentTextColor,
+        )
+        assertTrue(
+            "深色：主按钮文字与主色底对比不足",
+            abs(
+                luminance(ContextCompat.getColor(context, R.color.on_primary)) -
+                    luminance(ContextCompat.getColor(context, R.color.primary)),
+            ) > 0.4,
         )
 
         // 对比度粗检：正文 vs 背景的亮度差必须足够（避免"浅字压浅底"这类回归）
@@ -138,10 +155,18 @@ class DarkModeTest {
 
         val budget = Robolectric.buildActivity(BudgetActivity::class.java).setup()
         assertEquals("预算页背景", nightPaper, rootBackgroundColorOf(budget.get()))
+        // P4：预算页顶部「英雄卡」正文改用主色卡专用前景 token `on_primary`（深色下为深字，压在浅绿主色卡上）。
         assertEquals(
-            "预算页正文",
-            nightInk,
+            "预算页英雄卡正文（P4 主色卡前景 token）",
+            ContextCompat.getColor(context, R.color.on_primary),
             budget.get().findViewById<TextView>(R.id.budget_progress).currentTextColor,
+        )
+        assertTrue(
+            "深色：主色卡正文与主色底对比不足",
+            abs(
+                luminance(ContextCompat.getColor(context, R.color.on_primary)) -
+                    luminance(ContextCompat.getColor(context, R.color.primary)),
+            ) > 0.4,
         )
         budget.pause().stop().destroy()
 

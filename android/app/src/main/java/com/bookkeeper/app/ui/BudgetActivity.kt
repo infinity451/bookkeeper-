@@ -1,17 +1,22 @@
 package com.bookkeeper.app.ui
 
 import android.os.Bundle
+import android.view.Gravity
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.ai.GatewayConfig
 import com.bookkeeper.app.core.ai.HttpGatewayClient
 import com.bookkeeper.app.core.budget.AdviceClient
 import com.bookkeeper.app.core.budget.BudgetProgress
+import com.bookkeeper.app.core.budget.BudgetProgressItem
 import com.bookkeeper.app.core.budget.BudgetScope
 import com.bookkeeper.app.core.budget.BudgetService
 import com.bookkeeper.app.core.budget.GatewayAdviceClient
@@ -48,10 +53,16 @@ class BudgetActivity : AppCompatActivity() {
     private lateinit var categoryInput: EditText
     private lateinit var categorySpinner: Spinner
     private lateinit var progressView: TextView
-    private lateinit var categoriesView: TextView
+    private lateinit var categoriesView: LinearLayout
     private lateinit var orphansView: TextView
     private lateinit var adviceView: TextView
     private lateinit var adviceButton: Button
+    private lateinit var heroSpentView: TextView
+    private lateinit var heroLeftView: TextView
+    private lateinit var heroOverView: TextView
+    private lateinit var heroTrack: LinearLayout
+    private lateinit var heroFill: View
+    private lateinit var heroRest: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +84,12 @@ class BudgetActivity : AppCompatActivity() {
         orphansView = findViewById(R.id.budget_orphans)
         adviceView = findViewById(R.id.budget_advice_text)
         adviceButton = findViewById(R.id.budget_advice_button)
+        heroSpentView = findViewById(R.id.budget_hero_spent)
+        heroLeftView = findViewById(R.id.budget_hero_left)
+        heroOverView = findViewById(R.id.budget_hero_over)
+        heroTrack = findViewById(R.id.budget_hero_track)
+        heroFill = findViewById(R.id.budget_hero_fill)
+        heroRest = findViewById(R.id.budget_hero_rest)
 
         categorySpinner.adapter = ArrayAdapter(
             this,
@@ -161,6 +178,20 @@ class BudgetActivity : AppCompatActivity() {
     private fun render(progress: BudgetProgress) {
         monthView.text = getString(R.string.budget_month_label, progress.month, progress.asOf)
         val total = progress.total
+        // P4 UI 2.0：英雄卡只做「分 → 元文本」展示，数字与超支判定全部来自 BudgetService。
+        if (total == null) {
+            heroSpentView.text = getString(R.string.home_budget_unset)
+            heroLeftView.text = ""
+            heroOverView.visibility = View.GONE
+            setHeroRatio(0.0, over = false)
+            heroTrack.visibility = View.INVISIBLE
+        } else {
+            heroSpentView.text = yuan(total.spentCents)
+            heroLeftView.text = getString(R.string.home_budget_left_label) + " " + yuan(total.remainingCents)
+            heroOverView.visibility = if (total.over) View.VISIBLE else View.GONE
+            setHeroRatio((total.usagePct ?: 0.0) / 100.0, over = total.over)
+            heroTrack.visibility = View.VISIBLE
+        }
         progressView.text = if (total == null) {
             getString(R.string.budget_no_total)
         } else {
@@ -173,29 +204,111 @@ class BudgetActivity : AppCompatActivity() {
             ) + if (total.over) getString(R.string.budget_over_suffix) else ""
         }
 
-        categoriesView.text = buildString {
-            appendLine(getString(R.string.budget_categories_title))
-            if (progress.categories.isEmpty()) {
-                appendLine(getString(R.string.budget_no_categories))
-            } else {
-                progress.categories.forEach { item ->
-                    append(getString(
-                        R.string.budget_category_line,
-                        item.categoryName.orEmpty(),
-                        yuan(item.budgetCents),
-                        yuan(item.spentCents),
-                        yuan(item.remainingCents),
-                        usage(item.usagePct),
-                    ))
-                    if (item.over) append(getString(R.string.budget_over_suffix))
-                    appendLine()
-                }
-            }
-        }
+        renderCategories(progress.categories)
 
         orphansView.text = progress.orphans.joinToString("\n") {
             getString(R.string.budget_orphan_line, yuan(it.budgetCents))
         }
+    }
+
+    /** 英雄卡进度条：按服务层使用率设置占比（超支时封顶 100% 并改用危险色）。 */
+    private fun setHeroRatio(rawRatio: Double, over: Boolean) {
+        val ratio = rawRatio.coerceIn(0.0, 1.0).toFloat()
+        (heroFill.layoutParams as LinearLayout.LayoutParams).apply { weight = ratio }
+        (heroRest.layoutParams as LinearLayout.LayoutParams).apply { weight = 1f - ratio }
+        heroFill.setBackgroundResource(
+            if (over) R.drawable.bg_progress_overflow else R.drawable.bg_progress_fill,
+        )
+        heroFill.requestLayout()
+    }
+
+    /**
+     * 分类进度卡片化：每行 = 类目名 + 使用率 + 金额明细 + 进度条。
+     * 数字口径与 [R.string.budget_category_line] 完全一致（UI 零计算，只做分 → 元文本）。
+     */
+    private fun renderCategories(items: List<BudgetProgressItem>) {
+        categoriesView.removeAllViews()
+        if (items.isEmpty()) {
+            categoriesView.addView(
+                TextView(this).apply {
+                    text = getString(R.string.budget_no_categories)
+                    setTextColor(ContextCompat.getColor(context, R.color.muted))
+                    textSize = 13f
+                    setPadding(0, dp(6), 0, dp(6))
+                },
+            )
+            return
+        }
+        items.forEach { item -> categoriesView.addView(categoryRow(item)) }
+    }
+
+    private fun categoryRow(item: BudgetProgressItem): LinearLayout {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(10), 0, dp(10))
+        }
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(
+            TextView(this).apply {
+                text = item.categoryName.orEmpty()
+                setTextColor(ContextCompat.getColor(context, R.color.ink))
+                textSize = 15f
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            },
+        )
+        head.addView(
+            TextView(this).apply {
+                text = getString(R.string.home_budget_usage_label) + " " + usage(item.usagePct) +
+                    if (item.over) getString(R.string.budget_over_suffix) else ""
+                setTextColor(
+                    ContextCompat.getColor(context, if (item.over) R.color.danger else R.color.muted),
+                )
+                textSize = 13f
+                if (item.over) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            },
+        )
+        row.addView(head)
+        row.addView(
+            TextView(this).apply {
+                text = getString(
+                    R.string.budget_category_amounts,
+                    yuan(item.budgetCents),
+                    yuan(item.spentCents),
+                    yuan(item.remainingCents),
+                )
+                setTextColor(ContextCompat.getColor(context, R.color.muted))
+                textSize = 12f
+                setPadding(0, dp(4), 0, 0)
+            },
+        )
+        val track = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = ContextCompat.getDrawable(context, R.drawable.bg_progress_track)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(6),
+            ).apply { topMargin = dp(8) }
+        }
+        val ratio = ((item.usagePct ?: 0.0) / 100.0).coerceIn(0.0, 1.0).toFloat()
+        track.addView(
+            View(this).apply {
+                background = ContextCompat.getDrawable(
+                    context,
+                    if (item.over) R.drawable.bg_progress_overflow else R.drawable.bg_progress_fill,
+                )
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, ratio)
+            },
+        )
+        track.addView(
+            View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f - ratio)
+            },
+        )
+        row.addView(track)
+        return row
     }
 
     private fun requestAdvice() {
@@ -233,4 +346,6 @@ class BudgetActivity : AppCompatActivity() {
 
     private fun usage(pct: Double?): String =
         if (pct == null) getString(R.string.budget_usage_na) else BudgetService.formatG(pct) + "%"
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

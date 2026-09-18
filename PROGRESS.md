@@ -1363,6 +1363,41 @@
 **范围**：未改 `ui/**` / `res/**` / `AndroidManifest.xml` / `build.gradle.kts` / `core/**` / `data/**`（产品代码零改动）；
 未改 P3 功能范围、未进入 P4；未新增依赖；未动 `BLOCKED.md` / `Reviewer.md`。
 
+#### Android 0.1.1 · P4 其余页面 UI 2.0（2026-09-18 · 已完成，待 Reviewer 复核）
+
+**范围**（任务书 §3.2 页面清单 + 决策 3 / 7 / 8 / 21；四张参考图分别用于 Light/Dark 方向、布局与组件组织、「我的」页）：
+
+- **共享视觉基座**（先行冻结，供所有页面复用）：新增语义 token `primary_gradient_end` / `on_primary_muted` /
+  `danger` / `danger_container` / `on_danger_container` / `field`（浅深各一套）；新增 drawable `bg_card_primary`（主色渐变英雄卡）、
+  `bg_progress_overflow`（超支）、`bg_field`、`bg_button_primary/secondary`、`ic_settings`；新增 style `UiPageTitle/UiSectionTitle/UiCardTitle/UiCaption/UiValueLarge/UiValueMedium/UiRowTitle/UiRowSubtitle/UiRowValue/UiCard/UiHeroCard/UiProgressTrack/UiChip/UiPrimaryButton/UiSecondaryButton`。
+- **首页**：当前余额升级为**主色渐变英雄卡**（卡内按模块开关显示「本月支出 / 预算剩余」摘要 + 保留调整余额入口）；
+  「本月支出」独立模块（`ReportService` 当月合计 + 已设预算时的使用进度条与「¥支出 / ¥预算」）；预算模块（本月预算 / 已用 / 剩余 / 使用率 + 进度条 +
+  **分类预算明细最多 3 行**，超支用 danger 与超支进度色）；最近交易 + 「全部流水」；4 个模块显隐与全关空态沿用 P3 口径；AI 卡片已移除。
+- **月报**：新增「支出 / 预算使用进度条」（未设总预算整块隐藏、不推算；超支 danger + danger 进度色）；新增**自绘环形饼图 + 图例**
+  与**自绘 12 个月收支柱状趋势**（`ui/PieChartView.kt`、`ui/TrendChartView.kt`，**零新增依赖**，仅 `Canvas`/`Paint`）；既有文本口径与 id 全部保留。
+- **流水**：日期分组头（含当日小计）+ 行（类目图标 / 标题 / 一级类目·支付方式 / 金额）+ 右上角查账 chip；筛选区轻量化、列表去嵌套卡片、
+  1dp 分隔线；分页 / 筛选 / 编辑 / 删除 / 新增 / 查账行为不变。
+- **预算**：总预算卡（金额 + 已用% + 进度条 + 已支出/总预算）与分类预算行（已用/预算 + 百分比 + 进度条，超支 danger）；添加预算与 AI 建议的输入/校验/保存逻辑一行未改。
+- **AI 记账（记）**：输入区与「解析」主按钮为视觉重点；场景 chips；**P4 修正：新增始终可见的「手动记账」次级入口**（`ai_manual_entry` → 既有 `ManualEntryActivity`，AI 仍是主操作，候选链路 `ai_manual`/`ai_confirm` 保留）。
+- **我的**：身份区与余额合并为**主色英雄卡**（`on_primary` 系列 token，浅深可读）+ 8 条目 + 底部说明卡 + 右上角设置齿轮入口；昵称/头像/余额口径不变。
+- 其它 P4 页面（设置 / 隐私与安全 / 权限管理 / 帮助与反馈 / 版本更新 / 关于 / 导入导出 / 手动记账 / 锁屏）在**同一基座**下完成视觉对齐（含输入框、按钮、卡片、锁屏图标等）。
+
+**测试**：Android 全量 **54 个测试类 / 257 tests / 0 failures / 0 errors / 4 skipped**（P3 = 49 类 / 231 → **+5 类 / +26 用例**，无下降、无删除、无放宽）；
+新增页面级用例与渲染用例（`LedgerP4UiTest`、`P4BudgetAiManualUiTest/RenderTest`、`P4ProfilePagesUiTest/RenderTest`）以及
+**「记」页手动记账入口用例**（断言入口存在、点击进 `ManualEntryActivity`，且「解析 / 手动选类目 / 确认记账」仍在）；
+`P4ProfilePagesUiTest` 的「硬编码色值」检查按项目既有 tint 约定（矢量图标 `#FF000000` + tint）修正为只校验非 tint 色值，未放宽其它断言。
+
+**构建与证据**：`:app:assembleDebug` 成功（3,828,522 字节，`versionName 0.1.1 / versionCode 2`）；
+真机（雷电 Android 9 / API 28，1440×2560@640dpi）**浅色 + 深色各 6 页截图**（首页 / 月报 / 流水 / 记 / 预算 / 我的）→
+`evidence/android-0.1.1/p4/screens/`（含 README 与说明）。
+
+**本轮修正（用户指出的回归）**：P4 改版后「记」页一度只剩 AI 记账，**手动记账入口丢失**；已在「解析」主按钮下方新增全宽次级按钮
+「手动记账」（+ 说明「不用 AI，自己填金额、类目与日期」）指向既有 `ManualEntryActivity`，并补测试防回归；AI 仍保持最高视觉权重，
+未新建业务流程、未改手动记账逻辑。
+
+**未做 / 已知限制**：月报「支出/收入/总览」分段切换（参考图第二版）**未实现**——它需要新增筛选交互口径，超出「视觉重构」范围，
+本轮保留既有月份输入 + 查看的交互；首页参考图的顶部「搜索」入口未实现（**流水搜索本轮不做**，决策 21）。分页/图表等交互均沿用既有业务口径。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

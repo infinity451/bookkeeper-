@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.balance.BalanceService
+import com.bookkeeper.app.core.budget.BudgetProgress
 import com.bookkeeper.app.core.budget.BudgetProgressItem
 import com.bookkeeper.app.core.budget.BudgetService
 import com.bookkeeper.app.core.category.CategoryCatalog
@@ -58,8 +59,14 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var monthLabel: TextView
     private lateinit var balanceBlock: View
     private lateinit var balanceView: TextView
+    private lateinit var heroExpense: TextView
+    private lateinit var heroLeft: TextView
     private lateinit var monthExpenseBlock: View
     private lateinit var monthExpenseView: TextView
+    private lateinit var monthExpenseUsage: TextView
+    private lateinit var monthExpenseFill: View
+    private lateinit var monthExpenseTrack: FrameLayout
+    private lateinit var monthExpensePair: TextView
     private lateinit var budgetBlock: View
     private lateinit var budgetSpentView: TextView
     private lateinit var budgetLeftView: TextView
@@ -67,6 +74,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var budgetTrack: FrameLayout
     private lateinit var budgetLabelView: TextView
     private lateinit var budgetPctView: TextView
+    private lateinit var budgetCategoriesView: LinearLayout
     private lateinit var recentBlock: View
     private lateinit var recentRows: LinearLayout
     private lateinit var recentEmpty: TextView
@@ -83,8 +91,14 @@ class HomeActivity : AppCompatActivity() {
         monthLabel = findViewById(R.id.home_month_label)
         balanceBlock = findViewById(R.id.home_block_balance)
         balanceView = findViewById(R.id.home_balance)
+        heroExpense = findViewById(R.id.home_hero_expense)
+        heroLeft = findViewById(R.id.home_hero_left)
         monthExpenseBlock = findViewById(R.id.home_block_month_expense)
         monthExpenseView = findViewById(R.id.home_month_expense)
+        monthExpenseUsage = findViewById(R.id.home_month_expense_usage)
+        monthExpenseFill = findViewById(R.id.home_month_expense_fill)
+        monthExpenseTrack = findViewById(R.id.home_month_expense_track)
+        monthExpensePair = findViewById(R.id.home_month_expense_pair)
         budgetBlock = findViewById(R.id.home_block_budget)
         budgetSpentView = findViewById(R.id.home_budget_spent)
         budgetLeftView = findViewById(R.id.home_budget_left)
@@ -92,6 +106,7 @@ class HomeActivity : AppCompatActivity() {
         budgetTrack = findViewById(R.id.home_budget_track)
         budgetLabelView = findViewById(R.id.home_budget_label)
         budgetPctView = findViewById(R.id.home_budget_pct)
+        budgetCategoriesView = findViewById(R.id.home_budget_categories)
         recentBlock = findViewById(R.id.home_block_recent)
         recentRows = findViewById(R.id.home_recent_rows)
         recentEmpty = findViewById(R.id.home_recent_empty)
@@ -146,8 +161,9 @@ class HomeActivity : AppCompatActivity() {
         val today = LedgerUiDependencies.todayOverride ?: LocalDate.now()
         monthLabel.text = getString(R.string.home_month_format, today.monthValue)
         renderBalance(BalanceService.currentCents(dao))
-        // 预算模块：只读现有 BudgetService（未设置总预算 → 空态）。
-        renderBudget(BudgetService.budgetProgress(dao, dao.catalog(), today).total)
+        // 预算模块：只读现有 BudgetService（未设置总预算 → 空态；分类预算明细一并取出）。
+        val progress = BudgetService.budgetProgress(dao, dao.catalog(), today)
+        renderBudget(progress)
         runAsync {
             val result = runCatching {
                 val catalog = dao.catalog()
@@ -164,7 +180,7 @@ class HomeActivity : AppCompatActivity() {
             runOnUiThread {
                 result.fold(
                     onSuccess = { (monthExpenseCents, recent, catalog) ->
-                        monthExpenseView.text = "¥" + money(monthExpenseCents)
+                        renderMonthExpense(monthExpenseCents, progress.total)
                         renderRecent(recent, catalog)
                     },
                     // 首页只读展示：读取失败时保持上一次内容，不弹错误打扰。
@@ -183,40 +199,145 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /**
-     * 预算模块：本月预算 / 已用 / 剩余 / 使用率 + 进度条；数字与使用率全部来自 `BudgetService`
-     * （进度条宽度由使用率换算），未设置总预算时进入空态、不做任何推算。
+     * 本月支出模块：金额来自 `ReportService` 当月支出合计；**已设置总预算时**额外显示
+     * 「预算使用 x%」进度条与「¥支出 / ¥预算」（进度只做像素换算），未设置预算时只显示金额、不推算。
      */
-    private fun renderBudget(total: BudgetProgressItem?) {
+    private fun renderMonthExpense(cents: Long, budgetTotal: BudgetProgressItem?) {
+        monthExpenseView.text = "¥" + money(cents)
+        // 英雄卡内的摘要片段：仅在对应模块开启时显示。
+        heroExpense.visibility = moduleVisibility(LocalPrefs.MODULE_MONTH_EXPENSE)
+        heroExpense.text = getString(R.string.home_hero_expense_format, "¥" + money(cents))
+
+        val usable = budgetTotal != null && budgetTotal.budgetCents > 0
+        monthExpenseUsage.visibility = if (usable) View.VISIBLE else View.GONE
+        monthExpenseTrack.visibility = if (usable) View.VISIBLE else View.GONE
+        monthExpensePair.visibility = if (usable) View.VISIBLE else View.GONE
+        if (!usable) {
+            monthExpenseUsage.text = ""
+            monthExpensePair.text = ""
+            return
+        }
+        val total = budgetTotal!!
+        val ratio = (cents.toDouble() / total.budgetCents).coerceIn(0.0, 1.0)
+        monthExpenseUsage.text =
+            getString(
+                R.string.home_month_expense_usage_format,
+                BudgetService.formatG(ratio * 100) + "%",
+            )
+        monthExpensePair.text = getString(
+            R.string.home_month_expense_pair_format,
+            "¥" + money(cents),
+            "¥" + money(total.budgetCents),
+        )
+        setFill(monthExpenseTrack, monthExpenseFill, ratio)
+    }
+
+    /**
+     * 预算模块：本月预算 / 已用 / 剩余 / 使用率 + 进度条 + 分类预算明细；
+     * 数字与使用率全部来自 `BudgetService`（进度条宽度由使用率换算），未设置总预算时进入空态、不做任何推算。
+     */
+    private fun renderBudget(progress: BudgetProgress) {
+        val total = progress.total
         if (total == null) {
             budgetSpentView.text = "—"
             budgetLeftView.text = "—"
             budgetLabelView.text = getString(R.string.home_budget_unset)
             budgetPctView.text = ""
+            heroLeft.visibility = View.GONE
             setFillRatio(0.0)
-            return
+        } else {
+            budgetSpentView.text = "¥" + money(total.spentCents)
+            budgetLeftView.text = "¥" + money(total.remainingCents)
+            budgetLabelView.text =
+                getString(R.string.home_budget_label_format, "¥" + money(total.budgetCents))
+            val usage = total.usagePct
+            val pctText =
+                usage?.let { getString(R.string.home_budget_pct_format, BudgetService.formatG(it)) }
+            budgetPctView.text = when {
+                total.over && pctText != null -> getString(R.string.home_budget_over) + " · " + pctText
+                total.over -> getString(R.string.home_budget_over)
+                pctText != null -> pctText
+                else -> ""
+            }
+            setFillRatio(((usage ?: 0.0) / 100.0).coerceIn(0.0, 1.0))
+            // 英雄卡内的「预算剩余」摘要：仅在预算模块开启且已设置总预算时显示。
+            heroLeft.visibility = moduleVisibility(LocalPrefs.MODULE_BUDGET_PROGRESS)
+            heroLeft.text =
+                getString(R.string.home_hero_left_format, "¥" + money(total.remainingCents))
         }
-        budgetSpentView.text = "¥" + money(total.spentCents)
-        budgetLeftView.text = "¥" + money(total.remainingCents)
-        budgetLabelView.text =
-            getString(R.string.home_budget_label_format, "¥" + money(total.budgetCents))
-        val usage = total.usagePct
-        val pctText = usage?.let { getString(R.string.home_budget_pct_format, BudgetService.formatG(it)) }
-        budgetPctView.text = when {
-            total.over && pctText != null -> getString(R.string.home_budget_over) + " · " + pctText
-            total.over -> getString(R.string.home_budget_over)
-            pctText != null -> pctText
-            else -> ""
+        renderBudgetCategories(progress.categories)
+    }
+
+    /** 分类预算明细（最多 3 行）：只在用户设置了分类预算时显示；无数据整块隐藏，不占位。 */
+    private fun renderBudgetCategories(categories: List<BudgetProgressItem>) {
+        budgetCategoriesView.removeAllViews()
+        val shown = categories.take(CATEGORY_ROWS)
+        budgetCategoriesView.visibility = if (shown.isEmpty()) View.GONE else View.VISIBLE
+        if (shown.isEmpty()) return
+        budgetCategoriesView.addView(TextView(this).apply {
+            text = getString(R.string.home_budget_categories_title)
+            textSize = 12f
+            setTextColor(color(R.color.muted))
+            setPadding(0, dp(10), 0, dp(2))
+        })
+        for (item in shown) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, dp(4), 0, dp(2))
+            }
+            val line = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            line.addView(TextView(this).apply {
+                text = item.categoryName ?: getString(R.string.home_tx_unclassified)
+                textSize = 13f
+                setTextColor(color(R.color.ink))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            line.addView(TextView(this).apply {
+                text = getString(
+                    R.string.home_month_expense_pair_format,
+                    "¥" + money(item.spentCents),
+                    "¥" + money(item.budgetCents),
+                )
+                textSize = 12f
+                setTextColor(color(if (item.over) R.color.danger else R.color.muted))
+            })
+            row.addView(line)
+            val track = FrameLayout(this)
+            track.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(5),
+            ).apply { topMargin = dp(4) }
+            track.addView(View(this).apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT,
+                )
+                setBackgroundResource(R.drawable.bg_progress_track)
+            })
+            val fill = View(this)
+            fill.layoutParams = FrameLayout.LayoutParams(dp(0), FrameLayout.LayoutParams.MATCH_PARENT)
+            fill.setBackgroundResource(
+                if (item.over) R.drawable.bg_progress_overflow else R.drawable.bg_progress_fill,
+            )
+            track.addView(fill)
+            row.addView(track)
+            budgetCategoriesView.addView(row)
+            setFill(track, fill, ((item.usagePct ?: 0.0) / 100.0).coerceIn(0.0, 1.0))
         }
-        setFillRatio(((usage ?: 0.0) / 100.0).coerceIn(0.0, 1.0))
     }
 
     private fun setFillRatio(ratio: Double) {
-        budgetTrack.post {
-            val width = (budgetTrack.width * ratio).toInt()
-            budgetFill.layoutParams = (budgetFill.layoutParams as FrameLayout.LayoutParams).apply {
+        setFill(budgetTrack, budgetFill, ratio)
+    }
+
+    private fun setFill(track: FrameLayout, fill: View, ratio: Double) {
+        track.post {
+            val width = (track.width * ratio).toInt()
+            fill.layoutParams = (fill.layoutParams as FrameLayout.LayoutParams).apply {
                 this.width = width.coerceAtLeast(0)
             }
-            budgetFill.requestLayout()
+            fill.requestLayout()
         }
     }
 
@@ -362,5 +483,8 @@ class HomeActivity : AppCompatActivity() {
     private companion object {
         /** 首页只展示最近 5 笔（需求：3～5 条）。 */
         const val RECENT_COUNT = 5
+
+        /** 首页分类预算明细最多展示 3 行（无数据显示时不占位）。 */
+        const val CATEGORY_ROWS = 3
     }
 }

@@ -2,15 +2,18 @@ package com.bookkeeper.app.ui
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.category.CategoryCatalog
 import com.bookkeeper.app.core.model.TransactionPage
@@ -129,24 +132,111 @@ class LedgerListActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * P4 UI 2.0 流水卡片：类目图标 + 标题（备注 / 叶子类目）+ 副标题（日期 ｜ 一级类目）+ 金额 + 删除。
+     * 卡片整体可点（进编辑页），删除按钮独立；数据与口径全部来自既有 `TransactionService` 分页结果。
+     */
     private fun rowView(tx: TransactionRecord): LinearLayout {
-        val path = catalog.pathOf(tx.categoryId) ?: "?"
-        val typeText = if (tx.txType == TxType.INCOME) getString(R.string.ai_type_income) else getString(R.string.ai_type_expense)
+        val top = catalog.topOf(tx.categoryId)
+        val leaf = catalog.node(tx.categoryId)
+        val title = tx.remark?.takeIf { it.isNotBlank() }
+            ?: leaf?.name
+            ?: getString(R.string.home_tx_unclassified)
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 16, 0, 16)
+            background = ContextCompat.getDrawable(context, R.drawable.bg_card)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { openEditor(tx.id) }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(8) }
         }
-        val label = TextView(this)
-        label.text = "${tx.txDate} ｜ $typeText ${yuan(tx.amountCents)} ｜ $path ｜ ${tx.remark.orEmpty()}"
-        label.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        label.setOnClickListener { openEditor(tx.id) }
-        container.addView(label)
-        val delete = Button(this)
-        delete.text = getString(R.string.list_delete)
-        delete.setOnClickListener { confirmDelete(tx.id) }
-        container.addView(delete)
+        container.addView(
+            ImageView(this).apply {
+                setBackgroundResource(R.drawable.bg_icon_circle)
+                setImageResource(iconFor(top?.name, tx.txType))
+                setColorFilter(color(R.color.primary))
+                val size = dp(38)
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                layoutParams = LinearLayout.LayoutParams(size, size)
+            },
+        )
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f,
+            ).apply { marginStart = dp(12) }
+        }
+        texts.addView(
+            TextView(this).apply {
+                text = title
+                textSize = 15f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(color(R.color.ink))
+            },
+        )
+        texts.addView(
+            TextView(this).apply {
+                text = getString(
+                    R.string.ledger_row_subtitle,
+                    tx.txDate.toString(),
+                    top?.name ?: getString(R.string.home_tx_unclassified),
+                )
+                textSize = 12f
+                setTextColor(color(R.color.muted))
+            },
+        )
+        container.addView(texts)
+        container.addView(
+            TextView(this).apply {
+                text = (if (tx.txType == TxType.INCOME) "+" else "-") + yuan(tx.amountCents)
+                textSize = 15f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(color(if (tx.txType == TxType.INCOME) R.color.primary else R.color.ink))
+            },
+        )
+        container.addView(
+            Button(this).apply {
+                text = getString(R.string.list_delete)
+                textSize = 12f
+                isAllCaps = false
+                setTextColor(color(R.color.danger))
+                background = ContextCompat.getDrawable(context, R.drawable.bg_button_secondary)
+                minimumWidth = 0
+                minimumHeight = 0
+                setPadding(dp(10), 0, dp(10), 0)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    dp(32),
+                ).apply { marginStart = dp(8) }
+                setOnClickListener { confirmDelete(tx.id) }
+            },
+        )
         return container
+    }
+
+    private fun color(resId: Int): Int = ContextCompat.getColor(this, resId)
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    /** 与首页同一套类目图标口径（仅展示用，不参与任何计算）。 */
+    private fun iconFor(topName: String?, type: TxType): Int = when {
+        type == TxType.INCOME -> R.drawable.ic_cat_income
+        topName == "餐饮" -> R.drawable.ic_cat_dining
+        topName == "交通出行" -> R.drawable.ic_cat_transport
+        topName == "购物消费" -> R.drawable.ic_cat_shopping
+        topName == "居住缴费" -> R.drawable.ic_cat_home
+        topName == "娱乐休闲" -> R.drawable.ic_cat_fun
+        topName == "医疗健康" -> R.drawable.ic_cat_health
+        topName == "学习工作" -> R.drawable.ic_cat_study
+        topName == "人情往来" -> R.drawable.ic_cat_social
+        else -> R.drawable.ic_cat_other
     }
 
     private fun openEditor(id: String) {
@@ -172,6 +262,16 @@ class LedgerListActivity : AppCompatActivity() {
     private fun parseDate(text: String): LocalDate? =
         text.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
-    private fun yuan(cents: Long): String =
-        "¥" + java.math.BigDecimal(cents).movePointLeft(2).stripTrailingZeros().toPlainString()
+    /**
+     * 展示用金额（与首页同一口径）：整数金额不带小数，有分则保留两位（参考图 ¥32.00 / ¥6.00 的两位写法）。
+     * 排序/求和一律由服务层负责，本方法只做展示格式化。
+     */
+    private fun yuan(cents: Long): String {
+        val yuan = java.math.BigDecimal(cents).movePointLeft(2).setScale(2)
+        val pattern = if (cents % 100L == 0L) "#,##0" else "#,##0.00"
+        return "¥" + java.text.DecimalFormat(
+            pattern,
+            java.text.DecimalFormatSymbols(java.util.Locale.US),
+        ).format(yuan)
+    }
 }

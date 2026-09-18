@@ -19,6 +19,14 @@
     <!-- 预算进度条轨道：比卡片底色略深，保证浅色/深色下都能看清"已用 vs 剩余"。 -->
     <color name="home_progress_track">#CFE3D6</color>
 
+    <!-- UI 2.0（P4）共享 token：主色卡渐变 / 主色卡内次要文字 / 超支态 / 输入底色 -->
+    <color name="primary_gradient_end">#2E9E6E</color>
+    <color name="on_primary_muted">#D8EFE2</color>
+    <color name="danger">#C0392B</color>
+    <color name="danger_container">#FBE9E7</color>
+    <color name="on_danger_container">#7A1F14</color>
+    <color name="field">#F1F3EF</color>
+
     <!-- 品牌图标背景层：保持 Logo 原有白底（浅色/深色都不改）。 -->
     <color name="ic_launcher_background">#FFFFFF</color>
 </resources>

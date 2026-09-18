@@ -63,15 +63,21 @@ class ImportExportActivity : AppCompatActivity() {
         )
         SettingRows.row(
             this, dataCard, getString(R.string.security_restore),
-            id = R.id.import_export_restore, onClick = { startRestore() },
+            id = R.id.import_export_restore, dividerBefore = true, onClick = { startRestore() },
         )
         SettingRows.note(this, content, getString(R.string.import_export_note))
 
         statusView = TextView(this).apply {
             id = R.id.import_export_status
-            textSize = 13f
-            setTextColor(ContextCompat.getColor(this@ImportExportActivity, R.color.ink))
-            setPadding(SettingRows.dp(this@ImportExportActivity, 4), SettingRows.dp(this@ImportExportActivity, 10), 0, 0)
+            // 状态反馈统一为 UI 2.0 的说明文字口径（12sp muted），位置与既有页面一致。
+            textSize = 12f
+            setTextColor(ContextCompat.getColor(this@ImportExportActivity, R.color.muted))
+            setPadding(
+                SettingRows.dp(this@ImportExportActivity, 4),
+                SettingRows.dp(this@ImportExportActivity, 12),
+                SettingRows.dp(this@ImportExportActivity, 4),
+                0,
+            )
         }
         content.addView(statusView)
     }

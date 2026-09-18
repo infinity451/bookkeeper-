@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI 2.0（P4）锁屏用锁形图标；颜色取语义 token，浅色 / 深色同源。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/primary"
+        android:pathData="M12,2.5c-3.31,0 -6,2.69 -6,6V11H5v10h14V11h-1V8.5c0,-3.31 -2.69,-6 -6,-6zM8.5,11V8.5c0,-1.93 1.57,-3.5 3.5,-3.5s3.5,1.57 3.5,3.5V11H8.5zM12,13.5c0.83,0 1.5,0.67 1.5,1.5c0,0.55 -0.3,1.03 -0.75,1.29V18.5h-1.5v-2.21C10.8,16.03 10.5,15.55 10.5,15C10.5,14.17 11.17,13.5 12,13.5z" />
+</vector>

@@ -57,8 +57,7 @@ class ProfileActivity : AppCompatActivity() {
         dao = LedgerDao(helper)
 
         val content = findViewById<LinearLayout>(R.id.profile_rows)
-        buildIdentityCard(content)
-        buildBalanceCard(content)
+        buildHeroCard(content)
         buildEntryRows(content)
         // 底部说明卡（§8-Q12：静态说明，不可点、无箭头）。
         SettingRows.note(this, content, getString(R.string.profile_footer), id = R.id.profile_footer)
@@ -78,14 +77,18 @@ class ProfileActivity : AppCompatActivity() {
         if (this::helper.isInitialized) helper.close()
     }
 
-    // ---------------- 顶部身份区 ----------------
+    // ---------------- 顶部英雄卡：身份区 + 余额（P4 UI 2.0） ----------------
 
-    private fun buildIdentityCard(content: LinearLayout) {
-        val card = SettingRows.card(this, content, topMarginDp = 4)
+    /**
+     * 身份区与余额合并为一张**主色渐变英雄卡**（P4 UI 2.0）：身份在最上，余额与其下明细同卡，
+     * 权重最高、与首页同一数据源与口径（§8-Q10）。卡内文字一律用 `on_primary` / `on_primary_muted`，
+     * 保证浅色与深色两种主题下都可读。
+     */
+    private fun buildHeroCard(content: LinearLayout) {
+        val card = SettingRows.heroCard(this, content, topMarginDp = 4)
         val identity = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), dp(6), dp(10), dp(6))
             isClickable = true
             isFocusable = true
             setOnClickListener { open(ProfileAccountActivity::class.java) }
@@ -105,64 +108,72 @@ class ProfileActivity : AppCompatActivity() {
             id = R.id.profile_nickname
             textSize = 17f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(color(R.color.ink))
+            setTextColor(SettingRows.onHeroPrimary(this@ProfileActivity))
         }
         texts.addView(nicknameView)
         texts.addView(TextView(this).apply {
             id = R.id.profile_tagline
             text = getString(R.string.profile_tagline)
             textSize = 12f
-            setTextColor(color(R.color.muted))
+            setTextColor(SettingRows.onHeroMuted(this@ProfileActivity))
         })
         ledgerLine = TextView(this).apply {
             textSize = 11f
-            setTextColor(color(R.color.muted))
+            setTextColor(SettingRows.onHeroMuted(this@ProfileActivity))
         }
         texts.addView(ledgerLine)
         identity.addView(texts)
         card.addView(identity)
-    }
 
-    // ---------------- 余额卡（与首页同一数据源与口径） ----------------
+        // 卡内分隔线（主色上的低对比分割，深浅两套主题同源）。
+        card.addView(android.view.View(this).apply {
+            setBackgroundColor(SettingRows.onHeroPrimary(this@ProfileActivity))
+            alpha = 0.28f
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(1),
+            ).apply {
+                topMargin = dp(14)
+                bottomMargin = dp(12)
+            }
+        })
 
-    private fun buildBalanceCard(content: LinearLayout) {
-        val card = SettingRows.card(this, content)
-        val inner = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-        }
-        inner.addView(TextView(this).apply {
+        card.addView(TextView(this).apply {
             text = getString(R.string.home_balance_title_plain)
             textSize = 13f
-            setTextColor(color(R.color.muted))
+            setTextColor(SettingRows.onHeroMuted(this@ProfileActivity))
         })
         balanceView = TextView(this).apply {
-            textSize = 28f
+            textSize = 32f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(color(R.color.ink))
+            setTextColor(SettingRows.onHeroPrimary(this@ProfileActivity))
         }
-        inner.addView(balanceView)
+        card.addView(balanceView)
 
         val pair = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(6), 0, 0)
+            setPadding(0, dp(10), 0, 0)
         }
         spentView = pairLabel(pair, getString(R.string.home_budget_spent_label))
         leftView = pairLabel(pair, getString(R.string.home_budget_left_label))
-        inner.addView(pair)
+        card.addView(pair)
 
-        inner.addView(TextView(this).apply {
+        card.addView(TextView(this).apply {
             text = getString(R.string.home_balance_adjust)
-            textSize = 14f
+            textSize = 13f
             setTypeface(typeface, Typeface.BOLD)
+            background = androidx.core.content.ContextCompat.getDrawable(this@ProfileActivity, R.drawable.bg_chip)
             setTextColor(color(R.color.primary))
-            setPadding(0, dp(10), 0, dp(2))
+            setPadding(dp(14), dp(8), dp(14), dp(8))
             isClickable = true
             isFocusable = true
             id = R.id.profile_balance_adjust
             setOnClickListener { adjustBalance() }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(14) }
         })
-        card.addView(inner)
     }
 
     private fun pairLabel(parent: LinearLayout, label: String): TextView {
@@ -173,12 +184,12 @@ class ProfileActivity : AppCompatActivity() {
         box.addView(TextView(this).apply {
             text = label
             textSize = 11f
-            setTextColor(color(R.color.muted))
+            setTextColor(SettingRows.onHeroMuted(this@ProfileActivity))
         })
         val value = TextView(this).apply {
             textSize = 15f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(color(R.color.ink))
+            setTextColor(SettingRows.onHeroPrimary(this@ProfileActivity))
         }
         box.addView(value)
         parent.addView(box)
@@ -198,16 +209,19 @@ class ProfileActivity : AppCompatActivity() {
             this, account, getString(R.string.profile_row_settings),
             getString(R.string.profile_row_settings_desc),
             id = R.id.profile_row_settings, onClick = { open(SettingsActivity::class.java) },
+            dividerBefore = true,
         )
         SettingRows.row(
             this, account, getString(R.string.profile_row_import_export),
             getString(R.string.profile_row_import_export_desc),
             id = R.id.profile_row_import_export, onClick = { open(ImportExportActivity::class.java) },
+            dividerBefore = true,
         )
         SettingRows.row(
             this, account, getString(R.string.profile_row_security),
             getString(R.string.profile_row_security_desc),
             id = R.id.profile_row_security, onClick = { open(SecurityActivity::class.java) },
+            dividerBefore = true,
         )
 
         val more = SettingRows.card(this, content)
@@ -221,16 +235,19 @@ class ProfileActivity : AppCompatActivity() {
             this, more, getString(R.string.profile_row_help),
             getString(R.string.profile_row_help_desc),
             id = R.id.profile_row_help, onClick = { openInfo(InfoPageActivity.Kind.HELP) },
+            dividerBefore = true,
         )
         SettingRows.row(
             this, more, getString(R.string.profile_row_version),
             getString(R.string.profile_row_version_desc, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
             id = R.id.profile_row_version, onClick = { openInfo(InfoPageActivity.Kind.VERSION) },
+            dividerBefore = true,
         )
         SettingRows.row(
             this, more, getString(R.string.profile_row_about),
             getString(R.string.profile_row_about_desc),
             id = R.id.profile_row_about, onClick = { openInfo(InfoPageActivity.Kind.ABOUT) },
+            dividerBefore = true,
         )
     }
 

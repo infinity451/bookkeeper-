@@ -1,145 +1,234 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  P4 UI 2.0：AI 记账入口（「记」的落地页）。
+  结构：页头（返回 + 标题）→ 输入卡（一句话输入 + 解析按钮 + 静态场景提示 chips）
+        → 结果卡（状态 / 摘要 / 说明 / 个人余额 / 候选）→ 底部三入口（流水 / 手动记账 / 确认记账）→ 隐私口径说明。
+  约束（决策 18 / 19 / 24 / v4.1②）：本页只保留「手动记账」「流水」与候选确认链路，
+  导入 / 月报 / 预算 / 数据 / 查账 入口一律不出现；隐私文案保持既有真实口径，不改成「本地解析、不会上传」。
+-->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/paper"
+    android:background="@color/home_background"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/ai_title"
-            android:textColor="@color/ink"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/ai_subtitle"
-            android:textColor="@color/muted"
-            android:textSize="13sp" />
-
-        <EditText
-            android:id="@+id/ai_input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="top|start"
-            android:hint="@string/ai_input_hint"
-            android:inputType="textMultiLine|textCapSentences"
-            android:minLines="3"
-            android:textColor="@color/ink" />
-
-        <Button
-            android:id="@+id/ai_submit"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/ai_submit" />
-
-        <TextView
-            android:id="@+id/ai_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:textColor="@color/muted"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/ai_summary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textColor="@color/ink"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/ai_message"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/ink"
-            android:textSize="14sp" />
-
-        <!-- Stage 6.8 用户反馈 #2：个人余额（用户自己维护的当前可用金额）。只增加这一块，不重排其它区域。 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+        <LinearLayout style="@style/PageHeader">
 
             <TextView
-                android:id="@+id/ai_balance"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="3"
-                android:textColor="@color/ink"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:id="@+id/ai_back"
+                style="@style/PageBack" />
 
-            <Button
-                android:id="@+id/ai_balance_adjust"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="2"
-                android:text="@string/home_balance_adjust" />
+            <TextView
+                style="@style/PageTitle"
+                android:text="@string/ai_title" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/ai_candidates"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="vertical" />
+        <LinearLayout style="@style/PageContent">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/ai_nav_ledger"
-                android:layout_width="0dp"
+            <TextView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/nav_ledger" />
+                android:text="@string/ai_subtitle"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
 
-            <Button
-                android:id="@+id/ai_manual"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="@string/ai_manual" />
+            <!-- 输入卡 -->
+            <LinearLayout style="@style/UiCard">
 
-            <Button
-                android:id="@+id/ai_confirm"
-                android:layout_width="0dp"
+                <EditText
+                    android:id="@+id/ai_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_field"
+                    android:gravity="top|start"
+                    android:hint="@string/ai_input_hint"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:minLines="3"
+                    android:padding="14dp"
+                    android:textColor="@color/ink"
+                    android:textColorHint="@color/muted"
+                    android:textSize="16sp" />
+
+                <Button
+                    android:id="@+id/ai_submit"
+                    style="@style/UiPrimaryButton"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/ai_submit" />
+
+                <!-- 手动记账兜底入口（P4）：AI 为主操作，手动记账作为次级入口紧随其后，始终可见。 -->
+                <Button
+                    android:id="@+id/ai_manual_entry"
+                    style="@style/UiSecondaryButton"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/ai_manual_entry" />
+
+                <TextView
+                    style="@style/UiCaption"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/ai_manual_entry_note" />
+
+                <TextView
+                    style="@style/UiCardTitle"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/ai_scene_title" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/UiChip"
+                        android:text="@string/ai_scene_1" />
+
+                    <TextView
+                        style="@style/UiChip"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/ai_scene_2" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/UiChip"
+                        android:text="@string/ai_scene_3" />
+
+                    <TextView
+                        style="@style/UiChip"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/ai_scene_4" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 结果卡 -->
+            <LinearLayout style="@style/UiCard">
+
+                <TextView
+                    android:id="@+id/ai_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/ai_summary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/ink"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/ai_message"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/ink"
+                    android:textSize="14sp" />
+
+                <!-- 个人余额（用户自己维护的当前可用金额） -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_field"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/ai_balance"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="3"
+                        android:textColor="@color/ink"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/ai_balance_adjust"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="2"
+                        android:background="@drawable/bg_button_secondary"
+                        android:text="@string/home_balance_adjust"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ink"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/ai_candidates"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- 底部三入口：流水 / 手动记账 / 确认记账 -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="@string/ai_confirm" />
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/ai_nav_ledger"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_secondary"
+                    android:text="@string/nav_ledger"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ink"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/ai_manual"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_secondary"
+                    android:text="@string/ai_manual"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ink"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/ai_confirm"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_primary"
+                    android:text="@string/ai_confirm"
+                    android:textAllCaps="false"
+                    android:textColor="@color/on_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/ai_footnote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/ai_privacy_note"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/ai_footnote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/ai_privacy_note"
-            android:textColor="@color/muted"
-            android:textSize="12sp" />
-
     </LinearLayout>
 </ScrollView>

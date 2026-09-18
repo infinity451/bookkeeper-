@@ -172,31 +172,39 @@ class SettingsActivity : AppCompatActivity() {
         val keyBox = LinearLayout(this).apply {
             id = R.id.settings_ai_key_box
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), dp(4), dp(10), dp(10))
+            setPadding(dp(12), dp(4), dp(12), dp(10))
         }
         keyBox.addView(TextView(this).apply {
             text = getString(R.string.security_ai_key_label)
             textSize = 13f
             setTextColor(color(R.color.ink))
         })
-        aiKeyInput = EditText(this).apply {
-            id = R.id.settings_ai_key_input
-            hint = getString(R.string.security_ai_key_hint)
-        }
+        aiKeyInput = SettingRows.field(
+            this,
+            R.id.settings_ai_key_input,
+            getString(R.string.security_ai_key_hint),
+        )
         keyBox.addView(aiKeyInput)
-        val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        buttons.addView(actionText(R.id.settings_ai_key_save, getString(R.string.security_ai_key_save)) {
+        val buttons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(10), 0, 0)
+        }
+        buttons.addView(actionButton(R.id.settings_ai_key_save, getString(R.string.security_ai_key_save), primary = true) {
             UserKeyStore.save(this, aiKeyInput.text.toString())
             aiKeyInput.setText("")
             status.text = getString(R.string.security_ai_key_saved)
             renderAiKeyStatus()
         })
-        buttons.addView(actionText(R.id.settings_ai_key_delete, getString(R.string.security_ai_key_delete)) {
+        val deleteAction = actionButton(
+            R.id.settings_ai_key_delete, getString(R.string.security_ai_key_delete), primary = false,
+        ) {
             UserKeyStore.clear(this)
             aiKeyInput.setText("")
             status.text = getString(R.string.security_ai_key_deleted)
             renderAiKeyStatus()
-        })
+        }
+        (deleteAction.layoutParams as LinearLayout.LayoutParams).marginStart = dp(10)
+        buttons.addView(deleteAction)
         keyBox.addView(buttons)
         aiKeyStatus = TextView(this).apply {
             id = R.id.settings_ai_key_status
@@ -252,16 +260,24 @@ class SettingsActivity : AppCompatActivity() {
         SettingRows.note(this, card, getString(R.string.settings_home_modules_note))
     }
 
-    private fun actionText(id: Int, label: String, onClick: () -> Unit): TextView =
+    /** 卡片内的操作按钮（P4 UI 2.0：主操作走主色底，删除等走次级底）；保持 TextView 类型，单测口径不变。 */
+    private fun actionButton(id: Int, label: String, primary: Boolean, onClick: () -> Unit): TextView =
         TextView(this).apply {
             this.id = id
             text = label
             textSize = 14f
-            setTextColor(color(R.color.primary))
-            setPadding(0, dp(6), dp(16), dp(6))
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            background = ContextCompat.getDrawable(
+                this@SettingsActivity,
+                if (primary) R.drawable.bg_button_primary else R.drawable.bg_button_secondary,
+            )
+            setTextColor(color(if (primary) R.color.on_primary else R.color.ink))
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(14), dp(10), dp(14), dp(10))
             isClickable = true
             isFocusable = true
             setOnClickListener { onClick() }
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
     private fun color(resId: Int): Int = ContextCompat.getColor(this, resId)

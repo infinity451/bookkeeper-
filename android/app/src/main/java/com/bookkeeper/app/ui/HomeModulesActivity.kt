@@ -35,6 +35,7 @@ class HomeModulesActivity : AppCompatActivity() {
         bind(
             LocalPrefs.MODULE_BALANCE, R.string.home_modules_balance,
             R.string.home_modules_balance_desc, R.id.home_module_balance,
+            first = true,
         )
         bind(
             LocalPrefs.MODULE_MONTH_EXPENSE, R.string.home_modules_month_expense,
@@ -59,10 +60,11 @@ class HomeModulesActivity : AppCompatActivity() {
         updateStatus()
     }
 
-    private fun bind(module: String, titleRes: Int, descRes: Int, id: Int) {
+    private fun bind(module: String, titleRes: Int, descRes: Int, id: Int, first: Boolean = false) {
         SettingRows.switchRow(
             this, card, getString(titleRes), getString(descRes),
             id = id, checked = LocalPrefs.homeModuleVisible(this, module),
+            dividerBefore = !first,
         ) { visible ->
             LocalPrefs.setHomeModuleVisible(this, module, visible)
             lastMessage = getString(

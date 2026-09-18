@@ -11,7 +11,19 @@
         <TextView
             android:id="@+id/page_title"
             style="@style/PageTitle"
-            android:text="@string/profile_title" />
+            android:text="@string/profile_title"
+            android:textSize="22sp" />
+
+        <ImageView
+            android:id="@+id/profile_settings_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:clickable="true"
+            android:contentDescription="@string/profile_row_settings"
+            android:focusable="true"
+            android:padding="2dp"
+            android:src="@drawable/ic_settings"
+            android:tint="@color/muted" />
     </LinearLayout>
 
     <ScrollView

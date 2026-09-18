@@ -1,6 +1,7 @@
 package com.bookkeeper.app.ui
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -36,6 +37,7 @@ class SecurityActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         if (LedgerLockGate.interceptIfLocked(this)) return
         setContentView(R.layout.activity_security)
+        findViewById<View>(R.id.page_back).setOnClickListener { finish() }
 
         statusView = findViewById(R.id.security_status)
         lockButton = findViewById(R.id.security_lock)

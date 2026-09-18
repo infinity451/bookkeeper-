@@ -1,15 +1,21 @@
 package com.bookkeeper.app.ui
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.model.TxType
 import com.bookkeeper.app.core.report.AlertResult
 import com.bookkeeper.app.core.report.MonthlyReport
 import com.bookkeeper.app.core.report.ReportService
+import com.bookkeeper.app.core.budget.BudgetProgressItem
+import com.bookkeeper.app.core.budget.BudgetService
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
 import java.math.BigDecimal
@@ -35,6 +41,14 @@ class ReportActivity : AppCompatActivity() {
     private lateinit var incomeCatsView: TextView
     private lateinit var trendView: TextView
     private lateinit var alertsView: TextView
+    private lateinit var budgetCard: View
+    private lateinit var budgetUsage: TextView
+    private lateinit var budgetPair: TextView
+    private lateinit var budgetTrack: FrameLayout
+    private lateinit var budgetFill: View
+    private lateinit var pieView: PieChartView
+    private lateinit var pieLegend: LinearLayout
+    private lateinit var trendChart: TrendChartView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +66,14 @@ class ReportActivity : AppCompatActivity() {
         incomeCatsView = findViewById(R.id.report_income_cats)
         trendView = findViewById(R.id.report_trend)
         alertsView = findViewById(R.id.report_alerts)
+        budgetCard = findViewById(R.id.report_budget_card)
+        budgetUsage = findViewById(R.id.report_budget_usage)
+        budgetPair = findViewById(R.id.report_budget_pair)
+        budgetTrack = findViewById(R.id.report_budget_track)
+        budgetFill = findViewById(R.id.report_budget_fill)
+        pieView = findViewById(R.id.report_pie)
+        pieLegend = findViewById(R.id.report_pie_legend)
+        trendChart = findViewById(R.id.report_trend_chart)
 
         findViewById<Button>(R.id.report_view).setOnClickListener { load() }
         load()
@@ -76,18 +98,24 @@ class ReportActivity : AppCompatActivity() {
                 val alerts = ReportService.alertMonthlyCategories(
                     transactions, catalog, report.month, today, 2.0,
                 )
-                report to alerts
+                Triple(
+                    report,
+                    alerts,
+                    // P4：支出 / 预算使用进度条只读现有 BudgetService；未设置总预算时为 null（不推算）。
+                    BudgetService.budgetProgress(dao, catalog, today).total,
+                )
             }
             runOnUiThread {
                 result.fold(
-                    onSuccess = { (report, alerts) -> render(report, alerts) },
+                    onSuccess = { (report, alerts, budgetTotal) -> render(report, alerts, budgetTotal) },
                     onFailure = { statusView.text = getString(R.string.report_error, it.message ?: "") },
                 )
             }
         }
     }
 
-    private fun render(report: MonthlyReport, alerts: AlertResult) {
+    private fun render(report: MonthlyReport, alerts: AlertResult, budgetTotal: BudgetProgressItem?) {
+        renderP4Visuals(report, budgetTotal)
         statusView.text = if (report.isPartial) {
             getString(R.string.report_partial, report.month, report.asOf.orEmpty())
         } else {
@@ -161,6 +189,95 @@ class ReportActivity : AppCompatActivity() {
             }
         }
         alerts.notes.forEach { appendLine("${it.categoryName}：${it.reason}") }
+    }
+
+    /**
+     * P4 UI 2.0 视觉件（全部零依赖自绘 / 只读服务层数据）：
+     * ① 支出 / 预算使用进度条（未设置总预算 → 整块隐藏，不推算；超支用 danger）；
+     * ② 支出分类环形饼图 + 图例（`ReportService` 的 `expenseByCategory`）；
+     * ③ 近 12 个月收支柱状趋势（`ReportService` 的 `trend`）。
+     */
+    private fun renderP4Visuals(report: MonthlyReport, budgetTotal: BudgetProgressItem?) {
+        if (budgetTotal == null || budgetTotal.budgetCents <= 0) {
+            budgetCard.visibility = View.GONE
+        } else {
+            budgetCard.visibility = View.VISIBLE
+            val ratio = (report.expenseTotalCents.toDouble() / budgetTotal.budgetCents).coerceIn(0.0, 1.0)
+            val over = report.expenseTotalCents > budgetTotal.budgetCents
+            budgetUsage.text = getString(
+                R.string.home_month_expense_usage_format,
+                BudgetService.formatG(ratio * 100) + "%",
+            )
+            budgetUsage.setTextColor(color(if (over) R.color.danger else R.color.primary))
+            budgetFill.setBackgroundResource(
+                if (over) R.drawable.bg_progress_overflow else R.drawable.bg_progress_fill,
+            )
+            budgetPair.text = getString(
+                R.string.home_month_expense_pair_format,
+                yuan(report.expenseTotalCents),
+                yuan(budgetTotal.budgetCents),
+            )
+            budgetTrack.post {
+                budgetFill.layoutParams = (budgetFill.layoutParams as FrameLayout.LayoutParams).apply {
+                    width = (budgetTrack.width * ratio).toInt().coerceAtLeast(0)
+                }
+                budgetFill.requestLayout()
+            }
+        }
+
+        val tops = report.expenseByCategory.take(PIE_SLICES)
+        pieView.setSlices(tops.map { it.sharePct.toFloat() to it.amountCents })
+        pieLegend.removeAllViews()
+        if (tops.isEmpty()) {
+            pieLegend.addView(legendRow(getString(R.string.report_no_data), null, null))
+        } else {
+            tops.forEach { top ->
+                pieLegend.addView(
+                    legendRow(top.name, BudgetService.formatG(top.sharePct) + "%", yuan(top.amountCents)),
+                )
+            }
+        }
+
+        trendChart.setSeries(report.trend.map { it.expenseCents }, report.trend.map { it.incomeCents })
+    }
+
+    private fun legendRow(name: String, share: String?, amount: String?): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, dp(2), 0, dp(2))
+        }
+        row.addView(TextView(this).apply {
+            text = name
+            textSize = 12f
+            setTextColor(color(R.color.ink))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        if (share != null) {
+            row.addView(TextView(this).apply {
+                text = share
+                textSize = 12f
+                setTextColor(color(R.color.muted))
+                setPadding(0, 0, dp(8), 0)
+            })
+        }
+        if (amount != null) {
+            row.addView(TextView(this).apply {
+                text = amount
+                textSize = 12f
+                setTextColor(color(R.color.ink))
+            })
+        }
+        return row
+    }
+
+    private fun color(resId: Int): Int = ContextCompat.getColor(this, resId)
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        /** 饼图与图例最多展示 5 个一级类目（其余归入既有文字明细）。 */
+        const val PIE_SLICES = 5
     }
 
     private fun yuan(cents: Long): String =

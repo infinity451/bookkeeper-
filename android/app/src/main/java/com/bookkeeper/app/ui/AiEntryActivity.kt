@@ -91,8 +91,15 @@ class AiEntryActivity : AppCompatActivity() {
         confirmButton.setOnClickListener { confirm() }
         manualButton.setOnClickListener { pickCategoryManually() }
         balanceAdjustButton.setOnClickListener { adjustBalance() }
+        // P4：页头返回（与系统返回键同为 finish，不新增跳转关系）。
+        findViewById<TextView>(R.id.ai_back).setOnClickListener { finish() }
         findViewById<Button>(R.id.ai_nav_ledger).setOnClickListener {
             startActivity(android.content.Intent(this, LedgerListActivity::class.java))
+        }
+        // P4：手动记账是**始终保留的人工兜底入口**（AI 为主操作）；进入既有 ManualEntryActivity，
+        // 不新建流程、不改其业务逻辑。
+        findViewById<Button>(R.id.ai_manual_entry).setOnClickListener {
+            startActivity(android.content.Intent(this, ManualEntryActivity::class.java))
         }
         // 0.1.1 决策 18 / 24 / v4.1②：本页只保留「手动记账」「流水」与 AI 候选确认链路；
         // 导入（唯一入口 = 我的 → 导入 / 导出）、月报 / 预算（底部导航）、数据（我的 → 隐私与安全）、

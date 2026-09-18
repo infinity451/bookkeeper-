@@ -3,6 +3,8 @@ package com.bookkeeper.app.ui
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import android.view.View
+import android.view.ViewGroup
 import com.bookkeeper.app.R
 import com.bookkeeper.app.budget.BudgetTestSupport
 import com.bookkeeper.app.core.budget.AdviceClient
@@ -68,8 +70,18 @@ class BudgetUiTest {
         helper.close()
     }
 
+    /**
+     * P4：`budget_categories` 由单个 TextView 变为「逐行卡片容器」，因此这里按子树汇总文本。
+     * 断言内容与语义逐字未改（仍是同一批服务层数字 / 文案）。
+     */
     private fun text(activity: BudgetActivity, id: Int): String =
-        activity.findViewById<TextView>(id).text.toString()
+        flatten(activity.findViewById<View>(id))
+
+    private fun flatten(view: View): String = when (view) {
+        is TextView -> view.text.toString()
+        is ViewGroup -> (0 until view.childCount).joinToString("\n") { flatten(view.getChildAt(it)) }
+        else -> ""
+    }
 
     @Test
     fun budgetPageShowsServiceNumbers() {

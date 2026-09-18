@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  账本流水（0.1.1 P4 UI 2.0）：页头（标题 + 右上角查账入口）/ 筛选卡 / 结果统计 / 流水卡片列表 / 分页。
+  约束：无硬编码色值；颜色一律取 values(-night)/colors.xml 的语义 token（P4 UI-SPEC §1）。
+  入口关系保持 P2 定稿：本页无导入入口，「查账」只在右上角（决策 18 / 24，流水搜索本轮不做）。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/paper"
+    android:background="@color/home_background"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingStart="16dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="10dp">
 
-    <!-- 0.1.1 决策 18 / 24：查账入口固定在流水页右上角；本页不再提供导入入口（导入统一走「我的 → 导入 / 导出」）。 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -14,111 +21,144 @@
         android:orientation="horizontal">
 
         <TextView
+            style="@style/UiPageTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/ledger_title"
-            android:textColor="@color/ink"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:text="@string/ledger_title" />
 
         <TextView
             android:id="@+id/list_ask"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_chip"
+            style="@style/UiChip"
             android:clickable="true"
             android:focusable="true"
-            android:paddingStart="12dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="6dp"
             android:text="@string/nav_ask"
             android:textColor="@color/primary"
-            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
+        style="@style/UiCard"
+        android:layout_marginTop="12dp"
+        android:padding="14dp">
 
-        <EditText
-            android:id="@+id/filter_start"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:hint="@string/filter_start"
-            android:inputType="date" />
+            android:orientation="horizontal">
 
-        <EditText
-            android:id="@+id/filter_end"
-            android:layout_width="0dp"
+            <EditText
+                android:id="@+id/filter_start"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_field"
+                android:hint="@string/filter_start"
+                android:inputType="date"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/ink"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/filter_end"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_field"
+                android:hint="@string/filter_end"
+                android:inputType="date"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/ink"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:layout_weight="1"
-            android:hint="@string/filter_end"
-            android:inputType="date" />
-    </LinearLayout>
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:orientation="horizontal">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_field"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp">
 
-        <Spinner
-            android:id="@+id/filter_type"
-            android:layout_width="0dp"
+                <Spinner
+                    android:id="@+id/filter_type"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:spinnerMode="dropdown" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="2"
+                android:background="@drawable/bg_field"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp">
+
+                <Spinner
+                    android:id="@+id/filter_category"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:spinnerMode="dropdown" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1" />
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
 
-        <Spinner
-            android:id="@+id/filter_category"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:layout_weight="2" />
-    </LinearLayout>
+            <Button
+                android:id="@+id/filter_apply"
+                style="@style/UiSecondaryButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:text="@string/filter_apply" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/filter_apply"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/filter_apply" />
-
-        <Button
-            android:id="@+id/list_add"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:layout_weight="1"
-            android:text="@string/list_add" />
-
+            <Button
+                android:id="@+id/list_add"
+                style="@style/UiPrimaryButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="@string/list_add" />
+        </LinearLayout>
     </LinearLayout>
 
     <TextView
         android:id="@+id/list_status"
+        style="@style/UiCaption"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:textColor="@color/muted"
-        android:textSize="13sp" />
+        android:layout_marginTop="10dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
-        android:layout_weight="1">
+        android:layout_marginTop="4dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="4dp">
 
         <LinearLayout
             android:id="@+id/list_rows"
@@ -130,30 +170,36 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/list_prev"
+            style="@style/UiSecondaryButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="42dp"
             android:layout_weight="1"
-            android:text="@string/list_prev" />
+            android:text="@string/list_prev"
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/list_page"
+            style="@style/UiRowValue"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
             android:layout_weight="1"
             android:gravity="center"
-            android:textColor="@color/ink" />
+            android:textColor="@color/muted" />
 
         <Button
             android:id="@+id/list_next"
+            style="@style/UiSecondaryButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="42dp"
             android:layout_weight="1"
-            android:text="@string/list_next" />
+            android:text="@string/list_next"
+            android:textSize="14sp" />
     </LinearLayout>
 
 </LinearLayout>

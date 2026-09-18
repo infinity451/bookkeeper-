@@ -19,6 +19,7 @@ import com.bookkeeper.app.data.prefs.SharedPreferencesDraftStore
 import com.bookkeeper.app.ui.AiEntryActivity
 import com.bookkeeper.app.ui.AiEntryDependencies
 import com.bookkeeper.app.ui.LedgerListActivity
+import com.bookkeeper.app.ui.ManualEntryActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -183,5 +184,31 @@ class AiEntryActivityTest {
         }
         walk(root)
         return out
+    }
+
+    /**
+     * P4 修正：**手动记账必须始终可从「记」页进入**（AI 为主操作，手动记账是可靠的人工兜底），
+     * 且原有 AI 链路（解析 / 手动选类目 / 确认记账）不受影响；点击进入既有 ManualEntryActivity。
+     */
+    @Test
+    fun manualEntryIsAlwaysReachableFromRecordPage() {
+        val controller = Robolectric.buildActivity(AiEntryActivity::class.java).setup()
+        val activity = controller.get()
+        val labels = descendants(activity.findViewById(android.R.id.content))
+            .filterIsInstance<TextView>()
+            .map { it.text.toString() }
+
+        assertTrue("「记」页应存在手动记账入口：$labels", labels.contains("手动记账"))
+        assertTrue("AI 主操作（解析）仍在：$labels", labels.contains("解析"))
+        assertTrue("AI 候选的手动选类目仍在：$labels", labels.contains("手动选类目"))
+        assertTrue("确认记账仍在：$labels", labels.contains("确认记账"))
+
+        activity.findViewById<Button>(R.id.ai_manual_entry).performClick()
+        assertEquals(
+            "手动记账入口应进入既有手动记账页",
+            ManualEntryActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity?.component?.className,
+        )
+        controller.pause().stop().destroy()
     }
 }

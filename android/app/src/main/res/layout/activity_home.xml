@@ -94,7 +94,7 @@
                 android:id="@+id/home_block_balance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card"
+                android:background="@drawable/bg_card_primary"
                 android:clickable="true"
                 android:elevation="2dp"
                 android:focusable="true"
@@ -105,7 +105,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/home_balance_title_plain"
-                    android:textColor="@color/muted"
+                    android:textColor="@color/on_primary_muted"
                     android:textSize="14sp" />
 
                 <LinearLayout
@@ -120,7 +120,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textColor="@color/ink"
+                        android:textColor="@color/on_primary"
                         android:textSize="34sp"
                         android:textStyle="bold" />
 
@@ -129,7 +129,33 @@
                         android:layout_height="18dp"
                         android:contentDescription="@string/home_balance_adjust"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/muted" />
+                        android:tint="@color/on_primary_muted" />
+                </LinearLayout>
+
+                <!-- P4：英雄卡内的「本月支出 / 预算剩余」摘要（显隐由 HomeActivity 按模块开关设置）。 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/home_hero_expense"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textColor="@color/on_primary_muted"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/home_hero_left"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:textColor="@color/on_primary_muted"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <TextView
@@ -142,7 +168,7 @@
                     android:paddingTop="4dp"
                     android:paddingBottom="4dp"
                     android:text="@string/home_balance_adjust"
-                    android:textColor="@color/primary"
+                    android:textColor="@color/on_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -182,6 +208,44 @@
                     android:text="@string/home_month_expense_note"
                     android:textColor="@color/muted"
                     android:textSize="12sp" />
+
+                <!-- P4：已设置总预算时额外展示「预算使用 x%」+ 进度条 + 「支出 / 预算」。 -->
+                <TextView
+                    android:id="@+id/home_month_expense_usage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <FrameLayout
+                    android:id="@+id/home_month_expense_track"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="6dp"
+                    android:visibility="gone">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_progress_track" />
+
+                    <View
+                        android:id="@+id/home_month_expense_fill"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_progress_fill" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/home_month_expense_pair"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- ===== 模块 3：预算（完整展示：本月预算 / 已用 / 剩余 / 使用率 + 进度条） ===== -->
@@ -317,6 +381,14 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+
+                <!-- P4：分类预算明细（最多 3 行；无数据时整块隐藏）由 HomeActivity 动态渲染。 -->
+                <LinearLayout
+                    android:id="@+id/home_budget_categories"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- ===== 模块 4：近期流水 ===== -->

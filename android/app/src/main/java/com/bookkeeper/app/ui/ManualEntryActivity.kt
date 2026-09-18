@@ -52,6 +52,8 @@ class ManualEntryActivity : AppCompatActivity() {
         val paySpinner = findViewById<Spinner>(R.id.manual_pay)
         val autoCheck = findViewById<CheckBox>(R.id.manual_auto)
         val status = findViewById<TextView>(R.id.manual_status)
+        // P4：页头返回（与系统返回键同为 finish，不新增跳转关系）。
+        findViewById<TextView>(R.id.manual_back).setOnClickListener { finish() }
 
         typeSpinner.adapter = ArrayAdapter(
             this, android.R.layout.simple_spinner_dropdown_item,

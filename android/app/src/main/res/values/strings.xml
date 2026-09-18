@@ -10,9 +10,18 @@
     <string name="ai_title">AI 记账</string>
     <string name="ai_subtitle">说一句，例如：午饭 30 元 / 昨天打车 18 元</string>
     <string name="ai_input_hint">输入一句话…</string>
+    <!-- P4：AI 记账页「支持的场景」静态提示 chips（纯提示，不改变解析与匹配行为）。 -->
+    <string name="ai_scene_title">支持的场景（示例）</string>
+    <string name="ai_scene_1">午饭 30 元</string>
+    <string name="ai_scene_2">昨天打车 18 元</string>
+    <string name="ai_scene_3">工资 8000 元</string>
+    <string name="ai_scene_4">超市 88.5 元</string>
     <string name="ai_submit">解析</string>
     <string name="ai_confirm">确认记账</string>
     <string name="ai_manual">手动选类目</string>
+    <!-- P4：AI 记账（记）页的手动记账兜底入口（AI 仍是主操作，手动记账始终保留、一眼可见）。 -->
+    <string name="ai_manual_entry">手动记账</string>
+    <string name="ai_manual_entry_note">不用 AI，自己填金额、类目与日期</string>
     <string name="ai_unclassified">未分类</string>
     <string name="ai_pick_category">选择类目</string>
     <string name="ai_ready">输入一句话开始（金额与日期在本地解析）</string>
@@ -32,7 +41,7 @@
     <string name="ai_type_income">收入</string>
     <string name="ai_privacy_note">账本只存本机；仅在你点击解析时把当前输入文本发送到 AI 网关，不发送任何账本内容。</string>
     <string name="ai_need_key">还没有配置 DeepSeek API Key</string>
-    <string name="ai_need_key_detail">请到「数据」页填写你自己的 DeepSeek API Key（只保存在本机，不上传、不写入账本）。你也可以先用手动记账。</string>
+    <string name="ai_need_key_detail">请到「我的 → 设置 → AI 设置 → API Key」填写你自己的 DeepSeek API Key（只保存在本机，不上传、不写入账本）。你也可以先用手动记账。</string>
     <!-- Stage 6.8 首页个人余额（用户自己维护的当前可用金额） -->
     <string name="home_balance_label">个人余额：%1$s</string>
     <string name="home_balance_unset">未设置</string>
@@ -54,6 +63,12 @@
     <string name="home_budget_pct_format">%1$s%%</string>
     <string name="home_budget_unset">未设置预算</string>
     <string name="home_recent_title">最近</string>
+    <string name="home_tagline">记账，让生活更清晰</string>
+    <string name="home_hero_expense_format">本月支出 %1$s</string>
+    <string name="home_hero_left_format">预算剩余 %1$s</string>
+    <string name="home_month_expense_usage_format">预算使用 %1$s</string>
+    <string name="home_month_expense_pair_format">%1$s / %2$s</string>
+    <string name="home_budget_categories_title">分类预算</string>
     <string name="home_recent_all">查看全部</string>
     <string name="home_recent_empty">还没有流水，点下面的「记」开始记第一笔</string>
     <!-- 0.1.1 P3 首页 UI 2.0：4 个可独立显隐模块（当前余额 / 本月支出 / 预算 / 近期流水）。 -->
@@ -88,10 +103,15 @@
     <string name="list_loading">加载中…</string>
     <string name="list_delete">删除</string>
     <string name="list_delete_confirm">确认删除这笔流水？</string>
+    <!-- P4：流水卡副标题（日期 ｜ 一级类目）。 -->
+    <string name="ledger_row_subtitle">%1$s ｜ %2$s</string>
 
     <string name="manual_title_create">新增一笔</string>
     <string name="manual_title_edit">编辑一笔</string>
     <string name="manual_amount">金额（最多两位小数）</string>
+    <string name="manual_label_type">类型</string>
+    <string name="manual_label_category">类目</string>
+    <string name="manual_label_pay">支付方式</string>
     <string name="manual_date">日期 YYYY-MM-DD</string>
     <string name="manual_remark">备注</string>
     <string name="manual_auto">按规则自动分类（未命中用所选类目）</string>
@@ -155,6 +175,7 @@
     <string name="budget_categories_title">分类预算：</string>
     <string name="budget_no_categories">（未设置分类预算）</string>
     <string name="budget_category_line">%1$s：预算 %2$s ｜ 已支出 %3$s ｜ 剩余 %4$s ｜ 使用率 %5$s</string>
+    <string name="budget_category_amounts">预算 %1$s ｜ 已支出 %2$s ｜ 剩余 %3$s</string>
     <string name="budget_orphan_line">%1$s（类目已删除：保留记录、不参与计算）</string>
     <string name="budget_usage_na">不可计算</string>
     <string name="budget_advice_button">生成调整建议</string>

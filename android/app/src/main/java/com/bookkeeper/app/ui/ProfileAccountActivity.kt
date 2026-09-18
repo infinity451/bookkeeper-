@@ -1,6 +1,7 @@
 package com.bookkeeper.app.ui
 
 import android.os.Bundle
+import android.graphics.Typeface
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
@@ -65,37 +66,47 @@ class ProfileAccountActivity : AppCompatActivity() {
         // 昵称编辑（本地、即时生效、空输入回落默认值）。
         val nicknameCard = SettingRows.card(this, content)
         val editor = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(10), dp(8), dp(10), dp(8))
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(6), dp(12), dp(6))
         }
-        nicknameInput = EditText(this).apply {
-            id = R.id.account_nickname_input
-            hint = getString(R.string.account_nickname_hint, LocalPrefs.DEFAULT_NICKNAME)
+        nicknameInput = SettingRows.field(
+            this,
+            R.id.account_nickname_input,
+            getString(R.string.account_nickname_hint, LocalPrefs.DEFAULT_NICKNAME),
+            topMarginDp = 0,
+        ).apply {
             setText(LocalPrefs.nickname(this@ProfileAccountActivity))
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         editor.addView(nicknameInput)
         editor.addView(TextView(this).apply {
             id = R.id.account_nickname_save
             text = getString(R.string.account_nickname_save)
             textSize = 14f
-            setTextColor(color(R.color.primary))
-            setPadding(dp(10), dp(6), dp(4), dp(6))
+            setTypeface(typeface, Typeface.BOLD)
+            background = ContextCompat.getDrawable(this@ProfileAccountActivity, R.drawable.bg_button_primary)
+            setTextColor(color(R.color.on_primary))
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(14), dp(10), dp(14), dp(10))
             isClickable = true
             isFocusable = true
             setOnClickListener { saveNickname() }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(10) }
         })
         nicknameCard.addView(editor)
         nicknameValue = TextView(this).apply {
             textSize = 11f
             setTextColor(color(R.color.muted))
+            setPadding(dp(12), dp(8), dp(12), 0)
         }
         nicknameCard.addView(nicknameValue)
         status = TextView(this).apply {
             id = R.id.account_status
             textSize = 12f
             setTextColor(color(R.color.primary))
-            setPadding(dp(4), dp(6), dp(4), 0)
+            setPadding(dp(12), dp(6), dp(12), dp(4))
         }
         nicknameCard.addView(status)
 

@@ -261,25 +261,37 @@ class HomeV1Test {
         val nightMuted = 0xFFA6ADB4.toInt()
         val nightPrimary = 0xFF8FD6AE.toInt()
         val nightBudgetText = 0xFFCFEBD9.toInt()
+        // P4 首页 UI 2.0：余额改为**主色英雄卡**，卡内文字取 on_primary / on_primary_muted。
+        val nightOnPrimary = 0xFF0B1F14.toInt()
+        val nightOnPrimaryMuted = 0xFFBFE3CE.toInt()
         assertEquals(nightBackground, ContextCompat.getColor(context, R.color.home_background))
         assertEquals(nightBudgetText, ContextCompat.getColor(context, R.color.on_primary_container))
 
         val controller = launch()
         val activity = controller.get()
         assertEquals("深色：页面背景", nightBackground, (contentRoot(activity).background as ColorDrawable).color)
-        assertEquals("深色：余额数字", nightInk, activity.findViewById<TextView>(R.id.home_balance).currentTextColor)
+        assertEquals(
+            "深色：主色卡内余额数字",
+            nightOnPrimary,
+            activity.findViewById<TextView>(R.id.home_balance).currentTextColor,
+        )
+        assertEquals(
+            "深色：主色卡内标签",
+            nightOnPrimaryMuted,
+            activity.findViewById<TextView>(R.id.home_hero_expense).currentTextColor,
+        )
         assertEquals(
             "深色：月份 chip 文字",
             nightInk,
             activity.findViewById<TextView>(R.id.home_month_label).currentTextColor,
         )
         assertEquals(
-            "深色：调整余额入口",
-            nightPrimary,
+            "深色：调整余额入口（主色卡内）",
+            nightOnPrimary,
             activity.findViewById<TextView>(R.id.home_balance_action).currentTextColor,
         )
         assertEquals(
-            "深色：预算卡数字",
+            "深色：预算模块数字",
             nightBudgetText,
             activity.findViewById<TextView>(R.id.home_budget_left).currentTextColor,
         )
