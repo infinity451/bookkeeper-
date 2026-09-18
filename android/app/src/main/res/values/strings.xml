@@ -61,7 +61,8 @@
     <string name="home_ai_hint">帮你理解账单和本月财务状态</string>
     <string name="nav_monthly">月报</string>
     <string name="nav_record">记</string>
-    <string name="nav_import_label">导入账单</string>
+    <!-- 0.1.1 决策 3 / 4：底部导航第 5 项由「导入账单」改为「我的」（导入迁到「我的 → 导入 / 导出」）。 -->
+    <string name="nav_profile">我的</string>
     <string name="home_today">今天</string>
     <string name="home_yesterday">昨天</string>
     <string name="home_amount_expense">-¥%1$s</string>
@@ -209,6 +210,8 @@
     <string name="security_lock_canceled">已取消验证，锁状态未改变</string>
     <string name="security_lock_note">启用后每次进入 App 都需要通过系统生物识别验证；验证不通过无法进入账本页面。锁只作用于本机 App 入口，不引入任何账号。</string>
     <string name="security_privacy_heading">隐私边界</string>
+    <string name="security_import_export_moved">导入 / 导出已统一到「我的 → 导入 / 导出」：本页不再提供导出与从文件恢复入口。</string>
+    <string name="security_ai_key_moved">API Key 的唯一入口是「我的 → 设置 → AI 设置 → API Key」：本页只说明隐私边界与数据发送范围。</string>
     <string name="security_gate_counters_label">门禁计数（只存在本机，不含任何账务内容）</string>
     <string name="security_gate_counters_value">AI 确认卡展示 %1$d ｜ 保存 %2$d ｜ 放弃 %3$d ｜ AI 不可用 %4$d</string>
     <string name="security_ai_mode_label">AI 接入模式（构建期固定，普通用户无需选择）</string>
@@ -238,4 +241,110 @@
     <string name="lock_unavailable">本机没有可用的生物识别</string>
     <string name="lock_error">验证失败，请重试</string>
     <string name="lock_disable_and_enter">关闭锁并进入</string>
+
+    <!-- ===== Android 0.1.1 P1：「我的」及二级页面 ===== -->
+
+    <!-- 我的（一级页，决策 3 / 5） -->
+    <string name="profile_title">我的</string>
+    <string name="profile_tagline">记录生活，掌控财务</string>
+    <string name="profile_footer">让记账更简单，生活更有条理</string>
+    <string name="profile_row_account">账号 / 个人信息</string>
+    <string name="profile_row_account_desc">默认头像与本地昵称</string>
+    <string name="profile_row_settings">设置</string>
+    <string name="profile_row_settings_desc">外观、记账、AI、首页显示</string>
+    <string name="profile_row_import_export">导入 / 导出</string>
+    <string name="profile_row_import_export_desc">导入账单、导出账本、从文件恢复</string>
+    <string name="profile_row_security">隐私与安全</string>
+    <string name="profile_row_security_desc">隐私边界、数据发送、生物识别锁</string>
+    <string name="profile_row_permissions">权限管理</string>
+    <string name="profile_row_permissions_desc">本机权限清单与锁状态（只读）</string>
+    <string name="profile_row_help">帮助与反馈</string>
+    <string name="profile_row_help_desc">使用要点与内测反馈渠道</string>
+    <string name="profile_row_version">版本更新</string>
+    <string name="profile_row_version_desc">当前版本 %1$s（构建号 %2$d）</string>
+    <string name="profile_row_about">关于</string>
+    <string name="profile_row_about_desc">品牌、开源许可与隐私声明</string>
+    <string name="profile_ledger_line">本机账本：交易 %1$d 笔 ｜ 类目 %2$d 个</string>
+
+    <!-- 账号 / 个人信息（决策 22：默认头像 + 本地昵称可改，不做账号体系） -->
+    <string name="account_title">账号 / 个人信息</string>
+    <string name="account_avatar_label">头像</string>
+    <string name="account_avatar_value">默认头像（不可自定义）</string>
+    <string name="account_nickname_label">昵称</string>
+    <string name="account_nickname_hint">输入昵称（留空按 %1$s 处理）</string>
+    <string name="account_nickname_save">保存昵称</string>
+    <string name="account_nickname_saved">昵称已保存（只存本机）</string>
+    <string name="account_ledger_title">本机账本</string>
+    <string name="account_ledger_line">交易 %1$d 笔 ｜ 类目 %2$d 个（叶子）</string>
+    <string name="account_privacy_note">昵称只保存在这台设备：不进账本、不进导出文件、不上传，也不参与任何业务计算。本 App 没有登录 / 注册 / 服务器账号体系；头像为默认头像，不可自定义。</string>
+
+    <!-- 设置（决策 6 / 23 / 25：4 组，一组都不能缺） -->
+    <string name="settings_title">设置</string>
+    <string name="settings_group_appearance">外观</string>
+    <string name="settings_appearance_system">跟随系统</string>
+    <string name="settings_appearance_light">浅色</string>
+    <string name="settings_appearance_dark">深色</string>
+    <string name="settings_appearance_note">外观只影响本机 UI 呈现，不进账本、不进导出文件。</string>
+    <string name="settings_group_bookkeeping">记账设置</string>
+    <string name="settings_default_pay">默认支付方式</string>
+    <string name="settings_default_pay_note">只影响手动记账「新建」时下拉的初始选项：收入固定「其他」，导入仍为「其他」，编辑既有流水按原值回填。</string>
+    <string name="settings_group_ai">AI 设置</string>
+    <string name="settings_group_home">首页显示内容</string>
+    <string name="settings_home_modules_value">已显示 %1$d/%2$d</string>
+    <string name="settings_home_modules_note">只做模块显隐：不改变任何账本数据、查询与计算。</string>
+    <string name="settings_saved_default_pay">默认支付方式已保存为「%1$s」</string>
+    <string name="settings_saved_appearance">外观已保存为「%1$s」</string>
+
+    <!-- 首页显示内容（决策 7 / 20：4 个模块显隐，默认全开） -->
+    <string name="home_modules_title">首页显示内容</string>
+    <string name="home_modules_note">只做显隐：开关只影响首页渲染，不改变任何账本数据、查询与计算；改动进入首页立即生效，无需重启。</string>
+    <string name="home_modules_balance">当前余额</string>
+    <string name="home_modules_balance_desc">你自己维护的当前可用金额</string>
+    <string name="home_modules_month_expense">本月支出</string>
+    <string name="home_modules_month_expense_desc">本月支出合计（独立于预算进度）</string>
+    <string name="home_modules_budget_progress">预算进度</string>
+    <string name="home_modules_budget_progress_desc">本月预算与使用率</string>
+    <string name="home_modules_recent">近期流水</string>
+    <string name="home_modules_recent_desc">最近 5 笔流水</string>
+    <string name="home_modules_status_on">已显示「%1$s」；进入首页即生效</string>
+    <string name="home_modules_status_off">已隐藏「%1$s」；进入首页即生效</string>
+    <string name="home_modules_all_off">4 个模块已全部关闭：首页会显示统一空态提示，可回到本页重新打开。</string>
+
+    <!-- 导入 / 导出（决策 4 / 24：导入账单的唯一入口） -->
+    <string name="import_export_title">导入 / 导出</string>
+    <string name="import_export_group_import">导入</string>
+    <string name="import_export_import">导入账单</string>
+    <string name="import_export_import_desc">微信 xlsx / 支付宝 csv（App 内唯一导入入口）</string>
+    <string name="import_export_group_data">导出 / 恢复</string>
+    <string name="import_export_note">导出只在你点击后产生本机文件，存到你选择的位置；恢复只做合并，失败不改动原账本。导出文件只含账本数据与门禁计数，不含本机偏好（外观 / 昵称 / 首页模块 / 默认支付方式）。</string>
+
+    <!-- 权限管理 / 帮助与反馈 / 版本更新 / 关于（决策 22 / Q8 / Q13） -->
+    <string name="info_back">返回</string>
+    <string name="info_permissions_title">权限管理</string>
+    <string name="info_permissions_note">本页只读展示本机实际权限与状态：不申请、不修改任何权限。App 未申请通知读取权限，也不做通知监听。</string>
+    <string name="info_permission_internet">INTERNET：仅用于你主动触发的三处 AI 调用（AI 记账理解 / 预算建议 / 查账意图）</string>
+    <string name="info_permission_fingerprint">USE_FINGERPRINT：Android 8/9 的指纹验证（普通权限）</string>
+    <string name="info_permission_biometric">USE_BIOMETRIC：Android 10+ 的生物识别验证（普通权限）</string>
+    <string name="info_permission_storage">文件访问：不申请存储权限，导入 / 导出走系统文件选择器</string>
+    <string name="info_lock_label">生物识别锁</string>
+    <string name="info_lock_enabled">已启用</string>
+    <string name="info_lock_disabled">未启用</string>
+    <string name="info_lock_available">本机可用</string>
+    <string name="info_lock_unavailable">本机不可用（未设置或硬件不支持）</string>
+    <string name="info_help_title">帮助与反馈</string>
+    <string name="info_help_usage_title">使用要点</string>
+    <string name="info_help_usage_body">① 记：底部中央「记」进入 AI 记账，说一句话即可解析，确认后才落库；也可以手动选类目。\n② 流水：查看 / 筛选 / 编辑 / 删除；右上角「查账」用一句话问账本（金额与笔数全部本地计算）。\n③ 月报 / 预算：查看当月收支、分类占比、12 个月趋势与预算进度。\n④ 导入 / 导出：账单导入与账本导出 / 恢复都在「我的 → 导入 / 导出」。\n⑤ 数据只存本机：账本不进系统云备份、无账号、无埋点。</string>
+    <string name="info_help_channel_title">反馈渠道</string>
+    <string name="info_help_channel">内测反馈渠道（占位常量，渠道确定后替换）：本轮不接后端、不收集任何数据、不上传任何账本内容。</string>
+    <string name="info_version_title">版本更新</string>
+    <string name="info_version_name">版本号（versionName）：%1$s</string>
+    <string name="info_version_code">构建号（versionCode）：%1$d</string>
+    <string name="info_version_variant">构建变体：%1$s ｜ AI 模式：%2$s</string>
+    <string name="info_version_note">本版本不联网检查更新，也不做应用内下载安装，因此不显示「已是最新」。</string>
+    <string name="info_about_title">关于</string>
+    <string name="info_about_body">纯本地账本：账本只存本机、不参与系统云备份、无账号、无埋点；除你主动点击 AI 记账 / 预算建议 / 查账时发送的输入文本外，不会有任何账务数据离开设备。</string>
+    <string name="info_about_oss_title">依赖与开源许可</string>
+    <string name="info_about_oss_body">AndroidX（core-ktx / appcompat / activity-ktx，Apache-2.0）；JUnit 与 Robolectric 仅测试期使用，不进入运行时。未引入 Material Components、Compose、图表库或图片库。</string>
+    <string name="info_about_privacy_row">隐私声明（隐私与安全）</string>
+    <string name="info_about_version_row">版本信息</string>
 </resources>

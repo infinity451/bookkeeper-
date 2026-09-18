@@ -360,7 +360,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- 6. 底部导航：月报 ｜ 流水 ｜ 【记】 ｜ 预算 ｜ 导入账单 -->
+    <!-- 6. 底部导航（0.1.1 决策 3）：月报 ｜ 流水 ｜ 【记】 ｜ 预算 ｜ 我的 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -423,15 +423,15 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/home_nav_import"
+            android:id="@+id/home_nav_profile"
             style="@style/HomeNavItem">
 
             <ImageView
                 style="@style/HomeNavIcon"
-                android:contentDescription="@string/nav_import_label"
-                android:src="@drawable/ic_nav_import" />
+                android:contentDescription="@string/nav_profile"
+                android:src="@drawable/ic_nav_profile" />
 
-            <TextView style="@style/HomeNavLabel" android:text="@string/nav_import_label" />
+            <TextView style="@style/HomeNavLabel" android:text="@string/nav_profile" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -199,7 +199,7 @@ class HomeV1Test {
             R.id.home_nav_ledger to LedgerListActivity::class.java,
             R.id.home_nav_record to AiEntryActivity::class.java,
             R.id.home_nav_budget to BudgetActivity::class.java,
-            R.id.home_nav_import to ImportActivity::class.java,
+            R.id.home_nav_profile to ProfileActivity::class.java,
         )
         for ((id, target) in expected) {
             activity.findViewById<View>(id).performClick()
@@ -211,7 +211,9 @@ class HomeV1Test {
         }
 
         val labels = allNavLabels(activity).map { it.text.toString() }
-        assertEquals(listOf("月报", "流水", "记", "预算", "导入账单"), labels)
+        // 0.1.1 决策 3 / 4：第 5 项由「导入账单」改为「我的」，导入不再出现在底部导航。
+        assertEquals(listOf("月报", "流水", "记", "预算", "我的"), labels)
+        assertFalse("底部导航不应再出现「导入账单」：$labels", labels.any { it == "导入账单" })
         controller.pause().stop().destroy()
     }
 
@@ -296,6 +298,6 @@ class HomeV1Test {
 
     private fun allNavLabels(activity: HomeActivity): List<TextView> = listOf(
         R.id.home_nav_report, R.id.home_nav_ledger, R.id.home_nav_record,
-        R.id.home_nav_budget, R.id.home_nav_import,
+        R.id.home_nav_budget, R.id.home_nav_profile,
     ).map { activity.findViewById<ViewGroup>(it).getChildAt(1) as TextView }
 }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设置（0.1.1 决策 6）：外观 / 记账设置 / AI 设置 / 首页显示内容，四组齐备。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/home_background"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/PageHeader">
+
+        <TextView
+            android:id="@+id/page_back"
+            style="@style/PageBack" />
+
+        <TextView
+            android:id="@+id/page_title"
+            style="@style/PageTitle"
+            android:text="@string/settings_title" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/settings_rows"
+            style="@style/PageContent" />
+    </ScrollView>
+</LinearLayout>

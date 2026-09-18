@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import com.bookkeeper.app.core.security.LedgerLock
+import com.bookkeeper.app.ui.AppearanceSupport
 
 /**
  * 应用级生命周期钩子（Stage 6.7）：App 退到后台（所有页面停止）即重新上锁。
@@ -16,6 +17,8 @@ class BookkeeperApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 0.1.1 决策 6：「设置 → 外观」（跟随系统 / 浅色 / 深色）在 App 启动时按本机偏好生效。
+        AppearanceSupport.apply(this)
         val handler = Handler(Looper.getMainLooper())
         val relock = Runnable { LedgerLock.lockNow() }
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {

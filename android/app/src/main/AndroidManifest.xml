@@ -64,6 +64,25 @@
         <activity
             android:name=".ui.LockScreenActivity"
             android:exported="false" />
+        <!-- 0.1.1：「我的」及二级页面（全部为 App 内部跳转，不导出；底部导航第 5 项落地页为 ProfileActivity）。 -->
+        <activity
+            android:name=".ui.ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.ProfileAccountActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.HomeModulesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.ImportExportActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.InfoPageActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

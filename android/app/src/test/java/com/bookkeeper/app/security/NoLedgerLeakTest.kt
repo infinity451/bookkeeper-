@@ -5,7 +5,7 @@ import android.content.pm.PackageManager
 import com.bookkeeper.app.core.ai.GatewayConfig
 import com.bookkeeper.app.core.ai.HttpGatewayClient
 import com.bookkeeper.app.core.model.TxType
-import com.bookkeeper.app.ui.SecurityActivity
+import com.bookkeeper.app.ui.ImportExportActivity
 import com.bookkeeper.app.ui.LedgerUiDependencies
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
@@ -161,7 +161,8 @@ class NoLedgerLeakTest {
         helper.close()
 
         LedgerUiDependencies.backupFileOverride = exportTarget
-        val controller = Robolectric.buildActivity(SecurityActivity::class.java).setup()
+        // 0.1.1 决策 24：导出 / 恢复入口已迁到「我的 → 导入 / 导出」。
+        val controller = Robolectric.buildActivity(ImportExportActivity::class.java).setup()
         assertFalse("打开页面本身不得产生导出文件", exportTarget.exists())
         controller.pause().stop().destroy()
     }

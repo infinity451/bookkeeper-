@@ -132,7 +132,7 @@ class DarkModeTest {
         assertEquals(
             "数据页次级文字",
             nightMuted,
-            security.get().findViewById<TextView>(R.id.security_ai_key_status).currentTextColor,
+            security.get().findViewById<TextView>(R.id.security_import_export_moved).currentTextColor,
         )
         security.pause().stop().destroy()
 

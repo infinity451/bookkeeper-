@@ -18,6 +18,7 @@ import com.bookkeeper.app.core.money.AmountParser
 import com.bookkeeper.app.core.transaction.TransactionService
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
+import com.bookkeeper.app.data.prefs.LocalPrefs
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.concurrent.Executors
@@ -60,6 +61,13 @@ class ManualEntryActivity : AppCompatActivity() {
             this, android.R.layout.simple_spinner_dropdown_item,
             PayMethod.entries.map { it.wire },
         )
+        // 0.1.1 决策 23：新建时支付方式初始选中项 = 本机「默认支付方式」（未设置 → 现金）。
+        // 编辑既有流水不套用该设置，按原值回填（见下方编辑分支）。
+        if (editingId == null) {
+            paySpinner.setSelection(
+                PayMethod.entries.indexOf(LocalPrefs.defaultPayMethod(this)).coerceAtLeast(0),
+            )
+        }
         dateInput.setText(LocalDate.now().toString())
 
         fun refreshCategories() {

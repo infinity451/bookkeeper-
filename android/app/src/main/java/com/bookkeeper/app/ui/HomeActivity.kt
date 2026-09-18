@@ -80,12 +80,12 @@ class HomeActivity : AppCompatActivity() {
         findViewById<View>(R.id.home_budget_card).setOnClickListener { open(BudgetActivity::class.java) }
         findViewById<View>(R.id.home_recent_all).setOnClickListener { open(LedgerListActivity::class.java) }
         findViewById<View>(R.id.home_ai_card).setOnClickListener { open(AiEntryActivity::class.java) }
-        // 底部导航：月报 ｜ 流水 ｜【记】｜ 预算 ｜ 导入账单
+        // 底部导航（0.1.1 决策 3）：月报 ｜ 流水 ｜【记】｜ 预算 ｜ 我的
         findViewById<View>(R.id.home_nav_report).setOnClickListener { open(ReportActivity::class.java) }
         findViewById<View>(R.id.home_nav_ledger).setOnClickListener { open(LedgerListActivity::class.java) }
         findViewById<View>(R.id.home_nav_record).setOnClickListener { open(AiEntryActivity::class.java) }
         findViewById<View>(R.id.home_nav_budget).setOnClickListener { open(BudgetActivity::class.java) }
-        findViewById<View>(R.id.home_nav_import).setOnClickListener { open(ImportActivity::class.java) }
+        findViewById<View>(R.id.home_nav_profile).setOnClickListener { open(ProfileActivity::class.java) }
 
         refresh()
     }
