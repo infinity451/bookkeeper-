@@ -6,29 +6,33 @@
 - **执行顺序**：核对环境 → 建骨架+hello → db(外键) → 数据模型 → 删除保护/seed → 金额解析 → 各自自测。
 - **最大风险**：① SQLite 默认关闭外键会令删除保护失效——已用 `PRAGMA foreign_keys=ON`（每个连接）解决并验证；② 金额浮点精度——已用整数分存储 + 拒绝超两位小数（不静默舍入）；③ 内置规则库红线——不得以 samples/ 判卷样本为输入。
 
-## 已完成
+## 一、Web 端整体开发
 
-### 任务 0：环境 + 骨架
+### Stage 0：环境与基础
+
+#### 任务 0：环境 + 骨架
 - 项目内独立 venv（`.venv`，Python 3.12.3）；`requirements.txt` 锁定范围（清华源已装：fastapi 0.141.1 / uvicorn 0.52.4 / sqlalchemy 2.0.52 / jinja2 3.1.6 / python-multipart 0.0.32 / pytest 9.1.1）。
 - 建【公共契约】目录骨架：`app/`、`app/services/`、`tests/self/`、`samples/`、`tests/`、`data/`。
 - `app/main.py` 建 FastAPI 实例 + `run.py` 启动；**验证：`http://127.0.0.1:8000/` 返回 `200 {"message":"hello"}`**。
 
-### 任务 0.1：数据模型（Category / Transaction / UserRule）
+#### 任务 0.1：数据模型（Category / Transaction / UserRule）
 - `app/models.py` 三类模型，字段名/类型按契约；金额整数分、时间 UTC（naive）、`kind` 二级继承一级。
 - 枚举校验：`pay_method`(固定集)、`tx_type`、`classification_source`、`kind` 非法即 ValueError。
 - 外键/索引：`Transaction.category_id`、`UserRule.category_id` 外键；索引(created: tx_date, category_id)。
 - 删除保护：`app/services/category.py: delete_category()`，契约五类阻止（is_system / 非叶子 / 被交易引 / 被用户规则引 / 被内置规则引）并可读提示。
 - **测试结果：`tests/self/test_models.py` 17 用例全部通过（pytest，内存 SQLite，每用例独立会话）。**
 
-### 任务 0.2：类目 seed（幂等）
+#### 任务 0.2：类目 seed（幂等）
 - `seed_categories()`：一级支出 9 类 + 一级「收入」（含预置二级），`is_system` 兜底（其他/其他收入）标 True；幂等。
 - **测试：seed 两次类目不重复；树完整（10 个一级，收入分支齐全）。**
 
-### 金额解析（0.1 反向验证：非法金额报错）
+#### 金额解析（0.1 反向验证：非法金额报错）
 - `app/services/amount.py: parse_amount_to_cents()`：金额转分，最多两位小数、>0，非法即 ValueError（不四舍五入）。
 - **测试：`tests/self/test_amount.py` 11 用例全部通过。**
 
-### 任务 1.1 记账页
+### Stage 1：手动记账与规则分类
+
+#### 任务 1.1 记账页
 - `app/services/classify.py`：实现 `classify()` 基础匹配（归一化/子串/user_rule>builtin/等长歧义→未分类）；`classify()` 契约入口（内部 SessionLocal）+ `_classify(session,...)`（供记账同事务复用）。
 - `app/services/transaction.py`：`create_transaction()` 承载入库校验 + 自动分类前置（手动/自动分类/未命中兜底或报错）。
 - `app/services/category.py`：新增 `get_category_tree()`（两级类目树，供表单级联）。
@@ -36,7 +40,7 @@
 - **验收通过**：Web 录入 10 笔（含收入 2、自动分类 3）全部入库正确，`classification_source` 正确（3×builtin_rule、5×manual 支出、2×manual 收入），金额正确转分（已贴实际输出）。
 - 小 bug 修复：POST 成功后 `?ok=1` 的保存成功提示（GET 路由读取 query 参数）。
 
-### 类目体系调整（领导纪要，2026-09）
+#### 类目体系调整（领导纪要，2026-09）
 - **支出类目**：一级 9 个（餐饮/交通出行/购物消费/居住缴费/娱乐休闲/医疗健康/学习工作/人情往来/其他），各自二级按纪要。
 - **收入类目独立（本次新增）**：与支出彻底分开，一级 7 个（工资薪酬/兼职经营/投资理财/资产收入/退款报销/红包礼金/其他收入），各自带二级叶子；不再有单一"收入"根。`is_system` 兜底：支出"其他"→"其他"、收入"其他收入"→"其他"。选收入只展示收入类目、选支出只展示支出类目（`get_category_tree(kind=...)` 过滤，`/add` 联动）。
 - **「商户」与「分类」彻底分开（方案 1）**：不新增 Merchant 表（守公共契约，模型仍 Category/Transaction/UserRule 三类）；商户仅为分类识别维度，以 `merchant_token → category_id` 存在于内置规则（`merchant` 字段）与 UserRule。未来真实需求再经新任务书扩展模型。
@@ -44,46 +48,48 @@
 - 演示库 `data/bookkeeper.db` 已重建：**16 个一级（9 支出 + 7 收入）、共 91 类目**。
 - 测试：`tests/self` 57 用例全过（含收入类目迁移与任务 1.2 新增用例）。
 
-### 任务 1.2 流水列表
+#### 任务 1.2 流水列表
 - `app/services/transaction.py` 新增：`list_transactions()`（日期**闭区间**含首尾/类目/类型筛选，**每页固定 20 条**，日期倒序）、`update_transaction()`（**编辑默认不自动重新分类**：仅改备注时 category_id 与 classification_source 保持；明确选 `auto` 才重跑规则更新两字段，未命中保留原分类；手动改类目置 `manual`）、`delete_transaction()`。
 - `app/main.py` + `app/templates/list.html`、`app/templates/edit.html`：`GET /txs` 列表页（筛选表单/分页/每行编辑删除带确认）；`GET/POST /txs/{id}/edit`（类型只读，默认"手动不重分类"，可选自动）；`POST /txs/{id}/delete`；记账页加导航。
 - **测试**：`tests/self/test_listing.py` **12 用例全过**（闭区间边界、每页 20、类目/类型筛选、编辑不重分类、auto 重分类、auto 未命中保留、删除不可见等）。
 - **Web 验证**：录入 6 笔演示数据后列表渲染/收入筛选/闭区间 [2026-01-05,2026-01-11]=4 行/类目筛选/编辑仅改备注保持 source/删除后不可见 均通过（领导另有 2 笔浏览器自录数据，保留未动）。
 
-### 任务 1.3 规则分类引擎（内置规则库扩充 + 准确率基线）
+#### 任务 1.3 规则分类引擎（内置规则库扩充 + 准确率基线）
 - `classify.py` 内置规则库扩充为 **100 条 merchant→category_path 规则**（按一级类目分组：餐饮/交通出行/购物消费/居住缴费/娱乐休闲/医疗健康/学习工作/人情往来/其他），含别名/平台/品牌词；关键词较长优先、等长歧义→未分类、income 不处理等契约行为不变。
 - **中立红线声明（构建时间线）**：规则库与准确率样本均为执行者**按生活常识自建**，samples/ 判卷样本自始至终未注入、未参考；本轮起规则库**冻结为基线**，判卷注入后不得为提分修改（修真实 bug 先写 BLOCKED）。
 - 新增 `tests/self/accuracy_data.py`（**50 条支出样本**：46 命中商户 + 4 无规则商户期望未分类；5 条收入备注）与 `tests/self/test_accuracy.py`（空 UserRule + 固定预置 + 固定内置基线）。
 - **测试结果**：`[任务1.3 准确率] 50/50 = 100.0%（要求 ≥85%）`；收入样本不触发自动分类（契约返回）；全量 `tests/self` **59 passed**。
 - 本次 commit 即**规则库冻结基线**。
 
-### testdata 真实账单参考（2026-09 领导提供，供阶段 2 导入解析对齐）
+#### testdata 真实账单参考（2026-09 领导提供，供阶段 2 导入解析对齐）
 - `testdata/支付宝交易明细(20260807-20260907).csv`：**GBK 编码**文本；头部为导出人信息块（姓名/账户/导出信息），明细区列含交易时间、交易分类、交易对方、商品说明、收/支、收付款方式等；一自然月约 115 行。
 - `testdata/微信支付账单流水文件(20260807-20260907)_20260907092052.xlsx`：**标准 XLSX**（`sheet1.xml` + `sharedStrings.xml`），微信官方导出格式。
 - 隐私：个人真实账单仅本地参考（数据不出本机、不随文档/记忆外传明细）；领导后续会补充更多数据。
 - 解析实现与所需依赖（如 xlsx 需 openpyxl）留待**阶段 2 启动**时处理；新增依赖按红线先写 BLOCKED 裁决。
 - 说明：以上数据不构成内置规则库输入（规则库已冻结基线，见任务 1.3）。
 
-### 任务 1.4 纠错反馈学习（防误学）
+#### 任务 1.4 纠错反馈学习（防误学）
 - `classify.py` 新增 `detect_merchant(remark)`：从备注识别命中的**最长关键词对应内置商户**，等长歧义/未命中返回 None（"只学习可识别商户"判定）。
 - `transaction.py`：编辑交易（`update_transaction`）中，仅当**原分类确实来自规则引擎（builtin_rule/user_rule）且被手动改类目推翻**时，按原备注识别商户并 `upsert_user_rule`（merchant_token 唯一、重复纠正**覆盖更新**=保留最近一次用户决定）。纯手选不学、收入不自动不学、备注无法识别商户不学。
 - **测试**：`tests/self/test_learning.py` 5 用例全过（推翻后落库一条且同商户再命中新规则；重复纠正覆盖不新增行；纯手选不学；自标 token 不学；收入不学）。
 - **Web 端到端**：自动入库 builtin → 编辑推翻 → UserRule(美团→三餐) 落库 1 条 → 同商户再自动分类 source=user_rule 命中三餐；纯手选编辑不新增；验证痕迹已清理。
 - 全量 `tests/self` **64 passed**。
 
-### Review 修复与记录（独立 Review 结论落地，2026-09）
+#### Review 修复与记录（独立 Review 结论落地，2026-09）
 - **【P1-修复】应用启动自动建库与 seed**：`main.py` lifespan 启动时幂等执行 `init_db()` + `seed_categories()`。
   **验证（实际输出）**：删除 `data/bookkeeper.db` 后重启 → 库文件自动生成 → `GET /add` 200 且类目树完整 → POST 记第一笔成功（9.9→990 分，三餐/manual）。验证后已恢复原库（57 笔）。全量 `tests/self` 复跑 64 过。
 - **【P1-已满足】** 任务 1.4 已于 commit `6bddf1a` 正式收口（含 test_learning.py 5 用例、PROGRESS 更新、64 passed）；Review 结论基于稍早快照，无需重复动作。
 - **【P2-记录，暂不处理】** ① 50/50=100% 为自建中立样本自测结果，不代表真实世界泛化（真实数据待阶段 2 导入后积累真实案例，届时单独规则 Review）；② 内置规则经类目名称路径引用，类目重命名后规则可能失效（启用前评估）；③ UserRule 按 merchant_token 子串匹配，同前缀商户可能互相覆盖，暂接受并记录。
 - **【收入分类差异-记录】** 收入类目按领导纪要改为**独立 7 个一级**（工资薪酬/兼职经营/投资理财/资产收入/退款报销/红包礼金/其他收入），与任务书 0.2 示例（单一"收入"一级 + 工资奖金等 5 个二级）不同；属 B1「树可改」+ 领导明确需求。判卷尚未注入、无法确认是否有硬断言；**待判卷注入后核验**，若判卷对收入类目结构有硬断言，按 BLOCKED 上报裁决，不擅自回退。
 
-### 阶段 1 最终 Review（独立 Review 结论，2026-09）
+#### 阶段 1 最终 Review（独立 Review 结论，2026-09）
 - **结论：开发侧通过，可进入阶段 2**（1.1 记账/1.2 流水/1.3 规则分类/1.4 纠错学习/全新环境启动/测试均 ✅）。
 - **P2 四条记录、不重构**：① 商户 token 子串过宽（如"美团"可能覆盖"美团单车"）；② 收入编辑页仍展示"按备注自动分类"选项（后端已拒收入 auto，仅 UI 提示问题）；③ UserRule 与交易更新非单事务（学习先于交易提交，理论原子性缺口）；④ 100% 准确率为自建样本自测，不代表真实世界泛化（真实案例待阶段 2 导入后积累，单独 Review）。
 - **人工用户验证门禁延期**：使用/验收指引 + 反馈收集表 + 朋友试用 **延期至 App 版本**，阶段 1 记为开发指标完成，不阻塞阶段 2。
 
-### 阶段 2（进行中）：账单导入
+### Stage 2：账单导入
+
+#### 阶段 2（进行中）：账单导入
 - **任务 2.2 支付宝导出解析完成**：编码自适应（utf-8-sig/gbk）、跳信息块、表头定位、收/支方向、金额→整数分、过滤「不计收支/非交易成功」与异常时间行（宁缺勿错）。自测 8 用例过；**真实账单冒烟：42 条有效收支（40 支出 / 2 收入）**，与人工统计一致。
 - **任务 2.1 微信导出解析完成**：openpyxl（3.1.5）经领导裁决已加入 requirements.txt（BLOCKED 归档）。解析官方 XLSX（表头定位、收/支+当前状态组合过滤：支出保留 支付成功/对方已收钱/已转账，收入保留 已存入零钱；剔除退款/退还/提现中性）。自测 4 用例过；**真实账单冒烟：134 条（115 支出 / 19 收入）**，与官方汇总扣除退款/提现后预期一致。
 - **任务 2.3/2.4/2.5 服务层完成**：`importing.py` 提供 `mark_duplicates`（**去重口径封死：金额+日期一致 且 备注归一化后相同或互为子串**；空备注不判）、`build_preview`、`import_records`（单事务批量：支出命中走规则、未命中落兜底"其他"标 unclassified、收入默认"收入·其他" manual；失败整批回滚）。自测 11 用例过。
@@ -100,10 +106,21 @@
   - **④【暂不做】**：不新增 Merchant 表、支付宝专用分类字段、confidence/ML/复杂分类机制。真实数据案例继续记录。
 - **待办**：判卷注入后按 samples 对齐解析字段/表头并确认两平台各 100 条解析正确率 ≥95%；**真实账单数据复盘**（下一步：观察分类误判/商户歧义/特殊交易，记录真实案例后单独规则 Review）。
 
-## 判卷注入现状
+#### Stage 2 Final Acceptance（通过，2026-09 · 正式收口）
+
+- Reviewer 已独立复核通过（22 Batch 全覆盖、逐行复核）。
+- **微信：1735/1735 = 100%**；**支付宝：315/315 = 100%**；**0 failure**（目标各平台 ≥95% 达标）。
+- 数据源：新一年导出（微信 xlsx / 支付宝 csv）；Gold 私有（testdata/STAGE2-GOLD-*，解析层：收支/日期/金额分，不入 git）；Blind batch 见 samples/。
+- 报告与原始证据：`S2-ACCEPT-REPORT.md`、`S2-ACCEPT-RAW.json`；口径见 `STAGE2-FINAL-BLIND-README.md`。
+- **观察项（非阻塞，仅记录）**：支付宝新一年另有 **86 行 交易状态=「支付成功」**（与「交易成功」并存的成功表述），当前口径只收「交易成功」故未纳入分母；若未来判卷/验收以"全部成功支付"为期望口径，需另行裁决后再对齐。
+- 收口后不再修改代码/解析口径/Gold/Blind/规则。
+
+### 判卷注入现状
 - `tests/`、`samples/` 当前均无文件（判卷尚未注入）；自测全部放 `tests/self/`。
 
-## Stage 3（完成）：对话记账（LLM 轻后端代理）· 依据 STAGE3-TECH-SPEC v2.0 · 经 Reviewer 独立复核通过
+### Stage 3：对话记账
+
+#### Stage 3（完成）：对话记账（LLM 轻后端代理）· 依据 STAGE3-TECH-SPEC v2.0 · 经 Reviewer 独立复核通过
 
 - **S3-P0 完成（后端解析服务）**：`app/services/llm.py`——.env 最小配置加载（key 仅后端）、确定性金额解析（唯一才返回；裸整数/超两位/“X块Y”角分口语/多金额→澄清不猜）、确定性日期解析（今天/昨天/显式日期；周几无上下文/多日期→歧义澄清；无日期词默认今天可改）、方向启发、DeepSeek 标准库直调（零新增依赖）、候选校验（仅现有叶子，非法丢弃）、LLM 响应中金额/日期字段服务端丢弃（双保险）、规则优先（命中→success 不调 LLM；未命中→LLM Top≤3+confirm）、三态 success/confirm/error（不写库）、FixedWindowRateLimiter（单机全局窗口、.env 可配、测试不豁免）。
   - `main.py`：`POST /api/ai/parse`（三态 JSON；429 限流；日志不含请求正文）。
@@ -116,23 +133,16 @@
   - **后续候选（非 Stage 3 阻塞项，仅记录）**：L06/N02/G01/I03 四条模型叶子语义差异（电影→娱乐活动 vs 影视音乐、水果→零食饮料 vs 买菜、歧义样本单候选、闲鱼→未含兼职收入）；I03 边界观察（模型建议命中默认叶致候选重复；树内含 `/` 叶子名如 资产收入·设备/物品出租 被建议时服务端 format 拒绝）。均留待后续单独 Review，不在 Stage 3 处理。
   - S3-P2 语音暂缓（排 Web MVE 后）。
 
-## Stage 2 Final Acceptance（通过，2026-09 · 正式收口）
-
-- Reviewer 已独立复核通过（22 Batch 全覆盖、逐行复核）。
-- **微信：1735/1735 = 100%**；**支付宝：315/315 = 100%**；**0 failure**（目标各平台 ≥95% 达标）。
-- 数据源：新一年导出（微信 xlsx / 支付宝 csv）；Gold 私有（testdata/STAGE2-GOLD-*，解析层：收支/日期/金额分，不入 git）；Blind batch 见 samples/。
-- 报告与原始证据：`S2-ACCEPT-REPORT.md`、`S2-ACCEPT-RAW.json`；口径见 `STAGE2-FINAL-BLIND-README.md`。
-- **观察项（非阻塞，仅记录）**：支付宝新一年另有 **86 行 交易状态=「支付成功」**（与「交易成功」并存的成功表述），当前口径只收「交易成功」故未纳入分母；若未来判卷/验收以"全部成功支付"为期望口径，需另行裁决后再对齐。
-- 收口后不再修改代码/解析口径/Gold/Blind/规则。
-
-## Baseline 固化（REALDATA-GOLD-6M 盲测，2026-09 · commit 6f38fc0）
+### Baseline 固化（REALDATA-GOLD-6M 盲测，2026-09 · commit 6f38fc0）
 
 - 盲测结果正式固化为**后续迭代 Baseline**（BLIND/GOLD/判卷结果**不再修改**；本轮起不据其反哺冻结规则库）。
 - 指标：Overall Agreement **46.84%** ｜ Gold classified 正确分类覆盖率 **18.04%** ｜ 命中后分类准确率 **79.31%** ｜ Gold unclassified 错误自动分类率 **0.71%** ｜ 正确保持未分类 **99.29%**；verdict = 一致 **185** / 漏分类 **197** / 错分类 **12** / 过度分类 **1**。
 - 文档：`BLIND-REPORT-6M.md`（盲测与归因）、`BASELINE-ALIGN-REVIEW.md`（对齐审阅复算）；Gold v2（testdata/，395 支出：classified 255 / unclassified 140）。
 - 状态：**Stage 1 ✅、真实数据基线 ✅、Stage 2 ✅（Final Acceptance 通过：微信/支付宝解析各 100%）、Stage 3 ✅（92%，Reviewer 通过）、Stage 4 ✅（正式收口：月报/异常提醒/自然语言查账，见下文收口节）**；后续按任务书推进阶段 5（预算与建议）。
 
-## Stage 4.1 月度报告（服务层完成，2026-09 · commit e97bdf0）
+### Stage 4：月报、异常提醒与查账
+
+#### Stage 4.1 月度报告（服务层完成，2026-09 · commit e97bdf0）
 
 - 规划依据：`STAGE4-PLAN.md` v0.2（Reviewer 复核通过）。本轮**只做 4.1 服务层 + pytest，不做 /report 页面、不做 4.2/4.3**。
 - 新增 `app/services/report.py`：`build_monthly_report(session, month=None, today=None)` 确定性整数分聚合，输出收支分列合计、一级类目汇总（叶子汇总到一级、含占比，树序）、近 12 个自然月趋势（空月补 0）、分侧环比（支出/收入各自 本月 vs 上月）。
@@ -140,7 +150,7 @@
 - 新增 `tests/self/test_report.py`：12 用例，全部固定注入 `today=2026-09-05`（保证确定性）；覆盖分列/汇总/占比/趋势/环比/部分月截断/未来月/非法参数/整数分。
 - 测试输出：`tests/self` 全量 **126 passed**（114 基线 + 12 新增），1.3 准确率 50/50 保持。**待 Reviewer 独立复核后**再做 /report 页与 4.2/4.3。
 
-## Stage 4.2 异常提醒（服务层完成，2026-09 · commit 2f3a273）
+#### Stage 4.2 异常提醒（服务层完成，2026-09 · commit 2f3a273）
 
 - 规划依据：`STAGE4-PLAN.md` v0.2。本轮**只做 4.2 服务层 + pytest，不做 /report、4.3、/ask**；不顺手修复 4.1 遗留 P3 观察项。
 - `app/services/report.py` 追加 `alert_monthly_categories(session, month=None, today=None, n=2.0)`：输出 `{month, is_partial, threshold_n, evaluated, reason, alerts[], notes[]}`；alerts 每项 `{category_id, category_name, month_total, baseline_avg, ratio, n}`（按 ratio 降序）。
@@ -148,7 +158,7 @@
 - 新增 `tests/self/test_alerts.py`：12 用例，固定注入 `today=2026-09-05`（默认目标月 2026-08，基线月 2026-05/06/07）；覆盖触发/精确阈值不触发（严格大于，+1 分即触发）/N 参数化与非法 N/历史不足与恰足/基线 0/当月 0/部分月/未来月/无数据/收入不参与/整数分无浮点漂移。
 - 测试输出：`tests/self` 全量 **138 passed**（126 + 12 新增），1.3 准确率 50/50 保持。**待 Reviewer 独立复核后**再做 /report 页与 4.3/4.2 提醒展示。
 
-## Stage 4 /report 页面（展示层完成，2026-09 · commit 295df30）
+#### Stage 4 /report 页面（展示层完成，2026-09 · commit 295df30）
 
 - 仅做页面展示；**未改 4.1/4.2 服务层口径**，未做 4.3//ask/预算等扩展，未处理已记录 P3。
 - 新增 `GET /report`（app/main.py）与 `app/templates/report.html`；base.html 导航新增「月报」。
@@ -157,7 +167,7 @@
 - 页面冒烟（真实 uvicorn + HTTP，开发库 57 行）：`GET /report` 200 且含全部区块与 echarts CDN 引用；默认选中月份 = 最近已完成自然月（2026-08）；`month=2026-13` → 200 + 错误回显回退默认；部分月 2026-09 / 未来月 2026-12 → 200 + 状态提示；2026-08 渲染合计 支出 ¥10957.53 / 收入 ¥25959.69、环比 -31.45%、提醒 notes「医疗健康：该类近 3 月无支出，暂不预警」、13 行分类行；全程无 Traceback。临时冒烟脚本已删。
 - 测试输出：`tests/self` 全量 **138 passed** 保持（服务层未动）。**待 Reviewer 独立复核**（页面冒烟为真实运行证据，未引入 httpx 等新依赖）。
 
-## Stage 4.3 自然语言查账（服务层 + 测试/评测完成，2026-09 · commit 7cad921）
+#### Stage 4.3 自然语言查账（服务层 + 测试/评测完成，2026-09 · commit 7cad921）
 
 - 规划依据：`STAGE4-PLAN.md` v0.2。本轮做**服务层 + 测试/真实评测**；/ask 页面与 /api/ask 下一轮；未做预算/预测/建议等扩展；未改 Stage 1-3/任务书/冻结口径/Gold/BLIND/Baseline；评测后未据结果调 prompt 刷分。
 - 新增 `app/services/ask.py`：`ask_ledger(session, text, today=None, llm_call=None, trace=False)`——LLM 输出仅 {intent,time_type} 枚举校验 → 原句本地解析 N/日期端点/类目（映射校验冻结树）→ 确定性 SQL 聚合。返回契约：ok（金额分精确/count）/ clarify / unsupported / error（复用 Stage 3 LLMError 语义）。
@@ -167,7 +177,7 @@
 - **真实评测（ASK-EVAL-1.md + ASK-EVAL-RAW.json）**：主样本 **10/10 = 100%（≥80% 达标）**、澄清正例 Q11/Q12 2/2；金额逐条分精确；LLM 全程未生成账务数字。
 - 测试输出：`tests/self` 全量 **169 passed**（138 + 31 新增），1.3 准确率 50/50 保持。**待 Reviewer 独立复核后**再做 /ask 页面与 /api/ask 路由。
 
-## Stage 4.3 /ask 页面 + /api/ask（页面层完成，2026-09 · commit 7aadcd5）
+#### Stage 4.3 /ask 页面 + /api/ask（页面层完成，2026-09 · commit 7aadcd5）
 
 - 复用已 Review 的 `ask_ledger`（服务层/口径**零改动**）；不做扩展/预算/预测；未据评测调优。
 - `GET /ask`（app/templates/ask.html + nav「查账」）：输入问句 → POST /api/ask → 结果卡展示四态：
@@ -182,7 +192,7 @@
 - 测试输出：`tests/self` 全量 **169 passed** 保持。**待 Reviewer 独立复核**（Stage 4.1/4.2/4.3 服务层与
   /report、/ask 页面均已完成，等待 Stage 4 整体收口意见）。
 
-## /report 分类 UI 修正（展示层，2026-09 · commit e34c73f）
+#### /report 分类 UI 修正（展示层，2026-09 · commit e34c73f）
 
 - 按领导 UI 意见（仅展示层改动，`app/main.py` 视图组装 + `app/templates/report.html`）：
   ① 支出/收入一级类目均按**金额/占比降序**展示（视图层对 share_pct 降序、稳定排序；服务层顺序/金额/share_pct 零改动）；
@@ -199,7 +209,7 @@
   肉眼明显、填充红/绿与浅灰轨道对比清晰。
 - 回归：`tests/self` 全量 **169 passed** 保持。**待 Reviewer 快速复核**。
 
-## Stage 4 正式收口（✅ 2026-09 · 经领导确认）
+#### Stage 4 正式收口（✅ 2026-09 · 经领导确认）
 
 - **状态：Stage 4 ✅ 收口**。三项任务全部完成并经独立复核；/report 分类 UI 修正作为**非阻塞改进保留**。
 - 任务书验收对照：
@@ -211,7 +221,9 @@
 - 交付文档：`STAGE4-PLAN.md` v0.2（口径冻结）、`ASK-EVAL-1.md`、`ASK-EVAL-RAW.json`。
 - 后续：阶段 5（预算与建议，按任务书另行推进）；Stage 4 无遗留阻塞项。
 
-## Stage 5 规划与存储裁决（仅文档，2026-09 · commit 57ab23a）
+### Stage 5：预算与建议
+
+#### Stage 5 规划与存储裁决（仅文档，2026-09 · commit 57ab23a）
 
 - **规划**：`STAGE5-PLAN.md` v0.2（预算设置/进度/页面/LLM 建议四项拆解；口径：自然月窗口 1 日..today、整数分、
   剩余/使用率/严格大于超支、总与分类独立；LLM 仅聚合摘要、不生成修改账务事实、复用 Stage 3 限流/key/不可用语义）。
@@ -225,7 +237,7 @@
 - **状态**：规划定稿，**尚未实现任何代码**（Budget 模型亦未创建）；待 Reviewer 快速复核后按实现顺序开工：
   `Budget` 模型 + 5.1 → 5.2 → 5.4 → 5.3 `/budget` 页面 → 真实渲染冒烟 → 收口。
 
-## Stage 5.1 Budget 模型 + 预算设置服务层（完成，2026-09 · commit ae18af6）
+#### Stage 5.1 Budget 模型 + 预算设置服务层（完成，2026-09 · commit ae18af6）
 
 - 范围：**仅 5.1**（模型 + 设置/读取服务层 + 测试）；**未实现** 5.2 进度、5.3 页面、5.4 LLM 建议。
 - `app/models.py` 新增 **`Budget`**（阶段 5 契约扩展，方案 A 已获批）：`id`/`scope_type`(枚举 total|category)/`category_id`
@@ -243,7 +255,7 @@
   索引 `ix_budgets_category_id` 就位（临时校验脚本已删）。
 - 测试输出：`tests/self` 全量 **195 passed**（169 + 26 新增），1.3 准确率 50/50 保持。**待 Reviewer 独立复核后**再做 5.2。
 
-## Stage 5.2 预算进度服务层（完成，2026-09 · commit 2cffc51）
+#### Stage 5.2 预算进度服务层（完成，2026-09 · commit 2cffc51）
 
 - 范围：**仅 5.2 服务层 + pytest**；未做 5.3 页面、5.4 LLM；未改 Stage 1-4/任务书/冻结内容。
 - `app/services/budget.py` 追加 **`budget_progress(session, today=None)`**（复用 5.1 `get_budgets`，5.1 口径零改动）：
@@ -261,7 +273,7 @@
 - 测试输出：`tests/self` 全量 **210 passed**（195 + 15 新增），1.3 准确率 50/50 保持。
   **待 Reviewer 独立复核后**再做 5.4 LLM 建议与 5.3 `/budget` 页面。
 
-## Stage 5.4 预算调整建议（服务层完成，2026-09 · commit 027f5d9）
+#### Stage 5.4 预算调整建议（服务层完成，2026-09 · commit 027f5d9）
 
 - 范围：**仅 5.4 服务层 + pytest**；未做 5.3 页面；不评估建议文本质量；未改 Stage 1-4/任务书/冻结内容。
 - `app/services/llm.py` 新增 **`chat_for_budget_advice(summary_text)`**：prompt 硬约束（只用摘要中已给数字、
@@ -284,7 +296,7 @@
 - 测试输出：`tests/self` 全量 **227 passed**（210 + 17 新增），1.3 准确率 50/50 保持。
   **待 Reviewer 独立复核后**再做 5.3 `/budget` 页面（含限流接入与真实渲染复核）。
 
-## Stage 5.3 /budget 页面 + /api/budget/advice（页面层完成，2026-09 · commit 04f3e89）
+#### Stage 5.3 /budget 页面 + /api/budget/advice（页面层完成，2026-09 · commit 04f3e89）
 
 - 复用 5.1/5.2/5.4 服务层，**口径零改动**；未改 Stage 1-4/任务书/冻结内容；未处理既有 P3。
 - `GET /budget`（`app/templates/budget.html` + nav「预算」）：总/分类预算设置表单、总预算与分类预算进度
@@ -302,7 +314,9 @@
   （HTTP 401），**不降级编建议**。
 - 测试输出：`tests/self` 全量 **227 passed** 保持。**待 Reviewer 独立复核**；Stage 5 服务层与页面至此全部完成。
 
-## Stage 6 产品规划（规划完成，未实现，2026-09 · commit e32cf97）
+## 二、Android 版本开发
+
+### Stage 6 产品规划（规划完成，未实现，2026-09 · commit e32cf97）
 
 - 交付四份文档（**不含任何实现代码**）：
   - `STAGE6-PLAN.md`：App 产品规划——核心价值（随手记/触达/离线/隐私，目标是"愿意每天记"）、AI-first 手机形态
@@ -319,7 +333,7 @@
     每项含选项/影响/建议默认/不决后果 + 裁决记录表。
 - 状态：**规划与任务书完成，未写任何 App 代码**；开工前需领导拍板 D1/D2/D5（写入裁决记录并按需归档 `BLOCKED.md`）。
 
-## Stage 6 领导裁决落地（2026-09 · commit c9222b9）
+### Stage 6 领导裁决落地（2026-09 · commit c9222b9）
 
 - **D1-D10 已全部裁决**，写入 `STAGE6-DECISIONS.md`「裁决记录」：
   D1 Android 单平台先行 ｜ D2 **Android 原生重写 + Web 作冻结基准（跨端一致性用例）** ｜ D3 SQLite ｜
@@ -334,7 +348,7 @@
   不阻塞本地功能）、Q2 MVE 工期确认、Q3 内测分发渠道。执行者不得自行选择（尤其 Q1 不得引入账号体系）。
 - 未改 Stage 1-5 任何代码/口径/冻结材料；未写 App 代码。
 
-## Stage 6 开工前独立审查收口（Reviewer 结论：有条件通过 · 2026-09 · commit 516c3db）
+### Stage 6 开工前独立审查收口（Reviewer 结论：有条件通过 · 2026-09 · commit 516c3db）
 
 - `STAGE6-TASKBOOK.md` → **v1.2**：① §1.1 明确 **D2 正式覆盖主任务书"尽量避免重写"历史建议**（口径复用 ≠ 代码复用，
   Web 仅作冻结验证基准，不得嵌入/设备内 HTTP/解释器）；② §4 跨端一致性补充 **去重、导入解析、导入预览** 逐项一致；
@@ -345,7 +359,7 @@
 - `TASKBOOK.md`：Stage 6 历史决策段增加「**已由 STAGE6-TASKBOOK v1.1 覆盖**」注记（**未改 Stage 1-5 内容与冻结契约**）。
 - 未写代码；未改冻结材料（规则库/Gold/BLIND/Baseline/评测样本）。
 
-## Stage 6.0 前置与工程骨架（完成，2026-09 · commit c135cc0）
+### Stage 6.0 前置与工程骨架（完成，2026-09 · commit c135cc0）
 
 - 范围：**仅 6.0**（前置与工程骨架）；未实现 6.1 起的账务核心、未接 AI 网关（Q1 未决）、未做语音/导入/UI。
 - **裁决落地**：D1 Android 单平台、D2 Android 原生重写（Web 仅冻结基准）、D3 SQLite、D4 纯本地、D5 AI 经现有服务器网关、
@@ -377,7 +391,7 @@
   6.3 起的真机证据与 6.8 门禁 A/B 需真机（若无设备按 BLOCKED 上报，不降级）。`UI-notes.md` 已建（暂无意见）。
 - 下一步：**6.1 确定性账务核心 + 跨端一致性**（金额/日期/类目/分类规则冻结/去重，逐项与 Web 基准相等）。
 
-## Stage 6.1 确定性账务核心 + 跨端一致性（完成，2026-09 · commit 990d56b）
+### Stage 6.1 确定性账务核心 + 跨端一致性（完成，2026-09 · commit 990d56b）
 
 - 范围：**仅 6.1**；未实现 6.2 及以后；未接 AI 网关（Q1 未决）；**未新增任何依赖**。
 - **Android 原生重写（D2；Web 仅冻结基准）**：
@@ -410,7 +424,7 @@
 - **未决/后续**：Q1（网关鉴权）仅阻塞 6.2 网关接入；本机无模拟器/真机，6.1 用 Robolectric 验证，
   6.3 起真机证据与 6.8 门禁 A/B 需真机。下一步：6.2（本地确定性部分可做，网关接入待 Q1 拍板）。
 
-## Stage 6.1 测试证据归档（完成，2026-09 · commit 33f73e1）
+#### Stage 6.1 测试证据归档（完成，2026-09 · commit 33f73e1）
 
 - 按 Reviewer 要求，在 **JDK 17.0.16** 环境用 Git Bash **实际运行**
   `./gradlew :app:testDebugUnitTest --rerun-tasks --no-daemon --max-workers=1`：
@@ -420,7 +434,7 @@
   （SHA-256 `381C0D85…CA0568`）+ `evidence/stage6-6.1/test-results/*.xml`（11 个 XML，逐套件 SHA-256 见证据文档）。
 - 纪律：**未修改** 6.1 业务实现、**未修改** Stage 1-5 冻结材料、**未处理** Reviewer P3 边界问题。
 
-## Q1 裁决（AI 网关鉴权，2026-09-10 · 方案 A）
+### Q1 裁决（AI 网关鉴权，2026-09-10 · 方案 A）
 
 - 领导正式裁决 Q1：**采用方案 A —— App 内置固定 Gateway Token**。
 - 边界：Token 仅用于 App → Gateway 基础鉴权；**DeepSeek API Key 只保存在服务器**；服务器**保留限流**；
@@ -430,7 +444,7 @@
 - 记录位置：`STAGE6-DECISIONS.md` 升 **v1.1** 并新增「Q1 裁决」小节 + 同步更新「开工前待澄清」Q1 行；
   **未修改其他产品范围**。
 
-## Stage 6.2 AI 记账入口（完成，2026-09 · commit 5ce9007）
+### Stage 6.2 AI 记账入口（完成，2026-09 · commit 5ce9007）
 
 - 范围：**仅 6.2**；未做 6.3 及以后、未做语音/账号/同步/其他输入方式；**未新增依赖**。
 - **服务器侧 AI Gateway（新增，D5 + Q1 方案 A）**：`app/services/gateway.py` + `POST /api/gateway/suggest`；
@@ -453,7 +467,7 @@
   （Q1 已接受有限滥用风险，正式阶段重设计）；`DEFAULT_BASE_URL` 默认本机开发地址，真机内测需指向已部署服务器。
 - 下一步：6.3（手动记账兜底 + 导入）。
 
-## Stage 6.3 手动记账兜底 + 导入（完成，2026-09 · commit bc39ac4）
+### Stage 6.3 手动记账兜底 + 导入（完成，2026-09 · commit bc39ac4）
 
 - 范围：**仅 6.3**；未做 6.4 及以后；**未新增依赖**；未改 Stage 1-5 口径与冻结材料；未改任何 Web 端源码。
 - **手动记账**：`TransactionService` 全口径（create manual / auto 命中规则、未命中必须兜底否则报错；
@@ -477,7 +491,7 @@
 - **已知限制（非阻塞）**：真机尚未执行（无设备/模拟器，6.8 补真机证据）；导入文件选择器对 xlsx/csv 的 MIME 在个别提供方可能不同（真机内测确认）。
 - 下一步：6.4（月报 + 异常提醒）。
 
-## Stage 6.4 月报 + 异常提醒（完成，2026-09 · commit 83cb282）
+### Stage 6.4 月报 + 异常提醒（完成，2026-09 · commit 83cb282）
 
 - 范围：**仅 6.4**；未做 6.5 及以后；**未新增依赖**；未改 Stage 1-5 口径与冻结材料；未改任何 Web 端源码。
 - `core/report/ReportService`（口径严格对齐 Web `app/services/report.py`）：
@@ -497,7 +511,7 @@
 - **已知限制**：真机未执行（无设备/模拟器，6.8 补真机证据）。
 - 下一步：6.5（预算 + 建议）。
 
-## Stage 6.5 预算 + 建议（完成，2026-09）
+### Stage 6.5 预算 + 建议（完成，2026-09）
 
 - 范围：**仅 6.5**；未做 6.6 及以后；**未新增依赖**；未改 Stage 1-5 冻结材料、冻结口径与 Web 实现
   （`app/services/budget.py` 哈希不变）；仅为建议通道在 **Stage 6 网关**新增端点
@@ -530,7 +544,7 @@
 - **已知限制**：真机未执行（无设备/模拟器，6.8 补）；建议通道默认指向本机开发地址，内测前需切到已部署服务器。
 - 下一步：6.6（查账）。
 
-## Stage 6.6 自然语言查账（完成，2026-09）
+### Stage 6.6 自然语言查账（完成，2026-09）
 
 - 范围：**仅 6.6**；未做 6.7 及以后；**未新增依赖**；未改 Stage 1-5 冻结材料与冻结口径
   （`app/services/ask.py`、`tests/self/ask_eval_data.py` 哈希与基线一致）；仅为查账意图通道在
@@ -563,7 +577,7 @@
   非法月份（如「13月」）Web 会抛异常（冻结口径未定义），App 选择澄清而非崩溃。
 - 下一步：6.7（数据安全/导出/恢复/生物识别锁）。
 
-## Stage 6.7 数据安全与隐私（完成，2026-09）
+### Stage 6.7 数据安全与隐私（完成，2026-09）
 
 - 范围：**仅 6.7**；未做 6.8；**未新增依赖**（生物识别用系统指纹能力：`androidx.core` 的
   `FingerprintManagerCompat`，已在白名单）；未改 Stage 1-5 冻结材料与 Web 端代码。
@@ -591,7 +605,7 @@
   未做 `FLAG_SECURE` 锁屏遮罩与加密存储（不在 6.7 范围，登记为后续候选）。
 - 下一步：6.8（真实用户验证）。
 
-## Stage 6.8 真实用户验证（进行中：前置准备，2026-09）
+### Stage 6.8 真实用户验证（进行中：前置准备，2026-09）
 
 - 范围：**仅 6.8 前置准备**；未开始门禁 A/B（不得用内部测试或模拟器替代真实用户）。
 - **可安装的 Release 包**：新增内测签名配置（`android/keystore.properties` + `.toolchain/keystore/`，
@@ -612,7 +626,7 @@
 - 测试：Android 全量仍为 **136/0/0/4**（BuildConfig 改动无回归）。
 - 下一步（待阻塞解除）：构建内测包 → 门禁 A（3～5 人：10 笔 + 月报 + 预算）→ 门禁 B（≥3 人 × ≥7 天 × ≥20 笔）。
 
-### 6.8 前置：门禁 B 本地计数（2026-09-12 裁决 + 实现）
+#### 6.8 前置：门禁 B 本地计数（2026-09-12 裁决 + 实现）
 
 - **裁决**：批准增加"**仅设备本地计数**"机制用于门禁 B 客观取证（完整边界见 `STAGE6-DECISIONS.md`）。
   `BLOCKED.md` 第 4 条据此**解除**。
@@ -632,7 +646,7 @@
   证据 `STAGE6-6.8-GATE-COUNTERS-EVIDENCE.md`。
 - **保留阻塞**：正式 HTTPS Gateway 地址 + Token 未提供；真实 Android 设备与真实用户未就位。
 
-### 6.8 前置：Reviewer P2 修复（2026-09-12）
+#### 6.8 前置：Reviewer P2 修复（2026-09-12）
 
 - **P2-1 onPause 误计 abandoned**：原实现把"放弃"结算放在 `onPause`，导致
   「卡片展示 → 退后台/锁屏 → 返回后仍保存」被先误记一次放弃。已改为在**真正离场时刻**结算：
@@ -645,7 +659,7 @@
   （33 个测试类；未改动任何测试断言以适配结果）。
 - **测试**：Android 默认全量 **146 / 0 / 0 / 4**（`GateCounterFlowTest` 由 4 条增至 6 条）。
 
-### 6.8 前置：双 AI 接入模式（2026-09-12 方向修正）
+#### 6.8 前置：双 AI 接入模式（2026-09-12 方向修正）
 
 - **方向修正落地**（不删不改既有方案）：**模式 A（正式方案）完整保留** —— 服务端 `gateway.py` 三端点、
   Android `HttpGatewayClient` / `GatewayAdviceClient` / `GatewayIntentClient`、Q1 固定 Token 方案与
@@ -667,9 +681,9 @@
 - **BLOCKED 相应更新**：门禁 A/B 的 AI 路径不再被"正式 Gateway 未提供"阻塞；该项仍阻塞**模式 A 的
   正式链路验证与后续切回**。
 
-### 6.8 真实用户反馈修复（2026-09-12，两条反馈）
+#### 6.8 真实用户反馈修复（2026-09-12，两条反馈）
 
-#### 反馈 1：深色模式可读性（只补资源，不改布局/风格）
+##### 反馈 1：深色模式可读性（只补资源，不改布局/风格）
 
 - 主题本身就是 `DayNight`（跟随系统），缺的是 **values-night 颜色**与 hint 颜色：AppCompat 深色下给
   浅色文字，而页面背景仍是自绘的浅色 `paper` → 浅字压浅底。
@@ -683,7 +697,7 @@
   已实测 `cmd uimode night yes` 在 API 28 不改变实际配置 → 无法出"系统深色"实机截图，
   替代证据为 night 限定符的色值断言 + JVM 渲染图；建议在真实用户手机（Android 10+）复核。
 
-#### 反馈 2：首页个人余额（本地 SQLite + 增删改联动 + 导出兼容）
+##### 反馈 2：首页个人余额（本地 SQLite + 增删改联动 + 导出兼容）
 
 - 数据：SQLite 新表 `account_balance`（schema v3→v4，固定单行、整数分、允许 0/负数）；
   **未设置 = 无该行**，与"余额为 0"区分。
@@ -702,7 +716,7 @@
   未新增依赖、未改 Gateway、未改任务书。
 - 证据：`STAGE6-6.8-UI-FEEDBACK.md` + `evidence/stage6-6.8/ui-feedback/`。
 
-### 6.8 首页 UI V1（Material 3 / Android 原生风格，2026-09-13）
+#### 6.8 首页 UI V1（Material 3 / Android 原生风格，2026-09-13）
 
 **范围**：只做 Android 首页 UI（不含品牌图标，用户另行批准后再做）。未改 Web / Gateway / 任务书 /
 冻结材料 / 记账·AI·预算·月报·流水·导入·导出业务口径；未新增依赖。
@@ -728,7 +742,7 @@
 - **P0/P1：无**；P2：品牌图标占位、流水行无时刻（需产品裁决）、空态留白偏大。
 - 证据：`STAGE6-6.8-HOME-V1.md` + `evidence/stage6-6.8/home-v1/`。
 
-### 6.8 品牌图标接入（Launcher Icon + 首页品牌位，2026-09-13）
+#### 6.8 品牌图标接入（Launcher Icon + 首页品牌位，2026-09-13）
 
 **范围**：只做品牌资源与既有品牌位的接入。未改记账/余额/预算/AI/Gateway/数据库/导入导出/底部导航等业务逻辑；
 未改首页布局；未新增依赖。
@@ -781,132 +795,11 @@
   只有收到新的明确需求并由领导确认进入下一轮正式迭代，才提升版本号（0.1.1 / 0.2.0…）后动手。
 - 本轮**未改任何业务代码、未改 UI、未改口径**；0.1.0 基线（`dist/bookkeeper-0.1.0.apk`）保持不变。
 
-## Android 阶段（迭代中：Android 0.1.1，2026-09-17 起）
+## 三、iOS 版本开发（进行中：iOS-0 前置，2026-09-13）
 
-### Android 0.1.1 · P0 开工前核查与基线确认（2026-09-17 · 已完成 P0，进入 P1）
+### iOS-0
 
-- **本轮性质**：Android **0.1.1**（`versionCode` 1 → 2 / `versionName` 0.1.0 → 0.1.1）；执行唯一基线 =
-  `ANDROID-0.1.1-TASKBOOK.md` **v4**（v4.1 仅含开工前决策层确认的白名单修正与澄清记录）。**iOS 本轮冻结、Web 不动**，
-  本轮**只做 Android**。基线 = Android 0.1.0（`dist/bookkeeper-0.1.0.apk`，commit 427db10 / 内容基线 8197656）。
-- **首笔文档提交**：`9e25527` —— `ANDROID-0.1.1-TASKBOOK.md` 原文入库（不删不改），使执行基线可追溯；
-  其后的 v4.1 修正（§4 白名单 + §10 变更记录）与本节一并提交，**未改任何已锁定的范围 / 验收 / 不做事项**。
-- **开工前基线实测（本机真实执行，非引自历史记录）**：
-  - **Android 0.1.0 全量单测 = 42 个测试类 / 198 tests / 0 failures / 0 errors / 4 skipped**，
-    与任务书 §6 记录**逐项一致**。
-    命令：`cd android && .\gradlew.bat :app:testDebugUnitTest --rerun-tasks --no-build-cache '-Pkotlin.compiler.execution.strategy=in-process'`
-    （`JAVA_HOME=C:\Program Files\Java\jdk-17`、`GRADLE_USER_HOME=D:\Learn\bookkeeper\.gradle-home`）；
-    日志：`evidence/android-0.1.1/baseline-0.1.0-tests.log`。
-    4 个 skipped 已逐项核对（**均为既有可选 / 门控用例，非本轮删除**）：`LiveGatewayIntegrationTest` 2、
-    `AskLiveEvalTest` 1、`ImportCrossEndTest` 1（`testdata` 门控）。
-  - **`dist/bookkeeper-0.1.0.apk` 复算 SHA-256 = `53979D98A6C1551919C9EF14546C21997C20F97A7CFAA1E45C80D3391E222E13`**，
-    与 `dist/apk-sha256.txt` 登记**逐字一致**（基线产物未被改动）。
-  - 工具链复核：JDK 17.0.16（`C:\Program Files\Java\jdk-17`）在位；`adb` 可用但**当前无设备**；
-    雷电模拟器 9 装在 `E:\leidian\LDPlayer9`（实例未启动，配置 1440×2560 / dpi 640 ≈ 360×640dp）→ P5 视觉取证可执行。
-- **可复用性核查（"零 core 改动"是否成立）**：`ReportModels` 已提供 `expenseByCategory`（含 `sharePct`）与 12 月
-  `trend`（逐月支出 / 收入分）→ 月报自绘饼图与趋势图**无需改 `core/**`**；`BudgetService.budgetProgress` 与
-  `BudgetService.formatG`（internal）可直接复用；`PayMethod` 5 值契约枚举在 `core/model`，
-  默认支付方式**无需扩展枚举**。
-- **任务书与仓库现实的一致性**：**无实质冲突**（0.1.0 基线、测试计数、允许改动目录、`PayMethod` 契约、月报数据结构
-  均与任务书一致）。开工前发现 **5 处需澄清项**，已由决策层 2026-09-17 逐条裁决：
-  ① 浅色参考稿缺失页按现有设计体系推导；② 允许新增 `data/prefs/LocalPrefs.kt`（并同步修正 §4 白名单）；
-  ③ AI 记账页既有「查账」按钮**删除**（查账统一迁至流水页右上角）；④ 首页「本月支出」拆为**独立显隐模块**；
-  ⑤ `ANDROID-0.1.1-TASKBOOK.md` 立即作为首笔文档提交入库。**其余按 v4 默认执行**。
-- **参考稿核查**：工作区 3 个 PNG 中 `19_52_05` 与 `19_52_20` **字节完全相同**（SHA-256 一致），实际只有
-  **深色 8 屏合图 1 张** + **「我的」浅色 2 屏 1 张**；**浅色 8 屏合图缺失**，按决策 ① 以任务书 §3 设计语言推导。
-- **环境风险（已解决，非项目缺陷）**：本机空闲内存约 2.8GB，首次按默认参数跑测试时 **Kotlin 守护进程连接被重置**
-  （`DaemonCrashedException`，构建中断）；改用 `-Pkotlin.compiler.execution.strategy=in-process` 后**稳定通过**
-  （2 分 30 秒）。另：PowerShell 直接传 `-D…=` / `-P…=` 会被 `gradlew.bat` 参数解析拆断，**必须用单引号包裹**。
-- **阶段计划（P0–P5）**：**P0 开工核查与基线（本节，已完成）**；P1 本机偏好 + 底部导航改「我的」+「我的」8 条目 +
-  新页声明 + 版本号；P2 入口收敛（导入唯一入口 / 隐私与安全收敛 / API Key 迁「设置 → AI 设置」/ 流水页右上角查账）；
-  P3 首页完整重构（4 模块显隐 + 移除 AI 卡片 + 全局语义色体系）；P4 其余页面 UI 2.0（含月报自绘饼图与趋势图）；
-  P5 取证交付（全量测试 / 浅深截图 / `aapt` badging / Release APK + SHA-256 / 文档收尾 / 冻结资产校验）。
-  每阶段结束**先跑对应测试再记录**，不提前标记完成。
-- **未做（如实）**：**尚未开始 0.1.1 编码**（P0 只做核查、文档与证据目录）；未改 `core/**`、`data/db/**`、
-  `data/prefs/DraftStore.kt`、Web、iOS、冻结材料；未提交前任遗留的 `BLOCKED.md` / `Reviewer.md` 工作区改动，
-  也未提交仓库根目录未跟踪的图标设计稿 / 调研文档（均非本轮产物）。
-
-### Android 0.1.1 · P1 本机偏好 + 「我的」及二级页面 + 底部导航 + 版本号（2026-09-18 · 已完成，待 Reviewer 复核）
-
-**范围**（决策层 2026-09-18 指令：P1 先做本机偏好、我的及其二级页面、底部导航、版本号与对应单测；
-**不提前做 P3/P4 的大规模 UI 视觉重构**）：
-
-- **本机偏好层（新增 `data/prefs/LocalPrefs.kt`，v4.1 白名单内唯一新增 prefs 文件）**：4 类偏好 ——
-  外观（system/light/dark，非法值忽略）、首页模块显隐（4 个模块，默认全开，未知模块名忽略）、
-  本地昵称（trim + 空输入回落 `Bookkeeper`）、默认支付方式（**只存契约固定集 `PayMethod` 的 wire**；
-  值非法 / 未设置 → 现金）。全部只写本机 SharedPreferences，不进账本、不进导出、不上传、不参与业务计算。
-  `DraftStore.kt` 零改动。
-- **底部导航（决策 3 / 4）**：第 5 项 `home_nav_import`「导入账单」→ **`home_nav_profile`「我的」**
-  （新图标 `ic_nav_profile`），其余 4 项与「记」中心按钮行为不变；`nav_import_label` 停用并删除；
-  `HomeActivity` 点击落地页改为 `ProfileActivity`。
-- **「我的」`ProfileActivity`（决策 5 / 22，§8-Q10 / Q12）**：顶部身份区（**默认头像**（新 `ic_avatar_default`，
-  不可自定义、无选图入口）+ 本地昵称 + 品牌说明 + 本机账本行）+ **余额卡**（当前余额 / 本月已花 / 剩余 /
-  调整余额；数据源与方法同首页：`BalanceService` + `BudgetService.budgetProgress`，调整沿用 §8-Q9 的
-  `AlertDialog` + 输入框，不做自定义数字键盘）+ **8 个条目**（账号·个人信息 / 设置 / 导入·导出 / 隐私与安全 /
-  权限管理 / 帮助与反馈 / 版本更新 / 关于）+ **底部静态说明卡**（§8-Q12：不可点、无箭头）。
-- **账号 / 个人信息 `ProfileAccountActivity`（决策 22）**：默认头像（只读）+ 昵称可改（即时生效、持久化、
-  空输入回落默认值）+ 本机账本信息（交易笔数 / 叶子类目数）+ 数据只存本机说明；**无任何登录 / 注册 / 账号字样**；
-  §8-Q11「个人偏好」按口径**不实现**。
-- **设置 `SettingsActivity`（决策 6 / 23 / 25，4 组齐备）**：①外观三选一（`AppCompatDelegate` +
-  既有 `DayNight` 机制，**切换即时生效并持久化**；`BookkeeperApp.onCreate` 启动时按本机偏好应用）；
-  ②记账设置「**默认支付方式**」（契约固定集下拉，默认现金，落 `LocalPrefs`）；③AI 设置（接入模式只读 +
-  **API Key 唯一落点**：输入 / 保存 / 删除，掩码展示，不显示完整 Key）；④首页显示内容（入口 + 「已显示 x/4」）。
-- **首页显示内容 `HomeModulesActivity`（决策 7 / 20）**：4 个模块（当前余额 / 本月支出 / 预算进度 / 近期流水）
-  独立开关，默认全开、持久化、允许全部关闭（给出统一空态说明）。**只做显隐**，不做排序 / 尺寸 / 模板。
-  （首页按这 4 个开关渲染属 **P3**，本轮只落偏好与设置页；首页当前仍为 Home V1 结构。）
-- **导入 / 导出 `ImportExportActivity`（决策 4 / 24）**：**导入账单的唯一入口**（→ `ImportActivity`）+
-  导出账本到文件 + 从文件恢复（合并）。导出 / 恢复**代码自 `SecurityActivity` 原样迁入**（逻辑零改动：
-  只有用户点击才产生文件、恢复先确认再合并、失败不改动原账本）。
-- **隐私与安全 `SecurityActivity` 收敛（决策 24 / 25）**：删除导出 / 恢复入口与 API Key 全部控件，
-  只保留隐私边界与数据发送说明、生物识别锁（Stage 6.7 逻辑零改动）、门禁计数（只读）、AI 接入模式只读说明；
-  页面用文案指引新落点（「我的 → 导入 / 导出」/「设置 → AI 设置」）。
-- **权限管理 / 帮助与反馈 / 版本更新 / 关于 `InfoPageActivity`（§8-Q8 / Q13、决策 22）**：四页共用
-  「页头 + 内容容器」布局、正文各自独立：权限管理只读列 `INTERNET` / `USE_FINGERPRINT` / `USE_BIOMETRIC` +
-  文件访问走系统选择器（不申请存储权限）+ 锁状态；帮助与反馈=使用要点 + **内测反馈渠道占位常量**（本轮不接后端）；
-  版本更新只显示 versionName / versionCode / 构建变体，**不显示「已是最新」**；关于=品牌 + 依赖与开源许可 +
-  隐私声明 / 版本信息入口。
-- **版本号（§5-18）**：`versionCode 1 → 2`、`versionName 0.1.0 → 0.1.1`（`app/build.gradle.kts` 仅这 2 处）；
-  Manifest **仅新增 6 个 Activity 声明**（全部 `exported=false`，launcher 仍为 `HomeActivity`）。
-
-**测试（本机真实执行，`--rerun-tasks --no-build-cache`）**：
-
-- **Android 全量 = 48 个测试类 / 221 tests / 0 failures / 0 errors / 4 skipped**（基线 42 类 / 198 / 0 / 0 / 4 →
-  **+6 类 / +23 用例，无下降、无删除、无放宽断言**）。日志：`evidence/android-0.1.1/tests-0.1.1-p1.log`。
-- 新增用例（Robolectric，沿用既有 `ui/` 风格）：`LocalPrefsTest` 6（默认值 / 三选一非法值忽略 / 模块独立持久化 +
-  未知模块忽略 / 昵称 trim 与空回落 / 默认支付方式非法回落现金 / clear）；`ProfileUiTest` 5（8 条目逐一跳转 +
-  信息页 kind 传参 / 头像默认且不可点且「我的」无输入框 / 底部说明卡静态 / 昵称来自本机偏好）；
-  `ProfileAccountUiTest` 2（昵称改→重建仍生效→空回落；**导出文件不含昵称与本机偏好键**）；
-  `SettingsUiTest` 5（外观三选一即时生效 + 持久化落盘 / 默认支付方式只影响手动记账**新建**初始选中项且
-  编辑按原值回填 / **API Key 落点在设置**且掩码不泄全量 / 模式 A 隐藏 Key 输入 / 首页显示内容入口与「已显示 2/4」）；
-  `HomeModulesUiTest` 4（默认全开 / 开关持久化且重建后仍生效 / 全部关闭给出统一空态说明 /
-  **显隐前后账本指纹完全一致**（笔数 + 每笔金额·日期·支付方式 + 余额））；
-  `ImportExportUiTest` 5（导入唯一入口 → `ImportActivity` / 导出仅点击后产文件 / 恢复先确认再合并 /
-  取消不写入 / 失败不改动账本）。
-- **既有用例按新架构更新（迁移而非放宽）**：`SecurityUiTest` 由 8 → 4 条 —— 4 条导出 / 恢复用例**平移到**
-  `ImportExportUiTest`，2 条 API Key 用例**平移到** `SettingsUiTest`，并新增 2 条断言
-  「隐私与安全页**不存在**任何输入框与导出 / 恢复按钮」。`HomeV1Test` 按决策 3 / 4 更新导航第 5 项文案与跳转
-  （并新增「不得再出现『导入账单』」断言），用例数不变。`DarkModeTest` 的深色断言由已删除的 Key 状态行
-  改指同页保留的次级文字行；`NoLedgerLeakTest` 的「无用户操作不得产生导出文件」改在 `ImportExportActivity` 上验证。
-
-**已知限制 / 如实标注**：
-
-- 本轮 **P1 只做功能与信息层级**，未做视觉重构：行组件为「标题 + 副标题 + 右侧值 + 箭头」，
-  图标 / 卡片化 / 字号字阶 / 图表等 UI 2.0 内容按计划留到 **P3（首页）/ P4（其余页面）**。
-- 「我的」余额卡的「本月已花 / 剩余」取自 `BudgetService`（**未设置总预算时显示 `—` / 「未设置预算」**，
-  不做推算）；首页 P3 的「本月支出」独立模块将取 `ReportService` 当月支出合计并与本卡同口径复核。
-- 导入入口收敛**只完成了一半**：「我的 → 导入 / 导出」已是唯一入口，但**流水页既有「导入」入口与 AI 记账页
-  的 导入 / 月报 / 预算 / 数据 / 查账 跳转仍待 P2 删除**；流水页右上角「查账」入口同属 P2。
-- 四张信息页共用 `activity_info_page.xml`（页头 + 内容容器），正文各自实现（不影响 §3.2 的"每页可达 + 内容不占位"）；
-  如 Reviewer 要求逐页独立布局，可在 P4 视觉重构时拆分。
-- 本机环境：空闲内存偏低，Gradle 测试命令固定加 `-Pkotlin.compiler.execution.strategy=in-process`
-  与 `-Dorg.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8`（PowerShell 下 `-D`/`-P` 必须单引号包裹）。
-
-**未做（如实）**：未改 `core/**`（记账 / AI / 预算 / 月报 / 流水 / 导入 / 导出恢复 / 锁）、`data/db/**`、
-`DraftStore.kt`、冻结资产、Web、iOS；未做自动记账 / 通知监听 / 支付捕获 / 待确认账单 / 登录注册 / 流水搜索；
-未新增任何依赖（只用到既有 AppCompat / AndroidX）；未动 P2 范围（流水页与 AI 页入口收敛）。
-
-## iOS 阶段（进行中：iOS-0 前置，2026-09-13）
-
-### 已完成的链路排查：独立 Reviewer（Claude Code）会话已定位并验证
+#### 已完成的链路排查：独立 Reviewer（Claude Code）会话已定位并验证
 
 - **指定 Reviewer 会话（领导手动选中的那个）**：名称 `bookkeeper ai-review`，
   **sessionId = `a0611e88-4bbf-49b1-b983-9333d667403e`**，cwd = `E:\claude-workspace`，
@@ -925,7 +818,7 @@
   **不要加 `--fork-session`**（会新建 session id，违反"沿用同一 Reviewer 会话"）。
 - **非破坏性验证**：上述 resume 尝试**未产生任何写入**（transcript 行数 2456 前后不变、无新增 jsonl 文件）。
 
-### 当前阻塞：iOS-0 前置环境（本机无 macOS / Xcode）
+#### 当前阻塞：iOS-0 前置环境（本机无 macOS / Xcode）
 
 - **实测（2026-09-13，本机只读探测）**：`xcodebuild`、`xcrun`、`swift`、`swiftc`、`clang`、`pod` **全部 NOT FOUND**；
   WSL 存在但**未安装任何发行版**；`C:\Xcode`、`C:\Program Files\Xcode`、`D:\Xcode`、`\\Mac` 均不存在。
@@ -935,7 +828,7 @@
   （① 可用 macOS + Xcode 15+；② 可远程访问的 Mac / macOS CI runner（含访问方式）；③ 明确暂缓时间点）。
 - **不受阻塞可继续的**：iOS 文档/契约/依赖登记/证据整理（本文件与 `IOS-DEPENDENCIES.md` 已覆盖）。
 
-### iOS-0 落地（2026-09-13，Windows 侧可交付部分；编译验证待 CI）
+#### iOS-0 落地（2026-09-13，Windows 侧可交付部分；编译验证待 CI）
 
 按领导裁决"不等 Mac、先把不依赖 macOS 的工作做到可交付"，本轮**已实际产出**（不再只是方案）：
 
@@ -967,7 +860,7 @@
   逐模块对齐 `golden.json` 各分组）；② SQLite schema v4 + DAO + 事务/余额；③ 报表/预算/查账/导出；
   ④ AI 双模式客户端（User Key 默认、Gateway 保留）+ Keychain；⑤ SwiftUI 应用目标 + Xcode 工程 → 交给 CI 编译。
 
-### iOS CI 通道：私有 GitHub 仓库已接通（2026-09-13）
+#### iOS CI 通道：私有 GitHub 仓库已接通（2026-09-13）
 
 - **远端**：`origin = https://github.com/infinity451/bookkeeper-.git`（**Private，已核验**：
   `gh repo view` → `"isPrivate":true / "visibility":"PRIVATE"`；默认分支 `master`）。
@@ -988,7 +881,7 @@
   Token 创建位置 = Codemagic 账号/团队设置的 **Integrations → Codemagic API**；只以本机环境变量
   （建议 `CODEMAGIC_API_TOKEN`）提供。
 
-### iOS-0 收口：真实 macOS CI 已通过（编译 + 10 XCTest）；已按领导裁决收窄范围 —— 等待 Reviewer 复核
+#### iOS-0 收口：真实 macOS CI 已通过（编译 + 10 XCTest）；已按领导裁决收窄范围 —— 等待 Reviewer 复核
 
 **状态**：iOS-0 的"可构建 + 测试框架跑通"部分**已取得真实 macOS 证据**；
 **剩余未验证**：SwiftUI 应用目标/模拟器/真机（App 步骤在 CI 中为 SKIPPED，属预期）。
@@ -1031,7 +924,9 @@
 - **仍未处理（保持开放，按此前领导决定顺延）**：iOS-0 的 P2-2（冻结扩展哈希）、P2-3（Swift 负例）、P2-4（CI EXIT/汇总增强）；
   Reviewer 提出的 P3（"约 5200 字"表述、命名偏好、无法确认的历史事实）**按领导指定本轮不处理**。
 
-### iOS-1 / 1a 数据层骨架 · 切片 1：schema 结构 + 跨端 DDL 一致性（2026-09-14）
+### iOS-1
+
+#### iOS-1 / 1a 数据层骨架 · 切片 1：schema 结构 + 跨端 DDL 一致性（2026-09-14）
 
 - **新增 `ios/BookkeeperCore/Sources/BookkeeperCore/LedgerSchema.swift`**：schema v4 的 DDL（6 张表：`app_meta` /
   `categories` / `transactions` / `user_rules` / `budgets` / `account_balance`；3 个索引）+ 版本常量
@@ -1047,7 +942,7 @@
 - **未做（属切片 2/3）**：`LedgerStore.swift`（打开 / 迁移执行 / `foreign_keys=ON` / seed 幂等 / 健康自检 / 本地优先标记）与
   对应 XCTest；**本轮未新增 Swift 测试**，故 `swift test` 侧暂无新增用例（Swift/XCTest 以 Codemagic/macOS 为唯一权威）。
 
-### iOS-1 / 1a 数据层骨架 · 切片 2：LedgerStore + 真实迁移/幂等 seed/外键/健康自检 + CI 结构校验（2026-09-14）
+#### iOS-1 / 1a 数据层骨架 · 切片 2：LedgerStore + 真实迁移/幂等 seed/外键/健康自检 + CI 结构校验（2026-09-14）
 
 - **新增 `ios/BookkeeperCore/Sources/BookkeeperCore/LedgerStore.swift`**（系统 SQLite3，零第三方）：
   打开库 → **每连接 `PRAGMA foreign_keys=ON`** → 读 `app_meta.schema_version` → **按显式计划逐版本真实迁移**
@@ -1181,6 +1076,131 @@
   无真机冒烟证据（本机无设备，结论来自 Codemagic 模拟器 + 源码/金标复核，真机项后置）。
 - **CI 复核依据**：iOS 最近一次全绿构建 `6aab712bc8d8f482e78c0075`（commit `78c69c6`）→ Core **150/150**、
   App **53/53**，10/10 步骤 success。
+
+## 四、Android 版本迭代（迭代中：Android 0.1.1，2026-09-17 起）
+
+### Android 0.1.1
+
+#### Android 0.1.1 · P0 开工前核查与基线确认（2026-09-17 · 已完成 P0，进入 P1）
+
+- **本轮性质**：Android **0.1.1**（`versionCode` 1 → 2 / `versionName` 0.1.0 → 0.1.1）；执行唯一基线 =
+  `ANDROID-0.1.1-TASKBOOK.md` **v4**（v4.1 仅含开工前决策层确认的白名单修正与澄清记录）。**iOS 本轮冻结、Web 不动**，
+  本轮**只做 Android**。基线 = Android 0.1.0（`dist/bookkeeper-0.1.0.apk`，commit 427db10 / 内容基线 8197656）。
+- **首笔文档提交**：`9e25527` —— `ANDROID-0.1.1-TASKBOOK.md` 原文入库（不删不改），使执行基线可追溯；
+  其后的 v4.1 修正（§4 白名单 + §10 变更记录）与本节一并提交，**未改任何已锁定的范围 / 验收 / 不做事项**。
+- **开工前基线实测（本机真实执行，非引自历史记录）**：
+  - **Android 0.1.0 全量单测 = 42 个测试类 / 198 tests / 0 failures / 0 errors / 4 skipped**，
+    与任务书 §6 记录**逐项一致**。
+    命令：`cd android && .\gradlew.bat :app:testDebugUnitTest --rerun-tasks --no-build-cache '-Pkotlin.compiler.execution.strategy=in-process'`
+    （`JAVA_HOME=C:\Program Files\Java\jdk-17`、`GRADLE_USER_HOME=D:\Learn\bookkeeper\.gradle-home`）；
+    日志：`evidence/android-0.1.1/baseline-0.1.0-tests.log`。
+    4 个 skipped 已逐项核对（**均为既有可选 / 门控用例，非本轮删除**）：`LiveGatewayIntegrationTest` 2、
+    `AskLiveEvalTest` 1、`ImportCrossEndTest` 1（`testdata` 门控）。
+  - **`dist/bookkeeper-0.1.0.apk` 复算 SHA-256 = `53979D98A6C1551919C9EF14546C21997C20F97A7CFAA1E45C80D3391E222E13`**，
+    与 `dist/apk-sha256.txt` 登记**逐字一致**（基线产物未被改动）。
+  - 工具链复核：JDK 17.0.16（`C:\Program Files\Java\jdk-17`）在位；`adb` 可用但**当前无设备**；
+    雷电模拟器 9 装在 `E:\leidian\LDPlayer9`（实例未启动，配置 1440×2560 / dpi 640 ≈ 360×640dp）→ P5 视觉取证可执行。
+- **可复用性核查（"零 core 改动"是否成立）**：`ReportModels` 已提供 `expenseByCategory`（含 `sharePct`）与 12 月
+  `trend`（逐月支出 / 收入分）→ 月报自绘饼图与趋势图**无需改 `core/**`**；`BudgetService.budgetProgress` 与
+  `BudgetService.formatG`（internal）可直接复用；`PayMethod` 5 值契约枚举在 `core/model`，
+  默认支付方式**无需扩展枚举**。
+- **任务书与仓库现实的一致性**：**无实质冲突**（0.1.0 基线、测试计数、允许改动目录、`PayMethod` 契约、月报数据结构
+  均与任务书一致）。开工前发现 **5 处需澄清项**，已由决策层 2026-09-17 逐条裁决：
+  ① 浅色参考稿缺失页按现有设计体系推导；② 允许新增 `data/prefs/LocalPrefs.kt`（并同步修正 §4 白名单）；
+  ③ AI 记账页既有「查账」按钮**删除**（查账统一迁至流水页右上角）；④ 首页「本月支出」拆为**独立显隐模块**；
+  ⑤ `ANDROID-0.1.1-TASKBOOK.md` 立即作为首笔文档提交入库。**其余按 v4 默认执行**。
+- **参考稿核查**：工作区 3 个 PNG 中 `19_52_05` 与 `19_52_20` **字节完全相同**（SHA-256 一致），实际只有
+  **深色 8 屏合图 1 张** + **「我的」浅色 2 屏 1 张**；**浅色 8 屏合图缺失**，按决策 ① 以任务书 §3 设计语言推导。
+- **环境风险（已解决，非项目缺陷）**：本机空闲内存约 2.8GB，首次按默认参数跑测试时 **Kotlin 守护进程连接被重置**
+  （`DaemonCrashedException`，构建中断）；改用 `-Pkotlin.compiler.execution.strategy=in-process` 后**稳定通过**
+  （2 分 30 秒）。另：PowerShell 直接传 `-D…=` / `-P…=` 会被 `gradlew.bat` 参数解析拆断，**必须用单引号包裹**。
+- **阶段计划（P0–P5）**：**P0 开工核查与基线（本节，已完成）**；P1 本机偏好 + 底部导航改「我的」+「我的」8 条目 +
+  新页声明 + 版本号；P2 入口收敛（导入唯一入口 / 隐私与安全收敛 / API Key 迁「设置 → AI 设置」/ 流水页右上角查账）；
+  P3 首页完整重构（4 模块显隐 + 移除 AI 卡片 + 全局语义色体系）；P4 其余页面 UI 2.0（含月报自绘饼图与趋势图）；
+  P5 取证交付（全量测试 / 浅深截图 / `aapt` badging / Release APK + SHA-256 / 文档收尾 / 冻结资产校验）。
+  每阶段结束**先跑对应测试再记录**，不提前标记完成。
+- **未做（如实）**：**尚未开始 0.1.1 编码**（P0 只做核查、文档与证据目录）；未改 `core/**`、`data/db/**`、
+  `data/prefs/DraftStore.kt`、Web、iOS、冻结材料；未提交前任遗留的 `BLOCKED.md` / `Reviewer.md` 工作区改动，
+  也未提交仓库根目录未跟踪的图标设计稿 / 调研文档（均非本轮产物）。
+
+#### Android 0.1.1 · P1 本机偏好 + 「我的」及二级页面 + 底部导航 + 版本号（2026-09-18 · 已完成，待 Reviewer 复核）
+
+**范围**（决策层 2026-09-18 指令：P1 先做本机偏好、我的及其二级页面、底部导航、版本号与对应单测；
+**不提前做 P3/P4 的大规模 UI 视觉重构**）：
+
+- **本机偏好层（新增 `data/prefs/LocalPrefs.kt`，v4.1 白名单内唯一新增 prefs 文件）**：4 类偏好 ——
+  外观（system/light/dark，非法值忽略）、首页模块显隐（4 个模块，默认全开，未知模块名忽略）、
+  本地昵称（trim + 空输入回落 `Bookkeeper`）、默认支付方式（**只存契约固定集 `PayMethod` 的 wire**；
+  值非法 / 未设置 → 现金）。全部只写本机 SharedPreferences，不进账本、不进导出、不上传、不参与业务计算。
+  `DraftStore.kt` 零改动。
+- **底部导航（决策 3 / 4）**：第 5 项 `home_nav_import`「导入账单」→ **`home_nav_profile`「我的」**
+  （新图标 `ic_nav_profile`），其余 4 项与「记」中心按钮行为不变；`nav_import_label` 停用并删除；
+  `HomeActivity` 点击落地页改为 `ProfileActivity`。
+- **「我的」`ProfileActivity`（决策 5 / 22，§8-Q10 / Q12）**：顶部身份区（**默认头像**（新 `ic_avatar_default`，
+  不可自定义、无选图入口）+ 本地昵称 + 品牌说明 + 本机账本行）+ **余额卡**（当前余额 / 本月已花 / 剩余 /
+  调整余额；数据源与方法同首页：`BalanceService` + `BudgetService.budgetProgress`，调整沿用 §8-Q9 的
+  `AlertDialog` + 输入框，不做自定义数字键盘）+ **8 个条目**（账号·个人信息 / 设置 / 导入·导出 / 隐私与安全 /
+  权限管理 / 帮助与反馈 / 版本更新 / 关于）+ **底部静态说明卡**（§8-Q12：不可点、无箭头）。
+- **账号 / 个人信息 `ProfileAccountActivity`（决策 22）**：默认头像（只读）+ 昵称可改（即时生效、持久化、
+  空输入回落默认值）+ 本机账本信息（交易笔数 / 叶子类目数）+ 数据只存本机说明；**无任何登录 / 注册 / 账号字样**；
+  §8-Q11「个人偏好」按口径**不实现**。
+- **设置 `SettingsActivity`（决策 6 / 23 / 25，4 组齐备）**：①外观三选一（`AppCompatDelegate` +
+  既有 `DayNight` 机制，**切换即时生效并持久化**；`BookkeeperApp.onCreate` 启动时按本机偏好应用）；
+  ②记账设置「**默认支付方式**」（契约固定集下拉，默认现金，落 `LocalPrefs`）；③AI 设置（接入模式只读 +
+  **API Key 唯一落点**：输入 / 保存 / 删除，掩码展示，不显示完整 Key）；④首页显示内容（入口 + 「已显示 x/4」）。
+- **首页显示内容 `HomeModulesActivity`（决策 7 / 20）**：4 个模块（当前余额 / 本月支出 / 预算进度 / 近期流水）
+  独立开关，默认全开、持久化、允许全部关闭（给出统一空态说明）。**只做显隐**，不做排序 / 尺寸 / 模板。
+  （首页按这 4 个开关渲染属 **P3**，本轮只落偏好与设置页；首页当前仍为 Home V1 结构。）
+- **导入 / 导出 `ImportExportActivity`（决策 4 / 24）**：**导入账单的唯一入口**（→ `ImportActivity`）+
+  导出账本到文件 + 从文件恢复（合并）。导出 / 恢复**代码自 `SecurityActivity` 原样迁入**（逻辑零改动：
+  只有用户点击才产生文件、恢复先确认再合并、失败不改动原账本）。
+- **隐私与安全 `SecurityActivity` 收敛（决策 24 / 25）**：删除导出 / 恢复入口与 API Key 全部控件，
+  只保留隐私边界与数据发送说明、生物识别锁（Stage 6.7 逻辑零改动）、门禁计数（只读）、AI 接入模式只读说明；
+  页面用文案指引新落点（「我的 → 导入 / 导出」/「设置 → AI 设置」）。
+- **权限管理 / 帮助与反馈 / 版本更新 / 关于 `InfoPageActivity`（§8-Q8 / Q13、决策 22）**：四页共用
+  「页头 + 内容容器」布局、正文各自独立：权限管理只读列 `INTERNET` / `USE_FINGERPRINT` / `USE_BIOMETRIC` +
+  文件访问走系统选择器（不申请存储权限）+ 锁状态；帮助与反馈=使用要点 + **内测反馈渠道占位常量**（本轮不接后端）；
+  版本更新只显示 versionName / versionCode / 构建变体，**不显示「已是最新」**；关于=品牌 + 依赖与开源许可 +
+  隐私声明 / 版本信息入口。
+- **版本号（§5-18）**：`versionCode 1 → 2`、`versionName 0.1.0 → 0.1.1`（`app/build.gradle.kts` 仅这 2 处）；
+  Manifest **仅新增 6 个 Activity 声明**（全部 `exported=false`，launcher 仍为 `HomeActivity`）。
+
+**测试（本机真实执行，`--rerun-tasks --no-build-cache`）**：
+
+- **Android 全量 = 48 个测试类 / 221 tests / 0 failures / 0 errors / 4 skipped**（基线 42 类 / 198 / 0 / 0 / 4 →
+  **+6 类 / +23 用例，无下降、无删除、无放宽断言**）。日志：`evidence/android-0.1.1/tests-0.1.1-p1.log`。
+- 新增用例（Robolectric，沿用既有 `ui/` 风格）：`LocalPrefsTest` 6（默认值 / 三选一非法值忽略 / 模块独立持久化 +
+  未知模块忽略 / 昵称 trim 与空回落 / 默认支付方式非法回落现金 / clear）；`ProfileUiTest` 5（8 条目逐一跳转 +
+  信息页 kind 传参 / 头像默认且不可点且「我的」无输入框 / 底部说明卡静态 / 昵称来自本机偏好）；
+  `ProfileAccountUiTest` 2（昵称改→重建仍生效→空回落；**导出文件不含昵称与本机偏好键**）；
+  `SettingsUiTest` 5（外观三选一即时生效 + 持久化落盘 / 默认支付方式只影响手动记账**新建**初始选中项且
+  编辑按原值回填 / **API Key 落点在设置**且掩码不泄全量 / 模式 A 隐藏 Key 输入 / 首页显示内容入口与「已显示 2/4」）；
+  `HomeModulesUiTest` 4（默认全开 / 开关持久化且重建后仍生效 / 全部关闭给出统一空态说明 /
+  **显隐前后账本指纹完全一致**（笔数 + 每笔金额·日期·支付方式 + 余额））；
+  `ImportExportUiTest` 5（导入唯一入口 → `ImportActivity` / 导出仅点击后产文件 / 恢复先确认再合并 /
+  取消不写入 / 失败不改动账本）。
+- **既有用例按新架构更新（迁移而非放宽）**：`SecurityUiTest` 由 8 → 4 条 —— 4 条导出 / 恢复用例**平移到**
+  `ImportExportUiTest`，2 条 API Key 用例**平移到** `SettingsUiTest`，并新增 2 条断言
+  「隐私与安全页**不存在**任何输入框与导出 / 恢复按钮」。`HomeV1Test` 按决策 3 / 4 更新导航第 5 项文案与跳转
+  （并新增「不得再出现『导入账单』」断言），用例数不变。`DarkModeTest` 的深色断言由已删除的 Key 状态行
+  改指同页保留的次级文字行；`NoLedgerLeakTest` 的「无用户操作不得产生导出文件」改在 `ImportExportActivity` 上验证。
+
+**已知限制 / 如实标注**：
+
+- 本轮 **P1 只做功能与信息层级**，未做视觉重构：行组件为「标题 + 副标题 + 右侧值 + 箭头」，
+  图标 / 卡片化 / 字号字阶 / 图表等 UI 2.0 内容按计划留到 **P3（首页）/ P4（其余页面）**。
+- 「我的」余额卡的「本月已花 / 剩余」取自 `BudgetService`（**未设置总预算时显示 `—` / 「未设置预算」**，
+  不做推算）；首页 P3 的「本月支出」独立模块将取 `ReportService` 当月支出合计并与本卡同口径复核。
+- 导入入口收敛**只完成了一半**：「我的 → 导入 / 导出」已是唯一入口，但**流水页既有「导入」入口与 AI 记账页
+  的 导入 / 月报 / 预算 / 数据 / 查账 跳转仍待 P2 删除**；流水页右上角「查账」入口同属 P2。
+- 四张信息页共用 `activity_info_page.xml`（页头 + 内容容器），正文各自实现（不影响 §3.2 的"每页可达 + 内容不占位"）；
+  如 Reviewer 要求逐页独立布局，可在 P4 视觉重构时拆分。
+- 本机环境：空闲内存偏低，Gradle 测试命令固定加 `-Pkotlin.compiler.execution.strategy=in-process`
+  与 `-Dorg.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8`（PowerShell 下 `-D`/`-P` 必须单引号包裹）。
+
+**未做（如实）**：未改 `core/**`（记账 / AI / 预算 / 月报 / 流水 / 导入 / 导出恢复 / 锁）、`data/db/**`、
+`DraftStore.kt`、冻结资产、Web、iOS；未做自动记账 / 通知监听 / 支付捕获 / 待确认账单 / 登录注册 / 流水搜索；
+未新增任何依赖（只用到既有 AppCompat / AndroidX）；未动 P2 范围（流水页与 AI 页入口收敛）。
 
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
