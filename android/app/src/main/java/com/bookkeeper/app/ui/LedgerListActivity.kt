@@ -78,8 +78,10 @@ class LedgerListActivity : AppCompatActivity() {
         findViewById<Button>(R.id.list_add).setOnClickListener {
             startActivity(Intent(this, ManualEntryActivity::class.java))
         }
-        findViewById<Button>(R.id.list_import).setOnClickListener {
-            startActivity(Intent(this, ImportActivity::class.java))
+        // 0.1.1 决策 18 / 24：本页不再提供导入入口（导入唯一入口 = 我的 → 导入 / 导出）；
+        // 右上角只承载查账入口（流水搜索本轮不做，见决策 21）。
+        findViewById<TextView>(R.id.list_ask).setOnClickListener {
+            startActivity(Intent(this, AskActivity::class.java))
         }
     }
 

@@ -4,6 +4,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.view.View
+import android.view.ViewGroup
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.model.PayMethod
 import com.bookkeeper.app.core.model.TxType
@@ -12,6 +14,7 @@ import com.bookkeeper.app.data.db.LedgerDatabaseHelper
 import com.bookkeeper.app.importer.ImportTestSupport
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -19,6 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 
@@ -139,5 +143,38 @@ class LedgerUiTest {
 
         val dao = LedgerDao(LedgerDatabaseHelper(RuntimeEnvironment.getApplication()))
         assertEquals(0, dao.countTransactions())
+    }
+
+    /** 0.1.1 决策 18 / 24：流水页删除既有「导入」入口，右上角只承载「查账」入口。 */
+    @Test
+    fun listDropsImportEntryAndAskChipOpensAskPage() {
+        val controller = Robolectric.buildActivity(LedgerListActivity::class.java).setup()
+        val activity = controller.get()
+        val labels = descendants(activity.findViewById(android.R.id.content))
+            .filterIsInstance<TextView>()
+            .map { it.text.toString() }
+
+        assertFalse("流水页不得再出现导入入口：$labels", labels.contains("导入"))
+        assertTrue("右上角应有查账入口：$labels", labels.contains("查账"))
+
+        activity.findViewById<View>(R.id.list_ask).performClick()
+        assertEquals(
+            "右上角查账入口应进入查账页",
+            AskActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity?.component?.className,
+        )
+        controller.pause().stop().destroy()
+    }
+
+    private fun descendants(root: View): List<View> {
+        val out = mutableListOf<View>()
+        fun walk(view: View) {
+            out.add(view)
+            if (view is ViewGroup) {
+                for (index in 0 until view.childCount) walk(view.getChildAt(index))
+            }
+        }
+        walk(root)
+        return out
     }
 }

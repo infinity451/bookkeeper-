@@ -94,21 +94,9 @@ class AiEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.ai_nav_ledger).setOnClickListener {
             startActivity(android.content.Intent(this, LedgerListActivity::class.java))
         }
-        findViewById<Button>(R.id.ai_nav_import).setOnClickListener {
-            startActivity(android.content.Intent(this, ImportActivity::class.java))
-        }
-        findViewById<Button>(R.id.ai_nav_report).setOnClickListener {
-            startActivity(android.content.Intent(this, ReportActivity::class.java))
-        }
-        findViewById<Button>(R.id.ai_nav_budget).setOnClickListener {
-            startActivity(android.content.Intent(this, BudgetActivity::class.java))
-        }
-        findViewById<Button>(R.id.ai_nav_ask).setOnClickListener {
-            startActivity(android.content.Intent(this, AskActivity::class.java))
-        }
-        findViewById<Button>(R.id.ai_nav_security).setOnClickListener {
-            startActivity(android.content.Intent(this, SecurityActivity::class.java))
-        }
+        // 0.1.1 决策 18 / 24 / v4.1②：本页只保留「手动记账」「流水」与 AI 候选确认链路；
+        // 导入（唯一入口 = 我的 → 导入 / 导出）、月报 / 预算（底部导航）、数据（我的 → 隐私与安全）、
+        // 查账（流水页右上角）四个跳转一律删除，不再在本页出现。
         renderIdle()
         renderBalance()
         // 草稿恢复放在 renderIdle 之后，避免状态提示被覆盖（离线不丢输入）。

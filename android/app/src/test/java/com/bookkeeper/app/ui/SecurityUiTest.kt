@@ -128,6 +128,8 @@ class SecurityUiTest {
         val buttonTexts = views.filterIsInstance<Button>().map { it.text.toString() }
         assertTrue("不得再出现导出 / 恢复按钮：$buttonTexts", buttonTexts.none { it.contains("导出") })
         assertTrue("不得再出现导出 / 恢复按钮：$buttonTexts", buttonTexts.none { it.contains("恢复") })
+        // 0.1.1 决策 24：本页也不承载导入入口（导入唯一入口 = 我的 → 导入 / 导出）。
+        assertTrue("不得出现导入入口：$buttonTexts", buttonTexts.none { it.contains("导入") })
         assertTrue("锁按钮仍在：$buttonTexts", buttonTexts.any { it.contains("生物识别锁") })
 
         // 页面用文案指向新落点（避免用户找不到入口）。

@@ -72,14 +72,12 @@
 
     <!-- Stage 6.3 流水 / 手动记账 / 导入 -->
     <string name="nav_ledger">流水</string>
-    <string name="nav_import">导入</string>
     <string name="ledger_title">账本流水</string>
     <string name="filter_start">开始日期 YYYY-MM-DD</string>
     <string name="filter_end">结束日期 YYYY-MM-DD</string>
     <string name="filter_all">全部</string>
     <string name="filter_apply">筛选</string>
     <string name="list_add">新增</string>
-    <string name="list_import">导入</string>
     <string name="list_prev">上一页</string>
     <string name="list_next">下一页</string>
     <string name="list_summary">共 %1$d 条 ｜ 第 %2$d/%3$d 页</string>
@@ -186,7 +184,6 @@
     <string name="ask_note">说明：大模型只负责理解「问什么 / 时间类型」，日期、类目、金额与笔数全部由本地确定性解析与查询产生；不确定时会先请你澄清，绝不猜数字。</string>
 
     <!-- Stage 6.7 数据安全与隐私 -->
-    <string name="nav_security">数据</string>
     <string name="security_title">数据与安全</string>
     <string name="security_export">导出账本到文件</string>
     <string name="security_restore">从文件恢复（合并）</string>

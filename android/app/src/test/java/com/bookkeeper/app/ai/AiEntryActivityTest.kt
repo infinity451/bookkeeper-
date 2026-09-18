@@ -4,6 +4,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.view.View
+import android.view.ViewGroup
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.ai.Gateway
 import com.bookkeeper.app.core.ai.GatewayResult
@@ -16,8 +18,10 @@ import com.bookkeeper.app.data.db.LedgerDatabaseHelper
 import com.bookkeeper.app.data.prefs.SharedPreferencesDraftStore
 import com.bookkeeper.app.ui.AiEntryActivity
 import com.bookkeeper.app.ui.AiEntryDependencies
+import com.bookkeeper.app.ui.LedgerListActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -25,6 +29,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -138,5 +143,45 @@ class AiEntryActivityTest {
         assertTrue(activity.findViewById<Button>(R.id.ai_manual).visibility == Button.VISIBLE)
         assertEquals("某小店 15元", SharedPreferencesDraftStore(activity.applicationContext).load())
         controller.pause().stop().destroy()
+    }
+
+    /**
+     * 0.1.1 决策 18 / 24 / v4.1②：AI 记账页只保留「手动记账」「流水」与候选确认链路；
+     * 导入 / 月报 / 预算 / 数据 / 查账 五个入口一律不得再出现。
+     */
+    @Test
+    fun aiPageKeepsManualAndLedgerEntriesAndDropsTheRest() {
+        val controller = Robolectric.buildActivity(AiEntryActivity::class.java).setup()
+        val activity = controller.get()
+        val labels = descendants(activity.findViewById(android.R.id.content))
+            .filterIsInstance<TextView>()
+            .map { it.text.toString() }
+
+        assertTrue("应保留手动记账入口：$labels", labels.contains("手动选类目"))
+        assertTrue("应保留流水入口：$labels", labels.contains("流水"))
+        assertTrue("应保留候选确认入口：$labels", labels.contains("确认记账"))
+        for (dropped in listOf("导入", "月报", "预算", "数据", "查账")) {
+            assertFalse("AI 记账页不应再出现「$dropped」入口：$labels", labels.contains(dropped))
+        }
+
+        activity.findViewById<Button>(R.id.ai_nav_ledger).performClick()
+        assertEquals(
+            "「流水」入口应进入流水页",
+            LedgerListActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity?.component?.className,
+        )
+        controller.pause().stop().destroy()
+    }
+
+    private fun descendants(root: View): List<View> {
+        val out = mutableListOf<View>()
+        fun walk(view: View) {
+            out.add(view)
+            if (view is ViewGroup) {
+                for (index in 0 until view.childCount) walk(view.getChildAt(index))
+            }
+        }
+        walk(root)
+        return out
     }
 }

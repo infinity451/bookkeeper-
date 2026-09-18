@@ -116,17 +116,10 @@
                 android:text="@string/nav_ledger" />
 
             <Button
-                android:id="@+id/ai_nav_import"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="@string/nav_import" />
-
-            <Button
                 android:id="@+id/ai_manual"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:text="@string/ai_manual" />
 
@@ -137,44 +130,6 @@
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:text="@string/ai_confirm" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/ai_nav_report"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/nav_report" />
-
-            <Button
-                android:id="@+id/ai_nav_budget"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="@string/nav_budget" />
-
-            <Button
-                android:id="@+id/ai_nav_ask"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="@string/nav_ask" />
-
-            <Button
-                android:id="@+id/ai_nav_security"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="@string/nav_security" />
         </LinearLayout>
 
         <TextView
