@@ -1,5 +1,6 @@
 package com.bookkeeper.app.ui
 
+import android.os.Looper
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -16,6 +17,8 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -24,6 +27,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class AskUiTest {
+
+    /**
+     * 本类创建的 Activity 控制器（用于在 tearDown 里真正走完 pause → stop → destroy）。
+     * 只调 `activity.finish()` 不会让 AppCompat 注销它的 delegate —— 而 AppCompat 的静态 delegate 表
+     * 在 Robolectric 沙箱内**跨测试类共享**，残留的已结束窗口会在其它测试切换夜间模式时被"重建"，
+     * 触发框架级 `ViewRootImpl` 销毁竞态（P3 Reviewer 复现的间歇性 teardown race）。此处只做测试生命周期收口。
+     */
+    private val controllers = mutableListOf<ActivityController<AskActivity>>()
 
     @Before
     fun setUp() {
@@ -36,6 +47,10 @@ class AskUiTest {
 
     @After
     fun tearDown() {
+        // 先让 Activity 走完真实的销毁生命周期，再清依赖注入 / 数据库。
+        controllers.forEach { it.pause().stop().destroy() }
+        controllers.clear()
+        shadowOf(Looper.getMainLooper()).idle()
         LedgerUiDependencies.asyncRunnerOverride = null
         LedgerUiDependencies.todayOverride = null
         LedgerUiDependencies.askIntentClientOverride = null
@@ -59,6 +74,7 @@ class AskUiTest {
         val client = AskTestSupport.RecordingIntentClient(case.getJSONObject("stub"))
         LedgerUiDependencies.askIntentClientOverride = client
         val controller = Robolectric.buildActivity(AskActivity::class.java).setup()
+        controllers.add(controller)
         val activity = controller.get()
         activity.findViewById<EditText>(R.id.ask_input).setText(case.getString("text"))
         activity.findViewById<Button>(R.id.ask_submit).performClick()
@@ -136,6 +152,7 @@ class AskUiTest {
         )
         LedgerUiDependencies.askIntentClientOverride = client
         val controller = Robolectric.buildActivity(AskActivity::class.java).setup()
+        controllers.add(controller)
         val activity = controller.get()
         activity.findViewById<Button>(R.id.ask_submit).performClick()
         assertEquals(0, client.calls)

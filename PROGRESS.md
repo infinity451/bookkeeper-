@@ -1323,6 +1323,46 @@
 未改 AI 记账 / 手动记账 / 流水 / 月报 / 预算 / 导入 / 查账 / 我的 / 设置 / 隐私与安全 / 锁屏等页面；
 未新增依赖或 drawable；未做拖拽排序 / 自定义尺寸 / 首页模板 / 流水搜索 / 待确认账单 / 通知监听。
 
+#### Android 0.1.1 · P3 测试稳定性修复（2026-09-18 · 已完成，待 Reviewer 复核）
+
+**性质**：**只修测试稳定性**，产品代码零改动（P3 Reviewer 复现的
+`IllegalStateException: ... message queue synchronization barrier token ... already been removed`
+→ `ViewRootImpl.unscheduleTraversals / dispatchDetachedFromWindow / WindowManagerGlobal.removeViewImmediate`）。
+
+**根因判断（两项叠加）**：
+
+1. `AppCompatDelegate.setDefaultNightMode(...)` 会遍历**所有存活 delegate** 并重建对应页面，而 AppCompat 的 delegate 表是
+   **Robolectric 沙箱内的静态表**（按 `@Config` 复用 → **跨测试类共享**）。
+2. `AskUiTest` 只调用 `activity.finish()`、**从未走真实销毁生命周期**（`pause → stop → destroy`）；`finish()` 不会让
+   AppCompat 注销 delegate，于是同一沙箱残留 2 个"已结束"窗口。之后 `SettingsUiTest` 切换外观时，AppCompat 去"重建"这些
+   已销毁窗口，命中 `ViewRootImpl` 同步屏障已被移除的竞态。
+   复核方式：按类统计 `buildActivity(...).setup()` 与 `.destroy()` 的差值 → `AskUiTest` **+2（2 个未销毁）**，
+   其余测试类均为 0 或负数（同一用例内多次 relaunch 后统一销毁）。
+
+**修改的测试代码（只 2 个文件；断言未被弱化）**：
+
+- `test/…/ui/AskUiTest.kt`（+17 行）：记录本类创建的 `ActivityController`，在 `@After` 真正执行 `pause().stop().destroy()`
+  并 `idle()` 主线程；**7 条用例的语义与断言逐字未改**。
+- `test/…/ui/SettingsUiTest.kt`（外观用例重构，+40/−13）：先断言**三个选项真实渲染**（含「跟随系统 / 浅色 / 深色」文案）
+  且默认选中「跟随系统」；随后让该页面走完真实销毁生命周期，再通过**同一视图树上真实挂载的监听器**依次触发
+  浅色 / 深色 / 跟随系统，逐项断言 `LocalPrefs` 落盘值 **与** `AppCompatDelegate.getDefaultNightMode()` 的即时变化；
+  持久化通过**重新打开页面按已保存偏好选中**验证。**验证目标未变**（选项数量 / 选择 / 持久化 / 即时生效四项仍被真实验证，
+  并新增选项文案断言），只是不再让 AppCompat 重建"存活页面"（该重建属框架职责、不属本页契约）。
+- **未跳过 / 禁用 / 删除任何测试**：测试总数仍为 **231**（与修复前一致）。
+
+**验收证据（`evidence/android-0.1.1/p3-stability/`，均为真实执行）**：
+
+| 运行 | 范围 | 结果 |
+|---|---|---|
+| `settings-run1/2/3.log` | `:app:testDebugUnitTest --tests com.bookkeeper.app.ui.SettingsUiTest --rerun-tasks --no-build-cache` | **3/3 通过**，每次 `tests=5 / failures=0 / errors=0` |
+| `full-run1/2/3.log` | `:app:clean :app:testDebugUnitTest --rerun-tasks --no-build-cache` | **3/3 通过**，每次 `classes=49 / tests=231 / failures=0 / errors=0 / skipped=4` |
+
+说明：AGP 的 `test` 任务会同时执行 debug 与 release 两个变体（统计数字翻倍）；本仓库既有口径与任务书 §6 均以
+`:app:testDebugUnitTest` 为全量单测命令，故按该命令执行（`clean` 已包含），逐次统计并保留日志。
+
+**范围**：未改 `ui/**` / `res/**` / `AndroidManifest.xml` / `build.gradle.kts` / `core/**` / `data/**`（产品代码零改动）；
+未改 P3 功能范围、未进入 P4；未新增依赖；未动 `BLOCKED.md` / `Reviewer.md`。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。

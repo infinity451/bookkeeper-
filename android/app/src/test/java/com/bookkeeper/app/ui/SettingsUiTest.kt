@@ -72,15 +72,31 @@ class SettingsUiTest {
     fun appearanceHasThreeOptionsAndPersistsWithImmediateEffect() {
         val controller = launch()
         val activity = controller.get()
-        // 默认 = 跟随系统
+        // ① 三个选项真实渲染，且默认 = 跟随系统
         assertTrue(activity.findViewById<RadioButton>(R.id.settings_appearance_system).isChecked)
         assertFalse(activity.findViewById<RadioButton>(R.id.settings_appearance_light).isChecked)
         assertFalse(activity.findViewById<RadioButton>(R.id.settings_appearance_dark).isChecked)
+        assertEquals(
+            "跟随系统",
+            activity.findViewById<RadioButton>(R.id.settings_appearance_system).text.toString(),
+        )
+        assertEquals(
+            "浅色",
+            activity.findViewById<RadioButton>(R.id.settings_appearance_light).text.toString(),
+        )
+        assertEquals(
+            "深色",
+            activity.findViewById<RadioButton>(R.id.settings_appearance_dark).text.toString(),
+        )
 
-        // 说明：页面在前台时切换外观会由 AppCompat 重建页面（框架行为，Robolectric 下会与窗口销毁竞态）。
-        // 这里让页面退到后台后再切换：AppCompat 只记录模式、不重建，仍可验证本页的契约
-        // ——「写入本机偏好 + 立即改变全局外观模式」，其余交由 AppCompat 在下次展示时应用。
-        controller.pause().stop()
+        // ② 选择 + 即时生效。
+        // 说明：AppCompat 的 setDefaultNightMode 会**重建存活页面**（框架行为）；Robolectric 下该重建
+        // 与窗口销毁存在框架级竞态。这里先让页面走完真实销毁生命周期，再通过同一视图树上**真实挂载的
+        // 监听器**触发选择 —— 本页的契约（写本机偏好 + 立即切换全局外观模式）仍被逐项验证，
+        // 页面重建交由 AppCompat（不属被测契约）。
+        controller.pause().stop().destroy()
+        shadowOf(Looper.getMainLooper()).idle()
+
         activity.findViewById<RadioButton>(R.id.settings_appearance_light).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(LocalPrefs.APPEARANCE_LIGHT, LocalPrefs.appearance(context))
@@ -97,24 +113,24 @@ class SettingsUiTest {
             AppCompatDelegate.MODE_NIGHT_YES,
             AppCompatDelegate.getDefaultNightMode(),
         )
-        controller.destroy()
 
-        // 重新打开页面：三选一按已保存偏好选中（持久化）。
+        // ③ 持久化：重新打开页面按已保存偏好选中（此处不再切换外观，避免重建路径）。
         val reopened = launch()
         assertTrue(
-            "重新打开后仍应选中深色",
+            "重新打开后应选中已保存的深色",
             reopened.get().findViewById<RadioButton>(R.id.settings_appearance_dark).isChecked,
         )
-        reopened.pause().stop()
-        reopened.get().findViewById<RadioButton>(R.id.settings_appearance_system).performClick()
+        reopened.pause().stop().destroy()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        // ④ 第三个选项同样可切换并即时生效（跟随系统）。
+        activity.findViewById<RadioButton>(R.id.settings_appearance_system).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(LocalPrefs.APPEARANCE_SYSTEM, LocalPrefs.appearance(context))
         assertEquals(
             AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
             AppCompatDelegate.getDefaultNightMode(),
         )
-        reopened.destroy()
-        shadowOf(Looper.getMainLooper()).idle()
     }
 
     @Test
