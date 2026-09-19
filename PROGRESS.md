@@ -1398,6 +1398,33 @@
 **未做 / 已知限制**：月报「支出/收入/总览」分段切换（参考图第二版）**未实现**——它需要新增筛选交互口径，超出「视觉重构」范围，
 本轮保留既有月份输入 + 查看的交互；首页参考图的顶部「搜索」入口未实现（**流水搜索本轮不做**，决策 21）。分页/图表等交互均沿用既有业务口径。
 
+#### Android 0.1.1 · P5 最终收口（2026-09-19 · 已完成，待 Reviewer 最终验收）
+
+**最终测试**（`clean + :app:testDebugUnitTest --rerun-tasks --no-build-cache`，真实执行）：
+**54 个测试类 / 257 tests / 0 failures / 0 errors / 4 skipped** —— 与 P4 一致，无删除 / 跳过 / 弱化；日志
+`evidence/android-0.1.1/tests-0.1.1-final.log`。
+
+**最终构建**：`:app:clean :app:assembleRelease` 成功（日志 `evidence/android-0.1.1/release-build-0.1.1-final.log`，
+首行 `AI 模式 = user_key`）；交付产物 **`dist/bookkeeper-0.1.1.apk`（2,992,592 字节，SHA-256
+`8BD0E5AA3C2570FD29F96FA7D624494D86AE487D1608A8557E0F4AF214DBBE19`）**，登记于 `dist/apk-sha256.txt` 新增的「Android 0.1.1」段。
+`aapt dump badging` 全文 → `dist/apk-badging-0.1.1.txt`（副本 `evidence/android-0.1.1/badging-0.1.1.txt`）：
+`versionName 0.1.1` / `versionCode 2` / minSdk 26 / targetSdk 34 / 自适应图标 `res/BW.xml`。
+
+**冻结材料校验**：`python ios/tools/verify_frozen_assets.py` → **28 项通过 / 0 失败**（未触碰冻结资产 / 金标 / 基线）。
+
+**交付证据**：`evidence/android-0.1.1/`（release-sha256-0.1.1.txt、badging-0.1.1.txt、tests-0.1.1-final.log、
+release-build-0.1.1-final.log）+ P4 真机浅色/深色各 6 页截图 `evidence/android-0.1.1/p4/screens/`。
+
+**未完成（如实登记）**：P5 计划补充的两张截图——「月报 12 月趋势完整可见」与「预算未设置态」——**未产出**：
+收口时雷电模拟器已退出（`adb` 报 `device not found`），未再重启补拍。二者对应的功能与渲染已由自动化用例覆盖
+（`ReportUiTest`、`P4BudgetAiManualRenderTest` 的 night/渲染用例、`P4BudgetAiManualUiTest` 的预算空态断言），
+**不影响 P5 的测试 / 构建 / 交付物结论**；如 Reviewer 需要真机补充证据，可在下次模拟器可用时单独补拍。
+
+**范围**：P5 只做测试 → 构建 → 证据 → 文档 → APK → SHA-256 → Git 收口；**未改任何产品代码 / 数据库 / 冻结资产**，
+未进入自动记账、通知监听、无障碍、OCR、导入账单等后续方向。
+
+**0.1.1 状态**：**P0 → P4 全部完成**，P5 收口完成，当前进入**最终交付状态**（待 Reviewer 最终验收）。
+
 ## 注意 / 待办
 - **规则与产品方向（第三轮真实数据 Review 确认，2026-09；REALDATA-REVIEW.md 为后续规则设计依据）**：
   ① 不继续扩充默认规则库（真实问题=平台聚合词过度匹配，非规则数量不足）；② 支付宝内部资金流过滤保持现状、不扩大；③「记住此商户」= 下一阶段产品候选：未命中→手动分类→**用户显式确认记住**→写 UserRule（不自动学习、不新增 Merchant 表），待裁决后实现；④ 平台聚合词（美团/京东/苏宁等）不改已冻结 1.3 基线，**判卷基线验收完成后**单独规则 Review（重点"减法"）；⑤ 商品说明/场景信息高价值，记为未来规则/AI 输入方向，当前不新增模型字段或复杂 NLP；⑥ 真实误判案例继续记录并按四类归档：规则可解决 / UserRule 可解决 / 应保持未分类 / 未来 AI 更适合。当前不新增 Merchant、confidence、ML 等机制。
