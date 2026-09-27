@@ -2824,3 +2824,44 @@ Owner 明确：这 4 张板**不是 P3 的 reopen 项**；其后续修改与验�
 - 修改（仅测试）：`android/app/src/test/java/com/bookkeeper/app/ui/LedgerP4UiTest.kt`
 - 新增（证据日志）：`evidence/android-0.1.2/ledger-edit-tests.log`、`evidence/android-0.1.2/tests-0.1.2-ledger-edit-final.log`
 - 产品代码 / 资源 / 构建配置：**零改动**
+
+---
+
+### 0.1.2 UI Release Finalization（2026-09-27 · Executor）
+
+> 依据：Owner「执行 Bookkeeper `0.1.2 UI Release Finalization`」指令。
+> 性质：**纯 UI 发布收口** —— 最终验证 + 发布记录 + Git 收口；未改业务功能、未改版本号、未改 Penpot、未 push。
+
+#### 1) 最终验证（真实执行，无缓存）
+
+| 项 | 命令 | 结果 |
+|---|---|---|
+| 全量测试 | `:app:clean :app:testDebugUnitTest --rerun-tasks --no-build-cache` | ✅ **BUILD SUCCESSFUL in 1m 50s**；**54 classes / 259 tests / 0 failed / 0 errors / 4 skipped**（日志 `evidence/android-0.1.2/ui-release-final-tests.log`） |
+| Release 构建 | `:app:clean :app:assembleRelease --no-build-cache` | ✅ **BUILD SUCCESSFUL in 1m 33s**（48 executed / 1 up-to-date；日志 `evidence/android-0.1.2/ui-release-final-build.log`；首行「AI 模式 = user_key」） |
+
+#### 2) Release APK（最终）
+
+| 项 | 值 |
+|---|---|
+| 路径 | **`dist/bookkeeper-0.1.2.apk`** |
+| 大小 | **3,010,332 字节** |
+| SHA-256 | **`AE43B417E76787A5298B3D0CDA7BECE7DF3F4C554114F18DEB6702DBCC8B4C8D`** |
+| 版本取证 | `aapt2 dump badging` → **versionCode `3` / versionName `0.1.2`**、minSdk 26 / targetSdk 34（`dist/apk-badging-0.1.2.txt`） |
+| 与构建产物一致 | ✅ dist 副本 == `app-release.apk`（同哈希同大小） |
+| 上一构建（UI 实现前） | 3,008,188 字节 / `859ED562…86E3` —— 仅历史留痕，**不再分发** |
+
+#### 3) Git 收口（tag 迁移，已记录旧→新）
+
+| 项 | 值 |
+|---|---|
+| 旧 `v0.1.2` 指向 | `4c59965`（旧 Release commit，**未修改**该历史提交） |
+| 新 `v0.1.2` 指向 | **本次最终 Release commit `Release 0.1.2`**（含 UI Implementation + 与 UI 基线同步的测试断言更新 + 发布记录/evidence） |
+| 操作方式 | **安全 delete + recreate**（未使用 `--force`、未 amend、未改写历史） |
+| 权威取值 | `git rev-parse HEAD` == `git rev-parse v0.1.2`（tag 为 annotated，含本版 APK 摘要与旧→新指向说明） |
+
+#### 4) 本次提交内容边界
+
+- 产品源码：**仅 UI**（`ui/HomeActivity.kt`、`ui/LedgerListActivity.kt`、`ui/ProfileActivity.kt`、`ui/SettingRows.kt`、`ui/CategoryVisuals.kt`（新）、`res/layout/activity_home.xml`、`res/values{,-night}/colors.xml`、`res/values/strings.xml`、`res/drawable/bg_hero.xml`（新））。
+- 测试：**仅**与 UI 基线同步的旧配色断言（`HomeV1Test`、`P4ProfilePagesUiTest`），未新增/删除用例、未放宽检查。
+- 记录 / 证据：本文件追加节、`dist/apk-sha256.txt`（0.1.2 段更新）、`dist/apk-badging-0.1.2.txt`、`evidence/android-0.1.2/*` 日志。
+- 禁止项确认：**无** `build/`、**无** APK（`.gitignore`）、**无** keystore、**无** `local.properties`、**无**临时文件、**无**无关历史未跟踪文件。

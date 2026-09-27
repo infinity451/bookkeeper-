@@ -41,4 +41,19 @@
     <!-- 0.1.2 整改：预算页「专项预算」行首色块（P4 设计口径；深色同名覆盖）。 -->
     <color name="tile_green">#E3F6EC</color>
     <color name="tile_purple">#F1E9FD</color>
+
+    <!-- 0.1.2 UI Implementation（Penpot 0.1.2 基线）：Home / 我的 英雄卡的 soft 渐变与卡内文字色 -->
+    <color name="hero_start">#EFFAF4</color>
+    <color name="hero_end">#D5F0E2</color>
+    <color name="on_hero">#12291E</color>
+    <color name="on_hero_muted">#4E6B5C</color>
+
+    <!-- 0.1.2 UI Implementation：列表行「类目色块 / 图标色」（Home 最近流水、流水 Ledger 行） -->
+    <color name="tile_blue">#E6F0FD</color>
+    <color name="tile_red">#FDE9ED</color>
+    <color name="tile_amber">#FDF1DF</color>
+    <color name="row_icon_transport">#4A9BE8</color>
+    <color name="row_icon_shopping">#E0556E</color>
+    <color name="row_icon_fun">#A96BE8</color>
+    <color name="row_icon_income">#F5A623</color>
 </resources>

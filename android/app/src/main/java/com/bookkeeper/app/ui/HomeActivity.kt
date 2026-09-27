@@ -303,8 +303,9 @@ class HomeActivity : AppCompatActivity() {
         if (shown.isEmpty()) return
         budgetCategoriesView.addView(TextView(this).apply {
             text = getString(R.string.home_budget_categories_title)
-            textSize = 12f
-            setTextColor(color(R.color.muted))
+            // 0.1.2 设计基线：卡内小标题 10sp，取 on_primary_container
+            textSize = 10f
+            setTextColor(color(R.color.on_primary_container))
             setPadding(0, dp(10), 0, dp(2))
         })
         for (item in shown) {
@@ -318,8 +319,9 @@ class HomeActivity : AppCompatActivity() {
             }
             line.addView(TextView(this).apply {
                 text = item.categoryName ?: getString(R.string.home_tx_unclassified)
-                textSize = 13f
-                setTextColor(color(R.color.ink))
+                // 0.1.2 设计基线：分类预算行 名称 11sp / 金额 10sp（卡内前景色）
+                textSize = 11f
+                setTextColor(color(R.color.on_primary_container))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
             line.addView(TextView(this).apply {
@@ -328,8 +330,10 @@ class HomeActivity : AppCompatActivity() {
                     MoneyText.yuan(item.spentCents),
                     MoneyText.yuan(item.budgetCents),
                 )
-                textSize = 12f
-                setTextColor(color(if (item.over) R.color.danger else R.color.muted))
+                textSize = 10f
+                setTextColor(
+                    color(if (item.over) R.color.danger else R.color.on_primary_container),
+                )
             })
             row.addView(line)
             val track = FrameLayout(this)
@@ -392,7 +396,8 @@ class HomeActivity : AppCompatActivity() {
 
     private fun sectionHeader(label: String): TextView = TextView(this).apply {
         text = label
-        textSize = 12f
+        // 0.1.2 设计基线：日期分组标题 10sp muted
+        textSize = 10f
         setTextColor(color(R.color.muted))
         setPadding(0, dp(12), 0, dp(4))
     }
@@ -411,10 +416,13 @@ class HomeActivity : AppCompatActivity() {
             setPadding(0, dp(8), 0, dp(8))
         }
 
+        // 0.1.2 设计基线：行首色块按类目着色（餐饮绿 / 交通蓝 / 购物红 / 娱乐紫 / 收入琥珀）
+        val visuals = CategoryVisuals.forRow(top?.name, transaction.txType == TxType.INCOME)
         val icon = ImageView(this).apply {
-            setBackgroundResource(R.drawable.bg_icon_circle)
+            background = ContextCompat.getDrawable(context, R.drawable.bg_icon_circle)
+            backgroundTintList = ColorStateList.valueOf(color(visuals.tileRes))
             setImageResource(iconFor(top?.name, transaction.txType))
-            setColorFilter(color(R.color.primary))
+            setColorFilter(color(visuals.iconRes))
             val size = dp(38)
             setPadding(dp(8), dp(8), dp(8), dp(8))
             layoutParams = LinearLayout.LayoutParams(size, size)
@@ -428,13 +436,14 @@ class HomeActivity : AppCompatActivity() {
         }
         texts.addView(TextView(this).apply {
             text = title
-            textSize = 15f
+            // 0.1.2 设计基线：行标题 13sp bold / 副标题 11sp muted
+            textSize = 13f
             setTextColor(color(R.color.ink))
             setTypeface(typeface, Typeface.BOLD)
         })
         texts.addView(TextView(this).apply {
             text = subtitle
-            textSize = 12f
+            textSize = 11f
             setTextColor(color(R.color.muted))
         })
         row.addView(texts)
@@ -445,7 +454,7 @@ class HomeActivity : AppCompatActivity() {
                 else R.string.home_amount_expense,
                 MoneyText.number(transaction.amountCents),
             )
-            textSize = 15f
+            textSize = 13f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(color(if (transaction.txType == TxType.INCOME) R.color.primary else R.color.ink))
         }

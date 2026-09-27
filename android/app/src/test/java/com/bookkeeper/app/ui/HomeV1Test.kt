@@ -262,8 +262,9 @@ class HomeV1Test {
         val nightMuted = 0xFFA6ADB4.toInt()
         val nightPrimary = 0xFF8FD6AE.toInt()
         val nightBudgetText = 0xFFCFEBD9.toInt()
-        // P4 首页 UI 2.0：余额改为**主色英雄卡**，卡内文字取 on_primary / on_primary_muted。
-        val nightOnPrimary = 0xFF0B1F14.toInt()
+        // 0.1.2 UI 基线：余额英雄卡改为 **soft 渐变卡**（Penpot 0.1.2），卡内正文取 `on_hero`（深色侧 #E8F5EE）。
+        // 测试目标不变：深色下英雄卡内文字必须用卡内前景 token，保证可读。
+        val nightOnHero = 0xFFE8F5EE.toInt()
         assertEquals(nightBackground, ContextCompat.getColor(context, R.color.home_background))
         assertEquals(nightBudgetText, ContextCompat.getColor(context, R.color.on_primary_container))
 
@@ -272,7 +273,7 @@ class HomeV1Test {
         assertEquals("深色：页面背景", nightBackground, (contentRoot(activity).background as ColorDrawable).color)
         assertEquals(
             "深色：主色卡内余额数字",
-            nightOnPrimary,
+            nightOnHero,
             activity.findViewById<TextView>(R.id.home_balance).currentTextColor,
         )
         assertEquals(

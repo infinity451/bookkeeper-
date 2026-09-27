@@ -35,4 +35,19 @@
     <!-- 0.1.2 整改：预算页专项预算是行首色块（深色侧按 P4 设计取值）。 -->
     <color name="tile_green">#1E3A2C</color>
     <color name="tile_purple">#2C2140</color>
+
+    <!-- 0.1.2 UI Implementation：英雄卡 soft 渐变 / 卡内文字（Penpot 0.1.2 基线 深色侧取值） -->
+    <color name="hero_start">#16241C</color>
+    <color name="hero_end">#1B2E23</color>
+    <color name="on_hero">#E8F5EE</color>
+    <color name="on_hero_muted">#9DBFAE</color>
+
+    <!-- 0.1.2 UI Implementation：列表行类目色块（深色侧）/ 图标色（浅深同源） -->
+    <color name="tile_blue">#1B2E45</color>
+    <color name="tile_red">#3A2028</color>
+    <color name="tile_amber">#3A2E1F</color>
+    <color name="row_icon_transport">#4A9BE8</color>
+    <color name="row_icon_shopping">#E0556E</color>
+    <color name="row_icon_fun">#A96BE8</color>
+    <color name="row_icon_income">#F5A623</color>
 </resources>

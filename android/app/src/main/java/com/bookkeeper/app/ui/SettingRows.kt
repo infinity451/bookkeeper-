@@ -40,13 +40,13 @@ object SettingRows {
         }
 
     /**
-     * 主色渐变英雄卡（既有 `bg_card_primary`）：承载身份区 / 余额等需要强调的内容。
-     * 卡内文字请用 [onHeroPrimary] / [onHeroMuted] 取色，保证主色底上可读。
+     * 英雄卡（0.1.2 设计基线 `bg_hero`：soft 渐变 + 22dp 圆角）：承载身份区 / 余额等需要强调的内容。
+     * 卡内文字请用 [onHeroPrimary] / [onHeroMuted] 取色，保证浅色渐变底上可读。
      */
     fun heroCard(activity: Activity, parent: LinearLayout, topMarginDp: Int = 12): LinearLayout =
         LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            background = ContextCompat.getDrawable(activity, R.drawable.bg_card_primary)
+            background = ContextCompat.getDrawable(activity, R.drawable.bg_hero)
             setPadding(dp(activity, 18), dp(activity, 18), dp(activity, 18), dp(activity, 18))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -56,10 +56,10 @@ object SettingRows {
         }
 
     /** 英雄卡主文字色（`on_primary`）。 */
-    fun onHeroPrimary(activity: Activity): Int = ContextCompat.getColor(activity, R.color.on_primary)
+    fun onHeroPrimary(activity: Activity): Int = ContextCompat.getColor(activity, R.color.on_hero)
 
     /** 英雄卡次要文字色（`on_primary_muted`）。 */
-    fun onHeroMuted(activity: Activity): Int = ContextCompat.getColor(activity, R.color.on_primary_muted)
+    fun onHeroMuted(activity: Activity): Int = ContextCompat.getColor(activity, R.color.on_hero_muted)
 
     /** 分组标题（卡片外的小标题）。 */
     fun sectionTitle(activity: Activity, parent: LinearLayout, text: String): TextView =

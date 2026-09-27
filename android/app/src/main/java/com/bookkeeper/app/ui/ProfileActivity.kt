@@ -80,7 +80,8 @@ class ProfileActivity : AppCompatActivity() {
 
     /**
      * 身份区与余额合并为一张**主色渐变英雄卡**（P4 UI 2.0）：身份在最上，余额与其下明细同卡，
-     * 权重最高、与首页同一数据源与口径（§8-Q10）。卡内文字一律用 `on_primary` / `on_primary_muted`，
+     * 权重最高、与首页同一数据源与口径（§8-Q10）。卡内文字一律用 `onHeroPrimary` / `onHeroMuted`
+     * （0.1.2 设计基线：soft 渐变英雄卡的 `on_hero` / `on_hero_muted`），
      * 保证浅色与深色两种主题下都可读。
      */
     private fun buildHeroCard(content: LinearLayout) {
@@ -126,7 +127,8 @@ class ProfileActivity : AppCompatActivity() {
 
         // 卡内分隔线（主色上的低对比分割，深浅两套主题同源）。
         card.addView(android.view.View(this).apply {
-            setBackgroundColor(SettingRows.onHeroPrimary(this@ProfileActivity))
+            // 0.1.2 设计基线：英雄卡内分隔线取次要前景色（浅色渐变底上不过重）
+            setBackgroundColor(SettingRows.onHeroMuted(this@ProfileActivity))
             alpha = 0.28f
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,

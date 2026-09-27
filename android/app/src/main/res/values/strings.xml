@@ -58,7 +58,8 @@
     <string name="home_month_desc">选择月份（打开月报）</string>
     <string name="home_month_format">%1$d月</string>
     <string name="home_budget_spent_label">已花</string>
-    <string name="home_budget_left_label">还能花</string>
+    <!-- 0.1.2 UI Implementation：与预算页 / Penpot 0.1.2 基线统一为「剩余」 -->
+    <string name="home_budget_left_label">剩余</string>
     <string name="home_budget_label_format">预算 %1$s</string>
     <string name="home_budget_pct_format">%1$s%%</string>
     <string name="home_budget_unset">未设置预算</string>
@@ -69,7 +70,8 @@
     <string name="home_month_expense_usage_format">预算使用 %1$s</string>
     <string name="home_month_expense_pair_format">%1$s / %2$s</string>
     <string name="home_budget_categories_title">分类预算</string>
-    <string name="home_recent_all">查看全部</string>
+    <!-- 0.1.2 UI Implementation：与 Penpot 0.1.2 基线一致（基线为「查看全部 >」） -->
+    <string name="home_recent_all">查看全部 &gt;</string>
     <string name="home_recent_empty">还没有流水，点下面的「记」开始记第一笔</string>
     <!-- 0.1.1 P3 首页 UI 2.0：4 个可独立显隐模块（当前余额 / 本月支出 / 预算 / 近期流水）。 -->
     <string name="home_month_expense_title">本月支出</string>

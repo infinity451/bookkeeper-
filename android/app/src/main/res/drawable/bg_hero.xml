@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  0.1.2 UI Implementation：英雄卡底（Penpot 0.1.2 基线 = soft 渐变 + 22dp 圆角）。
+  用于 Home「当前余额」与「我的」身份/余额卡；卡内文字取 @color/on_hero / @color/on_hero_muted。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="@color/hero_end"
+        android:startColor="@color/hero_start" />
+    <corners android:radius="22dp" />
+</shape>

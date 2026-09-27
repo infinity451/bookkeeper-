@@ -3,19 +3,24 @@
 ## 〇、Android 0.1.2（当前对外测试版本 · 2026-09-27）
 
 - 版本：**Bookkeeper Android 0.1.2**（versionName 0.1.2 / versionCode 3）
-- **唯一分发文件：`dist/bookkeeper-0.1.2.apk`**（3,008,188 字节）
-- SHA-256：`859ED56241475B23F7B55C14CDC33412E03EF33F0F083D178F37922604C286E3`
+- **唯一分发文件：`dist/bookkeeper-0.1.2.apk`**（**3,010,332 字节** — 含 0.1.2 UI Implementation 的最终构建）
+- SHA-256：**`AE43B417E76787A5298B3D0CDA7BECE7DF3F4C554114F18DEB6702DBCC8B4C8D`**
+- 上一构建（UI Implementation 之前，仅作历史留痕，**不再分发**）：3,008,188 字节 /
+  `859ED56241475B23F7B55C14CDC33412E03EF33F0F083D178F37922604C286E3`
 - 构建命令：`cd android && ./gradlew :app:clean :app:assembleRelease --no-build-cache`（默认 `aiMode=user_key`；
-  日志 `evidence/android-0.1.2/release-build-0.1.2-final.log`，首行即「AI 模式 = user_key」）
+  日志 `evidence/android-0.1.2/release-build-0.1.2-final.log`（版本更新轮）与
+  `evidence/android-0.1.2/ui-release-final-build.log`（UI 最终构建），首行均为「AI 模式 = user_key」）
 - 版本取证：`aapt2 dump badging` 全文见 `dist/apk-badging-0.1.2.txt`（versionCode 3 / versionName 0.1.2 / minSdk 26 / targetSdk 34）
-- 最终测试：`evidence/android-0.1.2/tests-0.1.2-final.log` → **54 classes / 257 tests / 0 failures / 0 errors / 4 skipped**
-  （`clean + :app:testDebugUnitTest --rerun-tasks --no-build-cache` 真实执行，2026-09-27）
+- 最终测试：`evidence/android-0.1.2/ui-release-final-tests.log` → **54 classes / 259 tests / 0 failures / 0 errors / 4 skipped**
+  （`clean + :app:testDebugUnitTest --rerun-tasks --no-build-cache` 真实执行，2026-09-27；257 → 259 为流水编辑链路回归用例）
 - 本版内容：0.1.1 全量能力 + **0.1.2 前置整改与 UI Sync**（Amount Spec 全局统一 / 一级导航 5 页统一 + Insets 避让 /
   Home 月度支出环图 / Budget 环形进度与专项预算 / Chevron 与可点击语义一致 / 查账四态·安全锁·门禁非零状态板 /
-  导入汇总卡片化 / Penpot 78 板与 Android 对齐）
+  导入汇总卡片化 / Penpot 78 板与 Android 对齐）+ **UI Implementation**（英雄卡 soft 渐变与 22dp 圆角 /
+  列表行类目色块与图标配色 / Home·Ledger 字号层级 / 「剩余」「查看全部 >」文案统一）
 - 备注：0.1.1 段登记保留在下文，作为上一版基线存档（其冻结基线 commit `0915bd6`、APK 与 SHA-256 均未改动）。
-- **状态：📦 已构建待提交（2026-09-27）** —— 本段为 0.1.2 交付登记，**尚未** `git commit` / 打 tag / 冻结；
-  冻结须待 Owner 的正式发布提交指令（届时另记冻结基线 commit 与冻结材料校验结果）。
+- **状态：✅ 已发布（2026-09-27）** —— 最终 Release commit = `Release 0.1.2`；**tag `v0.1.2` 指向该提交**
+  （原 tag 指向旧提交 `4c59965`，已按 Owner 指令安全 delete / recreate 至最终 UI 提交）；
+  commit SHA 与 tag 指向以 `git rev-parse HEAD` / `git rev-parse v0.1.2` 为权威（见 `PROGRESS.md` 追加记录）。
 
 ## 〇-1、Android 0.1.1（上一版基线 · 已冻结 · 2026-09-19）
 

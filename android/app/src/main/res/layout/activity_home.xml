@@ -110,19 +110,22 @@
                 android:id="@+id/home_block_balance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card_primary"
+                android:background="@drawable/bg_hero"
                 android:clickable="true"
                 android:elevation="2dp"
                 android:focusable="true"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:paddingStart="18dp"
+                android:paddingTop="14dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="16dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/home_balance_title_plain"
-                    android:textColor="@color/on_primary_muted"
-                    android:textSize="14sp" />
+                    android:textColor="@color/on_hero_muted"
+                    android:textSize="12sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -136,7 +139,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textColor="@color/on_primary"
+                        android:textColor="@color/on_hero"
                         android:textSize="28sp"
                         android:textStyle="bold" />
 
@@ -149,12 +152,12 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:minWidth="104dp"
+                        android:minWidth="126dp"
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp"
                         android:text="@string/home_balance_adjust"
                         android:textColor="@color/primary"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
@@ -175,7 +178,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/home_month_expense_title"
                     android:textColor="@color/muted"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/home_month_expense"
@@ -193,7 +196,7 @@
                     android:layout_marginTop="4dp"
                     android:text="@string/home_month_expense_note"
                     android:textColor="@color/muted"
-                    android:textSize="12sp" />
+                    android:textSize="10sp" />
 
                 <!-- P4：支出分类环图（120dp 自绘 PieChartView + 中心合计）+ 最多 5 行图例；
                      本模块只表达「钱花在哪里」，不再出现任何预算语义（进度条 / 支出vs预算）。 -->
@@ -271,7 +274,7 @@
                         android:layout_weight="1"
                         android:text="@string/home_budget_module_title"
                         android:textColor="@color/primary"
-                        android:textSize="14sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -279,7 +282,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/on_primary_container"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <!-- P4：整卡可点击（进入预算页）→ 保留右箭头 -->
                     <ImageView
@@ -308,14 +311,14 @@
                             android:layout_height="wrap_content"
                             android:text="@string/home_budget_spent_label"
                             android:textColor="@color/on_primary_container"
-                            android:textSize="12sp" />
+                            android:textSize="10sp" />
 
                         <TextView
                             android:id="@+id/home_budget_spent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/on_primary_container"
-                            android:textSize="22sp"
+                            android:textSize="20sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -337,14 +340,14 @@
                             android:layout_height="wrap_content"
                             android:text="@string/home_budget_left_label"
                             android:textColor="@color/on_primary_container"
-                            android:textSize="12sp" />
+                            android:textSize="10sp" />
 
                         <TextView
                             android:id="@+id/home_budget_left"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/on_primary_container"
-                            android:textSize="22sp"
+                            android:textSize="20sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -362,15 +365,14 @@
                         android:layout_weight="1"
                         android:text="@string/home_budget_usage_label"
                         android:textColor="@color/on_primary_container"
-                        android:textSize="12sp" />
+                        android:textSize="10sp" />
 
                     <TextView
                         android:id="@+id/home_budget_pct"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/on_primary_container"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textSize="10sp" />
                 </LinearLayout>
 
                 <FrameLayout
@@ -435,7 +437,7 @@
                         android:paddingBottom="4dp"
                         android:text="@string/home_recent_all"
                         android:textColor="@color/muted"
-                        android:textSize="13sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <LinearLayout

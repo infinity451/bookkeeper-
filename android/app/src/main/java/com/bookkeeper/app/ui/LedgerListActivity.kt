@@ -2,6 +2,7 @@ package com.bookkeeper.app.ui
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
@@ -158,11 +159,14 @@ class LedgerListActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = dp(8) }
         }
+        // 0.1.2 设计基线：行首色块按类目着色（与 Home 最近流水同一映射）
+        val visuals = CategoryVisuals.forRow(top?.name, tx.txType == TxType.INCOME)
         container.addView(
             ImageView(this).apply {
-                setBackgroundResource(R.drawable.bg_icon_circle)
+                background = ContextCompat.getDrawable(context, R.drawable.bg_icon_circle)
+                backgroundTintList = ColorStateList.valueOf(color(visuals.tileRes))
                 setImageResource(iconFor(top?.name, tx.txType))
-                setColorFilter(color(R.color.primary))
+                setColorFilter(color(visuals.iconRes))
                 val size = dp(38)
                 setPadding(dp(8), dp(8), dp(8), dp(8))
                 layoutParams = LinearLayout.LayoutParams(size, size)
@@ -179,7 +183,8 @@ class LedgerListActivity : AppCompatActivity() {
         texts.addView(
             TextView(this).apply {
                 text = title
-                textSize = 15f
+                // 0.1.2 设计基线：行标题 13sp bold / 副标题 11sp muted
+                textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(color(R.color.ink))
             },
@@ -191,7 +196,7 @@ class LedgerListActivity : AppCompatActivity() {
                     tx.txDate.toString(),
                     top?.name ?: getString(R.string.home_tx_unclassified),
                 )
-                textSize = 12f
+                textSize = 11f
                 setTextColor(color(R.color.muted))
             },
         )
@@ -202,7 +207,7 @@ class LedgerListActivity : AppCompatActivity() {
                 text = MoneyText.signed(
                     if (tx.txType == TxType.INCOME) tx.amountCents else -tx.amountCents,
                 )
-                textSize = 15f
+                textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(color(if (tx.txType == TxType.INCOME) R.color.primary else R.color.ink))
             },

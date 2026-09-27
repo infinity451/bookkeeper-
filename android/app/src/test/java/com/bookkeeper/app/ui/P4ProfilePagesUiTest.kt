@@ -74,21 +74,22 @@ class P4ProfilePagesUiTest {
         assertEquals(ContextCompat.getColor(activity, R.color.surface), cardBg.color?.defaultColor)
         assertEquals(18f * density(activity), cardBg.cornerRadius)
 
-        // 英雄卡：主色 → 主色渐变末端
+        // 英雄卡：0.1.2 UI 基线 = soft 渐变（hero_start → hero_end）
         val hero = SettingRows.heroCard(activity, host, topMarginDp = 0)
         val heroBg = hero.background as GradientDrawable
         val heroColors = heroBg.colors
         assertNotNull("英雄卡必须是渐变", heroColors)
         assertEquals(
-            ContextCompat.getColor(activity, R.color.primary),
+            ContextCompat.getColor(activity, R.color.hero_start),
             heroColors!!.first(),
         )
         assertEquals(
-            ContextCompat.getColor(activity, R.color.primary_gradient_end),
+            ContextCompat.getColor(activity, R.color.hero_end),
             heroColors.last(),
         )
-        assertEquals(ContextCompat.getColor(activity, R.color.on_primary), SettingRows.onHeroPrimary(activity))
-        assertEquals(ContextCompat.getColor(activity, R.color.on_primary_muted), SettingRows.onHeroMuted(activity))
+        // 卡内前景 token 同步到 0.1.2 基线（测试目标不变：卡内文字必须取卡内前景色）
+        assertEquals(ContextCompat.getColor(activity, R.color.on_hero), SettingRows.onHeroPrimary(activity))
+        assertEquals(ContextCompat.getColor(activity, R.color.on_hero_muted), SettingRows.onHeroMuted(activity))
 
         // 输入框：field 底 + 12dp 圆角 + ink 文字 / muted hint
         val field = SettingRows.field(activity, View.generateViewId(), "hint")
