@@ -249,7 +249,12 @@ class HomeP3Test {
 
         val controller = launch()
         val activity = controller.get()
-        assertEquals("剩余应为负（不截断）", "¥" + yuan(expected.remainingCents), text(activity, R.id.home_budget_left))
+        // Amount Spec §13：负值统一写成 `- ¥520`（不写 `¥-520`）。
+        assertEquals(
+            "剩余应为负（不截断）",
+            "- ¥" + yuan(kotlin.math.abs(expected.remainingCents)),
+            text(activity, R.id.home_budget_left),
+        )
         assertTrue(
             "超预算应明确提示：${text(activity, R.id.home_budget_pct)}",
             text(activity, R.id.home_budget_pct).contains("超支"),

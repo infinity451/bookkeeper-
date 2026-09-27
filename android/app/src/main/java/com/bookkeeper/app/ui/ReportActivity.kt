@@ -16,9 +16,9 @@ import com.bookkeeper.app.core.report.MonthlyReport
 import com.bookkeeper.app.core.report.ReportService
 import com.bookkeeper.app.core.budget.BudgetProgressItem
 import com.bookkeeper.app.core.budget.BudgetService
+import com.bookkeeper.app.core.money.MoneyText
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.concurrent.Executors
 
@@ -55,6 +55,8 @@ class ReportActivity : AppCompatActivity() {
         // Stage 6.7 门禁：启用生物识别锁且未验证时，不进账本页面。
         if (LedgerLockGate.interceptIfLocked(this)) return
         setContentView(R.layout.activity_report)
+        // 一级导航（F-012-1）：月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的。
+        BottomNav.bind(this, BottomNav.Tab.REPORT)
         helper = LedgerDatabaseHelper(applicationContext)
         dao = LedgerDao(helper)
 
@@ -280,6 +282,6 @@ class ReportActivity : AppCompatActivity() {
         const val PIE_SLICES = 5
     }
 
-    private fun yuan(cents: Long): String =
-        "¥" + BigDecimal(cents).movePointLeft(2).stripTrailingZeros().toPlainString()
+    /** 展示用金额（Amount Spec §13：整数不带 `.00`、千分位、`¥` 后无空格）。 */
+    private fun yuan(cents: Long): String = MoneyText.yuan(cents)
 }

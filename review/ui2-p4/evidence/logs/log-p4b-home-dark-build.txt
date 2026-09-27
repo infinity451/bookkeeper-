@@ -1,0 +1,2 @@
+{"result":{"content":[{"type":"text","text":"{\n  \"result\": {\n    \"built\": [\n      \"首页 Home · 默认 · Dark · 390×784 @0\",\n      \"首页 Home · 部分关闭 · Dark · 390×784 @440\",\n      \"首页 Home · 全部关闭 · Dark · 390×784 @880\"\n    ],\n    \"errors\": [],\n    \"count\": 32\n  },\n  \"log\": \"\"\n}"}]},"jsonrpc":"2.0","id":9300}
+

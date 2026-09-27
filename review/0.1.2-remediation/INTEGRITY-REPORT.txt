@@ -1,0 +1,12 @@
+# 0.1.2 整改 Freeze · 本包完整性校验（Owner Final Acceptance 追加后复核）
+
+时间: 2026-09-26
+清单: MANIFEST.json（files=105，含 2026-09-26 追加的 OWNER-ACCEPTANCE.md）
+方法: 按 files 数组顺序逐文件重算 SHA-256；再按 aggregateRule 重算聚合值
+
+逐文件: ok=105 changed=0 missing=0
+聚合值(声明): f2a675f2221e000f91aa00d5c83333472c149c2b258ed1d8806a126562bc0b36
+聚合值(重算): f2a675f2221e000f91aa00d5c83333472c149c2b258ed1d8806a126562bc0b36
+聚合一致: True
+
+结论: 本包自校验通过（0 changed / 0 missing，聚合一致）——含 Owner Final Acceptance 追加文件，既有文件内容未变

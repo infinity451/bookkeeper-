@@ -1,0 +1,3 @@
+found boards = 2
+OK   月报 Month Report · Light · 390×784
+OK   月报 Month Report · Dark · 390×784

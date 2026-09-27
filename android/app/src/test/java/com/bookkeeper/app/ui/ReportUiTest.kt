@@ -68,7 +68,8 @@ class ReportUiTest {
         )
         val totals = activity.findViewById<TextView>(R.id.report_totals).text.toString()
         assertTrue("支出合计应来自服务层: $totals", totals.contains("¥45.01"))
-        assertTrue("收入合计应来自服务层: $totals", totals.contains("¥1000"))
+        // Amount Spec §13：千分位（¥1,000）。
+        assertTrue("收入合计应来自服务层: $totals", totals.contains("¥1,000"))
         assertTrue(
             "异常提醒应含触发类目",
             activity.findViewById<TextView>(R.id.report_alerts).text.toString().contains("交通出行"),
@@ -81,7 +82,8 @@ class ReportUiTest {
         assertTrue("部分月 as_of: $status", status.contains("2026-09-15"))
         assertTrue(
             "部分月支出合计",
-            activity.findViewById<TextView>(R.id.report_totals).text.toString().contains("¥6.5"),
+            // Amount Spec §13：非整数一律两位小数（¥6.50，不出现 ¥6.5）。
+            activity.findViewById<TextView>(R.id.report_totals).text.toString().contains("¥6.50"),
         )
         controller.pause().stop().destroy()
     }

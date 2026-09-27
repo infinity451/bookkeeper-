@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bookkeeper</string>
+    <string name="skeleton_title">Bookkeeper</string>
+    <string name="skeleton_subtitle">Stage 6.0 骨架 · Android 原生 · 本地 SQLite · 纯本地账本</string>
+    <string name="db_status_label">启动自检</string>
+    <string name="db_status_format">数据库 schema v%1$d ｜ 外键 %2$s ｜ 元数据 %3$d 行</string>
+
+    <!-- Stage 6.2 AI 记账入口 -->
+    <string name="ai_title">AI 记账</string>
+    <string name="ai_subtitle">说一句，例如：午饭 30 元 / 昨天打车 18 元</string>
+    <string name="ai_input_hint">输入一句话…</string>
+    <!-- P4：AI 记账页「支持的场景」静态提示 chips（纯提示，不改变解析与匹配行为）。 -->
+    <string name="ai_scene_title">支持的场景（示例）</string>
+    <string name="ai_scene_1">午饭 30 元</string>
+    <string name="ai_scene_2">昨天打车 18 元</string>
+    <string name="ai_scene_3">工资 8000 元</string>
+    <string name="ai_scene_4">超市 88.5 元</string>
+    <string name="ai_submit">解析</string>
+    <string name="ai_confirm">确认记账</string>
+    <string name="ai_manual">手动选类目</string>
+    <!-- P4：AI 记账（记）页的手动记账兜底入口（AI 仍是主操作，手动记账始终保留、一眼可见）。 -->
+    <string name="ai_manual_entry">手动记账</string>
+    <string name="ai_manual_entry_note">不用 AI，自己填金额、类目与日期</string>
+    <string name="ai_unclassified">未分类</string>
+    <string name="ai_pick_category">选择类目</string>
+    <string name="ai_ready">输入一句话开始（金额与日期在本地解析）</string>
+    <string name="ai_parsing">解析中…</string>
+    <string name="ai_saving">保存中…</string>
+    <string name="ai_saved">已记账</string>
+    <string name="ai_save_failed">记账失败，请重试</string>
+    <string name="ai_empty_input">请先输入内容</string>
+    <string name="ai_draft_restored">已恢复上次未完成的草稿</string>
+    <string name="ai_manual_selected">已选择：%1$s</string>
+    <string name="ai_status_success">规则命中，可直接记账</string>
+    <string name="ai_status_confirm">请确认</string>
+    <string name="ai_status_error">AI 暂不可用</string>
+    <string name="ai_amount_label">金额</string>
+    <string name="ai_date_label">日期</string>
+    <string name="ai_type_expense">支出</string>
+    <string name="ai_type_income">收入</string>
+    <string name="ai_privacy_note">账本只存本机；仅在你点击解析时把当前输入文本发送到 AI 网关，不发送任何账本内容。</string>
+    <string name="ai_need_key">还没有配置 DeepSeek API Key</string>
+    <string name="ai_need_key_detail">请到「我的 → 设置 → AI 设置 → API Key」填写你自己的 DeepSeek API Key（只保存在本机，不上传、不写入账本）。你也可以先用手动记账。</string>
+    <!-- Stage 6.8 首页个人余额（用户自己维护的当前可用金额） -->
+    <string name="home_balance_label">个人余额：%1$s</string>
+    <string name="home_balance_unset">未设置</string>
+    <string name="home_balance_adjust">调整余额</string>
+    <string name="home_balance_title">个人余额（你自己维护的当前可用金额）</string>
+    <string name="home_balance_hint">元，最多两位小数；可填 0 或负数</string>
+    <string name="home_balance_saved">已更新个人余额</string>
+    <string name="home_balance_invalid">输入无效：请输入金额（最多两位小数，可带负号）</string>
+    <string name="home_balance_note">记一笔收入会自动加上、支出会自动扣除；与真实资金不一致时可在这里直接改成实际值。</string>
+
+    <!-- 首页 V1（Material 3 风格）：顶部/余额/预算/最近流水/AI 卡片/底部导航 -->
+    <string name="home_brand">Bookkeeper</string>
+    <string name="home_balance_title_plain">当前余额</string>
+    <string name="home_month_desc">选择月份（打开月报）</string>
+    <string name="home_month_format">%1$d月</string>
+    <string name="home_budget_spent_label">已花</string>
+    <string name="home_budget_left_label">还能花</string>
+    <string name="home_budget_label_format">预算 %1$s</string>
+    <string name="home_budget_pct_format">%1$s%%</string>
+    <string name="home_budget_unset">未设置预算</string>
+    <string name="home_recent_title">最近</string>
+    <string name="home_tagline">记账，让生活更清晰</string>
+    <string name="home_hero_expense_format">本月支出 %1$s</string>
+    <string name="home_hero_left_format">预算剩余 %1$s</string>
+    <string name="home_month_expense_usage_format">预算使用 %1$s</string>
+    <string name="home_month_expense_pair_format">%1$s / %2$s</string>
+    <string name="home_budget_categories_title">分类预算</string>
+    <string name="home_recent_all">查看全部</string>
+    <string name="home_recent_empty">还没有流水，点下面的「记」开始记第一笔</string>
+    <!-- 0.1.1 P3 首页 UI 2.0：4 个可独立显隐模块（当前余额 / 本月支出 / 预算 / 近期流水）。 -->
+    <string name="home_month_expense_title">本月支出</string>
+    <string name="home_month_expense_note">本月累计（1 日至今）</string>
+    <string name="home_budget_module_title">本月预算</string>
+    <string name="home_budget_usage_label">使用率</string>
+    <string name="home_all_off_hint">首页模块已全部关闭。可在「我的 → 设置 → 首页显示内容」重新打开。</string>
+    <string name="nav_monthly">月报</string>
+    <string name="nav_record">记</string>
+    <!-- 0.1.1 决策 3 / 4：底部导航第 5 项由「导入账单」改为「我的」（导入迁到「我的 → 导入 / 导出」）。 -->
+    <string name="nav_profile">我的</string>
+    <string name="home_today">今天</string>
+    <string name="home_yesterday">昨天</string>
+    <!-- 0.1.2 整改（Amount Spec §13）：符号与 ¥ 之间保留一个空格，形如 `- ¥28` / `+ ¥8,000`。 -->
+    <string name="home_amount_expense">- ¥%1$s</string>
+    <string name="home_amount_income">+ ¥%1$s</string>
+    <string name="home_tx_unclassified">未分类</string>
+    <string name="home_budget_over">已超支</string>
+
+    <!-- Stage 6.3 流水 / 手动记账 / 导入 -->
+    <string name="nav_ledger">流水</string>
+    <string name="ledger_title">账本流水</string>
+    <string name="filter_start">开始日期 YYYY-MM-DD</string>
+    <string name="filter_end">结束日期 YYYY-MM-DD</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_apply">筛选</string>
+    <string name="list_add">新增</string>
+    <string name="list_prev">上一页</string>
+    <string name="list_next">下一页</string>
+    <string name="list_summary">共 %1$d 条 ｜ 第 %2$d/%3$d 页</string>
+    <string name="list_empty">没有符合条件的流水</string>
+    <string name="list_loading">加载中…</string>
+    <string name="list_delete">删除</string>
+    <string name="list_delete_confirm">确认删除这笔流水？</string>
+    <!-- P4：流水卡副标题（日期 ｜ 一级类目）。 -->
+    <string name="ledger_row_subtitle">%1$s ｜ %2$s</string>
+
+    <string name="manual_title_create">新增一笔</string>
+    <string name="manual_title_edit">编辑一笔</string>
+    <string name="manual_amount">金额（最多两位小数）</string>
+    <string name="manual_label_type">类型</string>
+    <string name="manual_label_category">类目</string>
+    <string name="manual_label_pay">支付方式</string>
+    <string name="manual_date">日期 YYYY-MM-DD</string>
+    <string name="manual_remark">备注</string>
+    <string name="manual_auto">按规则自动分类（未命中用所选类目）</string>
+    <string name="manual_save">保存</string>
+    <string name="manual_saving">保存中…</string>
+    <string name="manual_saved">已保存</string>
+    <string name="manual_error_date">日期格式应为 YYYY-MM-DD</string>
+    <string name="manual_error_save">保存失败</string>
+
+    <string name="import_title">账单导入</string>
+    <string name="import_pick">选择文件（微信 xlsx / 支付宝 csv）</string>
+    <string name="import_file">文件：%1$s</string>
+    <string name="import_confirm">确认导入</string>
+    <string name="import_cancel">取消</string>
+    <string name="import_note">确认前不会写入任何数据；重复行（金额+日期一致且备注相同/互为子串）将跳过；支出未命中规则的将归入「其他·其他」并标未分类，可后续编辑。</string>
+    <string name="import_parsing">解析中…</string>
+    <string name="import_ready">解析完成，请核对后确认导入</string>
+    <string name="import_importing">导入中…</string>
+    <string name="import_done">导入成功 %1$d 笔，跳过重复 %2$d 笔</string>
+    <string name="import_error">解析失败：%1$s。未写入任何数据，请检查文件后重试。</string>
+    <string name="import_cancelled">已取消，未写入任何数据</string>
+    <string name="import_total">总行数：%1$d</string>
+    <string name="import_expense">支出：%1$d 笔，%2$s</string>
+    <string name="import_income">收入：%1$d 笔，%2$s</string>
+    <string name="import_duplicate">重复（将跳过）：%1$d 笔，%2$s</string>
+    <string name="import_pending">待分类（将归入其他）：%1$d 笔</string>
+
+    <!-- Stage 6.4 月报 + 异常提醒 -->
+    <string name="nav_report">月报</string>
+    <string name="report_title">月报与异常提醒</string>
+    <string name="report_month_hint">月份 YYYY-MM（留空=最近已完成月）</string>
+    <string name="report_view">查看</string>
+    <string name="report_loading">加载中…</string>
+    <string name="report_error">加载失败：%1$s</string>
+    <string name="report_partial">月份：%1$s（部分月，数据截至 %2$s）</string>
+    <string name="report_month_label">月份：%1$s</string>
+    <string name="report_totals">支出 %1$s ｜ 收入 %2$s</string>
+    <string name="report_comparison">%1$s：本月 %2$s ｜ 上月 %3$s ｜ 环比 %4$.2f%%</string>
+    <string name="report_comparison_na">%1$s：不可比（%2$s）</string>
+    <string name="report_expense_cats">支出一级类目</string>
+    <string name="report_income_cats">收入一级类目</string>
+    <string name="report_no_data">（无数据）</string>
+    <string name="report_trend">近 12 月趋势（支出 ｜ 收入）</string>
+    <string name="report_alerts">异常提醒（阈值 %1$.1f 倍）</string>
+    <string name="report_no_alert">本月无异常提醒</string>
+    <string name="report_alert_line">%1$s：本月 %2$s，近 3 月月均 %3$.2f，%4$.2f 倍</string>
+
+    <!-- Stage 6.5 预算 + 建议 -->
+    <string name="nav_budget">预算</string>
+    <string name="budget_title">预算与建议</string>
+    <string name="budget_total_hint">总预算（元，最多两位小数）</string>
+    <string name="budget_save_total">保存总预算</string>
+    <string name="budget_category_hint">分类预算（元，最多两位小数）</string>
+    <string name="budget_save_category">保存分类预算</string>
+    <string name="budget_loading">加载中…</string>
+    <string name="budget_saved">已保存预算</string>
+    <string name="budget_month_label">月份：%1$s（数据截至 %2$s）</string>
+    <string name="budget_no_total">总预算：未设置</string>
+    <string name="budget_total_line">总预算：%1$s ｜ 已支出 %2$s ｜ 剩余 %3$s ｜ 使用率 %4$s</string>
+    <string name="budget_over_suffix">（已超支）</string>
+    <string name="budget_categories_title">分类预算：</string>
+    <string name="budget_no_categories">（未设置分类预算）</string>
+    <string name="budget_category_line">%1$s：预算 %2$s ｜ 已支出 %3$s ｜ 剩余 %4$s ｜ 使用率 %5$s</string>
+    <string name="budget_category_amounts">预算 %1$s ｜ 已支出 %2$s ｜ 剩余 %3$s</string>
+    <string name="budget_orphan_line">%1$s（类目已删除：保留记录、不参与计算）</string>
+    <string name="budget_usage_na">不可计算</string>
+    <string name="budget_advice_button">生成调整建议</string>
+    <string name="budget_advice_loading">正在请求建议…</string>
+    <string name="budget_advice_heading">AI 建议（仅文字，不修改预算与账务）：</string>
+    <string name="budget_advice_error">建议不可用：%1$s</string>
+    <string name="budget_advice_empty">尚未设置预算，无法生成调整建议</string>
+    <string name="budget_privacy_note">建议只发送当月聚合预算摘要（不含单笔交易、备注、商户与支付方式）；建议仅作参考，不自动修改任何数据。</string>
+
+    <!-- Stage 6.6 自然语言查账 -->
+    <string name="nav_ask">查账</string>
+    <string name="ask_title">查账</string>
+    <string name="ask_subtitle">用一句话问账本，例如：这个月餐饮花了多少 / 近 7 天支出多少</string>
+    <string name="ask_input_hint">输入你的问题…</string>
+    <string name="ask_submit">查一查</string>
+    <string name="ask_status_idle">输入问题开始（金额与笔数由本地查询计算）</string>
+    <string name="ask_status_loading">查询中…</string>
+    <string name="ask_status_ok">查证结果</string>
+    <string name="ask_status_clarify">需要补充信息</string>
+    <string name="ask_status_unsupported">暂不支持</string>
+    <string name="ask_status_error">查询失败</string>
+    <string name="ask_result_expense">支出合计 %1$s</string>
+    <string name="ask_result_income">收入合计 %1$s</string>
+    <string name="ask_result_balance">结余 %1$s</string>
+    <string name="ask_result_count">共 %1$d 笔</string>
+    <string name="ask_result_period">期间：%1$s ~ %2$s</string>
+    <string name="ask_result_category">类目：%1$s</string>
+    <string name="ask_result_all_categories">类目：全部</string>
+    <string name="ask_error_format">失败：%1$s（%2$s）</string>
+    <string name="ask_note">说明：大模型只负责理解「问什么 / 时间类型」，日期、类目、金额与笔数全部由本地确定性解析与查询产生；不确定时会先请你澄清，绝不猜数字。</string>
+
+    <!-- Stage 6.7 数据安全与隐私 -->
+    <string name="security_title">数据与安全</string>
+    <string name="security_export">导出账本到文件</string>
+    <string name="security_restore">从文件恢复（合并）</string>
+    <string name="security_lock_enable">启用生物识别锁</string>
+    <string name="security_lock_disable">关闭生物识别锁</string>
+    <string name="security_status_exporting">正在导出…</string>
+    <string name="security_export_done">已导出：交易 %1$d 笔 ｜ 用户规则 %2$d 条 ｜ 预算 %3$d 条</string>
+    <string name="security_export_failed">导出失败：%1$s</string>
+    <string name="security_status_reading">正在读取备份文件…</string>
+    <string name="security_restore_confirm_title">确认恢复（合并）？</string>
+    <string name="security_restore_confirm">备份时间 %1$s\n交易 %2$d 笔（其中重复将跳过 %3$d 笔、类目未知将跳过 %4$d 笔）\n用户规则 %5$d 条（未知类目 %6$d 条）\n预算 %7$d 条（未知类目 %8$d 条）\n\n恢复只做合并，不删除原账本；恢复失败不会改动任何原数据。</string>
+    <string name="security_restore_apply">确认恢复</string>
+    <string name="security_restore_cancel">取消</string>
+    <string name="security_restore_cancelled">已取消，未写入任何数据</string>
+    <string name="security_restore_done">恢复完成：新增交易 %1$d 笔 ｜ 跳过重复 %2$d 笔 ｜ 跳过未知类目 %3$d 笔 ｜ 规则 %4$d 条 ｜ 预算 %5$d 条</string>
+    <string name="security_restore_failed">恢复失败，账本未改动：%1$s</string>
+    <string name="security_lock_enabled">已启用生物识别锁（下次进入需验证）</string>
+    <string name="security_lock_disabled">已关闭生物识别锁</string>
+    <string name="security_lock_unavailable">本机没有可用的生物识别（未设置或硬件不支持），无法启用</string>
+    <string name="security_lock_failed">未通过验证，锁状态未改变</string>
+    <string name="security_lock_canceled">已取消验证，锁状态未改变</string>
+    <string name="security_lock_note">启用后每次进入 App 都需要通过系统生物识别验证；验证不通过无法进入账本页面。锁只作用于本机 App 入口，不引入任何账号。</string>
+    <string name="security_privacy_heading">隐私边界</string>
+    <string name="security_import_export_moved">导入 / 导出已统一到「我的 → 导入 / 导出」：本页不再提供导出与从文件恢复入口。</string>
+    <string name="security_ai_key_moved">API Key 的唯一入口是「我的 → 设置 → AI 设置 → API Key」：本页只说明隐私边界与数据发送范围。</string>
+    <string name="security_gate_counters_label">门禁计数（只存在本机，不含任何账务内容）</string>
+    <string name="security_gate_counters_value">AI 确认卡展示 %1$d ｜ 保存 %2$d ｜ 放弃 %3$d ｜ AI 不可用 %4$d</string>
+    <string name="security_ai_mode_label">AI 接入模式（构建期固定，普通用户无需选择）</string>
+    <string name="security_ai_mode_gateway">模式 A：经 Bookkeeper Gateway（正式方案）</string>
+    <string name="security_ai_mode_user_key">模式 B：用户自带 DeepSeek API Key（临时测试）</string>
+    <string name="security_ai_key_label">DeepSeek API Key（只存本机）</string>
+    <string name="security_ai_key_hint">粘贴你的 DeepSeek API Key（sk-…）</string>
+    <string name="security_ai_key_save">保存 Key</string>
+    <string name="security_ai_key_delete">删除 Key</string>
+    <string name="security_ai_key_status_none">未配置：AI 功能暂不可用（手动记账不受影响）</string>
+    <string name="security_ai_key_status_set">已配置：%1$s（仅本机保存；不进账本、不进导出文件）</string>
+    <string name="security_ai_key_saved">已保存到本机</string>
+    <string name="security_ai_key_deleted">已删除本机保存的 Key</string>
+    <string name="security_ai_key_note">Key 只保存在这台设备的应用私有存储里：不上传、不经过网关、不写入账本、也不进导出文件。</string>
+    <string name="security_privacy_note">账本只存本机：不参与系统云备份、不做云同步、无账号、无埋点；除你主动点击 AI 记账 / 预算建议 / 查账时发送的输入文本外，不会有任何账务数据离开设备。导出文件只在你点击「导出」时产生，存到你选择的位置。</string>
+
+    <!-- 锁屏 -->
+    <string name="lock_title">账本已锁定</string>
+    <string name="lock_subtitle">通过生物识别验证后才能进入</string>
+    <string name="lock_verify">验证</string>
+    <string name="lock_cancel">取消</string>
+    <string name="lock_prompt_title">解锁账本</string>
+    <string name="lock_prompt_subtitle">验证身份以进入账本</string>
+    <string name="lock_verifying">验证中…</string>
+    <string name="lock_failed">未通过验证，请重试</string>
+    <string name="lock_canceled">已取消验证</string>
+    <string name="lock_unavailable">本机没有可用的生物识别</string>
+    <string name="lock_error">验证失败，请重试</string>
+    <string name="lock_disable_and_enter">关闭锁并进入</string>
+
+    <!-- ===== Android 0.1.1 P1：「我的」及二级页面 ===== -->
+
+    <!-- 我的（一级页，决策 3 / 5） -->
+    <string name="profile_title">我的</string>
+    <string name="profile_tagline">记录生活，掌控财务</string>
+    <string name="profile_footer">让记账更简单，生活更有条理</string>
+    <string name="profile_row_account">账号 / 个人信息</string>
+    <string name="profile_row_account_desc">默认头像与本地昵称</string>
+    <string name="profile_row_settings">设置</string>
+    <string name="profile_row_settings_desc">外观、记账、AI、首页显示</string>
+    <string name="profile_row_import_export">导入 / 导出</string>
+    <string name="profile_row_import_export_desc">导入账单、导出账本、从文件恢复</string>
+    <string name="profile_row_security">隐私与安全</string>
+    <string name="profile_row_security_desc">隐私边界、数据发送、生物识别锁</string>
+    <string name="profile_row_permissions">权限管理</string>
+    <string name="profile_row_permissions_desc">本机权限清单与锁状态（只读）</string>
+    <string name="profile_row_help">帮助与反馈</string>
+    <string name="profile_row_help_desc">使用要点与内测反馈渠道</string>
+    <string name="profile_row_version">版本更新</string>
+    <string name="profile_row_version_desc">当前版本 %1$s（构建号 %2$d）</string>
+    <string name="profile_row_about">关于</string>
+    <string name="profile_row_about_desc">品牌、开源许可与隐私声明</string>
+    <string name="profile_ledger_line">本机账本：交易 %1$d 笔 ｜ 类目 %2$d 个</string>
+
+    <!-- 账号 / 个人信息（决策 22：默认头像 + 本地昵称可改，不做账号体系） -->
+    <string name="account_title">账号 / 个人信息</string>
+    <string name="account_avatar_label">头像</string>
+    <string name="account_avatar_value">默认头像（不可自定义）</string>
+    <string name="account_nickname_label">昵称</string>
+    <string name="account_nickname_hint">输入昵称（留空按 %1$s 处理）</string>
+    <string name="account_nickname_save">保存昵称</string>
+    <string name="account_nickname_saved">昵称已保存（只存本机）</string>
+    <string name="account_ledger_title">本机账本</string>
+    <string name="account_ledger_line">交易 %1$d 笔 ｜ 类目 %2$d 个（叶子）</string>
+    <string name="account_privacy_note">昵称只保存在这台设备：不进账本、不进导出文件、不上传，也不参与任何业务计算。本 App 没有登录 / 注册 / 服务器账号体系；头像为默认头像，不可自定义。</string>
+
+    <!-- 设置（决策 6 / 23 / 25：4 组，一组都不能缺） -->
+    <string name="settings_title">设置</string>
+    <string name="settings_group_appearance">外观</string>
+    <string name="settings_appearance_system">跟随系统</string>
+    <string name="settings_appearance_light">浅色</string>
+    <string name="settings_appearance_dark">深色</string>
+    <string name="settings_appearance_note">外观只影响本机 UI 呈现，不进账本、不进导出文件。</string>
+    <string name="settings_group_bookkeeping">记账设置</string>
+    <string name="settings_default_pay">默认支付方式</string>
+    <string name="settings_default_pay_note">只影响手动记账「新建」时下拉的初始选项：收入固定「其他」，导入仍为「其他」，编辑既有流水按原值回填。</string>
+    <string name="settings_group_ai">AI 设置</string>
+    <string name="settings_group_home">首页显示内容</string>
+    <string name="settings_home_modules_value">已显示 %1$d/%2$d</string>
+    <string name="settings_home_modules_note">只做模块显隐：不改变任何账本数据、查询与计算。</string>
+    <string name="settings_saved_default_pay">默认支付方式已保存为「%1$s」</string>
+    <string name="settings_saved_appearance">外观已保存为「%1$s」</string>
+
+    <!-- 首页显示内容（决策 7 / 20：4 个模块显隐，默认全开） -->
+    <string name="home_modules_title">首页显示内容</string>
+    <string name="home_modules_note">只做显隐：开关只影响首页渲染，不改变任何账本数据、查询与计算；改动进入首页立即生效，无需重启。</string>
+    <string name="home_modules_balance">当前余额</string>
+    <string name="home_modules_balance_desc">你自己维护的当前可用金额</string>
+    <string name="home_modules_month_expense">本月支出</string>
+    <string name="home_modules_month_expense_desc">本月支出合计（独立于预算进度）</string>
+    <string name="home_modules_budget_progress">预算进度</string>
+    <string name="home_modules_budget_progress_desc">本月预算与使用率</string>
+    <string name="home_modules_recent">近期流水</string>
+    <string name="home_modules_recent_desc">最近 5 笔流水</string>
+    <string name="home_modules_status_on">已显示「%1$s」；进入首页即生效</string>
+    <string name="home_modules_status_off">已隐藏「%1$s」；进入首页即生效</string>
+    <string name="home_modules_all_off">4 个模块已全部关闭：首页会显示统一空态提示，可回到本页重新打开。</string>
+
+    <!-- 导入 / 导出（决策 4 / 24：导入账单的唯一入口） -->
+    <string name="import_export_title">导入 / 导出</string>
+    <string name="import_export_group_import">导入</string>
+    <string name="import_export_import">导入账单</string>
+    <string name="import_export_import_desc">微信 xlsx / 支付宝 csv（App 内唯一导入入口）</string>
+    <string name="import_export_group_data">导出 / 恢复</string>
+    <string name="import_export_note">导出只在你点击后产生本机文件，存到你选择的位置；恢复只做合并，失败不改动原账本。导出文件只含账本数据与门禁计数，不含本机偏好（外观 / 昵称 / 首页模块 / 默认支付方式）。</string>
+
+    <!-- 权限管理 / 帮助与反馈 / 版本更新 / 关于（决策 22 / Q8 / Q13） -->
+    <string name="info_back">返回</string>
+    <string name="info_permissions_title">权限管理</string>
+    <string name="info_permissions_note">本页只读展示本机实际权限与状态：不申请、不修改任何权限。App 未申请通知读取权限，也不做通知监听。</string>
+    <string name="info_permission_internet">INTERNET：仅用于你主动触发的三处 AI 调用（AI 记账理解 / 预算建议 / 查账意图）</string>
+    <string name="info_permission_fingerprint">USE_FINGERPRINT：Android 8/9 的指纹验证（普通权限）</string>
+    <string name="info_permission_biometric">USE_BIOMETRIC：Android 10+ 的生物识别验证（普通权限）</string>
+    <string name="info_permission_storage">文件访问：不申请存储权限，导入 / 导出走系统文件选择器</string>
+    <string name="info_lock_label">生物识别锁</string>
+    <string name="info_lock_enabled">已启用</string>
+    <string name="info_lock_disabled">未启用</string>
+    <string name="info_lock_available">本机可用</string>
+    <string name="info_lock_unavailable">本机不可用（未设置或硬件不支持）</string>
+    <string name="info_help_title">帮助与反馈</string>
+    <string name="info_help_usage_title">使用要点</string>
+    <string name="info_help_usage_body">① 记：底部中央「记」进入 AI 记账，说一句话即可解析，确认后才落库；也可以手动选类目。\n② 流水：查看 / 筛选 / 编辑 / 删除；右上角「查账」用一句话问账本（金额与笔数全部本地计算）。\n③ 月报 / 预算：查看当月收支、分类占比、12 个月趋势与预算进度。\n④ 导入 / 导出：账单导入与账本导出 / 恢复都在「我的 → 导入 / 导出」。\n⑤ 数据只存本机：账本不进系统云备份、无账号、无埋点。</string>
+    <string name="info_help_channel_title">反馈渠道</string>
+    <string name="info_help_channel">内测反馈渠道（占位常量，渠道确定后替换）：本轮不接后端、不收集任何数据、不上传任何账本内容。</string>
+    <string name="info_version_title">版本更新</string>
+    <string name="info_version_name">版本号（versionName）：%1$s</string>
+    <string name="info_version_code">构建号（versionCode）：%1$d</string>
+    <string name="info_version_variant">构建变体：%1$s ｜ AI 模式：%2$s</string>
+    <string name="info_version_note">本版本不联网检查更新，也不做应用内下载安装，因此不显示「已是最新」。</string>
+    <string name="info_about_title">关于</string>
+    <string name="info_about_body">纯本地账本：账本只存本机、不参与系统云备份、无账号、无埋点；除你主动点击 AI 记账 / 预算建议 / 查账时发送的输入文本外，不会有任何账务数据离开设备。</string>
+    <string name="info_about_oss_title">依赖与开源许可</string>
+    <string name="info_about_oss_body">AndroidX（core-ktx / appcompat / activity-ktx，Apache-2.0）；JUnit 与 Robolectric 仅测试期使用，不进入运行时。未引入 Material Components、Compose、图表库或图片库。</string>
+    <string name="info_about_privacy_row">隐私声明（隐私与安全）</string>
+    <string name="info_about_version_row">版本信息</string>
+
+    <!-- ===== 0.1.2 UI Sync 前置整改：Home 支出分类环图（P4 设计语义） ===== -->
+    <string name="home_month_expense_center">总支出</string>
+    <string name="home_expense_legend_format">%1$s %2$s%%</string>
+    <string name="home_expense_pie_desc">支出分类占比环图</string>
+
+    <!-- ===== 0.1.2 UI Sync 前置整改：预算页 P4 结构（专项预算 / 预算设置 / 三列 KPI） ===== -->
+    <string name="budget_month_chip_format">%1$d年%2$d月</string>
+    <string name="budget_section_special">专项预算</string>
+    <string name="budget_section_settings">预算设置</string>
+    <string name="budget_kpi_used">已用</string>
+    <string name="budget_kpi_left">剩余</string>
+    <string name="budget_special_amounts">%1$s / %2$s</string>
+    <string name="budget_ring_desc">分类预算使用率环形进度</string>
+
+    <!-- ===== 0.1.2 UI Sync 前置整改：导入汇总卡片（K2，标签 / 值分行） ===== -->
+    <string name="import_label_total">总行数</string>
+    <string name="import_label_expense">支出</string>
+    <string name="import_label_income">收入</string>
+    <string name="import_label_duplicate">重复（将跳过）</string>
+    <string name="import_label_pending">待分类（将归入其他）</string>
+    <string name="import_value_count_amount">%1$d 笔，%2$s</string>
+    <string name="import_value_count">%1$d 笔</string>
+    <string name="import_summary_title">导入汇总</string>
+</resources>

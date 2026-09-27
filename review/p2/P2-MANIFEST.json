@@ -1,0 +1,224 @@
+﻿{
+    "bundle":  "Bookkeeper P2 Retrospective Freeze Bundle",
+    "generatedAt":  "2026-09-22 20:05:54",
+    "repo":  "D:\\Learn\\bookkeeper",
+    "freezeHead":  "1a272b608697fbdd225415d63d11da46c794b000",
+    "p2Commit":  "b2ea857",
+    "p2Predecessor":  "3fc08b4 (P1 closeout)",
+    "p2Successor":  "7683034 (P3 start)",
+    "p2Baseline":  {
+                       "version":  "Android 0.1.1 (versionCode 2)",
+                       "taskbook":  "v4.2 @3fc08b4（P2 期间未改）"
+                   },
+    "counts":  {
+                   "totalFiles":  23,
+                   "referenceFiles":  16,
+                   "evidenceFiles":  6,
+                   "rootDocs":  1
+               },
+    "hashOrdering":  "相对路径 Ordinal 升序（[StringComparer]::Ordinal）后拼接 path:sha256",
+    "aggregateSha256":  "014BC162D2972B615D2192FF30C431AD8A3901C4FA0E28F0C3A47A01D12311CB",
+    "excludedSelfReferencingFiles":  [
+                                         "P2-MANIFEST.json",
+                                         "P2-FREEZE.md"
+                                     ],
+    "exclusionNote":  "P2-MANIFEST.json 与 P2-FREEZE.md 为自引用文件，不纳入清单与聚合哈希；如需校验请直接计算。",
+    "reviewerVerdict":  "Pass (2026-09-18)：无 P0/P1/P2；4×P3（记录性）；独立重跑并由 XML 统计 48 类 / 223 / 0 / 0 / 4",
+    "limitations":  [
+                        "P2 的 per-test XML 未归档 → 223 tests / 4 skipped 依赖 Reviewer 的 XML 统计记录",
+                        "P2 无阶段专属验收条款（任务书 §5 为整版验收）",
+                        "P2 未推送（Reviewer 记录 origin/master = 3f5e0f9）",
+                        "冻结资产校验脚本在 P2 无执行证据",
+                        "P2 归档目录当前已含 P3/P4/P5 新增文件；P2 新增归档只有 1 个（tests-0.1.1-p2.log）",
+                        "P2 交付代码已被 P4 改写 → 当前工作区 ≠ P2",
+                        "P2 阶段无视觉/真机证据",
+                        "Reviewer.md 为活文档 → 本 Bundle 只冻结其 P2 条目的时间点快照",
+                        "独立复算的 @Test 计数（220→222）比 XML 报告（221→223）各少 1，差值一致；差 1 来源未确认"
+                    ],
+    "files":  [
+                  {
+                      "path":  "evidence/git-p2-commits.md",
+                      "type":  "git-evidence",
+                      "origin":  "generated in this task (read-only git commands)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  5514,
+                      "sha256":  "70B2D2086775810A643AE99B7D2733B753A95A226873217326CF04B7BEC22F59"
+                  },
+                  {
+                      "path":  "evidence/p2-recompute-2026-09-22.md",
+                      "type":  "recompute",
+                      "origin":  "generated in this task (scope / forbidden dirs / log lineage / P0-P1 bundle integrity)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  6343,
+                      "sha256":  "AE6B2055BE03D430568A195DF52E3015E933C36B090CBCBAD51E33D367429840"
+                  },
+                  {
+                      "path":  "evidence/p2-section-vs-current.md",
+                      "type":  "diff-evidence",
+                      "origin":  "generated in this task (byte compare of P2 section)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  417,
+                      "sha256":  "CE6432C37F70EC24BB10A278F55FDA6C6979638A2ABAF531A3DC2FDE053FE08E"
+                  },
+                  {
+                      "path":  "evidence/p2-test-method-counts.md",
+                      "type":  "recompute",
+                      "origin":  "generated in this task (@Test counts at P0/P1/P2)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  807,
+                      "sha256":  "DE3B5090A407DFBF50010A0E58CE7B60FFEFAF82BE66B82F72A9797BA0DD58AB"
+                  },
+                  {
+                      "path":  "evidence/reviewer-p2-excerpt.md",
+                      "type":  "third-party-review(snapshot)",
+                      "origin":  "time-point snapshot extracted from repo Reviewer.md (lines 3490-3586)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  8390,
+                      "sha256":  "2D5998CCB784AD2D2C313302480F3099320E4D0D528B5F5A0C7E142D6D86D9E2"
+                  },
+                  {
+                      "path":  "evidence/tests-0.1.1-p2.log",
+                      "type":  "test-log(P2)",
+                      "origin":  "byte copy of repo evidence/android-0.1.1/tests-0.1.1-p2.log (introduced by b2ea857)",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  4633,
+                      "sha256":  "A7BD5F5D6F932EF7AD6B24C4A2E6E7E255BEA6BE2442B3968D5BAFC578BDEB85"
+                  },
+                  {
+                      "path":  "P2-REVIEW-BUNDLE.md",
+                      "type":  "entry-doc",
+                      "origin":  "authored in this task",
+                      "sourceCommit":  null,
+                      "sizeBytes":  20447,
+                      "sha256":  "3FD3E13EDE633FB7B570076A7B928FFE104B942DC9ACCB465CCD635CC3E9E278"
+                  },
+                  {
+                      "path":  "reference/ANDROID-0.1.1-TASKBOOK.v4.2-at-P2-start.md",
+                      "type":  "frozen-taskbook",
+                      "origin":  "git show 3fc08b4:ANDROID-0.1.1-TASKBOOK.md",
+                      "sourceCommit":  "3fc08b4",
+                      "sizeBytes":  32966,
+                      "sha256":  "FDB8C537C9453DF0C8DC1A3CAED914A493B4188D05CB0313F24B3EBAE4682CA0"
+                  },
+                  {
+                      "path":  "reference/android-app-build.gradle.kts.at-P2-b2ea857.txt",
+                      "type":  "build-config",
+                      "origin":  "git show b2ea857:android/app/build.gradle.kts",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  5318,
+                      "sha256":  "EA6CC005C286CA17977A108E697AF77509C9E8DB3701C3E4A41A8C993CEE23FD"
+                  },
+                  {
+                      "path":  "reference/android-strings.xml.at-P2-b2ea857.txt",
+                      "type":  "strings",
+                      "origin":  "git show b2ea857:android/app/src/main/res/values/strings.xml",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  27705,
+                      "sha256":  "03F43B65FDA5512531FE838013AF7D3CD2E8C25BC5820946F42FD010FEDD345C"
+                  },
+                  {
+                      "path":  "reference/code-at-P2/b2ea857.AiEntryActivity.kt.txt",
+                      "type":  "code-at-P2",
+                      "origin":  "git show b2ea857: \u003cAiEntryActivity.kt\u003e",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  16932,
+                      "sha256":  "A3011587A3F532237A66EC8DCA4798683F470D70307FEB8332EA6A53B9595249"
+                  },
+                  {
+                      "path":  "reference/code-at-P2/b2ea857.AiEntryActivityTest.kt.txt",
+                      "type":  "code-at-P2",
+                      "origin":  "git show b2ea857: \u003cAiEntryActivityTest.kt\u003e",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  8484,
+                      "sha256":  "277D98833220AFE4AB96219CBA653E31DBDB3B783DE5762FBAC5A38F4139B6FB"
+                  },
+                  {
+                      "path":  "reference/code-at-P2/b2ea857.LedgerListActivity.kt.txt",
+                      "type":  "code-at-P2",
+                      "origin":  "git show b2ea857: \u003cLedgerListActivity.kt\u003e",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  7672,
+                      "sha256":  "A165B5EB8DA1D638F5EB3246203E88B7AAC387844D7C6DEADA2513CFA8071F46"
+                  },
+                  {
+                      "path":  "reference/code-at-P2/b2ea857.LedgerUiTest.kt.txt",
+                      "type":  "code-at-P2",
+                      "origin":  "git show b2ea857: \u003cLedgerUiTest.kt\u003e",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  7912,
+                      "sha256":  "6AC497CE5331DE6380F4416D7A85BFB7E0CFF41F7EE8695F1D8259CF91DC92EF"
+                  },
+                  {
+                      "path":  "reference/code-at-P2/b2ea857.SecurityActivity.kt.txt",
+                      "type":  "code-at-P2",
+                      "origin":  "git show b2ea857: \u003cSecurityActivity.kt\u003e",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  4844,
+                      "sha256":  "CF33A565308D6F8A26373F32C1EE6AD978ABD7850F7D396BDCF11DD50438490F"
+                  },
+                  {
+                      "path":  "reference/code-at-P2/b2ea857.SecurityUiTest.kt.txt",
+                      "type":  "code-at-P2",
+                      "origin":  "git show b2ea857: \u003cSecurityUiTest.kt\u003e",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  7510,
+                      "sha256":  "A61196BAA1D5346D64BEDBA39355C1CA75475B1A0294644805AA1B43499694CF"
+                  },
+                  {
+                      "path":  "reference/layouts-at-P2/b2ea857.activity_ai_entry.xml.txt",
+                      "type":  "layout-at-P2",
+                      "origin":  "git show b2ea857: res/layout/activity_ai_entry.xml",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  5488,
+                      "sha256":  "E441BF390E0BF12AC839EAEC2258A890EB40B3F63C3278378E83017E8A8DEDAE"
+                  },
+                  {
+                      "path":  "reference/layouts-at-P2/b2ea857.activity_ledger_list.xml.txt",
+                      "type":  "layout-at-P2",
+                      "origin":  "git show b2ea857: res/layout/activity_ledger_list.xml",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  5524,
+                      "sha256":  "269929E1A5263E30592B385C05CE6BD695B8CD516286A4D3775D2296AEE691C0"
+                  },
+                  {
+                      "path":  "reference/layouts-at-P2/b2ea857.activity_security.xml.txt",
+                      "type":  "layout-at-P2",
+                      "origin":  "git show b2ea857: res/layout/activity_security.xml",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  3976,
+                      "sha256":  "656B6D0D048ACD12F8A73FC717BB71742FFB8DBDC001AD721EEE6336961AA7DE"
+                  },
+                  {
+                      "path":  "reference/PROGRESS.at-P2.full.md",
+                      "type":  "progress-at-P2",
+                      "origin":  "git show b2ea857:PROGRESS.md",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  144997,
+                      "sha256":  "8010F5E28C3C59D51BCF6D0E80C4D1528EEA4CD104A537CCAF2AC64C3C17CE44"
+                  },
+                  {
+                      "path":  "reference/PROGRESS-p2-section.at-P2.md",
+                      "type":  "progress-p2-section",
+                      "origin":  "extracted from git b2ea857:PROGRESS.md",
+                      "sourceCommit":  "b2ea857",
+                      "sizeBytes":  4287,
+                      "sha256":  "4DE4C954A08EC4368DF53948A0F7CF3ABA2496E25C97EA2E860A59A89DFD09F8"
+                  },
+                  {
+                      "path":  "reference/PROGRESS-p2-section.current.md",
+                      "type":  "progress-p2-section-current",
+                      "origin":  "extracted from working-tree PROGRESS.md",
+                      "sourceCommit":  null,
+                      "sizeBytes":  4287,
+                      "sha256":  "4DE4C954A08EC4368DF53948A0F7CF3ABA2496E25C97EA2E860A59A89DFD09F8"
+                  },
+                  {
+                      "path":  "reference/REVIEW-RULE.md",
+                      "type":  "project-rule",
+                      "origin":  "copy of repo REVIEW-RULE.md (unchanged since P0)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  12495,
+                      "sha256":  "B50CE646722677FE7261086607CEA07A8E3CB66DF4208C07E0538C5491A11A2E"
+                  }
+              ]
+}

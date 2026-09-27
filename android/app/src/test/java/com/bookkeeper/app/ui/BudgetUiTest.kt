@@ -90,13 +90,29 @@ class BudgetUiTest {
         val activity = controller.get()
 
         val month = text(activity, R.id.budget_month)
-        assertTrue("月份/截至应来自服务层: $month", month.contains("2026-09") && month.contains("2026-09-05"))
-        val progress = text(activity, R.id.budget_progress)
-        assertTrue("总预算应来自服务层: $progress", progress.contains("¥1000.00"))
-        assertTrue("已支出应来自服务层: $progress", progress.contains("已支出 ¥10.00"))
-        assertTrue("剩余应来自服务层: $progress", progress.contains("剩余 ¥990.00"))
-        assertTrue("使用率应来自服务层: $progress", progress.contains("使用率 1%"))
-        assertTrue("未超支不应出现超支标记: $progress", !progress.contains("已超支"))
+        // P4（0.1.2 整改）：页头改为月份 chip（`2026年9月`），旧的「月份：…（数据截至 …）」行被三列 KPI 取代。
+        assertTrue("月份应来自服务层: $month", month.contains("2026年9月"))
+        assertTrue(
+            "预算额度应来自服务层",
+            text(activity, R.id.budget_hero_spent).contains("¥1,000"),
+        )
+        assertTrue(
+            "已用应来自服务层",
+            text(activity, R.id.budget_kpi_used_value).contains("¥10"),
+        )
+        assertTrue(
+            "剩余应来自服务层",
+            text(activity, R.id.budget_hero_left).contains("¥990"),
+        )
+        assertTrue(
+            "使用率应来自服务层",
+            text(activity, R.id.budget_kpi_usage_value).contains("1%"),
+        )
+        assertEquals(
+            "未超支不应出现超支标记",
+            android.view.View.GONE,
+            activity.findViewById<TextView>(R.id.budget_hero_over).visibility,
+        )
         assertTrue(
             "未设置分类预算应明示",
             text(activity, R.id.budget_categories).contains("未设置分类预算"),
@@ -128,9 +144,10 @@ class BudgetUiTest {
         val controller = Robolectric.buildActivity(BudgetActivity::class.java).setup()
         val orphans = text(controller.get(), R.id.budget_orphans)
         assertTrue("悬空预算应标记类目已删除: $orphans", orphans.contains("类目已删除"))
-        assertTrue("悬空预算应展示金额: $orphans", orphans.contains("¥3.00"))
+        // Amount Spec：整数不带 .00（¥3）。
+        assertTrue("悬空预算应展示金额: $orphans", orphans.contains("¥3（"))
         val categories = text(controller.get(), R.id.budget_categories)
-        assertTrue("悬空预算不参与分类计算: $categories", !categories.contains("¥3.00"))
+        assertTrue("悬空预算不参与分类计算: $categories", !categories.contains("¥3"))
         controller.pause().stop().destroy()
     }
 
@@ -147,7 +164,8 @@ class BudgetUiTest {
         assertEquals(1, rows.size)
         assertEquals(123456, rows.single().amountCents)
         assertEquals(BudgetScope.TOTAL, rows.single().scopeType)
-        assertTrue("保存后应展示新预算", text(activity, R.id.budget_progress).contains("¥1234.56"))
+        // P4：预算额度落在顶部卡大数字上（Amount Spec：千分位 + 非整数保留两位）。
+        assertTrue("保存后应展示新预算", text(activity, R.id.budget_hero_spent).contains("¥1,234.56"))
         controller.pause().stop().destroy()
     }
 

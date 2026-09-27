@@ -1,0 +1,2 @@
+found = 32
+p5-export.ps1: 调用“WriteAllBytes”并传入“2”个参数时发生异常：“Could not find a part of the path 'D:\Learn\bookkeeper\review\ui2-p5\evidence\boards\导入 \ 导出 · Light · 390×784.png'.”

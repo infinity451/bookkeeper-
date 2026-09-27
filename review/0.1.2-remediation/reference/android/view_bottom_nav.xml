@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  一级导航（UI 2.0 P4/P5 设计：月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的）。
+
+  复用说明：
+  - 结构、样式与 `activity_home.xml` 的底部导航完全一致（`@style/HomeNavItem` / `HomeNavIcon` /
+    `HomeNavLabel`、`bg_fab`、同一组 `ic_nav_*` 图标），供首页之外的**一级页面**（预算 / AI 记账）
+   以 `<include>` 复用（F-P5-1：Android 与设计稿的底部导航缺口）；
+  - id 使用 `app_nav_*`，与首页既有的 `home_nav_*` 并存，首页行为不受影响；
+  - 绑定与跳转统一走 `com.bookkeeper.app.ui.BottomNav`（含底部安全区 Insets 避让，F-P5-2）。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/app_bottom_nav"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/surface"
+    android:elevation="8dp"
+    android:orientation="horizontal"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:id="@+id/app_nav_report"
+        style="@style/HomeNavItem">
+
+        <ImageView
+            android:id="@+id/app_nav_report_icon"
+            style="@style/HomeNavIcon"
+            android:contentDescription="@string/nav_monthly"
+            android:src="@drawable/ic_nav_report" />
+
+        <TextView
+            android:id="@+id/app_nav_report_label"
+            style="@style/HomeNavLabel"
+            android:text="@string/nav_monthly" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/app_nav_ledger"
+        style="@style/HomeNavItem">
+
+        <ImageView
+            android:id="@+id/app_nav_ledger_icon"
+            style="@style/HomeNavIcon"
+            android:contentDescription="@string/nav_ledger"
+            android:src="@drawable/ic_nav_ledger" />
+
+        <TextView
+            android:id="@+id/app_nav_ledger_label"
+            style="@style/HomeNavLabel"
+            android:text="@string/nav_ledger" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/app_nav_record"
+        style="@style/HomeNavItem">
+
+        <ImageView
+            android:id="@+id/app_nav_record_icon"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="@drawable/bg_fab"
+            android:contentDescription="@string/nav_record"
+            android:padding="10dp"
+            android:src="@drawable/ic_plus"
+            android:tint="@color/on_primary" />
+
+        <TextView
+            android:id="@+id/app_nav_record_label"
+            style="@style/HomeNavLabel"
+            android:text="@string/nav_record" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/app_nav_budget"
+        style="@style/HomeNavItem">
+
+        <ImageView
+            android:id="@+id/app_nav_budget_icon"
+            style="@style/HomeNavIcon"
+            android:contentDescription="@string/nav_budget"
+            android:src="@drawable/ic_nav_budget" />
+
+        <TextView
+            android:id="@+id/app_nav_budget_label"
+            style="@style/HomeNavLabel"
+            android:text="@string/nav_budget" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/app_nav_profile"
+        style="@style/HomeNavItem">
+
+        <ImageView
+            android:id="@+id/app_nav_profile_icon"
+            style="@style/HomeNavIcon"
+            android:contentDescription="@string/nav_profile"
+            android:src="@drawable/ic_nav_profile" />
+
+        <TextView
+            android:id="@+id/app_nav_profile_label"
+            style="@style/HomeNavLabel"
+            android:text="@string/nav_profile" />
+    </LinearLayout>
+</LinearLayout>

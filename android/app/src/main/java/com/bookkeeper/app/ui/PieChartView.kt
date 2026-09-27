@@ -29,8 +29,8 @@ class PieChartView @JvmOverloads constructor(
     }
     private val bounds = RectF()
 
-    /** 切片配色（按顺序循环取用；全部来自语义 token）。 */
-    private val palette = intArrayOf(
+    /** 默认切片配色（按顺序循环取用；全部来自语义 token）。 */
+    private val defaultPalette = intArrayOf(
         R.color.primary,
         R.color.primary_gradient_end,
         R.color.on_primary_container,
@@ -38,8 +38,18 @@ class PieChartView @JvmOverloads constructor(
         R.color.outline,
     ).map { ContextCompat.getColor(context, it) }.toIntArray()
 
-    fun setSlices(values: List<Pair<Float, Long>>) {
+    /** 当前生效配色（默认 = [defaultPalette]）。 */
+    private var palette: IntArray = defaultPalette
+
+    /**
+     * 设置切片。[0]=占比（0..100）、[1]=金额（分，仅用于无障碍描述）。
+     *
+     * [colors] 为可选的自定义配色（按顺序循环取用）；传入时用于「类目色」场景
+     * （首页支出分类环图：图例圆点与切片必须同色），不传则用既有语义 token 配色（月报沿用）。
+     */
+    fun setSlices(values: List<Pair<Float, Long>>, colors: IntArray? = null) {
         slices = values
+        palette = colors ?: defaultPalette
         invalidate()
     }
 

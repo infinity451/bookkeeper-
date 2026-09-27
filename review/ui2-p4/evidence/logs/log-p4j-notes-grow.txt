@@ -1,0 +1,2 @@
+{"result":{"content":[{"type":"text","text":"{\n  \"result\": {\n    \"before\": 7436,\n    \"maxBottom\": 7641,\n    \"after\": 7701,\n    \"resized\": true\n  },\n  \"log\": \"\"\n}"}]},"jsonrpc":"2.0","id":10020}
+

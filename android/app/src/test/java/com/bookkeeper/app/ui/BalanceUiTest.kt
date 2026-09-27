@@ -59,7 +59,8 @@ class BalanceUiTest {
         )
 
         assertTrue(activity.applyBalanceInput("1234.56"))
-        assertTrue("设置后应显示余额", balanceText(activity).contains("¥1234.56"))
+        // Amount Spec §13：千分位（¥1,234.56）。
+        assertTrue("设置后应显示余额", balanceText(activity).contains("¥1,234.56"))
         assertEquals(123456L, BalanceService.currentCents(LedgerDao(LedgerDatabaseHelper(context))))
 
         assertFalse("非法输入不得写入", activity.applyBalanceInput("1.234"))
@@ -67,7 +68,7 @@ class BalanceUiTest {
             "非法输入应给出提示",
             activity.findViewById<TextView>(R.id.ai_message).text.toString().contains("输入无效"),
         )
-        assertTrue("非法输入后余额不变", balanceText(activity).contains("¥1234.56"))
+        assertTrue("非法输入后余额不变", balanceText(activity).contains("¥1,234.56"))
 
         // 记一笔支出后回到首页 → 余额必须刷新（联动 + 展示）
         val helper = LedgerDatabaseHelper(context)
@@ -98,7 +99,8 @@ class BalanceUiTest {
         assertTrue(activity.applyBalanceInput("0"))
         assertTrue(balanceText(activity).contains("¥0"))
         assertTrue(activity.applyBalanceInput("-50"))
-        assertTrue("负余额应可设置并显示", balanceText(activity).contains("¥-50"))
+        // Amount Spec §13：负值统一写成 `- ¥50`（不写 `¥-50`）。
+        assertTrue("负余额应可设置并显示", balanceText(activity).contains("- ¥50"))
         controller.pause().stop().destroy()
     }
 }

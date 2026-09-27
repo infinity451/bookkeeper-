@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 账号 / 个人信息（0.1.1 决策 22）：默认头像（不可自定义）+ 本地昵称可改 + 数据只存本机说明。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/home_background"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/PageHeader">
+
+        <TextView
+            android:id="@+id/page_back"
+            style="@style/PageBack" />
+
+        <TextView
+            android:id="@+id/page_title"
+            style="@style/PageTitle"
+            android:text="@string/account_title" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/account_rows"
+            style="@style/PageContent" />
+    </ScrollView>
+</LinearLayout>

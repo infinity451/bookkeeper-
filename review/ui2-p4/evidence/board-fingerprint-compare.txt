@@ -1,0 +1,33 @@
+CHANGED	月报 Month Report · Light · 390×784	text 38->34	fp 4e82da210adc9874->2cccd090085763a7
+CHANGED	月报 Month Report · Dark · 390×784	text 38->34	fp 4e82da210adc9874->2cccd090085763a7
+SAME   	AI 记账 · 输入 · Light · 390×784	text 21->21	fp e081aca8155e918e->e081aca8155e918e
+SAME   	AI 记账 · 候选确认 · Light · 390×784	text 27->27	fp dcbfc2142af2f97d->dcbfc2142af2f97d
+SAME   	AI 记账 · 已记账 · Light · 390×784	text 21->21	fp 582b5b6417ecc848->582b5b6417ecc848
+SAME   	AI 记账 · 候选确认 · Dark · 390×784	text 27->27	fp dcbfc2142af2f97d->dcbfc2142af2f97d
+SAME   	AI 记账 · 已记账 · Dark · 390×784	text 21->21	fp 582b5b6417ecc848->582b5b6417ecc848
+SAME   	我的 My · Light · 390×784	text 32->32	fp 31e94da02ec31494->31e94da02ec31494
+SAME   	我的 My · Dark · 390×784	text 32->32	fp 31e94da02ec31494->31e94da02ec31494
+SAME   	AI 记账 · 输入 · Dark · 390×784	text 21->21	fp e081aca8155e918e->e081aca8155e918e
+CHANGED	流水 Ledger · Light · 390×784	text 39->39	fp 4839968816861088->8646a0cc16083cbe
+CHANGED	流水 Ledger · Dark · 390×784	text 39->39	fp 4839968816861088->8646a0cc16083cbe
+SAME   	记账 · 新增一笔 · Light · 390×784	text 17->17	fp 81e6b82c062be153->81e6b82c062be153
+SAME   	记账 · 编辑一笔 · Light · 390×784	text 17->17	fp 06132d440538e5a8->06132d440538e5a8
+SAME   	记账 · 新增一笔 · Dark · 390×784	text 17->17	fp 81e6b82c062be153->81e6b82c062be153
+SAME   	记账 · 编辑一笔 · Dark · 390×784	text 17->17	fp 06132d440538e5a8->06132d440538e5a8
+SAME   	账单导入 · 空态 · Light · 390×784	text 7->7	fp ce4cf9180a66285e->ce4cf9180a66285e
+SAME   	账单导入 · 预览 · Light · 390×784	text 14->14	fp 210570b82594dea8->210570b82594dea8
+SAME   	账单导入 · 成功 · Light · 390×784	text 9->9	fp 3b881f5c12fd87af->3b881f5c12fd87af
+SAME   	账单导入 · 失败 · Light · 390×784	text 8->8	fp ffeca0e814e46182->ffeca0e814e46182
+SAME   	账单导入 · 空态 · Dark · 390×784	text 7->7	fp ce4cf9180a66285e->ce4cf9180a66285e
+SAME   	账单导入 · 预览 · Dark · 390×784	text 14->14	fp 210570b82594dea8->210570b82594dea8
+SAME   	账单导入 · 成功 · Dark · 390×784	text 9->9	fp 3b881f5c12fd87af->3b881f5c12fd87af
+SAME   	账单导入 · 失败 · Dark · 390×784	text 8->8	fp ffeca0e814e46182->ffeca0e814e46182
+CHANGED	首页 Home · 默认 · Light · 390×784	text 48->60	fp dfeb58a81a9c08f2->e3d63d08233d40f3
+CHANGED	首页 Home · 部分关闭 · Light · 390×784	text 37->33	fp b8796ee40dba531c->6b25298c0a78efec
+CHANGED	首页 Home · 全部关闭 · Light · 390×784	text 13->16	fp 714c953005390b5f->7711600d06f0d449
+CHANGED	首页 Home · 默认 · Dark · 390×784	text 48->60	fp dfeb58a81a9c08f2->e3d63d08233d40f3
+CHANGED	首页 Home · 部分关闭 · Dark · 390×784	text 37->33	fp b8796ee40dba531c->6b25298c0a78efec
+CHANGED	首页 Home · 全部关闭 · Dark · 390×784	text 13->16	fp 714c953005390b5f->7711600d06f0d449
+CHANGED	预算 Budget · Light · 390×784	text 29->33	fp a1585aa40f1f7d22->4624bb8c1f4b2f4a
+CHANGED	预算 Budget · Dark · 390×784	text 29->33	fp a1585aa40f1f7d22->4624bb8c1f4b2f4a
+--- total: same=20 changed=12 notfound=0 (current boards=32, baseline boards=32)

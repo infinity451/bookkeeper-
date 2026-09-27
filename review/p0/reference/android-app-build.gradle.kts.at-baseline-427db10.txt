@@ -1,0 +1,115 @@
+import org.gradle.api.tasks.testing.Test
+import java.util.Properties
+
+// 正式测试（内测）服务器地址与 Gateway Token：由构建参数注入，**不写入源码**。
+// 构建内测包：./gradlew :app:assembleRelease -PgatewayBaseUrl=https://<host> -PgatewayToken=<token>
+// 未注入时保持本机开发默认值（默认值只用于开发与自动化测试）。
+val gatewayBaseUrl: String =
+    (project.findProperty("gatewayBaseUrl") as String?) ?: "http://127.0.0.1:8000"
+val gatewayToken: String =
+    (project.findProperty("gatewayToken") as String?) ?: "dev-gateway-token-2026"
+
+// AI 接入模式（Stage 6.8）：'gateway'（模式 A，正式方案，必须保留） | 'user_key'（模式 B，临时测试）。
+// 真实用户测试包默认 user_key；切回正式方案：-PaiMode=gateway（不需要改任何代码）。
+val aiMode: String = (project.findProperty("aiMode") as String?) ?: "user_key"
+require(aiMode == "gateway" || aiMode == "user_key") {
+    "aiMode 只能是 'gateway' 或 'user_key'（当前=$aiMode）"
+}
+logger.lifecycle("AI 模式 = $aiMode" + if (aiMode == "user_key") "（用户自带 API Key，直连 DeepSeek）" else "（经 Bookkeeper Gateway）")
+
+// 内测签名（android/keystore.properties 不入库；文件缺失时 release 不签名，仅用于本机调试）。
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+// Stage 6.0 只建立可启动骨架与本地 SQLite 基础；业务口径在 6.1 起按冻结契约重写。
+android {
+    namespace = "com.bookkeeper.app"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.bookkeeper.app"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 1
+        versionName = "0.1.0"
+        buildConfigField("String", "GATEWAY_BASE_URL", "\"$gatewayBaseUrl\"")
+        buildConfigField("String", "GATEWAY_TOKEN", "\"$gatewayToken\"")
+        buildConfigField("String", "AI_MODE", "\"$aiMode\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("internal") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("internal")
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    testOptions {
+        // Robolectric 需要 Android 资源参与 JVM 单测（无真机/模拟器环境下的启动验证）。
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+dependencies {
+    // MVE 必需的最小 AndroidX（见 STAGE6-DEPENDENCIES.md）
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.activity:activity-ktx:1.9.0")
+
+    // 仅测试用（无运行时影响）：JUnit + Robolectric（headless 启动/数据库验证）
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.12.2")
+}
+
+// 可选的“真实网关端到端”验证：默认关闭，仅在显式传 -Dgateway.live=true 时运行（不影响常规单测）。
+tasks.withType<Test>().configureEach {
+    systemProperty("gateway.live", System.getProperty("gateway.live") ?: "false")
+    systemProperty("gateway.baseUrl", System.getProperty("gateway.baseUrl") ?: "")
+    systemProperty("gateway.token", System.getProperty("gateway.token") ?: "")
+    // 可选的真实账单本地复验（不提交任何真实数据，仅比对计数/哈希）。
+    systemProperty("import.testdata", System.getProperty("import.testdata") ?: "false")
+    systemProperty("import.testdata.dir", System.getProperty("import.testdata.dir") ?: "")
+    systemProperty("import.wxCount", System.getProperty("import.wxCount") ?: "")
+    systemProperty("import.wxHash", System.getProperty("import.wxHash") ?: "")
+    systemProperty("import.aliCount", System.getProperty("import.aliCount") ?: "")
+    systemProperty("import.aliHash", System.getProperty("import.aliHash") ?: "")
+}

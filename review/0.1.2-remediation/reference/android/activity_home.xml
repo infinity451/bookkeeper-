@@ -1,0 +1,548 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  首页 UI 2.0（Android 0.1.1 · P3）：
+  顶部品牌 + 月份 → 4 个**可独立显隐**的模块卡片（当前余额 / 本月支出 / 预算 / 近期流水）→ 底部导航。
+
+  - 模块显隐由本机偏好「我的 → 设置 → 首页显示内容」控制（`LocalPrefs.HOME_MODULES`，默认全开）；
+    4 个模块全部关闭时只显示统一空态提示（`home_all_off`）。
+  - 本轮移除原「AI 账单小助手」卡片（决策 20）；AI 记账由底部中央「记」进入。
+  - 预算模块**只读现有 BudgetService**（本月预算 / 已用 / 剩余 / 使用率 + 进度），未设置总预算时进入空态。
+  - 全部颜色取自语义色 token（浅色 / 深色同源），本布局无硬编码色值。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/home_background"
+    android:orientation="vertical">
+
+    <!-- 顶部区域（品牌 + 月份）：不属于可显隐模块 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="8dp">
+
+        <ImageView
+            android:id="@+id/home_brand_mark"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:contentDescription="@string/home_brand"
+            android:src="@drawable/ic_brand_mark" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/home_brand"
+                android:textColor="@color/ink"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- P4：品牌标语（与设计稿 header 一致，11sp muted） -->
+            <TextView
+                android:id="@+id/home_tagline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="@string/home_tagline"
+                android:textColor="@color/muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_month"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:contentDescription="@string/home_month_desc"
+                android:src="@drawable/ic_calendar"
+                android:tint="@color/ink" />
+
+            <TextView
+                android:id="@+id/home_month_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:textColor="@color/ink"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
+
+            <!-- ===== 模块 1：当前余额（决策 7 / §8-Q9：沿用既有输入方式调整余额） ===== -->
+            <LinearLayout
+                android:id="@+id/home_block_balance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_primary"
+                android:clickable="true"
+                android:elevation="2dp"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_balance_title_plain"
+                    android:textColor="@color/on_primary_muted"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/home_balance"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textColor="@color/on_primary"
+                        android:textSize="28sp"
+                        android:textStyle="bold" />
+
+                    <!-- P4：调整余额入口改为右对齐胶囊按钮（126×32 比例；卡片整体仍可点击） -->
+                    <TextView
+                        android:id="@+id/home_balance_action"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:background="@drawable/bg_chip"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minWidth="104dp"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="@string/home_balance_adjust"
+                        android:textColor="@color/primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ===== 模块 2：本月支出（v4.1③：独立模块，取 ReportService 当月支出合计） ===== -->
+            <LinearLayout
+                android:id="@+id/home_block_month_expense"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card"
+                android:elevation="2dp"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_month_expense_title"
+                    android:textColor="@color/muted"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/home_month_expense"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/ink"
+                    android:textSize="28sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/home_month_expense_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/home_month_expense_note"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+
+                <!-- P4：支出分类环图（120dp 自绘 PieChartView + 中心合计）+ 最多 5 行图例；
+                     本模块只表达「钱花在哪里」，不再出现任何预算语义（进度条 / 支出vs预算）。 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="120dp"
+                        android:layout_height="120dp">
+
+                        <com.bookkeeper.app.ui.PieChartView
+                            android:id="@+id/home_expense_pie"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/home_expense_pie_total"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/ink"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:text="@string/home_month_expense_center"
+                                android:textColor="@color/muted"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:id="@+id/home_expense_legend"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ===== 模块 3：预算（完整展示：本月预算 / 已用 / 剩余 / 使用率 + 进度条） ===== -->
+            <LinearLayout
+                android:id="@+id/home_block_budget"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_budget_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_budget_module_title"
+                        android:textColor="@color/primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/home_budget_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/on_primary_container"
+                        android:textSize="12sp" />
+
+                    <!-- P4：整卡可点击（进入预算页）→ 保留右箭头 -->
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="4dp"
+                        android:contentDescription="@string/home_budget_module_title"
+                        android:src="@drawable/ic_chevron_right"
+                        android:tint="@color/on_primary_container" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_budget_spent_label"
+                            android:textColor="@color/on_primary_container"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/home_budget_spent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/on_primary_container"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="16dp"
+                        android:background="@color/outline" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_budget_left_label"
+                            android:textColor="@color/on_primary_container"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/home_budget_left"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/on_primary_container"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- P4：使用率在进度条之上（与设计稿一致） -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_budget_usage_label"
+                        android:textColor="@color/on_primary_container"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/home_budget_pct"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/on_primary_container"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/home_budget_track"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="6dp">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_progress_track" />
+
+                    <View
+                        android:id="@+id/home_budget_fill"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_progress_fill" />
+                </FrameLayout>
+
+                <!-- P4：分类预算明细（最多 3 行；无数据时整块隐藏）由 HomeActivity 动态渲染。 -->
+                <LinearLayout
+                    android:id="@+id/home_budget_categories"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- ===== 模块 4：近期流水 ===== -->
+            <LinearLayout
+                android:id="@+id/home_block_recent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_recent_title"
+                        android:textColor="@color/ink"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/home_recent_all"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingStart="8dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="4dp"
+                        android:paddingBottom="4dp"
+                        android:text="@string/home_recent_all"
+                        android:textColor="@color/muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/home_recent_rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/home_recent_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/home_recent_empty"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- ===== 统一空态：4 个模块全部关闭时显示（决策 7：允许全部关闭） ===== -->
+            <TextView
+                android:id="@+id/home_all_off"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_card"
+                android:padding="20dp"
+                android:text="@string/home_all_off_hint"
+                android:textColor="@color/muted"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 底部导航：月报 ｜ 流水 ｜ 【记】 ｜ 预算 ｜ 我的 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:elevation="8dp"
+        android:orientation="horizontal"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
+
+        <LinearLayout
+            android:id="@+id/home_nav_report"
+            style="@style/HomeNavItem">
+
+            <ImageView
+                style="@style/HomeNavIcon"
+                android:contentDescription="@string/nav_monthly"
+                android:src="@drawable/ic_nav_report" />
+
+            <TextView style="@style/HomeNavLabel" android:text="@string/nav_monthly" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_nav_ledger"
+            style="@style/HomeNavItem">
+
+            <ImageView
+                style="@style/HomeNavIcon"
+                android:contentDescription="@string/nav_ledger"
+                android:src="@drawable/ic_nav_ledger" />
+
+            <TextView style="@style/HomeNavLabel" android:text="@string/nav_ledger" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_nav_record"
+            style="@style/HomeNavItem">
+
+            <ImageView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_fab"
+                android:contentDescription="@string/nav_record"
+                android:padding="10dp"
+                android:src="@drawable/ic_plus"
+                android:tint="@color/on_primary" />
+
+            <TextView style="@style/HomeNavLabel" android:text="@string/nav_record" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_nav_budget"
+            style="@style/HomeNavItem">
+
+            <ImageView
+                style="@style/HomeNavIcon"
+                android:contentDescription="@string/nav_budget"
+                android:src="@drawable/ic_nav_budget" />
+
+            <TextView style="@style/HomeNavLabel" android:text="@string/nav_budget" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_nav_profile"
+            style="@style/HomeNavItem">
+
+            <ImageView
+                style="@style/HomeNavIcon"
+                android:contentDescription="@string/nav_profile"
+                android:src="@drawable/ic_nav_profile" />
+
+            <TextView style="@style/HomeNavLabel" android:text="@string/nav_profile" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

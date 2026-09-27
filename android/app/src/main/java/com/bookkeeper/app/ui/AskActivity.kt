@@ -13,9 +13,9 @@ import com.bookkeeper.app.core.ask.AskResult
 import com.bookkeeper.app.core.ask.AskService
 import com.bookkeeper.app.core.ask.GatewayIntentClient
 import com.bookkeeper.app.core.ask.IntentClient
+import com.bookkeeper.app.core.money.MoneyText
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.concurrent.Executors
 
@@ -134,6 +134,6 @@ class AskActivity : AppCompatActivity() {
     }
 
     /** 分 → 元文本（显示用；不做任何账务聚合/换算）。 */
-    private fun yuan(cents: Long): String =
-        "¥" + BigDecimal(cents).movePointLeft(2).stripTrailingZeros().toPlainString()
+    /** 展示用金额（Amount Spec §13：整数不带 `.00`、千分位、`¥` 后无空格）。 */
+    private fun yuan(cents: Long): String = MoneyText.yuan(cents)
 }

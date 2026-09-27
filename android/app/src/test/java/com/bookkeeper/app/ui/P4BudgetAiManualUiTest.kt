@@ -85,23 +85,29 @@ class P4BudgetAiManualUiTest {
         assertEquals("分类预算有 1 条 → 应渲染 1 行", 1, container.childCount)
         val row = container.getChildAt(0) as LinearLayout
         val head = row.getChildAt(0) as LinearLayout
-        assertEquals("交通出行", (head.getChildAt(0) as TextView).text.toString())
+        // P4：行首为类目色块（FrameLayout）+ 文本列（类目名 / 金额）+ 环形进度。
+        assertEquals(android.widget.FrameLayout::class.java, head.getChildAt(0).javaClass)
+        val texts = head.getChildAt(1) as LinearLayout
+        assertEquals("交通出行", (texts.getChildAt(0) as TextView).text.toString())
         assertTrue(
-            "超支行应标记已超支",
-            (head.getChildAt(1) as TextView).text.toString().contains("已超支"),
+            "金额行应展示「已用 / 额度」",
+            (texts.getChildAt(1) as TextView).text.toString().contains("/"),
         )
-        val track = row.getChildAt(2) as LinearLayout
-        val fill = track.getChildAt(0)
+        val ring = head.getChildAt(2) as android.widget.FrameLayout
+        assertTrue(
+            "环形进度应展示真实使用率（超支不截断）",
+            ((ring.getChildAt(1) as TextView).text.toString()).contains("120%"),
+        )
+        val track = row.getChildAt(1) as android.widget.FrameLayout
+        val fill = track.getChildAt(1)
         assertEquals(
             "超支进度条应使用危险色",
             ContextCompat.getColor(activity, R.color.danger),
             (fill.background as GradientDrawable).color?.defaultColor,
         )
-        assertEquals(
-            "超支时进度条封顶 100%",
-            1f,
-            (fill.layoutParams as LinearLayout.LayoutParams).weight,
-            0.0001f,
+        assertTrue(
+            "超支行应标记已超支",
+            (row.getChildAt(2) as TextView).text.toString().contains("已超支"),
         )
         controller.pause().stop().destroy()
     }
@@ -128,13 +134,18 @@ class P4BudgetAiManualUiTest {
         val activity = controller.get()
 
         assertEquals(
-            "英雄卡应显示服务层已支出金额",
-            "¥10.00",
+            "顶部卡大数字应为服务层预算额度（Amount Spec：千分位）",
+            "¥1,000",
             activity.findViewById<TextView>(R.id.budget_hero_spent).text.toString(),
         )
+        assertEquals(
+            "「已用」KPI 应为服务层已支出金额",
+            "¥10",
+            activity.findViewById<TextView>(R.id.budget_kpi_used_value).text.toString(),
+        )
         assertTrue(
-            "英雄卡应显示还能花",
-            activity.findViewById<TextView>(R.id.budget_hero_left).text.toString().contains("¥990.00"),
+            "「剩余」KPI 应显示剩余额度",
+            activity.findViewById<TextView>(R.id.budget_hero_left).text.toString().contains("¥990"),
         )
         assertEquals(
             View.GONE,
@@ -246,7 +257,17 @@ class P4BudgetAiManualUiTest {
         for (kept in listOf("流水", "手动选类目", "确认记账")) {
             assertTrue("应保留入口「$kept」：$labels", labels.contains(kept))
         }
-        for (dropped in listOf("导入", "月报", "预算", "数据", "查账")) {
+        // 0.1.2 整改（F-P5-1）：「月报」「预算」现以**底部一级导航 tab** 存在（与设计一致），
+        // 正文/操作区仍不得出现导入 / 数据 / 查账入口。
+        assertTrue(
+            "底部一级导航应有「月报」tab：$labels",
+            activity.findViewById<View>(R.id.app_nav_report).visibility == View.VISIBLE,
+        )
+        assertTrue(
+            "底部一级导航应有「预算」tab：$labels",
+            activity.findViewById<View>(R.id.app_nav_budget).visibility == View.VISIBLE,
+        )
+        for (dropped in listOf("导入", "数据", "查账")) {
             assertFalse("不应再出现「$dropped」入口：$labels", labels.contains(dropped))
         }
         for (chip in listOf("午饭 30 元", "昨天打车 18 元", "工资 8000 元", "超市 88.5 元")) {

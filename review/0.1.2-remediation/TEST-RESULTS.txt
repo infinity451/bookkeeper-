@@ -1,0 +1,14 @@
+# 0.1.2 整改 · Android 全量测试结果（Freeze 留证）
+
+命令: cd android; $env:JAVA_HOME='C:\Program Files\Java\jdk-17'; .\gradlew.bat :app:testDebugUnitTest --rerun-tasks --console=plain
+结果: BUILD SUCCESSFUL in 1m 23s（强制复跑，非缓存）
+
+测试类: 54
+用例: 257
+失败: 0
+错误: 0
+跳过: 4
+最早套件时间戳: 2026-09-25T15:31:18
+最晚套件时间戳: 2026-09-25T15:32:13
+
+来源: android/app/build/test-results/testDebugUnitTest/*.xml（本轮最后一次强制复跑的原始产物）

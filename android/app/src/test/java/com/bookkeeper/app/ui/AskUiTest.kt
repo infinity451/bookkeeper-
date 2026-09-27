@@ -99,7 +99,8 @@ class AskUiTest {
         seed()
         val (activity, _) = askWith("B20_balance_with_category")
         val result = text(activity, R.id.ask_result)
-        assertTrue("结余应为负值且来自服务层: $result", result.contains("结余 ¥-4"))
+        // Amount Spec §13：负值统一写成 `- ¥4`（不写 `¥-4`）。
+        assertTrue("结余应为负值且来自服务层: $result", result.contains("结余 - ¥4"))
         activity.finish()
     }
 

@@ -29,4 +29,16 @@
 
     <!-- 品牌图标背景层：保持 Logo 原有白底（浅色/深色都不改）。 -->
     <color name="ic_launcher_background">#FFFFFF</color>
+
+    <!-- 0.1.2 整改：月报 / 首页「支出分类」环图与图例的类目色（与 P4 设计稿取值一致；
+         浅色 / 深色同源 —— 深色侧在 values-night 覆盖同名资源、取值相同）。 -->
+    <color name="cat_food">#F2637B</color>
+    <color name="cat_transport">#4A9BE8</color>
+    <color name="cat_shopping">#A96BE8</color>
+    <color name="cat_daily">#34C759</color>
+    <color name="cat_other">#8E9AA6</color>
+
+    <!-- 0.1.2 整改：预算页「专项预算」行首色块（P4 设计口径；深色同名覆盖）。 -->
+    <color name="tile_green">#E3F6EC</color>
+    <color name="tile_purple">#F1E9FD</color>
 </resources>

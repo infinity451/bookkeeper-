@@ -15,11 +15,11 @@ import com.bookkeeper.app.core.model.CategoryNode
 import com.bookkeeper.app.core.model.PayMethod
 import com.bookkeeper.app.core.model.TxType
 import com.bookkeeper.app.core.money.AmountParser
+import com.bookkeeper.app.core.money.MoneyText
 import com.bookkeeper.app.core.transaction.TransactionService
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
 import com.bookkeeper.app.data.prefs.LocalPrefs
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.concurrent.Executors
 
@@ -93,7 +93,8 @@ class ManualEntryActivity : AppCompatActivity() {
             typeSpinner.isEnabled = false
             val tx = dao.transaction(editingId!!)
             if (tx != null) {
-                amountInput.setText(BigDecimal(tx.amountCents).movePointLeft(2).stripTrailingZeros().toPlainString())
+                // Amount Spec：整数不带 .00；输入框保持可直接解析的纯数字形态。
+                amountInput.setText(MoneyText.input(tx.amountCents))
                 dateInput.setText(tx.txDate.toString())
                 remarkInput.setText(tx.remark.orEmpty())
                 typeSpinner.setSelection(if (tx.txType == TxType.INCOME) 1 else 0)

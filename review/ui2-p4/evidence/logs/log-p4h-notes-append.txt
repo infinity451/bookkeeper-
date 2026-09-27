@@ -1,0 +1,2 @@
+{"result":{"content":[{"type":"text","text":"{\n  \"result\": {\n    \"added\": 25,\n    \"board\": \"Notes · Bookkeeper UI Baseline · 2026-09-20\"\n  },\n  \"log\": \"\"\n}"}]},"jsonrpc":"2.0","id":9900}
+

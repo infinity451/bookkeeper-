@@ -1,0 +1,192 @@
+﻿{
+    "bundle":  "Bookkeeper P0 Retrospective Freeze Bundle",
+    "generatedAt":  "2026-09-22 18:27:33",
+    "repo":  "D:\\Learn\\bookkeeper",
+    "freezeHead":  "1a272b608697fbdd225415d63d11da46c794b000",
+    "p0Commits":  [
+                      "9e25527",
+                      "4b2de9f"
+                  ],
+    "p0Baseline":  {
+                       "version":  "Android 0.1.0",
+                       "commit":  "427db1002222d9dd4e4342192977ee6d3cab9e2f",
+                       "contentCommit":  "8197656b6646df589bed5baaf499adf049577173",
+                       "apk":  "dist/bookkeeper-0.1.0.apk",
+                       "apkSha256":  "53979D98A6C1551919C9EF14546C21997C20F97A7CFAA1E45C80D3391E222E13",
+                       "apkSha256Reverified":  true
+                   },
+    "counts":  {
+                   "totalFiles":  19,
+                   "referenceFiles":  11,
+                   "evidenceFiles":  7,
+                   "rootDocs":  1
+               },
+    "excludedSelfReferencingFiles":  [
+                                         "P0-MANIFEST.json",
+                                         "P0-FREEZE.md"
+                                     ],
+    "exclusionNote":  "P0-MANIFEST.json 与 P0-FREEZE.md 为本次生成的自引用文件，不纳入本清单与聚合哈希；如需校验请用 sha256sum 直接计算。",
+    "limitations":  [
+                        "P0 阶段没有独立验收条款（任务书 §5 的 20 条验收针对 0.1.1 整版）",
+                        "P0 基线测试的 per-test 报告未归档 → 198 tests / 4 skipped 无法独立复算",
+                        "未检索到 P0 阶段的 Reviewer 结论（Reviewer.md 的 Android 0.1.1 章节从 P1 开始）",
+                        "P0 参考稿哈希清单未归档 → 「2 个 PNG 字节相同」无法复核",
+                        "UI-2.0-TASKBOOK.md / UI-FIX-TASKBOOK.md 未被 git 跟踪 → 无版本历史",
+                        "当前工作区 ANDROID-0.1.1-TASKBOOK.md 为 v4.2（P0 之后），P0 版本以 git 4b2de9f 为准",
+                        "当前 evidence/android-0.1.1/ 已含 P5 新增的 50 个文件，不等于 P0 状态"
+                    ],
+    "files":  [
+                  {
+                      "path":  "evidence/baseline-0.1.0-tests.log",
+                      "type":  "test-log(P0)",
+                      "origin":  "byte copy of repo evidence/android-0.1.1/baseline-0.1.0-tests.log (introduced by 4b2de9f)",
+                      "sourceCommit":  "4b2de9f",
+                      "sizeBytes":  4621,
+                      "sha256":  "3D86160E30A32780AF6D44C597CFC1818D93A0A4A84B2DE2F24F1A3CC2784DFF"
+                  },
+                  {
+                      "path":  "evidence/baseline-test-classes-427db10.md",
+                      "type":  "recompute",
+                      "origin":  "generated in this task (git ls-tree at 427db10)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  3458,
+                      "sha256":  "E56DFD9FFAEB3A9109687145DCF785E0AE9B75A341E43C01619763786BD7F546"
+                  },
+                  {
+                      "path":  "evidence/evidence-README.at-P0.md",
+                      "type":  "evidence-index(P0)",
+                      "origin":  "git show 4b2de9f:evidence/android-0.1.1/README.md",
+                      "sourceCommit":  "4b2de9f",
+                      "sizeBytes":  1846,
+                      "sha256":  "686386B693D85AF34258DDDD9F4BF11C46A01C0D4E09C3813E94B98C49946B88"
+                  },
+                  {
+                      "path":  "evidence/git-p0-commits.md",
+                      "type":  "git-evidence",
+                      "origin":  "generated in this task (read-only git commands)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  24241,
+                      "sha256":  "019AFF5BED6F5DC8DAB078A20C9FF890D0F2386B7689CBBA0E5B9E94C746399F"
+                  },
+                  {
+                      "path":  "evidence/git-progress-at-P0.md",
+                      "type":  "progress-at-P0",
+                      "origin":  "git show 4b2de9f:PROGRESS.md (evidence copy)",
+                      "sourceCommit":  "4b2de9f",
+                      "sizeBytes":  130242,
+                      "sha256":  "7A9B5141D78BF6158326861388B982F73FEA1BA23F6924B103C1FFC64400C1AE"
+                  },
+                  {
+                      "path":  "evidence/p0-recompute-2026-09-22.md",
+                      "type":  "recompute",
+                      "origin":  "generated in this task (SHA-256 / status checks)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  7115,
+                      "sha256":  "3C1E80F0B1AFAADFDE59561262778D41A8C8B95143CA432BC42AF79C42C06589"
+                  },
+                  {
+                      "path":  "evidence/p0-section-vs-current.md",
+                      "type":  "diff-evidence",
+                      "origin":  "generated in this task (byte compare of P0 section)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  310,
+                      "sha256":  "757426C62A66B10B486CF2C70C605A741CAD23BD828EA82407BFB642F79599EF"
+                  },
+                  {
+                      "path":  "P0-REVIEW-BUNDLE.md",
+                      "type":  "entry-doc",
+                      "origin":  "authored in this task",
+                      "sourceCommit":  null,
+                      "sizeBytes":  23438,
+                      "sha256":  "AF2A8E029E2958C19F2856FA44791C45CC5AEE3FC966B1324E51572E5C47BA97"
+                  },
+                  {
+                      "path":  "reference/ANDROID-0.1.1-TASKBOOK.v4.1-at-P0.md",
+                      "type":  "frozen-taskbook",
+                      "origin":  "git show 4b2de9f:ANDROID-0.1.1-TASKBOOK.md",
+                      "sourceCommit":  "4b2de9f",
+                      "sizeBytes":  31672,
+                      "sha256":  "AB0B63460D63A836A9380AA19BE1596EBBBF98C11B99BBDE6323ED65F9AB26DE"
+                  },
+                  {
+                      "path":  "reference/ANDROID-0.1.1-TASKBOOK.v4-original-commit.md",
+                      "type":  "frozen-taskbook",
+                      "origin":  "git show 9e25527:ANDROID-0.1.1-TASKBOOK.md",
+                      "sourceCommit":  "9e25527",
+                      "sizeBytes":  30107,
+                      "sha256":  "FBBE2F1C417924FEFDCDBC9B8B8652D1FD69C1C614CCE9EB2E8C99E2BF79BF12"
+                  },
+                  {
+                      "path":  "reference/android-app-build.gradle.kts.at-baseline-427db10.txt",
+                      "type":  "build-config",
+                      "origin":  "git show 427db10:android/app/build.gradle.kts",
+                      "sourceCommit":  "427db10",
+                      "sizeBytes":  5053,
+                      "sha256":  "0C7CA808369C1E870709459AA64C9AE442EBC025F69D3020E00DADFE104A6AE9"
+                  },
+                  {
+                      "path":  "reference/android-app-build.gradle.kts.at-P0-4b2de9f.txt",
+                      "type":  "build-config",
+                      "origin":  "git show 4b2de9f:android/app/build.gradle.kts",
+                      "sourceCommit":  "4b2de9f",
+                      "sizeBytes":  5292,
+                      "sha256":  "849BF599323445FD27ABF4DAB92E491F5B41D683A13904C38ECBF324C0E3F411"
+                  },
+                  {
+                      "path":  "reference/code-at-baseline/427db10.BudgetService.kt.txt",
+                      "type":  "code",
+                      "origin":  "git show 427db10:.../core/budget/BudgetService.kt",
+                      "sourceCommit":  "427db10",
+                      "sizeBytes":  12161,
+                      "sha256":  "57B126569CD8BD1CA912A33A94CA59BAC711BD14DE66841CD84FE68E144FEB94"
+                  },
+                  {
+                      "path":  "reference/code-at-baseline/427db10.CategorySeed.kt.txt",
+                      "type":  "code",
+                      "origin":  "git show 427db10:.../core/category/CategorySeed.kt",
+                      "sourceCommit":  "427db10",
+                      "sizeBytes":  4363,
+                      "sha256":  "62D1E92F7B2398CDFA2C5C62AB4D4FA3286F2CF10BDE961C1A730F25654DCEE2"
+                  },
+                  {
+                      "path":  "reference/code-at-baseline/427db10.LedgerModels.kt.txt",
+                      "type":  "code",
+                      "origin":  "git show 427db10:.../core/model/LedgerModels.kt",
+                      "sourceCommit":  "427db10",
+                      "sizeBytes":  4078,
+                      "sha256":  "1FFE34127C9CBBCF3F9F7F442A9363E01BDBF0EF7A84D2CEA7AE42985AB2D7D8"
+                  },
+                  {
+                      "path":  "reference/PROGRESS.at-P0.full.md",
+                      "type":  "progress-at-P0",
+                      "origin":  "git show 4b2de9f:PROGRESS.md",
+                      "sourceCommit":  "4b2de9f",
+                      "sizeBytes":  130242,
+                      "sha256":  "7A9B5141D78BF6158326861388B982F73FEA1BA23F6924B103C1FFC64400C1AE"
+                  },
+                  {
+                      "path":  "reference/PROGRESS-p0-section.at-P0.md",
+                      "type":  "progress-p0-section",
+                      "origin":  "extracted from git 4b2de9f:PROGRESS.md",
+                      "sourceCommit":  "4b2de9f",
+                      "sizeBytes":  4873,
+                      "sha256":  "2CC1D565B634C6B3AFEC7529D884767F35424B9C1C5C0426CD86D3C248CA5CF5"
+                  },
+                  {
+                      "path":  "reference/PROGRESS-p0-section.current.md",
+                      "type":  "progress-p0-section-current",
+                      "origin":  "extracted from working-tree PROGRESS.md",
+                      "sourceCommit":  null,
+                      "sizeBytes":  4874,
+                      "sha256":  "BDC377BE0877C0D909D93CF86001C2A7E068DD19873B24E6B23F173797C644F3"
+                  },
+                  {
+                      "path":  "reference/REVIEW-RULE.md",
+                      "type":  "project-rule",
+                      "origin":  "copy of repo REVIEW-RULE.md (unchanged since P0)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  12495,
+                      "sha256":  "B50CE646722677FE7261086607CEA07A8E3CB66DF4208C07E0538C5491A11A2E"
+                  }
+              ]
+}

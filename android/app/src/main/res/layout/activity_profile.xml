@@ -36,4 +36,7 @@
             android:id="@+id/profile_rows"
             style="@style/PageContent" />
     </ScrollView>
+
+    <!-- 一级导航（F-012-1：补齐 5 个一级页面）：月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的 -->
+    <include layout="@layout/view_bottom_nav" />
 </LinearLayout>

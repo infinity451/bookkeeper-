@@ -39,10 +39,11 @@ android {
         applicationId = "com.bookkeeper.app"
         minSdk = 26
         targetSdk = 34
-        // 当前版本 0.1.1（0.1.1 任务书 v4.1 §5-18：versionCode 1 → 2、versionName 0.1.0 → 0.1.1）。
+        // 当前版本 0.1.2（项目既有递增规则：每次正式迭代 versionCode +1 —— 0.1.0=1、0.1.1=2 → 0.1.2=3）。
+        // 历史：0.1.1 任务书 v4.1 §5-18 曾将 versionCode 1 → 2、versionName 0.1.0 → 0.1.1。
         // 口径不变：产物只用「版本号」命名，不再用日期/模式后缀；每次正式迭代必须递增这里的版本号。
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
         buildConfigField("String", "GATEWAY_BASE_URL", "\"$gatewayBaseUrl\"")
         buildConfigField("String", "GATEWAY_TOKEN", "\"$gatewayToken\"")
         buildConfigField("String", "AI_MODE", "\"$aiMode\"")

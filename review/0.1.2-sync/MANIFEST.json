@@ -1,0 +1,246 @@
+{
+  "bundle": "review/0.1.2-sync",
+  "kind": "0.1.2 UI Sync · 证据 Freeze（NOT a PASS/CLOSED，NOT Reviewer/Owner Acceptance）",
+  "generatedAt": "2026-09-27",
+  "repo": "D:\\Learn\\bookkeeper",
+  "gitHead": "1a272b608697fbdd225415d63d11da46c794b000",
+  "scope": "Android 0.1.2 ↔ Penpot 同步：6 板修改（设置 Settings ×2 / 账单导入 · 预览 ×2 / AI 记账 · 输入 ×2）+ 78 板全量复核 + F-SYNC-1 关闭 + 上游与 Android 边界校验",
+  "counts": {
+    "totalFiles": 42,
+    "rootDocsMd": 3,
+    "rootCheckTxt": 4,
+    "boardPngs": 6,
+    "verifyJson": 6,
+    "scanJson": 8,
+    "scripts": 14
+  },
+  "hashOrdering": "files 数组按 path 字典序（Get-ChildItem | Sort-Object FullName）",
+  "aggregateRule": "sha256( join(\"\\n\", \"<path>|<sha256>\") )，按 files 数组顺序",
+  "aggregateSha256": "96003aa66941b4f694b2c1e0929fb4ab421d51ebfb2e8ef5f3912692be380a58",
+  "excludedSelfReferencingFiles": [
+    "MANIFEST.json",
+    "INTEGRITY-REPORT.txt"
+  ],
+  "revisions": [
+    "2026-09-27 追加 OWNER-ACCEPTANCE.md（Owner Final Acceptance，PASS/CLOSED）并重算清单与聚合值；既有文件内容未改",
+    null
+  ],
+  "limitations": [
+    "逐文件 SHA-256 为权威判据；聚合值依赖本文件 files 数组顺序（沿用 P4 Reviewer N5 登记）",
+    "只含本次同步涉及的 6 板导出物，未全量导出 78 板",
+    "Penpot 现场对象级结论以脚本原始输出为准，未做真机像素对照",
+    "本 Freeze 不标记 PASS/CLOSED，未送 Reviewer，未做 Owner Acceptance"
+  ],
+  "files": [
+    {
+      "path": "0.1.2-SYNC-FREEZE.md",
+      "bytes": 9294,
+      "sha256": "309abea8b41fffec8469c9957dfa9774521c74310914aa847bb5b34334f61f0f"
+    },
+    {
+      "path": "ANDROID-CHANGE-HASHES.json",
+      "bytes": 8257,
+      "sha256": "493c3e3a19661794fd1a1dacf61bd7fb9c3238d18d2bc31051665aeb622027e7"
+    },
+    {
+      "path": "ANDROID-UNCHANGED-DURING-SYNC.txt",
+      "bytes": 404,
+      "sha256": "caeb2302037f50ac64c9d66573e065b4baf22800a1cb07a639200855447bd9de"
+    },
+    {
+      "path": "boards-after-fsync1/AI 记账 · 输入 · Dark · 390×784.png",
+      "bytes": 38377,
+      "sha256": "242e02c6a9950e275c0b7bae95fe8f1c9e21a60cf7c79de79096032ecc523080"
+    },
+    {
+      "path": "boards-after-fsync1/AI 记账 · 输入 · Light · 390×784.png",
+      "bytes": 37672,
+      "sha256": "e52e58d5afa5dadc7e471e06be56da6ec261ff25d42e5a6eace45f9f5cdf0ae9"
+    },
+    {
+      "path": "boards-after/设置 Settings · Dark · 390×784.png",
+      "bytes": 64402,
+      "sha256": "eddcc3e4f798dafe067d938c59784bce8bdcd73ad65b17f5aeb1263465d6602c"
+    },
+    {
+      "path": "boards-after/设置 Settings · Light · 390×784.png",
+      "bytes": 62224,
+      "sha256": "eca032cb2b309bc3ec6ef03864bf0115c9c1abe7239cbc48115c778157494025"
+    },
+    {
+      "path": "boards-after/账单导入 · 预览 · Dark · 390×784.png",
+      "bytes": 46374,
+      "sha256": "d8e175292a0cc7e385d2a2d659c07da94e00a7890762bf49e560983b7d74118a"
+    },
+    {
+      "path": "boards-after/账单导入 · 预览 · Light · 390×784.png",
+      "bytes": 45104,
+      "sha256": "5349bdfe66de2275b7dbf2204f07786a6f426284485a01196c92ff2b0e38cb4f"
+    },
+    {
+      "path": "LD-PAIRING-AND-BOARD-CHECK.txt",
+      "bytes": 666,
+      "sha256": "a447c955b78dc217d0858da5d65f388b43b9762aa4113dee964dbc5781942934"
+    },
+    {
+      "path": "OWNER-ACCEPTANCE.md",
+      "bytes": 3710,
+      "sha256": "68921a5473eaebfb84078d0ff5682e20172973541d993fc665aef425b1f5a243"
+    },
+    {
+      "path": "RECORD.md",
+      "bytes": 14424,
+      "sha256": "8ee95a90312be80c239b65c3c72b1e27b3666f3a1248e6579bb81e5d21aff0c3"
+    },
+    {
+      "path": "scan-amount-final.json",
+      "bytes": 92,
+      "sha256": "9742e25778187eea7ee937f66599454493325e2cd5dab625c17f17fe281bd7d3"
+    },
+    {
+      "path": "scan-amount.json",
+      "bytes": 92,
+      "sha256": "9742e25778187eea7ee937f66599454493325e2cd5dab625c17f17fe281bd7d3"
+    },
+    {
+      "path": "scan-chevron-after.json",
+      "bytes": 1752,
+      "sha256": "090d51aac08f50d8a3761291979186263deb63515334ebebd835ce9f7984ac00"
+    },
+    {
+      "path": "scan-chevron-final.json",
+      "bytes": 1752,
+      "sha256": "090d51aac08f50d8a3761291979186263deb63515334ebebd835ce9f7984ac00"
+    },
+    {
+      "path": "scan-chevron.json",
+      "bytes": 1752,
+      "sha256": "466e3bd3a48ba10f3c94bb46e73f304982afd3c6997a98dee48af9cf7ee5bf78"
+    },
+    {
+      "path": "scan-import.json",
+      "bytes": 2709,
+      "sha256": "6e57b58f73b597ba6d6a62d15b7b7d70b3bbac66a720332890d91004807b6586"
+    },
+    {
+      "path": "scan-nav-final.json",
+      "bytes": 1642,
+      "sha256": "55c8c68b9cacb77035c816690aa53c3d98575cd9378d91a0e04eee55486e51d3"
+    },
+    {
+      "path": "scan-nav.json",
+      "bytes": 1642,
+      "sha256": "55c8c68b9cacb77035c816690aa53c3d98575cd9378d91a0e04eee55486e51d3"
+    },
+    {
+      "path": "scripts/p4-compose.ps1",
+      "bytes": 1205,
+      "sha256": "1e3fba02ca599c41fc2993d00f4db88da9bc4ec127f90009a9090c960fbaf510"
+    },
+    {
+      "path": "scripts/p4-export.ps1",
+      "bytes": 2040,
+      "sha256": "036920cc60e4d669594f1083f249f7af2e668b6f7daef5a6b878a90b8da89c02"
+    },
+    {
+      "path": "scripts/p5-run.ps1",
+      "bytes": 1253,
+      "sha256": "bbe89e7a990be55835f79cbb3ee87d0c2138660a5db4a126e34aa3fe7f17fc1d"
+    },
+    {
+      "path": "scripts/r012-notes-dump5.js",
+      "bytes": 1012,
+      "sha256": "7e6c7ae618742023c4290a68ed1512a3f6bdbdf8770796c36bfcbe77c685f377"
+    },
+    {
+      "path": "scripts/r012-verify.js",
+      "bytes": 2871,
+      "sha256": "c000addb7eec6ed56e9c5a52ba335ab64b6c81d65ff37a33cafd62516f5f339a"
+    },
+    {
+      "path": "scripts/r012sync-ai.js",
+      "bytes": 1256,
+      "sha256": "96fa02465171f52bf0a6602098a821483d9fb50a243e2ddf4cf277b28fd0da29"
+    },
+    {
+      "path": "scripts/r012sync-ai2.js",
+      "bytes": 1204,
+      "sha256": "f5f2019c0a609b2a7176a10811886a1e752fe9d49c2969de4ca0290105c71b62"
+    },
+    {
+      "path": "scripts/r012sync-fix1.js",
+      "bytes": 3533,
+      "sha256": "eb98694c717035aa3a259201928b646078276b4202cdc03846893e25cda24628"
+    },
+    {
+      "path": "scripts/r012sync-fix2.js",
+      "bytes": 2363,
+      "sha256": "33445d9f4d1d05f2483146cf36dcf696607f87f625538913739375e18bf416c9"
+    },
+    {
+      "path": "scripts/r012sync-home.js",
+      "bytes": 1231,
+      "sha256": "43fa88f8758bdc69669147da0fba165a3ddbd7ef45519492205a7e8db2ec3279"
+    },
+    {
+      "path": "scripts/r012sync-import.js",
+      "bytes": 1058,
+      "sha256": "6d12d78486da05bdc6aaca84266b6ba8da947cff07cf6b62d85f038fffca5717"
+    },
+    {
+      "path": "scripts/r012sync-import2.js",
+      "bytes": 1117,
+      "sha256": "34d73489867d1e3775df688a17f73c688df3ac01d3b5c587c5d6b8f5333420f3"
+    },
+    {
+      "path": "scripts/r012sync-scan.js",
+      "bytes": 2548,
+      "sha256": "03f415cf9d9d375b7c30c6d0aaad8eab02746d2676945c47d69415d564833492"
+    },
+    {
+      "path": "scripts/r012sync-settings.js",
+      "bytes": 1159,
+      "sha256": "802176fdf9d0e00c3a9ae7c6ddb03d9b764a3f4b2689f379a6e543abb47663f4"
+    },
+    {
+      "path": "UPSTREAM-INTEGRITY-AFTER-SYNC.txt",
+      "bytes": 611,
+      "sha256": "4529078d22ed617d5e7223f6e0f889ba142ff52ad8564d6307d9684e64faf80f"
+    },
+    {
+      "path": "UPSTREAM-INTEGRITY-FINAL.txt",
+      "bytes": 734,
+      "sha256": "6568afd49db2420d5fa3e6acefdd795a56f4019ab013bc0aef1a41b6ccce2a6c"
+    },
+    {
+      "path": "verify-A.json",
+      "bytes": 3741,
+      "sha256": "f85fceaaeee878cbf5b13539d252bd3a4ccdf5f528babdd2166be4e2e4dc417e"
+    },
+    {
+      "path": "verify-B.json",
+      "bytes": 3311,
+      "sha256": "32b62e74026eb57f2cfd57a7da4fbeea6062b1920412529ebdd4b441b369042b"
+    },
+    {
+      "path": "verify-C.json",
+      "bytes": 4569,
+      "sha256": "a2f474fb28428beaf58d6fcac6a6194b8a4187ea694dea57eda5d3e7d61f96a8"
+    },
+    {
+      "path": "verify-fsync1-A.json",
+      "bytes": 3741,
+      "sha256": "dde7f7e1a155f601bae771bdb005d2d8bbf376d7165eb6eb74cfcdd87fcdf2d2"
+    },
+    {
+      "path": "verify-fsync1-B.json",
+      "bytes": 3311,
+      "sha256": "32b62e74026eb57f2cfd57a7da4fbeea6062b1920412529ebdd4b441b369042b"
+    },
+    {
+      "path": "verify-fsync1-C.json",
+      "bytes": 4569,
+      "sha256": "a2f474fb28428beaf58d6fcac6a6194b8a4187ea694dea57eda5d3e7d61f96a8"
+    }
+  ]
+}

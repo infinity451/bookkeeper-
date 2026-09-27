@@ -1,0 +1,242 @@
+{
+ "bundle": "review/0.1.2-remediation",
+ "kind": "android-change-set (freeze snapshot)",
+ "capturedAt": "2026-09-26",
+ "gitHead": "1a272b608697fbdd225415d63d11da46c794b000",
+ "note": "path 为仓库根相对路径；sha256 = 该时点工作区文件内容哈希（改动未提交）。Closure 01 后更新：新增 3 个 layout（report/ledger/profile 接入底部导航）。",
+ "counts": {
+  "total": 38,
+  "modified": 33,
+  "new": 5
+ },
+ "files": [
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/core/money/MoneyText.kt",
+   "change": "new",
+   "bytes": 2644,
+   "sha256": "4f9257299e02cd5092b423f33568ba7345d7d447afb56240119e99beece34128"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/AiEntryActivity.kt",
+   "change": "modified",
+   "bytes": 17514,
+   "sha256": "c71c98a7f5efda74167945a43e42de4b746998c30ce13e6c664ca0743277158d"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/AskActivity.kt",
+   "change": "modified",
+   "bytes": 5849,
+   "sha256": "010061b470653065e22e765979eb292f79cb5d6d114244aea5a1d3238d03be87"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/BottomNav.kt",
+   "change": "new",
+   "bytes": 4124,
+   "sha256": "af377aebbfb46a6603ebe3d9a032e48c691bbe69dcbeb9945b26f2ae11a53924"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/BudgetActivity.kt",
+   "change": "modified",
+   "bytes": 20904,
+   "sha256": "ae72b36794beea230d510871a9955c15421cc2865dfe133a4fa20d64efa5c5f9"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/HomeActivity.kt",
+   "change": "modified",
+   "bytes": 23832,
+   "sha256": "6ceb174cf7fbf5e975fc1812ba1c82c8cd338bb4c1ce98bd71c3fbe8ea2ad0d9"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/ImportActivity.kt",
+   "change": "modified",
+   "bytes": 11169,
+   "sha256": "afa3307b405cf86e8253932c39e57d6288f08cc390887ee5b8cef8f3083292f8"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/LedgerListActivity.kt",
+   "change": "modified",
+   "bytes": 11451,
+   "sha256": "10fb8981086f697febd14d0417a491c9e66ed76f480ae179922c9e52ae543419"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/ManualEntryActivity.kt",
+   "change": "modified",
+   "bytes": 8288,
+   "sha256": "808f0837ddca0bfeef72646e2f0d71fdfb89deb5f790effba415dd1363451ce1"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/PieChartView.kt",
+   "change": "modified",
+   "bytes": 2936,
+   "sha256": "c1f6ea8b37e7a819914161a9c5e33b9b4b8aef9c29bbe9d57c228d993e91b8d7"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/ProfileActivity.kt",
+   "change": "modified",
+   "bytes": 13880,
+   "sha256": "b0652dc52296f3fd9651e06306c6393400767fc0f016c2329372afa0459a637f"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/ReportActivity.kt",
+   "change": "modified",
+   "bytes": 12481,
+   "sha256": "f58fef86e3e85cd164bcf57936c274ffcc00190bb7e7a8c02aaac60fe6811258"
+  },
+  {
+   "path": "android/app/src/main/java/com/bookkeeper/app/ui/SettingRows.kt",
+   "change": "modified",
+   "bytes": 13838,
+   "sha256": "0adb23a829464aec3c6625f250d887e91aa3ec024f2ab300082fc846d804cbe6"
+  },
+  {
+   "path": "android/app/src/main/res/drawable/bg_dot.xml",
+   "change": "new",
+   "bytes": 440,
+   "sha256": "40b17e0aecafc60da326397d3f0120d0c5e45c39fbab4e1c5465675517df79a0"
+  },
+  {
+   "path": "android/app/src/main/res/drawable/bg_tile.xml",
+   "change": "new",
+   "bytes": 348,
+   "sha256": "b22fe6e28dfcd0b747c8d76647d6be2c6f76bd3fda6041b9d9b4f5bfb11067fc"
+  },
+  {
+   "path": "android/app/src/main/res/layout/activity_ai_entry.xml",
+   "change": "modified",
+   "bytes": 10465,
+   "sha256": "6e5fe068c0c2b8757357637da0c874c38711386daed761de0b71ef2089893b6e"
+  },
+  {
+   "path": "android/app/src/main/res/layout/activity_budget.xml",
+   "change": "modified",
+   "bytes": 15863,
+   "sha256": "e90e5395aec19a1269b5e2979dbf5c3c0da1c07edaeaba9a7fecc4408ff97a87"
+  },
+  {
+   "path": "android/app/src/main/res/layout/activity_home.xml",
+   "change": "modified",
+   "bytes": 24670,
+   "sha256": "33fbdabdc43d272e98c2ffb37231b30addb8035c29d4cfca3bf33c31a9846a22"
+  },
+  {
+   "path": "android/app/src/main/res/layout/activity_import.xml",
+   "change": "modified",
+   "bytes": 3167,
+   "sha256": "40dee65933458b27ef68e7b2b41bafa9afcb25f6c013fbbac3f3c05da9f8e242"
+  },
+  {
+   "path": "android/app/src/main/res/layout/activity_ledger_list.xml",
+   "change": "modified",
+   "bytes": 8561,
+   "sha256": "b768eac055a7d0b7ac42ed5b10f8fad6c5ea3b09bf640f6fe1629dbc1cf997b3"
+  },
+  {
+   "path": "android/app/src/main/res/layout/activity_profile.xml",
+   "change": "modified",
+   "bytes": 1576,
+   "sha256": "f56cea7f5f964d92c3204d8b182d666c60667493ed515b5cfae819fc6a0d3d86"
+  },
+  {
+   "path": "android/app/src/main/res/layout/activity_report.xml",
+   "change": "modified",
+   "bytes": 7959,
+   "sha256": "be884002bc8a9c16998aef7f02245b290e9fddf4b4188edc6840887de73d3574"
+  },
+  {
+   "path": "android/app/src/main/res/layout/view_bottom_nav.xml",
+   "change": "new",
+   "bytes": 3724,
+   "sha256": "cbe2593bdcb7531c4afde7a2969442dddbbf645fe0a85477f7de075f88f3cb62"
+  },
+  {
+   "path": "android/app/src/main/res/values-night/colors.xml",
+   "change": "modified",
+   "bytes": 1714,
+   "sha256": "eff3952b661126b7ae89570d0a443fd7456a71303ebda2480d62b82b9a54316d"
+  },
+  {
+   "path": "android/app/src/main/res/values/colors.xml",
+   "change": "modified",
+   "bytes": 2280,
+   "sha256": "d59b594535d242b977c3a8388d6b25cdf6a8758d5bf42432dd601da9ce06c29e"
+  },
+  {
+   "path": "android/app/src/main/res/values/ids.xml",
+   "change": "modified",
+   "bytes": 2914,
+   "sha256": "13a44d75c702e6d519c9592ab4572ac453ea5495f2e1b488e43e10667da045f8"
+  },
+  {
+   "path": "android/app/src/main/res/values/strings.xml",
+   "change": "modified",
+   "bytes": 30874,
+   "sha256": "070881c4db1dd729cc61e135c1a30ece6d5c743256b1e0b9deb72a42095eaad8"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ai/AiEntryActivityTest.kt",
+   "change": "modified",
+   "bytes": 10296,
+   "sha256": "33b5ff25268525eb5ce3644a30a45911f0a7165f66af3b32665ea2dacc586e3b"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ui/AskUiTest.kt",
+   "change": "modified",
+   "bytes": 6944,
+   "sha256": "794a9e084a9dffd4af2a43bb25919d0aee50eaa92d4223d359cd007019b587ce"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ui/BalanceUiTest.kt",
+   "change": "modified",
+   "bytes": 4486,
+   "sha256": "d3652ce5f89dbe7556006f8493c34c5b1f324f482270af6c7fa1d917a83071e5"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ui/BudgetUiTest.kt",
+   "change": "modified",
+   "bytes": 12698,
+   "sha256": "481c5417a7a682d7f09a856710a3b43a967b74cd57ddb0a937856966915fc2d3"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ui/DarkModeTest.kt",
+   "change": "modified",
+   "bytes": 8514,
+   "sha256": "ec5bd28b82dabd9776aab481ad03f7f9d23cbfe8f3927883c5a5899888bedcd1"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ui/HomeP3Test.kt",
+   "change": "modified",
+   "bytes": 12131,
+   "sha256": "e6479167e102b8343c456573a87260480ef1f8a1fdee0033b87b243b82a0c112"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ui/HomeV1Test.kt",
+   "change": "modified",
+   "bytes": 13660,
+   "sha256": "bd2eae55ad90eaa3d24f5304d24c787ee5c06195fa29fde836f232beb3519ef6"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ui/LedgerP4UiTest.kt",
+   "change": "modified",
+   "bytes": 7492,
+   "sha256": "1f69336a5aceec94736761f8d2d4732dd7d40f3b2fb11f47c29e3937493cb3dd"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ui/LedgerUiTest.kt",
+   "change": "modified",
+   "bytes": 8211,
+   "sha256": "83db27e2113e648e040ddc7969cf368ff6ed092b15bf5f3fd6c6006b4f119f47"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ui/P4BudgetAiManualUiTest.kt",
+   "change": "modified",
+   "bytes": 16510,
+   "sha256": "481a29940ddb72cbc7dec7b21f5549d556d3018cc0974ca44b2151e505d31471"
+  },
+  {
+   "path": "android/app/src/test/java/com/bookkeeper/app/ui/ReportUiTest.kt",
+   "change": "modified",
+   "bytes": 3881,
+   "sha256": "719b79e8429c654a1b0cee8bf960a864475eac27273ff16ba9cf02f094b9f5f5"
+  }
+ ]
+}

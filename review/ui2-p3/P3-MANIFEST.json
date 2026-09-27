@@ -1,0 +1,860 @@
+﻿{
+    "bundle":  "Bookkeeper UI 2.0 P3 (P3-A~F) Retrospective Freeze Bundle",
+    "generatedAt":  "2026-09-23 16:52:23",
+    "repo":  "D:\\Learn\\bookkeeper",
+    "freezeHead":  "1a272b608697fbdd225415d63d11da46c794b000",
+    "p3Scope":  "Penpot UI 2.0 Phase 3：P3-A AI 记账 / P3-B 我的 / P3-C Ledger / P3-D Home / P3-E Manual Entry / P3-F Bill Import",
+    "boards":  {
+                   "total":  32,
+                   "light":  16,
+                   "dark":  16,
+                   "size":  "390x784"
+               },
+    "counts":  {
+                   "totalFiles":  102,
+                   "referenceFiles":  51,
+                   "evidenceFiles":  50,
+                   "rootDocs":  1,
+                   "evidenceBoards":  32,
+                   "evidenceSheets":  11
+               },
+    "hashOrdering":  "相对路径 Ordinal 升序（[StringComparer]::Ordinal）后拼接 path:sha256",
+    "aggregateSha256":  "7C8F93C0CA1E5C28D1C3BF717C791F66AB2F52633E150E081D5FFB9B8BA2A684",
+    "excludedSelfReferencingFiles":  [
+                                         "P3-MANIFEST.json",
+                                         "P3-FREEZE.md"
+                                     ],
+    "exclusionNote":  "P3-MANIFEST.json 与 P3-FREEZE.md 为自引用文件，不纳入清单与聚合哈希。",
+    "liveVerification":  {
+                             "date":  "2026-09-23",
+                             "boardsMatched":  "32/32（名称 / shapeId / 坐标 / 尺寸 全一致，0 缺失 / 0 不一致 / 0 多余）",
+                             "textAssertions":  "36/36 true（P3-A~F 文本级断言）",
+                             "lightDarkTextIdentical":  true
+                         },
+    "limitations":  [
+                        "无 git 版本：UI-2.0-TASKBOOK.md / UI-FIX-TASKBOOK.md 未被跟踪；PROGRESS.md 的 UI 2.0 段为未提交改动",
+                        "Penpot 文件不在版本控制内 → 只有现场 shapeId/坐标/尺寸/文本指纹作为一致性证据",
+                        "现场复核仅到文本层：图形 / 颜色 / 间距 / 图层结构未逐对象比对",
+                        "P3 的中间导出物位于仓库外（.drops），未纳入本 Bundle",
+                        "无第三方 Reviewer 条目（Reviewer.md 快照中未见 UI 2.0 P3 评审）",
+                        "PROGRESS 中的 PASS / CLOSED 为 Executor 自述，不构成验收"
+                    ],
+    "files":  [
+                  {
+                      "path":  "evidence/boards/AI 记账 · 候选确认 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  54418,
+                      "sha256":  "0A07C7BF1B9C89DA7CCE5FAB4125EFE1B57348942DAAB6122F538777F2887CAB"
+                  },
+                  {
+                      "path":  "evidence/boards/AI 记账 · 候选确认 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  52796,
+                      "sha256":  "0499DC64FC93CE2C8A6429DEEB57E0CD16EB0203575084BF71652099116FBEC7"
+                  },
+                  {
+                      "path":  "evidence/boards/AI 记账 · 输入 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  39659,
+                      "sha256":  "A74C1FE408D12838CF0D2976EAD91E8C7CF20E3E371B1F2F97639B6A4808F3B1"
+                  },
+                  {
+                      "path":  "evidence/boards/AI 记账 · 输入 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  38973,
+                      "sha256":  "84BDD66089A5BE6EE9FAC8233B57603E98EAADCEA8804D69025EBE8A7A6278D1"
+                  },
+                  {
+                      "path":  "evidence/boards/AI 记账 · 已记账 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  42053,
+                      "sha256":  "2826B2A091FE08910E3DCB80D6DB5C49EECE01CC23C2E04548F68F7803A2A1E0"
+                  },
+                  {
+                      "path":  "evidence/boards/AI 记账 · 已记账 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  41041,
+                      "sha256":  "2188A553AA65C643E220BC7F9E0A70EA588C678E79C8236E2982BFC086D4E2A0"
+                  },
+                  {
+                      "path":  "evidence/boards/记账 · 编辑一笔 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  26252,
+                      "sha256":  "3D4F7B1BD263150B97AED5B42E011807F4E371ED8FD28389C2D4117EB3F751E4"
+                  },
+                  {
+                      "path":  "evidence/boards/记账 · 编辑一笔 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  25831,
+                      "sha256":  "7E1B2AAA8A0AA892488341357A49940C7503E11ABDEF7C8A16A14066F895852B"
+                  },
+                  {
+                      "path":  "evidence/boards/记账 · 新增一笔 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  30695,
+                      "sha256":  "ECE31CE25B0A2DE7BBCCE49E2017822F8FEB17FDF160C4166276494F2C75DDE7"
+                  },
+                  {
+                      "path":  "evidence/boards/记账 · 新增一笔 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  30226,
+                      "sha256":  "E8F33A5E1D789685791549DB4F3894CEC02CB0CDFF15C5441C35A9F6BF66F720"
+                  },
+                  {
+                      "path":  "evidence/boards/流水 Ledger · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  53748,
+                      "sha256":  "72863CB723C8EFB70704D69151EBACD79EECF765C250A65A978DFD02F86FC286"
+                  },
+                  {
+                      "path":  "evidence/boards/流水 Ledger · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  51410,
+                      "sha256":  "D53CF29E7FA7DBD5D1FD76F5D18B0A2168B9BF174761FF1B9D0BFBF2AFEDF854"
+                  },
+                  {
+                      "path":  "evidence/boards/首页 Home · 部分关闭 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  45744,
+                      "sha256":  "C829828AACC75B1381FC47180589A1D5ABE88820A7CC89CDA1B8422C00C16295"
+                  },
+                  {
+                      "path":  "evidence/boards/首页 Home · 部分关闭 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  44830,
+                      "sha256":  "36376AF102363A90E8BF4C04D81D5774733535D84B7687662E1AD468795B3ABC"
+                  },
+                  {
+                      "path":  "evidence/boards/首页 Home · 默认 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  48795,
+                      "sha256":  "6A30232398ACDCC32E37973FD3F2A980307A9163C1F330CB76CF73F2C5A6388A"
+                  },
+                  {
+                      "path":  "evidence/boards/首页 Home · 默认 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  48199,
+                      "sha256":  "67E628FD994F52C0586B55AB06CEF44E99103359A6D502E92621618A38E88839"
+                  },
+                  {
+                      "path":  "evidence/boards/首页 Home · 全部关闭 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  22414,
+                      "sha256":  "0E3212FDC83722454DDA44FB6D638D6867A757C5780AFA40CC29179EE934BBCF"
+                  },
+                  {
+                      "path":  "evidence/boards/首页 Home · 全部关闭 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  22031,
+                      "sha256":  "221DF32E1F7DCB77E356680698F7F035F456E24DD21F3F8B4C17C63DF9B5F2C4"
+                  },
+                  {
+                      "path":  "evidence/boards/我的 My · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  67063,
+                      "sha256":  "3EA4B833FF48FD9D0623EACDD942A5F6E4CA262CC40C2ADBEF4F6DA3B589B32D"
+                  },
+                  {
+                      "path":  "evidence/boards/我的 My · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  66065,
+                      "sha256":  "985FC9C5CD1737A7DB237A728B0D4FEA4CF878F53B0C120AD76595A0571B8CB7"
+                  },
+                  {
+                      "path":  "evidence/boards/预算 Budget · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  41921,
+                      "sha256":  "2897191B5A7F74C4D2A88B759A2AB766CA434CE6FC03102713409B5ABF76BE92"
+                  },
+                  {
+                      "path":  "evidence/boards/预算 Budget · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  40768,
+                      "sha256":  "32A513FAB3526A44E2CD5B506FFAB78E388A8625BD089DE92E0C987B7AF01006"
+                  },
+                  {
+                      "path":  "evidence/boards/月报 Month Report · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  44818,
+                      "sha256":  "78287B700A94644A9F1C21523818E87C338DC70B7314E367EE3F1B858A917D84"
+                  },
+                  {
+                      "path":  "evidence/boards/月报 Month Report · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  43466,
+                      "sha256":  "BF8C91697F58CF10103B7F4856EFB1834FB1106D6BAD8FA2011841B2D66C8DEA"
+                  },
+                  {
+                      "path":  "evidence/boards/账单导入 · 成功 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  32472,
+                      "sha256":  "C1502C39CF8F3A303DBC2A6B8F3F419DF6C8552A89C209BDC58915A2F178F4F2"
+                  },
+                  {
+                      "path":  "evidence/boards/账单导入 · 成功 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  31573,
+                      "sha256":  "54EE000E59BD5A7C2CEBB2B93997F71D1CCC3B3B4D98C254EE199AD47195B81B"
+                  },
+                  {
+                      "path":  "evidence/boards/账单导入 · 空态 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  25734,
+                      "sha256":  "F48867923DF15E9A23C222DFD07D038E3B2174B3FC18B8413A8AB6FDE8CB43E6"
+                  },
+                  {
+                      "path":  "evidence/boards/账单导入 · 空态 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  25066,
+                      "sha256":  "640BA8E792F2AAE3DCDBF87537BE0CB7415B12BE4089E6FEA670643E22D1ED94"
+                  },
+                  {
+                      "path":  "evidence/boards/账单导入 · 失败 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  34285,
+                      "sha256":  "9D6F28E74AEE45510E8ECCFA8AC3A23648AB960C78B65B9DA16BA07DE3B06DFC"
+                  },
+                  {
+                      "path":  "evidence/boards/账单导入 · 失败 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  33634,
+                      "sha256":  "CFA06D17D04244702660CB17DD473647C2C5AEE04A283AE050A2ED5DA14EACCA"
+                  },
+                  {
+                      "path":  "evidence/boards/账单导入 · 预览 · Dark · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  46141,
+                      "sha256":  "FB34E0DF3524CD0C79F79CFC6CAF39C56DCDA1C9D17DB0CB2CBA571D1A324A20"
+                  },
+                  {
+                      "path":  "evidence/boards/账单导入 · 预览 · Light · 390×784.png",
+                      "type":  "board-png",
+                      "origin":  "copy from review/ui2-final/boards (exported from Penpot 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  45017,
+                      "sha256":  "1B54BF59A6BB7B06ECA8AFA013B67A4E66A2E96D740FC31191DB7DE468B41D88"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/ai-entry.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  98644,
+                      "sha256":  "7922F9540A56E4D19E6EA30786662D6F4562E67C1A500B0ADEAA091807A6ABB2"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/all-boards.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  639865,
+                      "sha256":  "F959F9A696D2DB950E512C53715B9C019E25A011E26AEDC578F4A1F901CEE4A6"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/all-dark.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  320996,
+                      "sha256":  "9618AD3584A6724A835ACAD6549C881310FE54702F32ACED2B91E08FE1F0A41B"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/all-light.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  295285,
+                      "sha256":  "0E367420FB7B86CC6383EC2B96ABE9F3B4432F2E20C835C1ED6BA1BA6420B17D"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/bill-import.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  95824,
+                      "sha256":  "B44647E890F3C9469D52ABF39FB677608AA2B944A284F6B3CD950B42DED68A50"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/budget.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  50332,
+                      "sha256":  "BC13F01FBD19E317D409EF383C296C2F043B777276C47F9B771AD3DA85A30DC7"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/home.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  103315,
+                      "sha256":  "4E1A19E809783B5B2C0BA544CB09C54287772FAAE935B4BF513DB7734149E86F"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/ledger.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  65474,
+                      "sha256":  "B58E2CE01B590FBBACDA654941E4749A65481084C8BFF27E6461A4483B474EAE"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/manual-entry.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  49515,
+                      "sha256":  "25D64779AD1A1F2B93F5A1AF233E99073E18D483C4EDE505F5F52F172D5EA127"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/month-report.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  54583,
+                      "sha256":  "6D32DA5E1EF66B25E16C12B2765383623EE590A271CE4B2BFCD397EEE5DA7826"
+                  },
+                  {
+                      "path":  "evidence/contact-sheets/my.png",
+                      "type":  "contact-sheet-png",
+                      "origin":  "copy from review/ui2-final/contact-sheets (2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  77781,
+                      "sha256":  "EE57630B67D5EFF805B4D4F3361A8F734855C44319EB8A18568C5A99A0429A11"
+                  },
+                  {
+                      "path":  "evidence/PENPOT-BOARD-TEXT-FINGERPRINTS.json",
+                      "type":  "live-fingerprint",
+                      "origin":  "generated in this task (live Penpot text extraction)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  11971,
+                      "sha256":  "89855EF235F8143FB6AD5EE301A69AA901F346175E1A17054B8D5E0DE22DC7B4"
+                  },
+                  {
+                      "path":  "evidence/PENPOT-LIVE-FINGERPRINT-SUMMARY.md",
+                      "type":  "live-fingerprint-summary",
+                      "origin":  "generated in this task",
+                      "sourceCommit":  null,
+                      "sizeBytes":  5428,
+                      "sha256":  "0D3B54436460BCA1E73F4745C912AAF2DBB459167F01FD5943CCEA22E2B88E3B"
+                  },
+                  {
+                      "path":  "evidence/PENPOT-LIVE-VERIFY-2026-09-23.md",
+                      "type":  "live-verify",
+                      "origin":  "generated in this task (live Penpot read vs 2026-09-22 baseline)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  3238,
+                      "sha256":  "42770AB16559EB4D7EBAB9F0BA67368353A0832F0C1987448C8EFC66A7D4DBCE"
+                  },
+                  {
+                      "path":  "evidence/UI2-P3-BOARD-LIST.md",
+                      "type":  "derived-list",
+                      "origin":  "generated in this task (from screen manifest + live fingerprints)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  6495,
+                      "sha256":  "22361E60A0D3570C5F8912ED148DA82718F53029563C061844B9EE1E28A1554F"
+                  },
+                  {
+                      "path":  "evidence/UI2-P3-KNOWN-ISSUES.md",
+                      "type":  "known-issues",
+                      "origin":  "generated in this task (from ui2-final §C + live checks)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  5595,
+                      "sha256":  "33283DF5F7B8CA269DA1B2718D789318BF230FE1C032ADD91D21D8C67873C688"
+                  },
+                  {
+                      "path":  "evidence/UI2-P3-PROVENANCE.md",
+                      "type":  "provenance",
+                      "origin":  "generated in this task (git tracking status facts)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  2526,
+                      "sha256":  "847310FA7710F172274E94604B2DCFFE4CF13A56515A97EDF708DAC9F7C65D7D"
+                  },
+                  {
+                      "path":  "evidence/UI2-P3-REVIEWER-STATUS.md",
+                      "type":  "reviewer-status",
+                      "origin":  "generated in this task (read-only snapshot of Reviewer.md)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1823,
+                      "sha256":  "39B5C1F6D782345FCE22AB33CEC0F301F83B5724A67E17980EB6404086082C57"
+                  },
+                  {
+                      "path":  "P3-REVIEW-BUNDLE.md",
+                      "type":  "entry-doc",
+                      "origin":  "authored in this task",
+                      "sourceCommit":  null,
+                      "sizeBytes":  19290,
+                      "sha256":  "3A800B0E0133F948780CDC4DB02B134368C4BA400CA91D6B196823550279FEA0"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__assets__builtin_rules.json",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/assets/builtin_rules.json",
+                      "sourceCommit":  null,
+                      "sizeBytes":  22384,
+                      "sha256":  "893027BC25E6F0159C0A05BC7417D2B07A062B686022D7745F22E2464FCFAA27"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__core__ask__AskService.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/core/ask/AskService.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  15903,
+                      "sha256":  "C25B328113B20BBF6E47DF8F4508E14641DA3D6F5EEF0DB6886BC2986A46EF71"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__core__budget__BudgetService.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/core/budget/BudgetService.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  11903,
+                      "sha256":  "AC22BDBC9760F61F9D53B9949D33FBE8C49CFA245004D44E7A58F1FAC7862020"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__core__category__CategoryCatalog.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/core/category/CategoryCatalog.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  3993,
+                      "sha256":  "6B4677FF40CD921CB9E4FF0DDEAD4533FCC28545BC3A5F410494DEBD4AFFA2B0"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__core__category__CategorySeed.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/core/category/CategorySeed.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  4279,
+                      "sha256":  "E5B4DA8E65F0B261797BF17A6C72A34E5D9A1A8AB4F98303DA4DBF7FFD638C3E"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__core__importing__ImportService.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/core/importing/ImportService.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  6797,
+                      "sha256":  "BCBDDA25921E6818D2543534F77B26F622DDC424B24D858E711382E9FCC07393"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__core__model__LedgerModels.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/core/model/LedgerModels.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  3932,
+                      "sha256":  "9406C64154DEB531C4B5DD1750F9E9316C3E4F525EA768EB80EA0EA0EAAC975A"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__data__prefs__LocalPrefs.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/data/prefs/LocalPrefs.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  5102,
+                      "sha256":  "36E92E4DB06FA7E4C8A54792F75E6D99320D22A6167D61D542529E5FEC85BBEC"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__AiEntryActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/AiEntryActivity.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  17082,
+                      "sha256":  "DF258E9F4BFA707DBB63E0FED65A64E6270B749FA719175E0D2CEAEF0B5E6310"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__AskActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/AskActivity.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  5790,
+                      "sha256":  "64BD4F3F928556B06FA7C11A5778B145DE77DA3FAE18EFC58EE46FDA3D64D65A"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__BudgetActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/BudgetActivity.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  14926,
+                      "sha256":  "9D2299A86BA2DE27FE4E06A7602337550C7851C8C39455C0B2DCD1CE6BF0E845"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__HomeActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/HomeActivity.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  23090,
+                      "sha256":  "51CA3DECF55C5F618283AEA054B1998AFD4B8C59041DCA2D65EBDF8B90FF32CC"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__HomeModulesActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/HomeModulesActivity.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  3475,
+                      "sha256":  "5C868E9F6226981CB3E297E6CF41BCB936690F218269D7FD9744672248E95413"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__ImportActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/ImportActivity.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  8214,
+                      "sha256":  "6B90C7B42782D6D9DA726B5EF55D4D190A262C41574EA4997750C6A435DE4ACF"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__LedgerListActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/LedgerListActivity.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  11714,
+                      "sha256":  "6C9B6813F7C81BD49356CC06545FD63E993225633D9759F2699EF4B937860E25"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__ManualEntryActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/ManualEntryActivity.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  8214,
+                      "sha256":  "62F9C3D149966360C96A718B6C0AC96A75B6385F9534A3FE2AFAC987A57A1E4A"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__PieChartView.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/PieChartView.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  2373,
+                      "sha256":  "AA0C02C92DC88450E7ADF07026C4C64C94C8BFED27DCDA2E36BE0744CA46FA3D"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__ProfileActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/ProfileActivity.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  14002,
+                      "sha256":  "DC54345C2C7F03AA350E764CADDDC626C3B6BE2451E9DA20579EFF68F3353912"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__ReportActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/ReportActivity.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  12281,
+                      "sha256":  "48DA34E5B77F29354EF650B4DB8B973311173F1406A8599D2DF2C0F8EB60EE95"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__SettingRows.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/SettingRows.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  13560,
+                      "sha256":  "AB5F072098E046796BA194B502CB73040E8085291CAFEF9E20478691DEA4B312"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__TrendChartView.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/java/com/bookkeeper/app/ui/TrendChartView.kt",
+                      "sourceCommit":  null,
+                      "sizeBytes":  2630,
+                      "sha256":  "59E034D5AD46F438FB2BA9427B25FC67776B456AF886BAA38874DC6C354885AE"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_ai_entry.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_ai_entry.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  9979,
+                      "sha256":  "2DB2E6C9AE1C8BABCDE6403A7C6183E3B35EB552F66747BD45FA999EC4C44978"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_ask.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_ask.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  2515,
+                      "sha256":  "02BADD980788B5480EFB2A477EC44089EE3A697CA4E1A94CF1BA18DA80D82444"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_budget.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_budget.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  9886,
+                      "sha256":  "C53B5904C78CF9FECD40044056A2B4BFEC54B4D9285FBB79FD974CF434B12E2F"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_home.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_home.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  23972,
+                      "sha256":  "CDBE305CDCED93F143ECB881F766E6AB468277604CEEDAD32B7CF4E2F92E02DF"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_home_modules.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_home_modules.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1022,
+                      "sha256":  "17ED47D9259587C229279E981367002AE98E959BB44E202369A8F33097BE4D8D"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_import.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_import.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  2933,
+                      "sha256":  "AD6515402D3D84377CED1BE7897FFD96C21C5287A12E5296102A8AE9454352E8"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_import_export.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_import_export.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1040,
+                      "sha256":  "FDA6BDFEFE8B94EF9D3C6C37D71C66ADD4A2B8340D059DC336D99B89F55FDB5F"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_ledger_list.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_ledger_list.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  7456,
+                      "sha256":  "184603EB7F07410F87B5073EFF71154AB31D088CC7DE1FC6210AD1A3FBFC2E38"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_main.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_main.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1512,
+                      "sha256":  "CDF0E1E3FE549F07B7F40CE56E52065FA3F749588F748AB25AAB84BC91CB25B2"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_manual_entry.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_manual_entry.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  6637,
+                      "sha256":  "B459789B4CEC02095528E7483B00B97AB6E55AB66F41F89E32AF3DAB769FE86E"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_profile.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_profile.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1410,
+                      "sha256":  "E81FDDD392F16F27C8FBC4493986D3DABF0D62988697053422BE90A00D7A43C7"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_report.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_report.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  6739,
+                      "sha256":  "A0717B6117BBA91A70AD7EC65CCD1A6EF36B3978619289E43D87A6FA3DD83D09"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_security.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_security.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  5106,
+                      "sha256":  "312EDB254DC0B6DD33E2E6AD5A94FB2A1F94C243EC887222057BD46CE1CEA470"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__layout__activity_settings.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/layout/activity_settings.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1013,
+                      "sha256":  "D4918FF517E46836EB247CDEC7BBD9F71651B5B81DC98C48CE1F6CA00021CECA"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__values__colors.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/values/colors.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1621,
+                      "sha256":  "C2E2DA27440777B161B322D2E6BF32061801A6719ED956DC53CF74505E61570D"
+                  },
+                  {
+                      "path":  "reference/android/android__app__src__main__res__values__strings.xml",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: android/app/src/main/res/values/strings.xml",
+                      "sourceCommit":  null,
+                      "sizeBytes":  29269,
+                      "sha256":  "903252434F3DB1D878CDABF8D0559A8B9BCE375ED68B52AC504BB4B68D7CD48B"
+                  },
+                  {
+                      "path":  "reference/android/ChatGPT Image 2026年9月17日 19_52_05.png",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: ChatGPT Image 2026年9月17日 19_52_05.png",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1464774,
+                      "sha256":  "A2D97430F1495DBCBACF9536D18E570297E4D8AAE04F0E513E8136021132891E"
+                  },
+                  {
+                      "path":  "reference/android/ChatGPT Image 2026年9月17日 20_11_56.png",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: ChatGPT Image 2026年9月17日 20_11_56.png",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1376184,
+                      "sha256":  "DBCAE00156F04545C93A78EC2EEE70E3E381A012AA8A92E50E70D1FAAAC04E41"
+                  },
+                  {
+                      "path":  "reference/android/ChatGPT Image 2026年9月18日 16_16_40.png",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: ChatGPT Image 2026年9月18日 16_16_40.png",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1385651,
+                      "sha256":  "29F54E482B873F5CFDA01C99DB5DFAD9E254EA6296AB75F08B026AECBD411E2B"
+                  },
+                  {
+                      "path":  "reference/android/ChatGPT Image 2026年9月18日 21_14_20.png",
+                      "type":  "android-source",
+                      "origin":  "copy of repo file: ChatGPT Image 2026年9月18日 21_14_20.png",
+                      "sourceCommit":  null,
+                      "sizeBytes":  1400435,
+                      "sha256":  "189F1BEDFDDD5BCF14158F850B2D0C9A24D7B35846D0D090FDB47FC92C1878AE"
+                  },
+                  {
+                      "path":  "reference/ANDROID-UI-EVIDENCE-FILES.txt",
+                      "type":  "android-file-list",
+                      "origin":  "copy from review/ui2-final (41 Android files, existence-verified)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  3787,
+                      "sha256":  "27509E5208115F4C4ED8DFB3E34D32325A5FD8AAAD5D9DDD0F80D3C5ECC3622E"
+                  },
+                  {
+                      "path":  "reference/CANONICAL-SNAPSHOT-AND-AMOUNT-SPEC.md",
+                      "type":  "excerpt",
+                      "origin":  "verbatim excerpt of UI-FIX-TASKBOOK.md §12–§13 (lines 558-707)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  4220,
+                      "sha256":  "08FE82E7FB42F34F8F08B20E66F540C7B0AA9DF88A8D529E066E5E712CF0B92E"
+                  },
+                  {
+                      "path":  "reference/PENPOT-04-NOTES.full.txt",
+                      "type":  "penpot-notes",
+                      "origin":  "copy from review/ui2-final (Penpot 04 · Notes extraction, 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  30962,
+                      "sha256":  "C96E12FBCC18ADD99A20F59DEFF2E62D9EE00B5F5CB677A489842699864C0009"
+                  },
+                  {
+                      "path":  "reference/PENPOT-SCREENS-RAW.json",
+                      "type":  "penpot-raw",
+                      "origin":  "copy from review/ui2-final (raw Penpot screens read)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  8364,
+                      "sha256":  "2EB8928494CC83E5608E714AD4B37E8F8002181E4D699CF0792E6CE0CB184051"
+                  },
+                  {
+                      "path":  "reference/PENPOT-STRUCTURE-INVENTORY.txt",
+                      "type":  "penpot-inventory",
+                      "origin":  "copy from review/ui2-final (Penpot structure inventory, 2026-09-22)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  11421,
+                      "sha256":  "C1A8DE19FD43D85ACB6CC46C2E630710ED7A86E6F081BE799C4BED33F8354009"
+                  },
+                  {
+                      "path":  "reference/PROGRESS-ui2-section.current.md",
+                      "type":  "progress(ui2)",
+                      "origin":  "extracted from working-tree PROGRESS.md (uncommitted section)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  59084,
+                      "sha256":  "C27973BC48B0360BBC3417DB2D34651E006DB7842862F3D6943C814FE8217B57"
+                  },
+                  {
+                      "path":  "reference/REVIEW-RULE.md",
+                      "type":  "project-rule",
+                      "origin":  "copy of repo REVIEW-RULE.md",
+                      "sourceCommit":  null,
+                      "sizeBytes":  12495,
+                      "sha256":  "B50CE646722677FE7261086607CEA07A8E3CB66DF4208C07E0538C5491A11A2E"
+                  },
+                  {
+                      "path":  "reference/UI-2.0-TASKBOOK.md",
+                      "type":  "taskbook",
+                      "origin":  "copy of working-tree UI-2.0-TASKBOOK.md (untracked in git)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  21577,
+                      "sha256":  "41A8F23B441E6B34C22AA1119519E5DEBFD3317C25BA372D93FAA5B748657EC3"
+                  },
+                  {
+                      "path":  "reference/UI2-SCREEN-MANIFEST.json",
+                      "type":  "screen-manifest",
+                      "origin":  "copy from review/ui2-final (generated 2026-09-22 from Penpot)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  29678,
+                      "sha256":  "815502A4F62F4300B98A5373367191F6CC71F076ADBAB70085F51C8E2A0856A7"
+                  },
+                  {
+                      "path":  "reference/UI-FIX-TASKBOOK.md",
+                      "type":  "taskbook",
+                      "origin":  "copy of working-tree UI-FIX-TASKBOOK.md (untracked in git)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  28381,
+                      "sha256":  "A454D9FBACDE36A8B2F6C830AC07A6862A8C7027C3B06203D815C8FA0E57D8D9"
+                  }
+              ]
+}

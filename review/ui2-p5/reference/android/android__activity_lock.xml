@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/home_background"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <FrameLayout
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_icon_circle">
+
+        <ImageView
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/lock_title"
+            android:src="@drawable/ic_p4_lock" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/UiPageTitle"
+        android:layout_marginTop="16dp"
+        android:text="@string/lock_title"
+        android:textSize="22sp" />
+
+    <TextView
+        style="@style/UiCaption"
+        android:layout_marginTop="6dp"
+        android:text="@string/lock_subtitle" />
+
+    <TextView
+        android:id="@+id/lock_status"
+        style="@style/UiRowTitle"
+        android:layout_width="match_parent"
+        android:layout_marginTop="20dp"
+        android:gravity="center"
+        android:lineSpacingMultiplier="1.2" />
+
+    <Button
+        android:id="@+id/lock_verify"
+        style="@style/UiPrimaryButton"
+        android:layout_marginTop="20dp"
+        android:text="@string/lock_verify" />
+
+    <Button
+        android:id="@+id/lock_disable"
+        style="@style/UiSecondaryButton"
+        android:layout_marginTop="10dp"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="@string/lock_disable_and_enter"
+        android:visibility="gone" />
+
+</LinearLayout>

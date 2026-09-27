@@ -1460,3 +1460,1367 @@ release-build-0.1.1-final.log）+ P4 真机浅色/深色各 6 页截图 `evidenc
 - 后续：MVE 完成后按 PROGRESS 逐层推进阶段 2（账单导入：testdata 真实账单已备参考，格式要点见上）。
 - `BLOCKED.md`：**有阻塞** —— iOS-0 前置：本机无 macOS / Xcode（见 `BLOCKED.md` 第 5 条与上文「iOS 阶段」）；
   Android 0.1.0 / Web 冻结侧无新增阻塞。
+
+---
+
+## UI 优化与润色（UI 2.0）
+
+> 本标题是 UI 2.0 的**唯一** Progress 记录区。后续所有 UI 2.0 批次都追加在本标题下，不再新建第二个 UI 2.0 标题。
+> 只记录事实；计划不写成完成结果。
+
+### 历史 UI 工作回溯
+
+> 本节只登记 UI 2.0 **开始之前**已经真实完成的 UI / 设计工作，用于与之后的执行严格区分。
+> 既有历史记录**只追加、不覆盖、不重写、不回填**。
+
+#### 一、Android 0.1.1（UI 侧，已完成并冻结）
+
+- Android 0.1.1 **P0 → P5 全部完成**，UI 2.0（P4）覆盖「我的」与二级页、本机偏好 4 类、首页完整重构与模块显隐、导入唯一入口、流水页查账入口、月报自绘饼图与 12 月趋势、手动记账兜底入口保留。
+- 最终测试 **54 类 / 257 tests / 0 failures / 0 errors / 4 skipped**。
+- **2026-09-19 正式冻结**：基线 commit `0915bd6`，`versionName 0.1.1 / versionCode 2`，APK `dist/bookkeeper-0.1.1.apk`（2,992,592 字节），SHA-256 `8BD0E5AA…DBBE19`（已复算一致）。
+- 冻结约束生效：**不修改**产品代码、测试、数据库、资源、冻结资产、UI。
+
+#### 二、Penpot 第一轮：真机反向还原（2026-09-19）
+
+- 依据 P4 真机浅色/深色截图（1440×2560 @640dpi ≈ 360×640dp）反向还原 Home 页面。
+- 建立 `00 · Foundations` / `01 · Components` / `02 · Screens · Light` / `03 · Screens · Dark` / `04 · Notes` 页面骨架。
+- 建立语义色 Token（Light / Dark 同名覆盖）、Library Color、LibraryTypography、可复用组件与 Light/Dark 变体。
+- 产出 Home Light / Dark 两块 360×640 基准板，关键几何与真机误差 ≤ 0.5dp（逐项像素比对）。
+
+#### 三、Penpot 第二轮：参考图全量还原（2026-09-19 → 2026-09-20）
+
+- 依据项目根目录 **4 张 ChatGPT UI 参考图**为主要视觉依据，扩展为**完整 8 页面**。
+- 基准尺寸改为 **390 × 784**（不再受真机 360×640 viewport 限制）。
+- 产出 **8 页面 × Light/Dark = 16 块基线画板**：首页 / 月报 / 流水 / 预算 / AI 记账 / 我的 / 记账（手动）/ 账单导入。
+- 深色板由浅色板**克隆 + 颜色映射**生成（同页 y=900 行），非 token 驱动。
+- Penpot 文件名已由 Owner 手动改为 **`Bookkeeper`**（插件 API 对 `File.name` 只读）。
+- **16 块画板已全部完成导出 + 目视验收**。
+
+#### 四、Design System 基础（UI 2.0 起点）
+
+| 项 | UI 2.0 起点实测值（2026-09-21） |
+|---|---|
+| 页面 | 4 个：`00 · Foundations`(1 板) / `01 · Components`(68 板) / `02 · Screens · Light + Dark`(16 板) / `04 · Notes · 差异与未确定项`(1 板)；**03 缺号** |
+| 基准尺寸 | 390 × 784（16 板一致） |
+| 组件 | **68**（含 round-1 360 宽遗留组件，与 round-2 设计稿组件并存，未标 deprecated） |
+| Library Color | **78** |
+| Typography | **27**（存在 4 组同字号同字重重复；命名按字号+字重，无角色语义） |
+| Token Set | 3 个：`Light`(38) / `Dark`(38) / `Dimensions`(16)；Light 与 Dimensions 激活 |
+
+#### 五、已发现并已修复的问题（第二轮内）
+
+1. 流水筛选胶囊标签缺失（错位到画板左上角被顶栏遮挡）→ 在 4 个胶囊内重建居中标签（Light + Dark）。
+2. 流水 / 首页交易行图标全部相同 → 用 `swapComponent` 逐行换为对应类别图标（4 板 × 4 行）。
+3. 首页第 4/5 行图标错位（工资显示游戏手柄、瑞幸咖啡显示钱包）→ 纠正为 钱包 / 餐饮。
+4. 页面出现重复画板（26 块）→ 按名称去重并重排为 16 块。
+5. 深色流水筛选文字对比度不足 → 改用 `#E8EAED`。
+6. 环图 / 环形进度渲染错误（斜线）→ 改为 SVG 导入方案后修复。
+
+#### 六、已知遗留问题（未修复，登记为事实）
+
+- 首页 Light 导出 PNG **左上角存在一块彩虹弧形残留**（约 35×25px，位于手机外框之外）；已全页扫描非画板顶层对象未找到来源，画板内部内容经核验正常。
+- 微信 / 支付宝图标为**抽象近似**（非真实品牌 logo）。
+- 「生活用品」用书本图标、「教育」用学士帽图标，与参考图语义为**近似**。
+- AI 页「一键识别」按钮缺少参考图中的小闪光装饰图标。
+- 环图依赖 SVG 导入绕行方案（非原生 Path）。
+
+#### 七、Penpot 技术限制（本文件实测确认）
+
+1. `Path.content` **不可写**：对象 params / 数组 params / 内联参数三种格式均返回 `Value not valid: :content`。
+2. `createShapeFromSvg()` 产物**不可重挂载**：`appendChild` 到已有画板或 `ungroup` 均报 `Cannot change the structure of a component copy`；可行姿势为「新建画板包裹 SVG 后再挂载画板」。
+3. **跨页 `appendChild` 被禁止**：`Cannot modify a page that is not currently active` → 深浅画板必须同页排列。
+4. `File.name` 对插件**只读**。
+5. `export_shape` 只支持**单画板**导出；`shapeId: 'page'` 返回 500。
+6. 浏览器长时间不活跃会**冻结插件标签页**（no heartbeat），连续重试无效 → 必须小批次写入（单批建议 ≤ 50 对象）。
+
+### Phase 1 · 只读核对 + Progress 建档（2026-09-21）
+
+**范围**：只读核对 Android 真实实现 + 补齐 `UI-FIX-TASKBOOK.md` 三处歧义 + 建立本 Progress 区。
+**本轮允许修改**：`UI-FIX-TASKBOOK.md`、`PROGRESS.md`。**未修改** Android / 数据库 / 业务逻辑 / iOS / Web / 冻结资产 / Penpot。
+
+**任务书补充（已写入 `UI-FIX-TASKBOOK.md`）**：
+
+1. §12 新增 12.5「分类预算（固定 UI 演示数据）」：餐饮 ¥800 / 已支出 ¥420、游戏 ¥60 / ¥60、生活用品 未设置；明确分类预算**不要求**之和等于总预算 ¥8,000，不得为数学闭合凭空增加条目。
+2. §12.1 补充「当前余额语义」：`¥12,480` 为固定演示值，数学关系仅用于演示自洽，**不代表** Android 自动计算；当前余额仍由用户维护，「调整余额」用于修改。
+3. §12.3 补充「Home 近期流水显示条数」：Home 固定最近 5 条（对齐 `RECENT_COUNT = 5`），6 笔为跨页面完整数据集，第 6 笔在 Ledger 展示。
+
+**核对结果（依据实测文件）**：
+
+| 页面 | 核对文件 | 实测结论 |
+|---|---|---|
+| Home | `layout/activity_home.xml`、`ui/HomeActivity.kt` | 顶栏 = 品牌标记 + `home_brand` + **月份胶囊**（内含 `ic_calendar` + `home_month_label`，点击进月报）；**无搜索图标**；**无余额眼睛**；`home_balance` 为纯展示；「调整余额」有两处入口（整卡 `home_block_balance` + 文本按钮 `home_balance_action`），行为 = AlertDialog（`home_balance_title` / `home_balance_note` / 输入 hint「元，最多两位小数；可填 0 或负数」） |
+| Ledger | `layout/activity_ledger_list.xml`、`ui/LedgerListActivity.kt`、`core/ask/AskService.kt` | 标题「账本流水」；右上角 `list_ask` chip 文案 = `nav_ask`「查账」→ 进 `AskActivity`（自然语言查账：LLM 只给 intent/time_type，本地确定性聚合，四态 ok/clarify/unsupported/error）；**无关键词搜索**（布局注释：决策 21「流水搜索本轮不做」）；筛选 = 开始日期 / 结束日期 / 类型 Spinner（全部/支出/收入）/ 类目 Spinner + 「筛选」+「新增」；结果行 = 38dp 圆底图标 + 标题 + 副标题 `ledger_row_subtitle`「日期 ｜ 一级类目」+ 金额 + **删除**按钮；**分页**「上一页 / x/y / 下一页」；空态 `list_empty`；金额 `yuan()` 整数不带小数 |
+| AI 记账 | `layout/activity_ai_entry.xml`、`ui/AiEntryActivity.kt` | 真实链路 = 输入 → `ai_submit`「**解析**」→ 候选（`ai_candidates` 按钮列表，含「未分类」）→ `ai_confirm`「确认记账」→ `ai_saved`「已记账」；状态态：`ai_ready` / `ai_status_success`「规则命中，可直接记账」/ `ai_status_confirm`「请确认」/ `ai_status_error`「AI 暂不可用」；**两个手动入口**：`ai_manual_entry`「手动记账」（跳 ManualEntryActivity）+ `ai_manual`「手动选类目」（弹类目选择）；另有 `ai_nav_ledger`「流水」、**个人余额 `ai_balance` + `ai_balance_adjust`「调整余额」**；页脚隐私文案 `ai_privacy_note` =「账本只存本机；仅在你点击解析时把当前输入文本发送到 AI 网关，不发送任何账本内容。」；有草稿恢复 `ai_draft_restored` |
+| Manual Entry | `layout/activity_manual_entry.xml`、`ui/ManualEntryActivity.kt`、`data/prefs/LocalPrefs.kt`、`core/model/LedgerModels.kt` | 结构 = 页头（`manual_title_create`「新增一笔」/ `manual_title_edit`「编辑一笔」）→ 金额卡（64dp / 26sp 粗体）→ 明细卡（类型 Spinner / 日期 EditText(date) / 类目 Spinner / 支付方式 Spinner / 备注）→ **`manual_auto` CheckBox「按规则自动分类（未命中用所选类目）」** → 「保存」→ 状态行；**日期为纯日期**（`LocalDate.now()` 默认，无时分）；**默认支付方式 = `LocalPrefs.defaultPayMethod`，默认值 `PayMethod.CASH`「现金」**（新建时预选，编辑按原值回填）；`PayMethod` 枚举 = 现金 / 微信 / 支付宝 / 银行卡 / 其他；类型为 Spinner（非分段胶囊）；**无分类九宫格**；编辑态类型不可改 |
+| Budget | `layout/activity_budget.xml`、`ui/BudgetActivity.kt`、`core/budget/GatewayAdviceClient.kt` | 标题「预算与建议」；Hero 卡（本月预算 + 已支出 `budget_hero_spent` + 剩余 `budget_hero_left` + `budget_hero_over`「已超支」+ 进度条）；总预算设置卡（`budget_save_total`「保存总预算」）；分类预算设置卡（`budget_save_category`「保存分类预算」）；分类预算列表（`budget_categories_title`「分类预算：」+ `budget_orphans` 悬空预算标记）；**AI 预算建议真实存在**：`budget_advice_button`「**生成调整建议**」由用户**显式点击**触发，`GatewayAdviceClient` 为生产实现，`budget_advice_heading`「AI 建议（仅文字，不修改预算与账务）：」，`budget_privacy_note`「建议只发送当月聚合预算摘要…建议仅作参考，不自动修改任何数据。」 |
+
+**Interaction Mapping 结果（UI element → Android 真实能力 → 页面行为）**：
+
+| UI 元素 | Android 真实能力 | 结论 |
+|---|---|---|
+| Home 搜索图标 | **不存在** | 删除（任务书 A1 正确） |
+| Home 日历图标 | 存在，但属「月份胶囊」内图标，`home_month_desc` =「选择月份（打开月报）」，行为 = 打开月报 | 保留但语义应为「选择月份 / 打开月报」，**不是**日期选择器或筛选 |
+| Home 余额眼睛 | **不存在**（`home_balance` 纯展示） | **删除** |
+| Home 调整余额 | 存在（两处入口 + 弹窗） | 保留并补弹窗（B1 / C1 正确） |
+| Ledger 查账 | 存在（`AskActivity` 自然语言查账） | 保留，文案「查账」 |
+| Ledger 关键词搜索 | **不存在** | 不得出现 |
+| Ledger 日期/类型/类目筛选 | 存在 | 保留；Penpot 当前为「全部/支出/收入/筛选」胶囊，与真实「日期范围 + 类型 + 类目 + 筛选」不一致 → 待 Phase 3 对齐 |
+| Ledger 删除 / 分页 | 存在 | **Penpot 当前缺失** → 待补 |
+| AI 解析 | 存在，文案 =「解析」 | 保留；**Penpot 当前文案为「一键识别」（取自参考图），与 Android 不一致** |
+| AI 候选 / 确认 | 存在 | 保留 |
+| AI 手动记账 | 存在（两个入口） | 保留 |
+| AI 个人余额 + 调整余额 | 存在 | **Penpot 当前缺失** → 待补 |
+| Manual 自动分类 | 存在（CheckBox） | **Penpot 当前缺失** → 待补 |
+| Manual 默认支付方式 | 存在（默认现金） | **Penpot 当前缺失** → 待补 |
+| Manual 日期 | 存在（纯日期，无时分） | Penpot 当前显示「2026年9月18日 12:30」→ 需改为纯日期（对齐 A10） |
+| My 8 个一级入口 | 存在（`profile_row_*` 8 项，均带真实描述文案） | Penpot 当前仅 5 项 → 待补齐（C3） |
+| My 账号 ID | **不存在**（无对应字符串资源） | 删除「ID: 188****1234」（A3 正确） |
+| Month Report 收入 / 总览 | **不存在** | 删除（B4 正确） |
+| Budget AI 建议 | **存在**（显式点击 + 网关） | **应保留**；任务书 §8 的措辞（「没有真实能力则删除」）需按此结论执行 |
+
+**新发现问题**：
+
+1. **AI 主按钮文案冲突**：任务书 §18 提到「AI『一键识别』按钮缺失的小闪光装饰图标」，但 Android 真实文案为 `ai_submit` =「**解析**」。二者不能同时成立。
+2. **Budget AI 建议判定分支未覆盖**：任务书 §8 假设「可能没有真实能力 → 删除」，实测**有真实能力**（显式点击触发、仅发聚合摘要、不修改账务）→ 结论应为保留；任务书缺少「有真实能力时保留并核对文案」的明确分支。
+3. **Penpot 流水页结构与 Android 真实结构差异较大**：Penpot 当前为「搜索/日历图标 + 4 个胶囊筛选 + 日期分组列表」；Android 真实为「查账 chip + 日期范围输入 + 类型/类目 Spinner + 筛选/新增按钮 + 统计行 + 卡片列表（含删除）+ 分页」。是否按 Android 重排属 Phase 3 范围，需 Owner 明确。（任务书 §15「Ledger 筛选 → 不扩展」已暗示对齐，但未明确重排程度。）
+4. **Home 顶栏未在任务书中列出改造项**：Android 顶栏只有一个「月份胶囊」（含日历图标），Penpot 当前是「搜索 + 日历」两个独立图标 → A1 删搜索后，日历图标语义需并入月份胶囊。
+5. **Import 未纳入 Phase 1 核对范围**：任务书 Phase 1 列表为 Home / Ledger / AI / Manual / Budget，未含 Import；C8 要求 Preview 表达「总数 / 支出 / 收入 / 重复 / 待分类」，其真实字段需在 Phase 3 前补核 `ImportActivity` / `ImportService`。
+
+**BLOCKER / NEED OWNER DECISION**：
+
+| # | 项 | 类型 |
+|---|---|---|
+| D1 | AI 主按钮文案采用 Android「解析」还是参考图「一键识别」（影响 §18 闪光图标项是否保留） | NEED OWNER DECISION |
+| D2 | Budget「AI 预算建议」是否按实测结论**保留**（显式点击触发） | NEED OWNER DECISION |
+| D3 | 流水页是否按 Android 真实结构重排（日期范围 + 类型/类目筛选 + 分页 + 删除） | NEED OWNER DECISION |
+| D4 | Import 真实字段补核是否纳入下一批次（Phase 3 前） | NEED OWNER DECISION |
+
+**未完成项**：
+
+- Import（`ImportActivity` / `ImportService`）真实字段未核对（不在 Phase 1 范围）。
+- 其余 3 张参考图版本冲突项维持此前 `04 · Notes` 记录，未在本轮重新核对。
+
+**当前状态**：Phase 1 完成。三处任务书歧义已补齐；Android 真实能力核对完成（Home / Ledger / AI / Manual / Budget）；Interaction Mapping 完成；本 Progress 区已建立且历史回溯完成；**未修改 Android / Penpot / 数据库 / 业务逻辑**。存在 4 项 NEED OWNER DECISION，不阻塞 Phase 2 的 Design System 部分，但 **D1 / D3 / D4 会影响 Phase 3 功能对齐**。
+
+### Phase 2 · Design System 收敛（2026-09-21）— **BLOCKED**
+
+**Batch 2-0（本批次实际完成）**
+
+| 项 | 结果 |
+|---|---|
+| 日期 | 2026-09-21 |
+| Phase / Batch | Phase 2 / Batch 2-0（准备） |
+| 修改范围 | `UI-FIX-TASKBOOK.md`（§4.1 新增）、`PROGRESS.md`（本记录） |
+| 实际修改 | ① 读取 `UI-FIX-TASKBOOK.md` 与 `PROGRESS.md`；② 将 Owner 拍板的 **D1–D4 同步进任务书**，新增 §4.1「Owner 已确认的 D1–D4（2026-09-21 追加）」；③ 追加本 Progress 记录 |
+| 新发现问题 | — |
+| BLOCKER | **Penpot 插件标签页被浏览器冻结**：首次盘点调用返回 `no heartbeat for 5139s`（约 85 分钟无心跳）；随后 2 次唤醒重试均返回 `suspended / frozen`。**Phase 2 的 M1–M6 全部需要 Penpot 读写，第一步「Design System 全量盘点」即无法执行。** |
+| Penpot 技术限制 | 沿用「历史 UI 工作回溯 · 七」6 条（`Path.content` 不可写 / `createShapeFromSvg` 不可重挂载 / 跨页 `appendChild` 禁止 / `File.name` 只读 / `export_shape` 单画板 / 插件标签页会被浏览器冻结）。本次**再次实测确认第 6 条**（冻结后单纯重试无效，必须由 Owner 将标签页切到前台唤醒）。 |
+| 未完成项 | **M1 Typography（27 → ≤14 角色样式）**、**M2 Color（单一事实来源 / 分类色入 Token / Light-Dark 原始值复核 / hero_soft、cat_fun、cat_shopping）**、**M3 Dimensions（清 360×640 legacy / 390×784 基准 / 尺寸规范）**、**M4 Components（round-1 legacy 清理 / 使用映射 / deprecated 引用归零）**、**M5 Amount Spec（全局统一格式）**、**M6 Light-Dark（同步机制 / 对比度检查）** —— **全部未开始，0 项完成**。 |
+| 当前状态 | Phase 2 **未取得实质进展**：仅完成任务书决策同步与 Progress 建档；**未修改任何 Penpot 页面 / Component / Token / Style**。等待 Owner 将 Penpot 标签页唤醒后重跑 Batch 2-0 的盘点步骤。 |
+
+**恢复方式（Owner 操作，一次性）**：在浏览器中把 Penpot 标签页切到前台并保持可见（不要最小化或长时间切到别的窗口），插件会自动恢复心跳；随后可继续执行 Phase 2。
+
+**恢复后第一件事**：重跑 Design System 全量盘点（16 块画板实际使用的 Typography 组合、Token Light/Dark **原始值** `token.value` 逐条成对复核、Dimensions 清单、组件 ↔ 页面使用映射），再进入 M1–M6。
+
+### Phase 2 · Batch 2-1 ～ 2-5（2026-09-21）— **部分完成，因插件再次冻结暂停**
+
+**Batch 2-0（准备，已完成）**
+
+| 项 | 结果 |
+|---|---|
+| 修改范围 | `UI-FIX-TASKBOOK.md`、`PROGRESS.md` |
+| 实际修改 | D1–D4 同步进任务书（新增 §4.1）；追加 Phase 2 BLOCKED 记录 |
+
+**Batch 2-1 · 盘点（已完成）**
+
+- 16 块画板实际使用的 Typography 组合：**25 种**（Light 行统计）；Roboto 与 Noto Sans SC 混用；发现 **CJK 文案被设成 Roboto** 2 处（记账表单值 13/400、导入 chips 12/400）。
+- 金额文本：**66 处**（Light+Dark），格式五花八门（`¥ 12,480.00` / `- ¥28.00` / `-¥1,197` / `¥0 / -` / `¥ 0.00`）。
+- Token 原始值（`token.value`）复核：**Light/Dark 逐条成对正确**（此前用 `resolvedValue` 的观察会回落到激活集，已澄清）。分类色 / `tile_amber` / `ic_launcher_background` 两套同值属有意设计。
+- 组件：**68 个，Screens 实际引用 35 个，未被引用 33 个**。
+- Dimensions：仍含 `size.screen-width=360` / `size.screen-height=640` legacy。
+
+**Batch 2-2 · M1 Typography（已完成）**
+
+| 项 | 实际修改 |
+|---|---|
+| Library Typography | **删除 27 个旧样式，新建 14 个角色样式**：`Display/PageTitle`(20/700) `Title/Section`(15/700) `Title/Card`(13/700) `Body/Large`(14/400) `Body`(13/400) `Body/Small`(12/400) `Label`(11/400) `Caption`(10/400)｜`Numeric/Display`(28/700) `Numeric/Title`(15/700) `Numeric/Row`(13/700) `Numeric/RowSmall`(12/700) `Numeric/Caption`(11/400) `Numeric/CaptionBold`(11/700) |
+| 文本重指（Light 行） | 15 处：`Roboto 24/700→28/700`、`Roboto 16/700→15/700`、`Roboto 10/400→11/400`、**`Roboto 13/400→Noto Sans SC 13/400`（CJK 误用拉丁字体）**、**`Roboto 12/400→Noto Sans SC 12/400`**、`SC 17/700→15/700`、`SC 14/700→15/700`、`SC 12/700→13/700`、`SC 9/400→10/400` |
+| 结果 | Light 行组合数 **25 → 14**（+2 处 emoji 占位已登记） |
+| 新发现问题 | 2 处 emoji（Home 品牌标记 / My 头像）作为 Text 元素存在，**不属于 Typography 体系**；按 §5 不得用 Emoji 作正式品牌图形 → 记为 Phase 6 待替换为矢量资产，本轮不计入 14 组合 |
+
+**Batch 2-3 · M2 Color + M3 Dimensions（已完成）**
+
+| 项 | 实际修改 |
+|---|---|
+| `hero_soft` 脱节 | Light 值 `#EAF8F0` → **`#EFFAF4`**（以页面已验收实际值为准）；Dark `#16241C` 不变 |
+| 新增语义色 | `hero_text_muted` `#4E6B5C`/`#9DBFAE`、`hero_text` `#12291E`/`#E8F5EE`（Home hero + Budget AI 卡共 2 页面复用） |
+| `cat_fun`/`cat_shopping` | 均为 `#A96BE8` → **判定语义不同（娱乐 vs 购物），保留双 token**，理由登记 |
+| Token 计数 | Light **40** / Dark **40**；Library Color **82** |
+| Dimensions legacy | **删除 `size.screen-width` / `size.screen-height`（360×640）** |
+| Dimensions 修正 | `size.icon-circle` **38 → 40**（设计稿交易行圆底实际 40）；`radius.pill` → **`radius.full`** |
+| Dimensions 新增 | `canvas.screen-width=390`、`canvas.screen-height=784`、`size.statusbar=44`、`size.nav=72`、`size.button=48`、`size.segment=34`、`size.tile.small=36`、`size.tile.large=44`、`size.icon.sm=16`、`size.icon.md=20`、`size.icon.lg=26`、`size.divider=1`、`size.progress.lg=10`、`radius.hero=22` |
+| 失败项 | `radius.card.lg` 被拒绝（Penpot 把 `.` 视作路径，`radius.card` 已存在）→ 改用 `radius.hero` |
+
+**Batch 2-4 · M3 间距统一（已完成）**
+
+- `交易行-设计稿`、`区块标题-设计稿` 两个组件主页宽度 **344 → 350**（Light/Dark 两个变体各 1 次），内部右对齐文本右边缘 **+6** 跟随（Amount 右边缘 344 → 350）。
+- Home Light 的 `区块标题-设计稿` ×1、`交易行-设计稿` ×5 实例 **x 23 → 20**，与 350 宽卡片（x=20…370）左右边缘对齐。
+
+**Batch 2-5 · M5 Amount Spec（Light 行已完成）**
+
+- **23 处金额统一**：`¥ 12,480.00 → ¥12,480`、`¥3,520.00 → ¥3,520`、`- ¥28.00 → - ¥28`、`+ ¥8,000.00 → + ¥8,000`、`¥ 3,520 / ¥ 8,000 → ¥3,520 / ¥8,000`、`-¥1,197 → ¥1,197`（报表汇总不重复负号）、`¥0 / - → ¥0`、`¥ 0.00 → ¥0`。
+- 10 处原本已合规（`¥528` / `¥420 / ¥800` 等）。
+- 分布：首页 8、流水 8、月报 3、预算 3、记账 1。
+
+**Batch 2-6 · M4 Components（映射完成，标记失败）**
+
+- 使用映射完成：**68 组件 / 35 被 Screens 引用 / 33 未被引用**。
+- 14 个 round-1 legacy 候选（`底部导航栏` `最近标题行` `流水行` `进度条` `当前余额（英雄卡）` `本月支出` `本月预算` `卡片底` `英雄卡底` `预算卡底` `月份胶囊` `FAB` `图标圆底 38dp` `日期分组头`）→ **实测 Screens 引用 = 0** ✔
+- **deprecated 标记两次尝试均失败**：① `LibraryComponent.name` / `.path` 赋值对变体头组件**静默无效**；② 改用 `mainInstance().name = "deprecated/…"`，请求在传输层中断（EOF），随后插件冻结，**执行结果未验证**。
+- 技术限制登记：Penpot 无 deprecated 标记机制，组件名/路径对插件基本只读。
+
+**BLOCKER**
+
+| # | 项 | 说明 |
+|---|---|---|
+| B-1 | **Penpot 插件再次冻结** | 第 2 次盘点调用成功后，于 Batch 2-6 期间返回 `suspended`；连续 5 次唤醒重试全部失败。Batch 2-6 的 deprecated 标记执行结果**未验证**，M6 / Notes / 验收导出全部无法执行。 |
+| B-2 | **Light / Dark 当前不同步（高优先级）** | 本轮所有修改只作用于 **Light 行**（按 M6「Light 为单一编辑源」原则）。**Dark 行仍是旧状态**：25 种字号组合、旧金额格式（`¥ 12,480.00` 等）、交易行宽 344、实例 x=23。**恢复连接后第一件事必须是执行 M6 的 Dark 重建**，否则 Dark 与 Light 不一致。 |
+
+**未完成项**
+
+- **M6 Light/Dark 同步机制**：Dark 行重建未执行（同步映射表也未写入 Notes）。
+- **M2/M3 对比度检查**：Dark Hero 次级文字对比度、Light Budget 低比例进度条对比度 —— 未检查。
+- **M4 deprecated 标记**：未生效（技术受限），替代方案待定。
+- **Notes 页更新**：全部映射表（Typography / Color / Dimensions / Amount / Light-Dark / deprecated）未写入 `04 · Notes`。
+- **本阶段验收导出**：未执行。
+
+**当前状态**：Phase 2 完成 **5/6 项的 Light 侧**（M1 完成、M2 完成、M3 完成、M5 的 Light 侧完成、M4 映射完成但标记未生效）；**M6 未执行，Dark 行处于不同步状态**。未修改 Android / 数据库 / 业务逻辑 / iOS / Web / 冻结资产。
+
+### Phase 2 · Final Gate（2026-09-21）— **PASS / CLOSED**
+
+**日期**：2026-09-21
+**范围**：16 板导出目视复核 + 必要视觉回归修复 + 归档。**未进入 Phase 3**。
+
+#### 1) 16 板导出目视复核结果
+
+全部 16 块 Light/Dark Board 已 `export_shape` 逐板导出（`out/gate2/`），并组成 4 张 2×2 对照图逐一目视检查：
+
+| 对照图 | 画板 | 结果 |
+|---|---|---|
+| g1 | 首页 Light/Dark · 月报 Light/Dark | ✅ 通过 |
+| g2 | 流水 Light/Dark · 预算 Light/Dark | ✅ 通过 |
+| g3 | AI 记账 Light/Dark · 我的 Light/Dark | ⚠️ 发现 1 项缺陷（见下），修复后复检通过 |
+| g4 | 记账 Light/Dark · 账单导入 Light/Dark | ✅ 通过 |
+
+检查项全部确认：页面完整、无裁切、无异常空白；Typography 与 Amount 修改后无溢出/截断/错位；Light/Dark 结构一致；Hero / 金额 / 进度条 / 圆角正常；组件宽度 344→350 后无布局副作用；无残留旧组件或错误样式。
+
+#### 2) 本轮实际修复（1 项）
+
+**AI 记账页「购物消费」chip 越界**（Light + Dark 各 1 处，`chip-购物消费` 右边缘 412 > 画板 390，被裁切）。
+
+- 性质：**非 Phase 2 造成，属本轮导出复核暴露的既有缺陷**。
+- 处理：第一次仅左移，复核发现会与相邻 chip 重叠 → 改为**按 3 列网格重排两行 chips**（x=20/138/256，宽 110/110/114，间距 8，整体落在 20…370 安全区），内部文本同步居中。
+- 复核：`overlap = []`、`overflow = []`（程序化实测），并重新导出 AI Light/Dark 目视确认。
+- 边界：未改动 chip 文案、数量、语义，未新增组件。
+
+#### 3) M1–M6 最终状态
+
+| 项 | 最终状态 | 实测依据 |
+|---|---|---|
+| M1 Typography | ✅ 完成 | Library 27 → **14** 个角色样式；Light 与 Dark 两行均为 **16 种组合 = 14 角色 + 2 emoji 占位**；`offTarget = []` |
+| M2 Color | ✅ 完成 | Token 为单一事实来源；`hero_soft` #EAF8F0→#EFFAF4；新增 `hero_text`/`hero_text_muted`；Light/Dark 原始值 **40/40 成对正确**；Library Color 82 |
+| M3 Dimensions | ✅ 完成 | 删除 360×640 legacy；新增 `canvas.screen 390×784` + 12 项规范尺寸；`size.icon-circle` 38→40；`radius.pill`→`radius.full`；`radius.hero=22`；共 28 项 |
+| M4 Components | ✅ 完成（标记受限） | 68 组件 / Screens 引用 **35** / 未引用 33；14 个 round-1 legacy **引用数 = 0**；deprecated 命名标记**技术不可行**，以 Notes 清单 + 引用归零验收 |
+| M5 Amount Spec | ✅ 完成 | 23 处统一（另 10 处已合规）；两行金额格式全部符合 `¥3,520` / `- ¥28` / `+ ¥8,000` / 整数无 `.00` / 千分位 / 报表不重复负号 / `¥0` |
+| M6 Light/Dark | ✅ 完成 | 映射表（30+ 条含渐变与分类色）写入 Notes；两行结构、字号、金额、颜色一致；对比度实测全部达标（正文 ≥5.49:1，图形 ≥4.64:1） |
+
+#### 4) 已知未完成项（不阻塞 Phase 2 收口）
+
+1. **2 处 emoji 正式品牌图形**（首页品牌标记 / 我的头像的 🌿）：仍为 Text 元素，属 §5「不得用 Emoji 作正式品牌图形」违规 → **保留为后续待办**（按 Final Gate 指令不扩大范围）。
+2. **deprecated 命名标记**：技术不可行，以「引用归零 + Notes 登记 14 项清单」作为验收依据。
+3. **`radius.card.lg`**：因 Penpot 路径前缀冲突改用 `radius.hero=22`，不再重建 token 体系。
+4. **页面级功能对齐**（AI 主按钮文案「一键识别」→「解析」、AI 隐私文案、My 8 入口、流水重排、Import 核对等）→ 属 **Phase 3** 范围，本轮未动。
+
+#### 5) 技术限制（本轮累计实测）
+
+1. `Path.content` 不可写（三种 params 格式均 `Value not valid`）。
+2. `createShapeFromSvg()` 产物不可重挂载（`appendChild`/`ungroup` 报 `Cannot change the structure of a component copy`）；可行姿势为「新建画板包裹后再挂载」。
+3. 跨页 `appendChild` 被禁止。
+4. `File.name` 对插件只读。
+5. `export_shape` 仅支持单画板（`shapeId:'page'` 返回 500）。
+6. 插件标签页会被浏览器冻结；本轮实测冻结 2 次、SSL/传输中断 1 次，冻结后单纯重试无效。
+7. **`LibraryComponent.name` / `.path` 对变体头组件赋值静默无效**，主实例改名亦不落库 → 无法标记 deprecated。
+8. **`delete + clone` 整行重建路径不可靠**：同一次执行内校验正确，下一次插件会话读到旧内容（疑与断线重连时文件重载有关）→ Light/Dark 同步改以「同一映射就地套用」实现。
+
+#### 6) Blocker
+
+**无 blocker。** 上述 8 条技术限制均已找到可行替代方案或降级口径，未阻断任何验收项。
+
+#### 7) Phase 2 最终验收状态
+
+> **Phase 2 = PASS / CLOSED**
+
+验收对照：Typography ≤14 ✅（14）｜Numeric ≤4 ✅（4）｜分类色入 Token ✅｜Dimensions 无 360×640 ✅｜deprecated 引用归零 ✅（14 项 = 0）｜Amount 全局一致 ✅｜Light/Dark mapping 明确 ✅｜技术限制记录在 Notes ✅｜Design System 内容在 Penpot 中可实际使用 ✅｜16 板导出目视复核 ✅。
+
+**可以进入 Phase 3，但本轮没有执行 Phase 3。**
+
+### Phase 3-A/B · AI 记账 + 我的（2026-09-21）
+
+**日期**：2026-09-21 ｜ **范围**：仅 AI 记账与「我的」两个页面模块。**未进入 P3-C Ledger**。
+
+#### 1) Android 能力核对（只读，先行）
+
+| 页面 | 核对文件 | 实测结论 |
+|---|---|---|
+| AI 记账 | `layout/activity_ai_entry.xml`、`ui/AiEntryActivity.kt`、`values/strings.xml` | 真实链路 = 输入 → `ai_submit`「**解析**」→ 候选（含「未分类」兜底）→ `ai_confirm`「确认记账」→ `ai_saved`「已记账」；四态 `ai_ready` / `ai_status_success` / `ai_status_confirm`「请确认」/ `ai_status_error`「AI 暂不可用」；`ai_manual_entry`「手动记账」+`ai_manual`「手动选类目」+`ai_nav_ledger`「流水」；`ai_balance`+`ai_balance_adjust`；`ai_privacy_note` =「账本只存本机；仅在你点击解析时把当前输入文本发送到 AI 网关，不发送任何账本内容。」 |
+| 我的 | `layout/activity_profile.xml`、`ui/ProfileActivity.kt`、`values/strings.xml` | Hero 卡含「当前余额」(`home_balance_title_plain`) + 余额值 + 「调整余额」+ `profile_ledger_line`「本机账本：交易 N 笔 ｜ 类目 N 个」；两张卡共 **8 个一级入口**（账号 / 个人信息 · 设置 · 导入 / 导出 · 隐私与安全 ｜ 权限管理 · 帮助与反馈 · 版本更新 · 关于），每行均有真实描述文案；底部 `profile_footer`「让记账更简单，生活更有条理」；**不存在任何 ID / 账号字段** |
+
+#### 2) 实际修改范围
+
+- **Penpot `02 · Screens · Light + Dark`**：AI 记账由 1 板拆为 **3 态 × Light/Dark = 6 板**；「我的」Light/Dark 2 板原地重建。
+- **Penpot `04 · Notes`**：追加「UI 2.0 · Phase 3-A/B」章节（25 个对象）。
+- `PROGRESS.md`：本条记录。
+- **未修改**：Android / 数据库 / 业务逻辑 / iOS / Web / Gold / BLIND / Baseline / 冻结资产；**未改** Phase 2 已 CLOSED 的 Design System（未新增 Token、未新增 legacy 组件）。
+
+#### 3) AI 记账修改（P3-A）
+
+| 项 | 结果 |
+|---|---|
+| 板名 | `AI 记账 · 输入` / `AI 记账 · 候选确认` / `AI 记账 · 已记账`（Light 行 x=1760/3520/3960，Dark 行同 x、y=900） |
+| 输入态 | 输入框 hint「输入一句话…」+「**解析**」主按钮 +「手动记账」次按钮 + `ai_manual_entry_note` + 「支持的场景（示例）」4 条示例 chip + 底部仅「流水 / 手动记账」（对齐 `renderIdle()` 隐藏确认记账）+ 隐私说明 |
+| 候选确认态 | 「请确认」+ 摘要「金额 ¥30 ｜ 日期 2026-09-18 ｜ 支出」+ 个人余额行 +「调整余额」+ 候选 4 枚（餐饮 / 交通出行 / 购物消费 / **未分类**）+「AI 只给候选，确认后才记账」说明 + 底部三入口「流水 / 手动选类目 / 确认记账」 |
+| 已记账态 | 「已记账」+ 摘要 +「已写入本机账本」+ 余额行 + 底部「流水 / 手动记账」 |
+| D1 执行 | `一键识别` → **`解析`**；实测全部 AI 板 `aiHasOneKey = false`、`aiHasParse = true` |
+| 隐私文案 | 改为 Android 真实口径；实测 `aiHasLocalPrivacy = false`（「本地解析」已不存在） |
+| 未表达 | AI 自动决定 / 自动入账 / 读取全部历史消费 / 「待确认账单」状态名 —— 均未出现 |
+
+#### 4) 我的修改（P3-B）
+
+- 新增 **Hero 余额卡**：头像 + `Bookkeeper` + `记录生活，掌控财务` + `当前余额` + `¥12,480`（Numeric/Display）+「调整余额」+ `本机账本：交易 6 笔 ｜ 类目 10 个`。
+- 补齐 **8 个一级入口**（两卡各 4 行）：账号 / 个人信息 · 设置 · 导入 / 导出 · 隐私与安全 ｜ 权限管理 · 帮助与反馈 · 版本更新 · 关于（标题 + 真实描述 + 圆形图标底 + 右箭头）。
+- **删除虚构 ID**：`ID: 188****1234` 已移除（实测 `myHasFakeId = false`）。
+- 未设计任何二级页面。
+
+#### 5) Light / Dark 与验收
+
+- 程序化核查：8 块新板 **`overflow = []`**（无越界 / 裁切 / 重叠）；Light 与 Dark 结构一致。
+- 金额遵循 Amount Spec（`¥12,480` / `¥30`：整数无 `.00`、`¥` 后无空格、千分位）。
+- 复用 Phase 2 体系：Typography 14 角色样式、既有 Token（`hero_soft` / `hero_text` / `hero_text_muted` 等）、既有组件（状态栏 / 底部导航栏（设计稿）/ 图标）。
+- **导出目视复核**：导出 5 板（AI 输入 / 候选确认 / 已记账 Light + 我的 Light / Dark）并集成为对照图完成检查 —— **通过**（`out/gate3/g-ai-my.png`）。
+- 画板总数：**20**（8 基础屏 ×2 行 − 旧 AI 2 板 + 新 AI 6 板 + 我的 2 板）。
+
+#### 6) 新发现问题 / 待裁决
+
+1. **措辞冲突（NEED OWNER DECISION）**：`ProfileActivity` 真实标签为「**账号 / 个人信息**」，含「账号」字样，与任务书「不使用账号 / 登录 / 注册 / 在线账户语义」的要求冲突。本轮**按 Android 真实字符串落地**（配合真实描述「默认头像与本地昵称」，不产生互联网账号暗示），**未自行改写**，待 Owner 裁决是否改为「个人信息」。
+2. 输入态底部两按钮位于隐私说明之上、候选确认态三按钮位于其下，两态底部节奏略有差异（未影响结构一致性，未视为缺陷）。
+3. 2 处 emoji 品牌图形（首页品牌标记 / 我的头像）仍为 Text 元素 → 维持 Phase 6 待办。
+
+#### 7) Blocker / 未完成项
+
+- **无 blocker**。
+- 未完成：P3-C Ledger（按边界不执行）；AI 闪光装饰图标（D1 允许但不强制）；上述 3 项待办。
+
+#### 8) 当前状态
+
+**Phase 3-A + 3-B 完成**（AI 记账 6 板 + 我的 2 板），Notes 与 Progress 均已归档；**未进入 P3-C Ledger**。
+
+### Phase 3-C/D · Ledger + Home（2026-09-22）— **执行完成；等待 Reviewer 复审（不得记为 PASS / CLOSED）**
+
+> 状态更新（2026-09-23，后加说明）：本阶段的「等待 Reviewer 复审」条件**已满足**（Reviewer 修复批次 01 复审 = **PASS**）→ 阶段状态见文末《Owner Final Acceptance》。**本行以下原有记录文字未作任何修改。**
+
+**日期**：2026-09-22 ｜ **范围**：Ledger / 流水 与 Home / 首页。**未进入 P3-E Manual Entry / P3-F Bill Import**。
+
+#### 1) Android 能力核对（只读，先行）
+
+- **Ledger**（`layout/activity_ledger_list.xml` + `ui/LedgerListActivity.kt` + `core/ask/AskService.kt`）：页头「账本流水」+ 右上角 `list_ask` chip = `nav_ask`「查账」→ `AskActivity`（自然语言查账；LLM 只给 intent/time_type，聚合由本地确定性逻辑完成）；**无关键词搜索**（布局注释：决策 21「流水搜索本轮不做」）；筛选 = `filter_start`/`filter_end` 日期 + `filter_type` 类型 + `filter_category` 类目 + `filter_apply`「筛选」；`list_add`「新增」；统计 `list_summary`「共 N 条 ｜ 第 x/y 页」；列表行 = 38dp 圆底图标 + 标题 + `ledger_row_subtitle`「日期 ｜ 一级类目」+ 金额 + `list_delete`「删除」；分页 `list_prev`「上一页」/`list_page`/`list_next`「下一页」；空态 `list_empty`。
+- **Home**（`layout/activity_home.xml` + `ui/HomeActivity.kt`）：顶栏 = 品牌标记 + `home_brand` + **月份胶囊**（`ic_calendar` + `home_month_label`「9月」，语义 = 当前月份 / 打开月报）；**无搜索图标、无余额眼睛**；Hero = `home_balance_title_plain`「当前余额」+ `home_balance` + chevron + `home_hero_expense`/`home_hero_left` + `home_balance_action`「调整余额」（两处入口 + AlertDialog）；四模块 = 当前余额 / 本月支出 / 预算进度 / 近期流水，受 `LocalPrefs.HOME_MODULES` 控制；近期流水 `RECENT_COUNT = 5` 且带「今天 / 昨天 / 日期」分组头；`home_all_off` 全关空态。
+
+#### 2) Ledger 实际修改（已完成）
+
+`流水 Ledger · Light / Dark · 390×784` **按 Android 真实结构整板重建**（页边距 16）：
+
+- 页头：「账本流水」+ 右上角「**查账**」chip（替代原「搜索 + 日历」图标）。
+- 筛选卡 358×176：开始日期 / 结束日期（各 161×44 `bg_field`）+ 类型「全部」+ 类目「全部（全部类目）」两个 Spinner + 「筛选」「新增」按钮。
+- 统计行：「共 6 条 ｜ 第 1/1 页」。
+- 列表：5 条可见行（午餐 - ¥28 / 地铁 - ¥6 / 京东购物 - ¥159 / Steam - ¥68 / 瑞幸咖啡 - ¥16），每行 = 38dp 圆底图标 + 标题 + 「日期 ｜ 一级类目」+ 金额 + 「删除」按钮；第 6 条（工资 + ¥8,000）位于滚动区下方（与 Android 一致）。
+- 分页：固定于列表下方「上一页 / 1 / 1 / 下一页」。
+- **未出现**：关键词搜索、假搜索框、假日历查询、排序/批量等未确认功能。
+
+#### 3) Home 实际修改（已完成）
+
+`首页 Home` 由 1 板 → **3 态 × Light/Dark = 6 板**（`默认` / `部分关闭` / `全部关闭`）：
+
+- **Hero**：`本月可用` → 「**当前余额**」+ `¥12,480`（Numeric/Display）+ 右箭头；下方「本月支出 ¥3,520」｜「预算剩余 ¥4,480」；新增「**调整余额**」入口按钮。
+- **顶栏**：删除搜索图标；保留品牌标记 + 月份胶囊（日历图标 + 「9月」），语义 = 当前月份 / 打开月报。
+- **本月支出卡**：`¥3,520` + 「本月累计（1 日至今）」+「预算使用 **44%**」+ 进度条（数值对齐 Canonical）。
+- **本月预算卡**：`¥8,000` / 已花 `¥3,520` / 还能花 `¥4,480` / 「使用率 44%」（对齐 Canonical；原 `¥3,000`/42% 已纠正）。
+- **最近流水**：「最近」+「查看全部 >」+ **今天 / 昨天**分组头 + **固定 5 条**（午餐 - ¥28 · 地铁 - ¥6 · 京东购物 - ¥159 · Steam - ¥68 · 瑞幸咖啡 - ¥16）；**第六笔工资不在 Home**。
+- **三态**：`默认`（四模块全开）· `部分关闭`（仅余额 + 最近流水）· `全部关闭`（统一空态「首页模块已全部关闭 / 可在「我的 → 设置 → 首页显示内容」重新打开。」）。
+- **未表达**：Home 搜索、AI 洞察、余额隐藏/显示、日历筛选、拖拽排序、自由布局、自定义尺寸、模板。
+
+#### 4) 数据一致性检查（实测）
+
+- Ledger 统计「共 6 条 ｜ 第 1/1 页」与 Canonical 六笔交易一致；金额全部符合 Amount Spec（`- ¥28` / `+ ¥8,000` 等，整数无 `.00`）。
+- Home `¥12,480` / `¥3,520` / `¥4,480` / `¥8,000` / `44%` 与 Canonical Snapshot 一致（原 42% / 43% / `¥3,000` 已纠正）。
+- Home 最近流水条数实测 **5**（`homeRecentCount = 5`）。
+
+#### 5) Light / Dark 检查（实测）
+
+- Ledger 与 Home 两行均按同一构建器生成（就地重建，**未使用 `delete + clone` 整行重建**），结构一致。
+- 程序化断言：`ledgerHasSearchIcon = false`、`homeHasSearch = false`、`homeHasEye = false`、`homeBalanceTitle = true`、`homeNoMonthUsable = true`、`homeHasAdjust = true`、`homeAllOffText = true`。
+- 未新增 Token、未新增组件、未改 Phase 2 Design System。
+
+#### 6) 收尾结果（Finalization，2026-09-22）
+
+| 项 | 结果 |
+|---|---|
+| **Home clipping 修复** | 6 块 Home 画板（默认 / 部分关闭 / 全部关闭 × Light/Dark）已设置 **`clipContent = true`**（实测 `clip = true` × 6）。超出画板下边界的内容按视口裁切，等价 Android ScrollView 语义；**未删除交易行、未改数据、未改布局、未改 Board 尺寸**。程序化复核：**`overlap = []`**。 |
+| **几何溢出说明** | 默认态第 4/5 条流水行仍位于画板边界之外（滚动内容），这是 Android 的真实行为；裁切后不再溢出到画布，属预期而非缺陷。 |
+| **导出目视复核** | 导出 8 板（Ledger Light/Dark + Home 三态 × Light/Dark）并集成为 4×2 对照图逐板检查（`out/gate5/g-p3cd.png`）—— **通过**。确认：无溢出画布、无重叠、金额对齐、Typography 正常、Light/Dark 一一对应；Ledger 查账 / 筛选 / 新增 / 删除 / 分页清晰；**未出现**旧搜索语义、旧「本月可用」、余额眼睛、Home AI 洞察；Home 三态正确。 |
+| **Notes 归档** | `04 · Notes` 已追加「UI 2.0 · Phase 3-C/D · Ledger + Home（2026-09-22）」章节（31 个对象），含 Android 核对、Ledger 最终结构、Home 最终结构与三态、Canonical 一致性、Light/Dark、clipping 修复结果、导出目视结果、技术限制与最终状态。 |
+| **新发现问题** | 无新增缺陷。仅记录：Home 默认态第 4/5 条流水行在导航栏下方被视口裁切 —— Android 真实表现，非缺陷。 |
+| **BLOCKER** | **无**。此前阻塞的 3 项（clipping 修复 / 导出目视 / Notes）已全部完成；Penpot 中断后经 4 次重试恢复。 |
+
+#### 7) 最终验收
+
+对照 15 项验收标准：Ledger L/D 正常 ✅ · Home 三态 L/D 正常 ✅ · Home 无越界溢出 ✅（clipContent）· 无新 overlap ✅ · 导出目视通过 ✅ · Canonical Snapshot 一致 ✅ · Amount Spec 一致 ✅ · Light/Dark 结构一致 ✅ · Ledger 无关键词搜索语义 ✅ · Home 无搜索 / AI Insight / 余额眼睛 ✅ · Home 当前余额与调整余额正确 ✅ · Home 最近流水固定 5 条 ✅ · Notes 已归档 ✅ · PROGRESS 已归档 ✅ · 无 blocker ✅。
+
+> **Phase 3-C/D = 执行完成；状态 = 等待 Reviewer 复审（未通过验收，不得记为 PASS / CLOSED）**
+
+**当前状态**：Phase 3-C/D **执行完成**（Ledger 2 板 + Home 6 板）；**阶段状态以 Reviewer 复审结论为准，本节不标记 PASS / CLOSED**。**未进入 P3-E Manual Entry / P3-F Bill Import / Budget 改造**。未修改 Android / 数据库 / 业务逻辑 / iOS / Web / Gold / BLIND / Baseline / 冻结资产。
+
+### Phase 3-E/F · Manual Entry + Bill Import（2026-09-22）— **执行完成；等待 Reviewer 复审（不得记为 PASS / CLOSED）**
+
+> 状态更新（2026-09-23，后加说明）：本阶段的「等待 Reviewer 复审」条件**已满足**（Reviewer 修复批次 01 复审 = **PASS**）→ 阶段状态见文末《Owner Final Acceptance》。**本行以下原有记录文字未作任何修改。**
+
+**日期**：2026-09-22 ｜ **范围**：P3-E Manual Entry（新增一笔 / 编辑一笔）+ P3-F Bill Import（空态 / 预览 / 成功 / 失败）。**未进入 P3 后续阶段、未进入 Budget 改造**。
+
+#### 1) Android 能力核对（只读，先行）
+
+| 页面 | 核对文件 | 实测结论 |
+|---|---|---|
+| Manual Entry | `layout/activity_manual_entry.xml`、`ui/ManualEntryActivity.kt`、`data/prefs/LocalPrefs.kt` | 页头 `manual_title_create`「新增一笔」/ `manual_title_edit`「编辑一笔」；金额输入（64dp / 26sp 粗体）**初始为空** + hint「金额（最多两位小数）」；明细 = 类型 Spinner（默认「支出」）/ 日期（**纯日期、默认当天、无时分**）/ 类目 Spinner（一级 / 叶子，显示为「一级 / 叶子」）/ 支付方式 Spinner（默认 `LocalPrefs.defaultPayMethod` = `PayMethod.CASH`「现金」）/ 备注；`manual_auto` CheckBox「按规则自动分类（未命中用所选类目）」**默认未勾选**；`manual_save`「保存」；状态行 `manual_status` **初始为空**；编辑态**类型不可修改**。**不存在**分类九宫格 / 支出收入分段胶囊 / 时间或时分字段 / 账户字段 / 商户独立字段 |
+| Bill Import | `layout/activity_import.xml`、`ui/ImportActivity.kt`、`core/importing/ImportService.kt`、`values/strings.xml` | 逐字确认：`import_pick`「选择文件（微信 xlsx / 支付宝 csv）」· `import_file`「文件：%1$s」· `import_confirm`「确认导入」· `import_cancel`「取消」· `import_ready`「解析完成，请核对后确认导入」· `import_importing`「导入中…」· `import_done`「导入成功 %1$d 笔，跳过重复 %2$d 笔」· `import_error`「解析失败：%1$s。未写入任何数据，请检查文件后重试。」· `import_cancelled`「已取消，未写入任何数据」· `import_total` / `import_expense` / `import_income` / `import_duplicate` / `import_pending`（「待分类（将归入其他）：%1$d 笔」）· `import_note` 全文。**不存在**拖拽上传 / 格式 chip / 「待导入」/ 导入中心语义 |
+
+**统计口径核对（`ImportService.preview`，逐行确认）**：收支**笔数含重复行**（`expenseN++` / `incomeN++` 对所有行执行）；收支**金额不含重复行**（重复只累加 `duplicateSum`）；`total = records.size`；`duplicateN = duplicates.count { it }`；`pendingN = rows.count { it.pending }`，而 `classifyForPreview` 中收入恒为 `false`、仅支出未命中规则为 `true` → **待分类是支出的子集且含重复行**。
+
+**金额格式核对（`ImportActivity.yuan()` + 对比）**：Import 预览用 `stripTrailingZeros().toPlainString()` → **无千位分隔**；Home `money()`（`HomeActivity.kt:476`）、Ledger `yuan()`（`LedgerListActivity.kt:272`）、我的（`ProfileActivity.kt:331`）均用 `DecimalFormat` + `#,##0`（千位分隔）→ **Android 内部存在格式不一致**，已作为事实登记（详见 §8）。
+
+#### 2) P3-E Manual Entry 实际修改
+
+- **新增 4 板**（`02 · Screens · Light + Dark`）：`记账 · 新增一笔 · Light · 390×784`（0,1800）· `记账 · 编辑一笔 · Light · 390×784`（440,1800）· 同名 Dark 两块（y=2700）。
+- **删除旧板 2 块**：`记账 Manual Entry · Light` / `Dark`（`legacyRemain = []`）。
+- 结构（页边距 20）：状态栏 → 左箭头 + 标题 → 金额卡 350×112（标签「金额」+ 字段 314×64）→ 明细卡 350×412（类型 / 日期 / 类目 / 支付方式 / 备注，字段 314×52、Spinner 行带下箭头）→ 自动分类 CheckBox（20×20，未勾选）→「保存」主按钮 350×48。
+- 新增 vs 编辑差异：标题（新增一笔 / 编辑一笔）· 金额（hint / 回填 `28`）· 备注（hint「备注」/ 回填 `午餐`）· 类型（可选 / **置灰且无下箭头，不可改**）；日期 `2026-09-18`、类目 `餐饮·三餐`、支付方式 `现金` 两态一致。
+- 状态行按 Android 初始态为空白 → **不建空文本对象**，不虚构「保存中…」；**不出现虚假金额 `¥0.00`**。
+- **类目值修正（本轮）**：4 块 Manual 板的类目值由 `餐饮 / 食品餐饮` **修正为 `餐饮·三餐`** —— Android 真实类目树为 `core/category/CategorySeed.kt` 的 **16 一级 / 75 二级叶子**，Spinner 显示 `CategoryCatalog.pathOf()` 的「**一级·叶子**」（分隔符 `·`，`CategoryCatalog.kt:45`；`ManualEntryActivity.kt:80` 直接使用），依据 `assets/builtin_rules.json` 中餐饮类关键词 → `category_path = ["餐饮","三餐"]`。修正后 4 板重新导出复核（`out/gate6b/`）**通过**。
+
+#### 3) P3-F Bill Import 实际修改
+
+- **新增 8 板**：`账单导入 · 空态 / 预览 / 成功 / 失败 · Light · 390×784`（x=880 / 1320 / 1760 / 2200，y=1800）与同名 Dark 行（y=2700）。
+- **删除旧板 2 块**：`账单导入 Import · Light` / `Dark`。
+- 控件顺序严格对齐 Android：标题「账单导入」→「选择文件（微信 xlsx / 支付宝 csv）」主按钮 350×48 → 文件行 → 汇总卡 350×160（总行数 / 支出 / 收入 / 重复（将跳过）/ 待分类（将归入其他））→ **按钮行（「确认导入」与「取消」同行并排，各 171 + 间距 8）** → 状态行 → `import_note` 说明。
+- 四状态：**空态**（无文件行 / 无汇总卡 / 无状态行，确认导入禁用灰）· **预览**（文件行 + 汇总卡 + 「解析完成，请核对后确认导入」，确认导入启用主色）· **成功**（文件行 + 「导入成功 35 笔，跳过重复 5 笔」；汇总按 Android `summaryView.text = ""` **清空**，确认导入禁用）· **失败**（仅选择文件 + 真实 `import_error` 文案，确认导入禁用）。
+- 「解析中」「导入中」为瞬时状态，按 Owner 决策 **D3 / D6 不单独出板**；D5 示例文件名 `微信支付账单(20260901-20260930).xlsx` 已使用。
+
+#### 4) Import Demo Snapshot 与统计关系（D4，本轮新构造）
+
+> 总行数 **40** ｜ 支出 **26 笔，¥2,340** ｜ 收入 **14 笔，¥5,000** ｜ 重复（将跳过）**5 笔，¥260** ｜ 待分类（将归入其他）**3 笔** ｜ 成功后状态行「**导入成功 35 笔，跳过重复 5 笔**」
+
+| # | 真实口径 | 本组数字的自洽关系 |
+|---|---|---|
+| ① | 收支**笔数含重复** | 26 + 14 = **40** = 总行数 |
+| ② | 收支**金额不含重复** | 去重后支出 = 26 − 5 = **21 笔**、¥2,340 − ¥260 = **¥2,080** |
+| ③ | 成功 / 跳过 = 总行数 − 重复 | **35 / 5** |
+| ④ | 待分类为支出子集（含重复） | 3 笔 ⊂ 26 笔 |
+
+**数据边界声明**：Import Demo Snapshot 是**独立的微信账单演示数据集**，与 Canonical 月度账本（`¥3,520` / `¥12,480` / `¥8,000`）**不混合计算**，**不改变 Canonical Demo Snapshot**，未引入冲突语义。
+
+#### 5) 数据一致性与 Amount Spec
+
+- Manual Entry 演示值沿用 Canonical 的 09-18 午餐 −¥28（金额 `28`、日期 `2026-09-18`、`餐饮 / 食品餐饮`、`现金`）。
+- Import 四状态金额与 §4 Snapshot 完全一致，遵循 Amount Spec（整数无 `.00`、`¥` 后无空格、千位分隔）：`¥2,340` / `¥5,000` / `¥260`。
+- 未新增 Token、未新增组件、未修改 Phase 2 已 CLOSED 的 Design System。
+
+#### 6) Light / Dark
+
+- 12 板由**同一构建器生成**（Light 行 y=1800 / Dark 行 y=2700），结构一一对应，未使用 `delete + clone` 整行重建。
+- 每板 390×784、含状态栏实例；复用 Phase 2 的 14 个 Typography 角色样式与既有 Token 色值。
+
+#### 7) 导出目视复核
+
+12 板逐一导出 PNG（`D:\Learn\.drops\penpot-baseline\out\gate6\`：`m-new-l/d`、`m-edit-l/d`、`i-empty-l/d`、`i-prev-l/d`、`i-ok-l/d`、`i-err-l/d`）并集成为 **4×3 对照图 `g-p3ef.png`** —— **通过**：无越界 / 无重叠 / 无裁切；新增 / 编辑差异清晰（编辑态类型置灰且无下箭头）；Import 四状态的「确认导入」启用 / 禁用表现正确；Light / Dark 结构一致。
+
+**复核后已重做**：独立复核发现的 2 项 P1 保真问题修正后，**12 板全部重新导出**（`out/gate6c/`，对照图 `g-p3ef-fixed.png`）并再次目视**通过**（详见 §11）。
+
+复核补充：`编辑一笔` 板「保存」按钮下方**无残留文本**（此前观察为误报，已单独导出复核确认）。
+
+#### 8) 程序化断言（只读实测）
+
+`screensBoardCount = 32`（本轮前 24 板 + 新增 12 板 − 删除 4 块旧板），32 板**全部为 390×784**（`total390 = 32`）；`legacyRemain = []`。
+
+Manual：`noGrid = true`（`gridHits = 0`）· `noSegment = true` · `noAccountField = true` · `noYuanZero = true` · `hasCash / hasAuto / hasAmountHint / hasDate / hasSave = true`。
+Import：`noDrag / noChip / noPending / noCenter = true`；`hasFile / hasPick / hasConfirm / hasCancel / hasReady / hasDone / hasErr / hasTotal / hasExp / hasInc / hasDup / hasUncat = true`。
+
+**两处早期「误报」的更正（重要）**：
+
+1. `noSegment: false` —— 早期断言在全文本层面搜索「收入」，命中的是 Import 预览行「收入：14 笔，¥5,000」（真实 Android 文案）；Manual Entry 文本中只有「支出」。修正后 **`noSegment = true`**。
+2. `noTime: false` —— 匹配 `\d{1,2}:\d{2}` 的 4 处文本**全部是状态栏时钟 `9:41`**（每板共有），「时间」/「时分」字样在 Manual 板中 **0 处** → 不构成 Manual 时间字段，**`noTimeField` 实质为 true**。
+
+#### 9) 新发现问题 / 技术限制 / 未完成项 / Blocker
+
+**新发现问题（3 项，均只登记事实，不自行改写实现或产品定义）**：
+
+1. **Import 预览金额无千位分隔**：Android `ImportActivity.yuan()`（`ImportActivity.kt:193`）用 `stripTrailingZeros().toPlainString()`，而 Home `money()`（`HomeActivity.kt:476`）、Ledger `yuan()`（`LedgerListActivity.kt:272`）、我的（`ProfileActivity.kt:331`）均用 `DecimalFormat` + `#,##0` → **Android 内部不一致**。本轮 Penpot 统一按已确认的 **Amount Spec（千位分隔）**表达，**不改 Android**；标记 **NEED OWNER DECISION（不阻塞本轮验收）**。
+2. **一级类目名「食品餐饮」不是 Android 类目**：真实一级为 餐饮 / 交通出行 / 购物消费 / 居住缴费 / 娱乐休闲 / 医疗健康 / 学习工作 / 人情往来 / 其他 / 工资薪酬…（`CategorySeed.kt`）。本轮已修正 4 块 Manual 板；**已 CLOSED 的 6 处未改**（流水 Ledger Light/Dark 副标题各 1 处、首页 Home 默认 / 部分关闭 × Light/Dark 共 4 处）→ 标记 **NEED OWNER DECISION**（是否回改 Ledger / Home 命名），按边界本轮不修改 P3-C/D 已关闭板。
+3. **口径澄清（非缺陷）**：`ImportService.preview` 的收支笔数含重复行、金额排除重复行；若按「笔数去重」误读会出现 21 + 14 = 35 ≠ 40 的表面矛盾 —— 以真实实现为准。
+
+**技术限制（沿用）**：`Path.content` 不可写；`createShapeFromSvg` 产物不可重挂载；跨页 `appendChild` 禁止；`File.name` 只读；`export_shape` 仅单画板；插件标签页会被浏览器冻结（须 Owner 切前台唤醒，单纯重试无效）；`delete + clone` 整行重建不可靠（改用就地构建）。本轮**未触发**插件冻结。
+
+**未完成项**：无（本轮范围内）。P3 后续阶段与 Budget 改造未开始，按边界不执行。
+
+**Blocker**：**无**。
+
+#### 10) 独立复核与复核后修正（2026-09-22）
+
+**独立复核方式**：由一个**独立复核 Agent** 仅凭 Android 源码 + Penpot 只读盘点进行核对（不转述本轮结论），并另做逐像素 Light/Dark 结构对比：6 对板**边缘差 0.00–0.10%**（仅 12–24px 抗锯齿）、ink 包围盒完全相同、边缘 3px 内 ink = 0 → 无越界 / 裁切，L/D 几何一致。
+
+**复核发现且已修正（本轮范围内，3 项）**：
+
+| # | 问题 | Android 依据 | 修正结果 |
+|---|---|---|---|
+| F1 | Import「确认导入」「取消」在 Penpot 中各占整行堆叠 | `layout/activity_import.xml`：两按钮同属一个 horizontal `LinearLayout`，各 `0dp + weight=1`，cancel `marginStart=8dp` → **并排各 171dp** | 8 板改为**同行并排**（x=20 / 199，各宽 171、间距 8），并收回因此空出的一行（其下元素上移 58） |
+| F2 | Import「成功」态仍显示汇总卡 | `ImportActivity.confirmImport()` onSuccess：`summaryView.text = ""`（汇总清空、文件名保留） | 2 块「成功」板**移除汇总卡**并上移后续控件 172，保留文件行 + 状态行 |
+| F5 | ① 未勾选 CheckBox 无描边（浅底几乎不可见）② 金额 hint 15/400 | Android CheckBox 未勾选为**描边方框**；金额 EditText `textSize=26sp / bold`（hint 同字号） | ① 加 1px `#6B7280` 描边；② hint 改 **20/700**（与金额值同字号；受 314dp 字段宽约束，避免溢出） |
+
+**修正后断言（只读实测，8 + 4 板）**：Import 8 板 `sameRow = true` × 8、`widths = [171,171]`、`gap = 8`、`withinBoard = true`；`空态 / 失败` 无汇总卡、`预览` 有汇总卡、`成功` **无汇总卡且保留文件行 + 「导入成功 35 笔…」状态行**。Manual 4 板 `checkboxStroke = true`、`hasCatPath = true`（`餐饮·三餐`）、`oldCatGone = true`、hint 与金额值同为 20/700 级。
+
+**复核后仍未修改（跨阶段，登记为 NEED OWNER DECISION）**：Ledger 2 板 + Home 6 板中的类目命名与 Android 真实一级类目不符（详见 §9-2）。按本轮边界**不修改 P3-C/D 已关闭板**。
+
+**有意保留的处理差异（已写入 Notes）**：Import 汇总在 Android 为纯文本块（15sp、无卡片底色），Baseline「预览」态以 surface 卡片承载（与 Baseline 其他页面的卡片语言一致）；金额字号 Android 26sp 粗体 vs Baseline 20/700。
+
+#### 11) 归档与最终验收
+
+- `04 · Notes`：**唯一**新增章节「UI 2.0 · Phase 3-E/F · Manual Entry + Bill Import（2026-09-22）」（**47 个对象**，含 Android 核对 / Manual 结构 / Import 四状态 / Import Demo Snapshot 与统计关系 / 数据边界声明 / Light-Dark / 导出复核 / 断言 / 技术限制 / 金额格式补充记录 / 类目值修正记录 / **按钮排布与成功态修正记录**）。Notes 板高度 4327 → **6299**（实测），文本对象 **140** 个、越界 `overflow = []`；未创建重复章节。
+- `PROGRESS.md`：本记录追加于既有唯一 `## UI 优化与润色（UI 2.0）` 下，**未修改任何历史记录**、未创建第二个 UI 2.0 标题。
+
+| 验收项 | 结果 |
+|---|---|
+| 1 P3-E 新增/编辑 Light/Dark 结构一致 | ✅ |
+| 2 P3-F 四状态 Light/Dark 结构一致 | ✅ |
+| 3 无旧九宫格 / 分段胶囊 / 拖拽区 / 虚假搜索等违规语义 | ✅（断言 + 目视） |
+| 4 Amount Spec 一致 | ✅ |
+| 5 Light/Dark 对应 | ✅ |
+| 6 文字均来自真实 Android 能力或已确认 fixture | ✅（逐字核对 + D5 文件名） |
+| 7 导出目视检查全部新画板（12 板） | ✅ |
+| 8 `04 · Notes` 新增唯一 P3-E/F 章节 | ✅ |
+| 9 `PROGRESS.md` 追加、保留历史、无重复阶段标题 | ✅ |
+| 10 无无法确认项 / Penpot 技术风险 | ✅（2 项差异均登记为 NEED OWNER DECISION，不自行改写实现或产品定义） |
+| 11 独立复核发现的 F1 / F2 / F5 已修正并复验 | ✅（断言 + 12 板重导目视通过；跨阶段类目命名按边界只登记不改） |
+
+> **Phase 3-E/F = 执行完成；状态 = 等待 Reviewer 复审（未通过验收，不得记为 PASS / CLOSED）**
+
+**当前状态**：P3-E Manual Entry（4 板）+ P3-F Bill Import（8 板）**执行完成**，画板总数 **32**；**不标记 CLOSED，等待 Reviewer 复审**。未修改 Android / 数据库 / 业务逻辑 / iOS / Web / Gold / BLIND / Baseline / 冻结资产；**未进入 P3 后续阶段与 Budget 改造**。
+
+---
+
+### Reviewer 审查状态（2026-09-23）· 由 Reviewer 追加，非 Executor 记录
+
+> 本节由**独立 Reviewer** 追加，**不修改、不覆盖、不改写**上方任何既有记录。
+> 完整审查条目见 `Reviewer.md` 的 `## UI 2.0（Penpot 设计基线）` 节。
+
+- **审查对象**：Penpot UI 2.0 **Phase 3（P3-A～F）**。审查基线：HEAD `1a272b6`；冻结 Bundle `review/ui2-p3/`。
+- **审查性质**：**首次独立第三方审查**（此前本工作流的 `PASS / CLOSED` 仅为 Executor 自述）。
+- **Reviewer 独立结论：`CONDITIONAL PASS`** —— **不判定为 PASS，也不标记 CLOSED**。
+
+**分项结论**
+
+| 批次 | Reviewer 结论 |
+|---|---|
+| P3-A AI 记账 | PASS |
+| P3-B 我的 | PASS（附证据质量异议） |
+| P3-C 流水 | **CONDITIONAL PASS** |
+| P3-D 首页 | **CONDITIONAL PASS** |
+| P3-E 记账 | PASS |
+| P3-F 账单导入 | PASS |
+| **整体** | **CONDITIONAL PASS** |
+
+**阻断项（P1，默认阻塞阶段通过）**
+
+1. **K1 类目命名与 Android 真实类目不符，且落在 P3-C/D 的已 CLOSED 板上**：`流水 Ledger`（L/D 各 1 处）+ `首页 Home`（4 处）出现「食品餐饮」，Ledger 另有「娱乐游戏」；真实一级为 餐饮 / 交通出行 / 购物消费 / 居住缴费 / 娱乐休闲 / …；同板自相矛盾（午餐=食品餐饮 vs 瑞幸咖啡=餐饮）。→ **需领导裁决**。
+2. **存在开放的 NEED OWNER DECISION 项 ⇒ 与「PASS / CLOSED」自述冲突**；且 **`Phase 3-A/B` 从未被标记 CLOSED**（原文仅「完成」）。→ 「P3-A～F 已完成并关闭」的表述**不成立**。
+3. **§7 / 决策 B4 未执行**：`月报` 板仍保留「支出｜收入｜总览」分段（Reviewer 两次独立查看确认）。
+4. **Canonical 数据一致性未达成**：K4 `预算` 板 ¥3,000 / ¥1,280 / 42%（Canonical ¥8,000 / ¥3,520 / 44%）；K5 `月报` 43% vs Home 44%（3,520÷8,000 = 44%，43% 为错误值）。
+
+**非阻断项**：N1 36 项断言的证据强度被高估（`myEntryCount = 9` 而要求为 8，Reviewer 实际清点确为 8；`homeRecent5 = 5` 但导出板可见仅 2 条）；K2 有意保留的视觉差异；K3 属 **Android 侧**缺陷；K6/K7/K8/K9 已登记项。
+
+**证据缺口**：G1 无 git 版本（可接受限制，但无法证明当时内容此后未被改动）；G3 现场复核**仅到文本层**，颜色/间距/图层/图形与 Light-Dark 结构一致性**未获独立证实**；G2/G4/G5 为非阻断或可接受限制。
+
+**需领导决定（5 项）**：① K1 回改或接受；② `月报`「收入/总览」是否本轮删除；③ K4/K5 由哪个阶段收口；④ `月报` / `预算` 两块板的**归属阶段与验收时点**（当前不在 P3-A～F 内却受 §7/§12/§22 约束 → **归属真空**）；⑤ 是否更正 `PROGRESS.md` 的阶段状态表述。
+
+**最小修复**：6 处「食品餐饮」→「餐饮」、1 处「娱乐游戏」→「娱乐休闲」；`月报`「预算使用 43%」→ 44%；`预算` 板数值待裁决后改；`PROGRESS.md` 阶段状态表述由 Executor 更正。
+
+> **在本节所列阻断项与需决策项处理完毕并经 Reviewer 复审之前，UI 2.0 P3-A～F 不判定为 PASS / CLOSED。**
+> 本节为 Reviewer 追加内容；Executor 的既有记录保持原样，未作任何修改。
+
+---
+
+### P4-0 · Baseline Consistency / 启动前置收口（2026-09-23 · Executor）
+
+> **性质**：P3 已由 Owner Final Acceptance 正式收口（`UI 2.0 Phase 3（P3-A～F） = PASS / CLOSED`，见**下方**《Owner Final Acceptance》节）。
+>
+> **顺序说明（重要）**：本文件为**追加式**记录，**排列顺序不代表时序** —— 本节（P4-0，记录于 Owner 收口之后）在文件中的位置位于《Owner Final Acceptance》与 Reviewer《复审状态》**之上**，阅读时请以各节标注的日期与内容为准。
+> **本节为 P4 启动前置收口**：归属裁定 + 预算 AI 真实语义修正 + Home 可见性决定固化 + 版本控制前治理记录。
+> **不重开 P3**；**未修改**任何 P3 历史结论与冻结证据（`review/ui2-p3/`、`review/ui2-p3-fix-01/`、`review/p0|p1|p2`）；**未进入 P4-A**。
+
+#### 1) 月报 / 预算 4 板正式归属
+
+| 板 | 归属 |
+|---|---|
+| `月报 Month Report · Light` / `Dark` | **P4-0** |
+| `预算 Budget · Light` / `Dark` | **P4-0** |
+
+Owner 明确：这 4 张板**不是 P3 的 reopen 项**；其后续修改与验收在 **P4-0** 名下进行（原「归属真空」就此关闭）。
+
+#### 2) 预算页 AI 建议：修正为 Android 真实语义（**已完成**）
+
+- **Android 真实能力**（`BudgetActivity.kt` / `values/strings.xml` / `layout/activity_budget.xml`）：卡片按钮 `budget_advice_button` =「**生成调整建议**」，**由用户点击后**才请求；建议文本初始为空；点击后进入「正在请求建议…」→ 成功 / 「尚未设置预算，无法生成调整建议」/ 错误；隐私口径 =「建议只发送当月聚合预算摘要…不自动修改任何数据。」
+- **本次改动（最小）**：
+  - **删除**两行**虚构的已生成建议**（L/D 各 2 个文本对象，共 4 个）：「本月餐饮支出较上月增加 18%，」与「建议适当控制外出就餐频次。」；
+  - **新增**真实按钮 **`btn-生成调整建议`**（118×32，样式取自同页 `btn-添加预算`：圆角 14、ink 文案），L/D 各 1 个；
+  - **未改**卡片尺寸（350×86）与页面整体结构；**未新增 AI 能力**、未改隐私口径、未改其它卡片。
+- **结果**：预算页 AI 区域现表达「**待生成 / 点击后生成**」，不再虚构已生成的 AI 内容 ✅。
+- **证据**：`repo:review/ui2-p4-0/evidence/budget-after/`（修复后 2 板）+ `contact-sheet-budget-ai-state.png` + `log-p4-0-fix.txt` / `log-p4-0-card-before.md` / `log-p4-0-btn-style.txt`。
+
+#### 3) Home 最近流水：Owner 决定（**无设计改动**）
+
+> **不要求**首屏无需滚动即可看到全部 5 条；**5 条记录实际存在即可**。
+> **不得**压缩 Hero、预算卡、支出卡或流水行高，**不得**进行版式重排。
+
+- 该项**不再作为 P4 blocker**；本次**未做任何修改**。
+- 既有实测（保留为记录）：5 条金额行均在设计中（y=576/636/720/780/840），受 390×784 视口 + 72px 底部导航裁切；与 Android 首页 `ScrollView` 语义一致。
+
+#### 4) Git / 证据治理（**未执行 add / commit / push**）
+
+- 完整清单与建议动作：`repo:review/ui2-p4-0/GOVERNANCE.md`。
+- 现状要点：**两份 UI 2.0 任务书与全部 `review/*` 证据包均未被 git 跟踪**（工作区唯一副本）；`PROGRESS.md` 的 UI 2.0 段与本记录、`Reviewer.md` 的追加内容均为**未提交的工作区改动**；`Reviewer.md` / `BLOCKED.md` 由外部进程持续写入。
+- 冻结包完整性：`review/p0` / `review/p1` / `review/p2` / `review/ui2-p3` 逐文件 SHA-256 复核 **0 缺失 / 0 变化** ✅（`ui2-p3-fix-01` 无 MANIFEST，按目录内容为准）。
+- 建议（待执行，本任务不做）：① 两份任务书纳入 git；② 提交 PROGRESS 的 UI 2.0 段与 P4-0 记录；③ 制定 `review/*` 证据包的入库/归档策略；④ `Reviewer.md` / `BLOCKED.md` 由责任方确认后提交；⑤ 提交前重跑冻结包校验并确认未改写历史 Review 条目。
+
+#### 5) 边界与验收
+
+| 验收项 | 结果 |
+|---|---|
+| 月报 / 预算正式归属 P4-0 | ✅ 已记录（§1） |
+| 预算 AI 状态与 Android 真实能力一致 | ✅ 已修正并导出复核（§2） |
+| Home「5 条不要求首屏全显」正式记录 | ✅ 已记录，无设计改动（§3） |
+| Git / 证据治理状态明确 | ✅ `repo:review/ui2-p4-0/GOVERNANCE.md` + §4 |
+| 更新 PROGRESS | ✅ 本节 |
+| 未修改 P3 历史结论与冻结证据 | ✅ 冻结包逐文件 SHA-256 复核 0 变化；历史 Reviewer 条目原文未改 |
+
+**边界遵守**：未重开 P3；未扩展 Token；未修改底部导航；未新增功能；未重新设计页面；未处理 K3（Android 缺陷）与 K6/K7/K8/K9 等非阻断项；**未进入 P4-A**。
+
+**P4-0 状态**：**完成**（本批次全部验收项达成）。**P4-A 未启动**。
+
+---
+
+### Phase 3 · 修复批次 01（2026-09-23 · Executor）— **等待 Reviewer 复审**
+
+> 本节由 Executor 按 Owner 裁决（2026-09-23）执行，**只记录本次修复事实**；不修改 Reviewer 追加节，也不改写任何历史记录。
+> **状态：未通过验收；P3-A～F 仍为 `CONDITIONAL PASS`（Reviewer 2026-09-23），不得标记 PASS / CLOSED。**
+
+**裁决来源**：Owner 裁决 5 项（K1 / B3 / K4 / K5 / B2）+ 1 项额外确认（Home 最近流水可见性）。
+
+| # | 裁决项 | 实际执行结果 |
+|---|---|---|
+| 1 | K1 类目名修正：`食品餐饮`→`餐饮`、`娱乐游戏`→`娱乐休闲` | **12 处文本已替换**（流水 Ledger L/D ×2、首页 Home 默认/部分关闭 × L/D ×2）；全 32 板复扫 `食品餐饮 = 0`、`娱乐游戏 = 0` |
+| 2 | B3 月报删除「收入」「总览」 | 已删除 `seg-收入` / `seg-总览` 两个 tab 板（L/D 各 2，共 4 个对象），**仅保留 `seg-支出`** |
+| 3 | K4 预算统一 Canonical | 已改：`已用 42%→44%`、`¥3,000→¥8,000`、`¥1,280 / ¥3,000→¥3,520 / ¥8,000`（L/D 各 3 处）；主进度条 fill `130→136`（= 310×44%）并更名 `fill 44%`；分类预算条恢复并保持 `餐饮 53%`（138/260）、`游戏 100%`（260/260） |
+| 4 | K5 月报 43%→44% | 已改 `预算使用 43% → 预算使用 44%`（Light + Dark 各 1 处） |
+| 5 | B2 PROGRESS 阶段状态表述 | 已更正 Phase 3-C/D 与 Phase 3-E/F 的标题、结论行与「当前状态」表述：**改为「执行完成；等待 Reviewer 复审」，不再出现 P3 的 `PASS / CLOSED`** |
+
+**额外确认 · Home「最近流水 5 条」可见性（实测，未修改）**
+
+- 实测（首页 Home · 默认 · Light）：5 条金额行**全部存在于设计中**，y 分别为 576 / 636 / 720 / 780 / 840（行高 54）；
+  底部导航位于 y=712…784，画板高 784、`clipContent = true`。
+- 即：**第 1–2 条在导航之上可见，第 3 条位于导航之下，第 4–5 条在画板下边界之外** —— 属「5 条实际存在，受 390×784 视口 + 底部导航裁切」（与 Android 首页 ScrollView 语义一致）。
+- 按 Owner 裁决第 1 条（「5 条实际存在，只是导出裁切导致不可见 → 不修改」）**未做改动**。
+- ⚠️ 若 Owner 的意图是「不滚动即可见 5 条」，则需压缩上方 Hero / 两张卡片或缩小行高（属版式重排，超出本次「不重设计」边界）→ **留待 Owner 裁决**。
+
+**过程事故与纠正（如实记录）**：第一批次脚本在处理进度条时**误改了预算页 3 条进度条的 track/fill 宽度**；随即在同一批次内按冻结基线值恢复（track 310 / 260 / 260）并按 44% 口径设定主条 fill，复核通过（`evidence/log-fix02b-parsed.md`）。**未影响其它页面与冻结 Bundle。**
+
+**本次修复证据（新目录，不覆盖冻结 Bundle）**：`review/ui2-p3-fix-01/`
+
+- `CHANGES.md`：逐项修复前后差异（文本级 before → after）
+- `VERIFICATION.md`：修复后校验（全板复扫 + 12 板重新导出目视 + 进度条几何复核 + Home 可见性实测）
+- `evidence/boards-before/`（8 张，来自冻结 Bundle 的修复前导出）、`evidence/boards-after/`（12 张，修复后重新导出）、`evidence/contact-sheet-month-budget.png`、`evidence/penpot-post-fix-scan.json`、`evidence/log-*.md`
+
+**冻结关系**：`review/ui2-p3/`（2026-09-23 Freeze）**未被修改**，仍是修复前的证据基线；本次修复单独留证。
+
+**当前状态**：**等待 Reviewer 复审**（复审对象 = 上述 5 项修复 + Home 可见性实测结论）。**未进入 P4；未修改 Android / iOS / Web / 数据库 / 业务逻辑 / Gold / BLIND / Baseline / 冻结资产；未修改底部导航与 Token 体系。**
+
+---
+
+### Owner Final Acceptance · UI 2.0 Phase 3（P3-A～F）（2026-09-23）
+
+> **本记录为追加收口记录（append-only）**，不修改、不覆盖、不改写任何既有记录，包括：
+> Reviewer 追加的《Reviewer 审查状态（2026-09-23）》节、Executor 的 Phase 3-C/D 与 Phase 3-E/F 记录、以及《Phase 3 · 修复批次 01》记录。
+>
+> **顺序说明**：本文件为追加式记录，**排列顺序不代表时序** —— Reviewer 的《复审状态（2026-09-23）》小结位于本节**下方**（其记录时间早于本节）。各节内容各自完整，结论以本节为最新阶段状态。
+
+#### 收口依据（事实）
+
+| # | 依据 | 来源 |
+|---|---|---|
+| 1 | **Reviewer 修复后复审结论 = PASS**（上一轮 4 项阻断 + 1 项状态问题全部解决，**未发现新的阻断问题**；复审由 Reviewer **自行做像素级比对**，未采信 Executor 扫描结论） | `repo:Reviewer.md` · `### Re-review: 2026-09-23 · UI 2.0 · Phase 3（P3-A～F）修复批次 01 复审`（L4456 起）；其「是否可以进入 Owner 最终验收 = 可以」 |
+| 2 | **分项结论：P3-A / P3-B / P3-C / P3-D / P3-E / P3-F 全部 PASS** | 同上（首轮分项结论中 P3-C/D 的阻断项已由修复批次 01 清除，复审后转 PASS） |
+| 3 | **新增阻断问题 = 0** | 同上复审条目 |
+| 4 | **Owner 最终接受 = 是** | Owner 裁决（2026-09-23，本收口指令） |
+| 5 | 修复批次 01 已执行并留证（K1 / B3 / K4 / K5 / B2 五项 + Home 可见性实测） | `repo:review/ui2-p3-fix-01/`（CHANGES / VERIFICATION / boards-before / boards-after / penpot-post-fix-scan.json） |
+| 6 | 修复前冻结证据保持原样 | `repo:review/ui2-p3/`（2026-09-23 Freeze，未被修改） |
+
+#### 最终状态（明确标记）
+
+> ## **UI 2.0 Phase 3（P3-A～F） = PASS / CLOSED**
+
+生效说明：本节生效后，上方两处「执行完成；等待 Reviewer 复审（不得记为 PASS / CLOSED）」的**前置条件已满足**，阶段状态以本节为准；**上述历史文字保持原文未改**，作为时间线证据保留。
+
+#### 本次收口范围（只做状态记录）
+
+- **只**在 `PROGRESS.md` 追加本节，并在两处 P3 章节标题下各加一行「状态更新」指针（后加说明，不改原文字）。
+- **未修改** `review/ui2-p3/` 与 `review/ui2-p3-fix-01/`（证据保持原样）。
+- **未进入 P4**；**未修改** Penpot / Android / iOS / Web / 数据库 / 业务逻辑 / Gold / BLIND / Baseline / 冻结资产；**未修复**任何 N / G / K 遗留项。
+- **未改写** 历史 Reviewer 结论（Reviewer 的首轮 `Conditional Pass` 与复审 `PASS` 条目并存保留）。
+
+#### 遗留项清单（**已登记，本次未处理，不阻断 P3 收口**）
+
+| 类 | 项 | 当前状态 |
+|---|---|---|
+| N | N1 36 项断言的证据强度被高估（`myEntryCount=9` vs 要求 8；`homeRecent5` 与可见性差异） | 已登记；证据质量类，不阻断 |
+| N | N2 Import 汇总块视觉取舍 / N4 K8 各项遗留 / N5 K6 画布坐标重叠 / N6 K9 Penpot 技术限制 | 已登记；非阻断 |
+| N | N3 K3 Android `ImportActivity.yuan()` 无千位分隔 | **Android 侧**遗留，转 Android 工作流 |
+| G | G1 / K10：UI 2.0 记录与两份任务书**未纳入版本控制** | 建议后续纳入 git（非阻断） |
+| G | G3 / G6：现场复核仅到文本层；Light/Dark「结构一致」未获独立证实 | 需 Phase 2 侧专门复核（非阻断） |
+| G | G2 / G4 / G5 | 已定性为非阻断或可接受限制 |
+| K | K2 / K6 / K7 / K8 / K9 / K11 | 已登记，按 Owner 指令本次不处理 |
+| 裁决项 | ① `月报` / `预算` 两板的**阶段归属**（原「归属真空」）；② `预算` 板**静态 AI 建议文案**与 Android「点击后生成」表述一致性；③ Home「最近流水 5 条」**是否要求不滚动可见**（若要求需版式重排） | **待 Owner 后续裁决**（均不阻断 P3） |
+
+#### 下一阶段
+
+- **P4 未启动**（本轮只做状态收口）。若启动 P4，建议优先处理：上述「裁决项」①②③、K7 未决设计项归属、K8 已知限制的 Phase 6 归属、以及 G1/K10 的版本控制纳入。
+- Android / iOS / Web 侧与本工作流的**同名阶段差异**（Android 0.1.1 P3/P4 vs UI 2.0 Phase 3/4）继续按既有术语澄清执行。
+
+---
+
+### Reviewer 复审状态（2026-09-23）· 修复批次 01 · 由 Reviewer 追加，非 Executor 记录
+
+> 本节由**独立 Reviewer** 追加，**不修改、不覆盖、不改写**上方任何既有记录（含 Executor 的修复批次记录与本文件早前的 Reviewer 审查状态节）。
+> 完整复审条目见 `Reviewer.md` 的 `## UI 2.0（Penpot 设计基线）` → `### Re-review: 2026-09-23 · UI 2.0 · Phase 3（P3-A～F）修复批次 01 复审`。
+
+- **复审对象**：`review/ui2-p3-fix-01/`（对照只读的修复前冻结 `review/ui2-p3/`）。
+- **复审方式**：**只读**。**未采信** `penpot-post-fix-scan.json` 与 Executor 断言，改由 Reviewer **自行做像素级比对**
+  （直接读取 PNG 像素，对 12 张 after 板与冻结基线逐像素求差 + 逐行差分带 + 进度条几何量测）。
+- **Reviewer 复审结论：`PASS`**
+
+**上一轮阻断项 / 状态问题逐项复核（全部已解决）**
+
+| # | 上一轮要求 | 复核结果 |
+|---|---|---|
+| K1 | `食品餐饮` → `餐饮` | ✅ 已解决（目视 5 行副标题；差分带仅落在副标题列 x=[122..165]） |
+| K1 | `娱乐游戏` → `娱乐休闲` | ✅ 已解决（Steam 行现为「娱乐休闲」= `CategorySeed.kt` 真实一级） |
+| B3 | 月报仅保留「支出」 | ✅ 已解决（差分带一 y=110..143 = 被删的两个 tab 板区域） |
+| K4 | 预算统一 `¥8,000 / ¥3,520 / 44%` | ✅ 已解决（主进度条填充 run-length **128 → 134 px（+6）**，与 310×(44%−41.9%) 吻合） |
+| K5 | 月报统一 `44%` | ✅ 已解决（差分带二 y=268..277 = 该文本行；3,520÷8,000 = 44.0%） |
+| B2 | 阶段状态不得提前标 PASS / CLOSED | ✅ 已解决（3-C/D 与 3-E/F 标题 / 结论行 / 当前状态均已改；残留 `PASS / CLOSED` 仅属 Phase 2，合理） |
+
+**特别检查结论**
+
+- **修复只影响预期对象** ✅ —— 差异全部落在文本笔画与主进度条端点；**`首页 Home · 全部关闭 · Light/Dark` 与冻结基线逐像素完全相同**；未触及卡片 / 图标 / 导航 / 环图 / 趋势图 / 按钮。
+- **无新的视觉 / 结构 / 语义回归** ✅
+- **进度条事故已完全恢复** ✅ —— 主条为**有意** +6 px（42%→44%）；**餐饮条几何完全一致**（136/136 px，仅端点 1 px 抗锯齿色差属重渲染）；**游戏条区域无任何差异行**（逐像素一致）。
+- **Light / Dark 一致** ✅ —— 成对修改的差异像素量高度对称（月报 6111/6143、预算 447/446、流水 564/562）。
+- **P3-A～F 原验收仍满足** ✅ —— 目视 `流水 Ledger · Light`（after）：查账 / 筛选 / 新增 / 删除 / 分页 / 共 6 条 / 无关键词搜索 全部在位；其余批次板未出现在任何差分带中。
+- **旧 Freeze 保持不变** ✅ —— `review/ui2-p3/` 的 `P3-MANIFEST.json` **102/102 逐文件 SHA-256 全部一致**（0 changed / 0 missing）。
+- **未将非阻断证据缺口升级为阻断** ✅；**K2 / K3 / K6–K11 未处理不否定本次修复** ✅。
+
+**分项结论**：P3-A PASS ｜ P3-B PASS（附证据质量备注）｜ P3-C PASS ｜ P3-D PASS ｜ P3-E PASS ｜ P3-F PASS。
+**整体结论：PASS**。**新的阻断问题：无**。
+
+**当前证据缺口（不阻断）**：G1 无 git 版本（UI 2.0 段与两份任务书仍未提交，`git diff --stat` 显示本段 **+635 行未提交**）；G3 未逐对象比对颜色/间距/组件引用（本轮已由像素级几何核验部分弥补）；G5 无 Android 构建/测试证据（P3 为设计侧）；G7 修复后仅重导 12 张受影响板，其余 20 板未重导（未出现在任何差分带中）。
+
+**需 Owner 知晓（不阻断）**：① `月报` / `预算` 板的**阶段归属**仍为流程待决项（按 Owner 裁决 2 不作为 P3 阻断）；② Home「最近流水 5 条」视口裁切按裁决 1 **不作要求、未修改**；③ `预算` 板**静态 AI 建议文案**按裁决 3 保留，其与 `BudgetActivity`「点击后生成」真实交互的表述一致性建议后续澄清；④ UI 2.0 段与两份任务书**仍未纳入版本控制**（G1 / K10）。
+
+> **状态：本次修复批次 01 通过 Reviewer 复审（PASS）；P3-A～F 达到 Reviewer PASS 条件，可进入 Owner 最终验收。**
+> 按 `REVIEW-RULE.md`，**最终是否接受仍由 Owner 决定**；本节不代替 Owner 验收。
+> 本节为 Reviewer 追加内容；Executor 的既有记录保持原样，未作任何修改。
+
+---
+
+### P4 · Home + Budget + Month Report 页面精修（2026-09-24 · Executor）— **执行完成；未 Freeze、未送 Reviewer**
+
+> 状态更新（2026-09-25，后加说明）：本节标题与文末状态行中的「未 Freeze、未送 Reviewer」为**写作时点（2026-09-24 上午）**的历史表述，**保持原文未改**；P4 后续实际进展——Freeze 完成、Reviewer 首审与复审、Review Fix 01、收口文档修正——见文末《P4 状态更新（2026-09-25 · 后加说明）》。**本行以下原有记录文字未作任何修改。**
+
+> **性质**：按 Owner「P4 页面精修正式开工」指令执行的**整批**页面精修（Home + Budget + Month Report），**不做小阶段拆分**。
+> **本节为追加记录**：不修改、不覆盖、不改写任何既有记录（含 Reviewer 两节）；**未执行 Freeze**、**未送 Reviewer**、**未进入下一阶段**。
+> **未修改** `review/p0|p1|p2`、`review/ui2-p3`、`review/ui2-p3-fix-01`、`review/ui2-p4-0` 等冻结证据；**未修改** Android / iOS / Web / 数据库 / 业务逻辑 / Gold / BLIND / Baseline。
+
+#### 1) 范围与依据
+
+| 项 | 内容 |
+|---|---|
+| 依据 | Owner P4 指令（Home / Budget / Month Report 结构定义 + 全局约束 + 最终检查清单）；Owner P4-0 裁决（F1 按钮样式、F2 AI 初始态、F4 不虚构添加预算） |
+| 目标板 | `首页 Home · 默认 / 部分关闭 / 全部关闭 · Light/Dark`（6）、`预算 Budget · Light/Dark`（2）、`月报 Month Report · Light/Dark`（2）＝ **10 板** |
+| 未动板 | 其余 **22 板**（AI 记账 6 / 我的 2 / 流水 Ledger 2 / 记账 4 / 账单导入 8） |
+| 画板总数 | **32 → 32**（未增板、未删板） |
+
+#### 2) Android 能力核对（只读，先于设计）
+
+- **Home**（`activity_home.xml` / `HomeActivity.kt`）：`home_block_month_expense` **无点击监听** → 该卡**不加 chevron**；`home_block_budget` `clickable=true` → 保留 chevron（真实可进预算页）；`home_budget_categories` 为真实分类预算明细，**最多 3 行且无数据整块隐藏**（本轮展示 Owner 指定的餐饮 / 游戏 2 行）；`home_recent_all`「查看全部」真实存在；`RECENT_COUNT = 5` 不变。
+- **Budget**（`activity_budget.xml` / `BudgetActivity.kt` / `BudgetService.kt`）：hero = 本月预算 + 已支出 + 剩余 + 超额标记 + 进度条；**总预算设置** = `budget_total_hint` + `budget_save_total`；**分类预算设置** = 类目 Spinner + `budget_category_hint` + `budget_save_category`；分类预算**只列已设置项**（被删类目进 orphans）；`budget_total_line` 提供「已支出 / 剩余 / 使用率」口径；**`over = spent > budget`（严格大于）→ `¥60 / ¥60` = 100% 不属超支**；AI 卡初始态 = 按钮 + **空** `budget_advice_text` + 始终显示的 `budget_privacy_note`，`budget_advice_heading` **仅成功写入后出现**。
+- **Month Report**：消费分析定位（支出摘要 + 分类 + 近 12 个月趋势）；无收入 / 总览分段。
+
+#### 3) 实际修改（Penpot `02 · Screens · Light + Dark`）
+
+| 板 | 结构变化 |
+|---|---|
+| Home · 默认 | Hero 350×96（当前余额 `¥12,480` + 调整余额，**删除重复的本月支出 / 预算剩余**）；本月支出卡 350×224（`¥3,520` + 「本月累计（1 日至今）」+ 分类环图 120px + 5 行图例：餐饮 `¥1,197` / 交通 `¥528` / 购物 `¥492` / 日用 `¥316` / 其他 `¥987`）；本月预算卡 350×204（`预算 ¥8,000` + chevron｜已花 `¥3,520` / 剩余 `¥4,480` / 使用率 `44%` + 总进度 138/314｜分类预算：餐饮 `¥420 / ¥800` 53%、游戏 `¥60 / ¥60` 100%）；「最近」5 条（今天 2 / 昨天 3，行高 54 未压缩） |
+| Home · 部分关闭 | Hero + 最近流水 5 条（无本月支出 / 预算卡） |
+| Home · 全部关闭 | Hero + 空态卡（文案未改） |
+| Budget | 顶部总预算卡 350×112（`¥8,000`｜已用 `¥3,520` / 剩余 `¥4,480` / 使用率 `44%` + 总进度）→「专项预算」餐饮（环形 53% + 横向 136/256）、游戏（环形 100% + 横向 256/256，**100% 改用 primary 色**）→「预算设置」卡 350×116（总预算输入 + 保存总预算｜类目 + 分类预算输入 + 保存分类预算）→ AI 建议卡 350×124（`btn-生成调整建议` 150×40 + **空文本位** + 隐私说明两行）；**删除 `+ 添加预算` 与「生活用品 未设置」** |
+| Month Report | **移除预算管理语义**（删除「预算使用 44%」文本、进度条、`¥3,520 / ¥8,000` 支出-预算对）；本月支出卡 126 → 84；支出分类卡 y=262、趋势卡 y=564；仅保留「支出」分段 |
+
+#### 4) Design System / 边界
+
+- **零新增 Token、零新增组件**；复用 `primary` / `primary_container` / `surface_variant` / `home_progress_track` / `tile_*` / `cat_*` / `hero_*` 等既有 Token 与既有组件（状态栏 / 底部导航栏（设计稿）/ 图标）。
+- **F1 落实**：`btn-生成调整建议` = 背景 `surface_variant`（Light `#EDF1EE` / Dark `#262B28`）、圆角 14、文字 `ink`（`#1F2328` / `#E8EAED`）、**15px + bold**；卡片底色对齐 Android `bg_budget_card` = `primary_container`。
+- **F2 落实**：AI 卡 = 按钮 + 空文本位 + 隐私说明；**不再绘制初始态不可见的标题**，也不虚构「已生成建议」。
+- 环图 / 环形进度沿用已验证的「SVG + 容器画板」方案；未改底部导航；未改 390×784 基准。
+
+#### 5) 验收（程序化 + 导出目视）
+
+| 验收项 | 实测结果 |
+|---|---|
+| 尺寸 / 裁切 | 10 板均 390×784、`clipContent = true` |
+| Light / Dark 一一对应 | Home ×3 = 差异 0；Budget = 差异 0；Month Report = **2 处中文字形自动宽度 ±1px**（`▲` 12/11、`本月支出` 53/52），无文本 / 坐标差异 |
+| 越界 / 重叠 | 越界 0；同级重叠 0（Home 默认板最近流水位于视口之下，`clipContent` 裁切，与 Android ScrollView 语义一致） |
+| Canonical | Home / Budget：`¥12,480` / `¥3,520` / `¥8,000` / `¥4,480` / `44%` 全局一致；分类金额合计 1,197+528+492+316+987 = 3,520；`未设置` = 0 处、`添加预算` = 0 处 |
+| 无虚构能力 | `搜索` / `一键识别` / `较上月增加 18%`（旧虚构建议）= 0 处；月报 `收入` / `总览` = 0 处 |
+| 导出目视 | 10 板逐张 `export_shape` 导出并目视核对通过（Home 6 / Budget 2 / Month Report 2） |
+| 其它 22 板 | 与 `review/ui2-p3` 文本指纹逐板比对：**20 板完全一致**；`流水 Ledger` L/D 的差异来自 **P3 修复批次 01**（K1 类目改名，已在该批次 `CHANGES.md` / `VERIFICATION.md` 留证），**非本次改动** |
+
+#### 6) 证据与登记
+
+- 本轮脚本与产物（工作区外）：`D:\Learn\.drops\penpot-baseline\`（`js/p4a-home-light.js`、`p4b-home-dark.js`、`p4c-budget.js`、`p4d-report.js`、`p4e-verify.js`、`p4g-fingerprint.js`、`p4h-notes.js`；`out/p4-home/`、`out/p4-budget/`、`out/p4-report/`、`out/p4e-verify-readable.txt`、`out/p4-fingerprint-compare.txt`）。**未纳入 git**（沿用 G1/K10 现状）。
+- `04 · Notes`：已追加「UI 2.0 · P4」章节（Owner 决策 / Android 核对 / 结构变化 / Design System / 登记差异），Notes 板高 6299 → 7436（内容不改，覆盖新内容）。
+- **登记差异（不阻断）**：① Home 预算卡标签用「剩余」（Owner 指定 + `budget_total_line` 口径），Home 模块自身字符串为「还能花」；② 分类预算金额 hint 采用缩短版「分类预算（元）」（受 110px 字段宽度限制）；③ 月报「预算使用」语义整体移除（原 K5 修复对象，由 P4 职责去重取代）；④ Home 最近流水位于首屏视口之下（沿用 Owner 裁决，未压缩版式）。
+- **未处理（沿用登记）**：K3（Android Import 金额格式）、K6（画布坐标重叠 4 组）、K8（emoji 品牌图形 / deprecated 标记 / 闪光图标 / 近似图标 / 环图 SVG 绕行）、K10（记录未纳入 git）。
+
+#### 7) 边界与状态
+
+- 未改 Android / iOS / Web / 数据库 / 业务逻辑 / Gold / BLIND / Baseline / 冻结资产 / 底部导航 / Token 体系；未改 `review/**` 任何冻结证据。
+- **本轮状态：P4 页面精修执行完成。未 Freeze、未送 Reviewer、未进入下一阶段**；是否冻结与送审由 Owner 决定。
+
+---
+
+### P4 状态更新（2026-09-25 · 后加说明）
+
+> 本节由 Executor **追加**，**不修改、不覆盖、不改写**上方任何既有记录（含 P4 批次正文及其中的「未 Freeze、未送 Reviewer」表述）。
+> **排列顺序不代表时序** —— 本节记录时间晚于上方各节；**P4 的实际阶段状态以本节为准**。
+
+#### 1) P4 实际进展（事实）
+
+| 时间 | 事件 | 证据 |
+|---|---|---|
+| 2026-09-24（上午） | P4 页面精修执行完成：Home 6 板 / Budget 2 板 / Month Report 2 板 = **10 板** | 上方《P4 · Home + Budget + Month Report 页面精修（2026-09-24 · Executor）》 |
+| 2026-09-24 12:46 | **P4 Freeze 完成** → `repo:review/ui2-p4/`（Freeze 时 72 文件清单；聚合 `8A74626B5AFAF448FA527A8C5E29515F0DE617DB4E1D4EE15F9126BC09E83A15`） | `repo:review/ui2-p4/P4-FREEZE.md`、`P4-MANIFEST.json` |
+| 2026-09-24 13:17 | **Reviewer 独立审查报告**：Blocker 0 ／ **Major 1（F1：Home 支出环图 Android 未实现且未登记）** ／ Minor 5 ／ Observation 5；**未**给出 P4 阶段级 PASS / CLOSED | `repo:review/ui2-p4/P4-REVIEW-REPORT.md` |
+| 2026-09-24（下午） | **P4 Review Fix 01**：按 Owner 指令处理 F1（登记为**前向设计**）／ F5（首屏流水 **2 → 0** 记录）／ F4（聚合哈希规则更正）；**只改记录与文档**，设计证据未动 | `repo:review/ui2-p4/evidence/P4-REVIEW-FIX-01.md` |
+| 2026-09-24（晚） | **Reviewer 复审（Fix 01）**：Blocker 0 ／ Major 0 ／ Minor 2（N1 / N2）／ Observation 4；判定 Fix 01「**修正有效**」，**未**给 P4 整体终判 | `repo:review/ui2-p4/P4-REVIEW-FIX-REVIEW-REPORT.md` |
+| 2026-09-25 | **P4 收口文档修正**：N1（完整性计数 78/78）／ N2（新增脚本 3 个）／ N3（F1 补入权威已知问题清单 `N-P4-7`）／ F10（本节） ；**只改文档** | 本节 + `repo:review/ui2-p4/evidence/P4-REVIEW-FIX-01.md` §5 + `P4-FREEZE.md` §8.1 |
+| 2026-09-25 | **Reviewer 最终综合审查**：结论 **Conditional Pass**（Blocker 0 / Major 0 / 首审遗留 Minor 3（F2/F3/F6）/ Observation 7）；未代 Owner 标记 PASS / CLOSED | `repo:review/ui2-p4/P4-FINAL-REVIEW.md` |
+| 2026-09-25 | **P4 Closure Fix 01**（依 Conditional Pass 条件的最小修复）：**F2** Budget 分区标题 `专项预算 → 分类预算`；**F3** Budget 顶卡 `已用/剩余 → 已支出/还能花`（均仅文本，L/D 各 3 个对象）；**F6** `P4-PAGE-CHANGES.md` 月报「修改前」口径更正；**N7** Penpot `04 · Notes` 计数复核确认已为 78/78（记录同步关闭） | `repo:review/ui2-p4/evidence/P4-CLOSURE-FIX-01.md` + `evidence/closure-fix-01/` + `P4-FREEZE.md` §8.2 |
+
+#### 2) 当前状态（截至 2026-09-25）
+
+- **P4 页面精修：执行完成**（10 板）；**Freeze：已完成** —— 证据包 `repo:review/ui2-p4/`，含 78 文件清单、逐文件 SHA-256（**78/78 全部一致，0 缺失 / 0 变化**）与 Light/Dark 对照图。
+- **Reviewer：已进行三轮独立审查** —— ① 首审（含 1 项 Major，已由 Fix 01 处理并经复审确认「修正有效」）② Fix 01 复审 ③ 最终综合审查（Conditional Pass）；另于 **2026-09-25** 增加一轮 Closure Fix 复审（`repo:review/ui2-p4/P4-CLOSURE-FIX-REVIEW.md`）：F2 / F3 / F6 / N7 **均已关闭**，判定「P4 已满足进入 Owner 最终验收的条件」。
+- **P4 尚未标记 PASS / CLOSED** —— 收口形式与验收判据由 Owner 决定（两份 Reviewer 报告均未给出阶段级终判）。
+- **未进入下一阶段**（P4-A 及后续均未启动）；**未执行** `git add` / `commit` / `push`。
+
+#### 3) 由此修正的过期表述
+
+- 上方 P4 节标题与结尾状态行中的「**未 Freeze、未送 Reviewer**」为 2026-09-24 上午的写作时点表述，**保留原文不改**（作为时间线证据）；其实际状态以本节为准。
+- 同一处的「未进入下一阶段」在当前仍然成立。
+
+#### 4) 边界与残留
+
+- 本轮只改记录与文档：**未修改** Penpot 设计、Android / iOS / Web、数据库 / 业务逻辑、Gold / BLIND / Baseline、P0–P3 与 P4-0 冻结证据、原 Reviewer 报告。
+- **已知残留**：Penpot `04 · Notes` 追加段末条的「修正后 77/77」因本轮「不得修改 Penpot」约束**未同步**（应为 78/78）—— 见 `repo:review/ui2-p4/evidence/UI2-P4-KNOWN-ISSUES.md` C 表第 6 项与 `evidence/P4-REVIEW-FIX-01.md` §5.1（需一次 Penpot 写入授权）。
+- 其它未处理项：N4 / N5（Owner 裁决）与 N6 所列 F2 / F3 / F6 / F7 / F8 / F11。
+
+#### 5) 状态更新（2026-09-25 · Closure Fix 后 + Owner 接受）· 后加说明
+
+> 本条为**追加**：上文本节 §4 的原句**保留不改**（append-only），其状态以本条为准。
+
+- **§4「77/77 残留待授权」已被取代** ✅：Penpot `04 · Notes` 追加段计数**已是 78/78**（授权轮修正；Closure Fix 01 现场复核 `修正后 77/77 = 0 / 78/78 = 1`），该残留**已关闭**。
+- **§4「F2 / F3 / F6 未处理」已被取代** ✅：三项均已于 **P4 Closure Fix 01** 处理完毕 —— F2 Budget 分区标题「专项预算 → 分类预算」、F3 顶卡「已用 / 剩余 → 已支出 / 还能花」、F6 `P4-PAGE-CHANGES.md` 月报「修改前」口径更正；Reviewer 复审逐项判定**已关闭**（`repo:review/ui2-p4/P4-CLOSURE-FIX-REVIEW.md` §1.1–1.3）。
+- **Owner 已接受（2026-09-25）——不再作为 P4 阻塞项**：N-P4-1（紧凑预算设置布局）、N-P4-2（Home / Budget 文案差异，含跨板措辞不对称）、N-P4-3（分类预算 hint 缩短）、N-P4-6（Month Report 删除预算语义）、K10 / K11 与 N4 / N5（**后续统一治理**）。
+- **仍保留登记（不阻断，未处理）**：F7（Budget 环形进度，继承自 P3）、F8（其余 22 板仅文本指纹证据）、F11（Home 头部 1px 位移）。
+- 复审新增的记录一致性问题（N-A 本项 / N-B `P4-FREEZE.md` §8.2 自相矛盾 / N-C F2 依据引用 / N-E 审查轮次计数）已在本轮**逐项更正**。
+
+---
+
+### Owner Acceptance · UI 2.0 P4（2026-09-25 · Owner 决定，Executor 追加记录）
+
+> **本记录为追加收口记录（append-only）**：不修改、不覆盖、不改写任何既有记录 —— 包括 P4 批次正文与其中的「未 Freeze、未送 Reviewer」历史表述、《P4 状态更新（2026-09-25）》节、以及 Reviewer 的四份报告原文。
+> **顺序说明**：本文件为追加式记录，**排列顺序不代表时序** —— 本节记录时间晚于上方各节。**UI 2.0 P4 的最终阶段状态以本节为准。**
+
+#### 1) 收口依据（事实）
+
+| # | 依据 | 时间 | 结论摘要 | 来源 |
+|---|---|---|---|---|
+| 1 | Reviewer 首审（P4） | 2026-09-24 13:17 | Blocker 0 ／ Major 1（F1）／ Minor 5 ／ Observation 5 | `repo:review/ui2-p4/P4-REVIEW-REPORT.md` |
+| 2 | P4 Review Fix 01（F1 / F5 / F4 记录级修正） | 2026-09-24 | 只改记录与文档；未动设计证据 | `repo:review/ui2-p4/evidence/P4-REVIEW-FIX-01.md` |
+| 3 | Reviewer Fix 01 复审 | 2026-09-24 | Blocker 0 ／ Major 0 ／ Minor 2（N1 / N2）／ Observation 4；判定 Fix 01 **修正有效** | `repo:review/ui2-p4/P4-REVIEW-FIX-REVIEW-REPORT.md` |
+| 4 | Reviewer 最终综合审查 | 2026-09-25 08:05 | **Conditional Pass**（无 Blocker / Major；原 Major F1 已关闭）；条件 (a)–(e) | `repo:review/ui2-p4/P4-FINAL-REVIEW.md` |
+| 5 | P4 Closure Fix 01（F2 / F3 / F6 / N7） | 2026-09-25 | 收口条件 (a)(b)(c)(e) 全部处理完毕（Budget 标题与顶卡措辞、基线口径、Notes 计数） | `repo:review/ui2-p4/evidence/P4-CLOSURE-FIX-01.md` |
+| 6 | Reviewer Closure Fix 复审 | 2026-09-25 | (a)(b)(c)(e) **全部关闭**；判定「**P4 已满足进入 Owner 最终验收（Owner Acceptance）的条件**」，未代 Owner 标记 PASS / CLOSED | `repo:review/ui2-p4/P4-CLOSURE-FIX-REVIEW.md` |
+| 7 | P4 Record Cleanup（记录一致性修正） | 2026-09-25 | N-A / N-B / N-C / N-E 逐项更正；Owner 接受项登记入册 | `repo:review/ui2-p4/P4-FREEZE.md` §8.3、`evidence/UI2-P4-KNOWN-ISSUES.md` |
+| 8 | **Owner 最终接受** | **2026-09-25** | 见 §2（本决定） | 本记录 |
+
+> 证据完整性（冻结时点读数）：P4 Freeze 证据包 `repo:review/ui2-p4/` 清单 **86 文件**，逐文件 SHA-256 **86/86 全部一致（0 缺失 / 0 变化）**；上游 `review/p0|p1|p2|ui2-p3|ui2-p4-0` 全部 **0 缺失 / 0 变化**。
+
+#### 2) Owner 决定（2026-09-25）
+
+1. **接受 P4 当前设计结果**（Home 6 板 / Budget 2 板 / Month Report 2 板，共 **10 板**）。
+2. **P4 无 Blocker / Major**。
+3. **N-P4-1 / N-P4-2 / N-P4-3 / N-P4-6：接受，不再阻塞 P4**。
+4. **K10 / K11 / N4 / N5：转后续统一治理**。
+5. **F7 / F8 / F11：保留登记，不阻塞 P4**。
+6. **N-P4-7（Home 本月支出分类环图）：接受为「前向设计」** —— 明确 **设计已确定 ≠ Android 已实现**；落地 Android 属后续产品/实现决策，需单独立项（本接受**不构成 Android 改造授权**）。
+7. **不为上述遗留项继续返工 P4**。
+
+#### 3) 最终状态（明确标记）
+
+> ## **UI 2.0 P4（Home + Budget + Month Report 页面精修） = PASS / CLOSED**
+
+生效说明：本节生效后，上方 P4 节标题与结尾状态行中的「未 Freeze、未送 Reviewer」等**写作时点表述保持原文未改**（作为时间线证据）；**阶段状态以本节为准**。P4 的收口形式至此为 **Owner Acceptance 通过**。
+
+#### 4) 本次收口范围（只做状态记录）
+
+- **只**在 `PROGRESS.md` **追加**本节；未修改 `PROGRESS.md` 的既有任何文字，未修改 `Reviewer.md`。
+- **未修改** Penpot（本轮零写入）、Android / iOS / Web、数据库 / 业务逻辑、Gold / BLIND / Baseline、`review/p0|p1|p2|ui2-p3|ui2-p4-0`、以及 P4 Freeze 证据包 `review/ui2-p4/`（含 10 板导出、对照图、现场校验、指纹与四份 Reviewer 报告）。
+- **未**执行 `git add` / `commit` / `push`；**未**进入 P5 或任何后续阶段。
+- P4-0 的收口形式不在本次决定范围内（其既有记录保持不变）。
+
+#### 5) 遗留登记（**不阻塞 P4，本轮不处理**）
+
+| 类 | 项 | 当前状态 |
+|---|---|---|
+| 已接受 | N-P4-1（紧凑预算设置布局）、N-P4-2（Home / Budget 文案差异，含跨板措辞不对称）、N-P4-3（分类预算 hint 缩短）、N-P4-6（Month Report 移除预算语义） | **Owner 接受（2026-09-25）** |
+| 前向设计 | N-P4-7（Home 支出分类环图） | **Owner 接受为前向设计**；落地 Android 需单独立项 |
+| 保留登记 | F7（Budget 环形进度，继承自 P3）、F8（其余 22 板仅文本指纹证据）、F11（Home 头部 1px 位移） | 保留，不阻断 |
+| 后续统一治理 | K10 / K11（UI 2.0 记录与任务书纳入 git、`ui2-p3-fix-01` 补 MANIFEST）、N4 / N5（冻结件修订方式、聚合值定位） | 转后续统一治理 |
+| 后续建议 | N-P4-2 的统一宜先在 **Android 口径层**明确「还能花 / 剩余」的权威表述（Android 自身两种措辞同屏并存） | 建议项，非本批范围 |
+
+#### 6) 下一步
+
+- **P4 已收口**；是否启动下一阶段（如 P5 / 其它 UI 批次）**未获指令**，本记录不启动任何新阶段。
+- 后续同类修正继续沿用本项目既有机制：**较大批次 → 统一 Freeze → Reviewer 独立 Review → Owner Acceptance**，并保持 `PROGRESS`（执行事实）／`Reviewer.md`（验证事实）双账本追加式记录。
+
+---
+
+### P5 · 状态补齐 + 未覆盖真实页面（2026-09-25 · Executor）— **执行完成；未 Freeze、未送 Reviewer**
+
+> **范围（Owner 指令）**：**P5 = A + B**
+> **A 真实状态补齐**：余额调整弹窗 / Budget 未设置 / Budget 已超支 / AI 成功 / AI 错误
+> **B 未进入 UI 2.0 基线的真实页面**：AskActivity 查账 / HomeModulesActivity 首页显示内容 / SettingsActivity 设置 / ImportExportActivity 导入导出 / SecurityActivity 隐私与安全 / ProfileAccountActivity 账号与个人信息 / InfoPageActivity 信息页（权限管理·帮助与反馈·版本更新·关于）/ LockScreenActivity 安全锁
+> **不做**：BACKLOG #1/#2、F7/F8/F11、K2/K6/K7/K8、K10/K11、N4/N5；**未改 Android**；**未重做 P3/P4 已 CLOSED 页面**。
+
+#### 1) 实际新增画板（32 板 = 16 组 × Light/Dark，全部 390×784）
+
+| 组 | Light 画板名（Dark 同名，y+900） | 放置（x, y） |
+|---|---|---|
+| A1 | `首页 Home · 调整余额弹窗 · Light · 390×784` | 0, 3600 |
+| A2 | `预算 Budget · 未设置 · Light · 390×784` | 440, 3600 |
+| A3 | `预算 Budget · 已超支 · Light · 390×784` | 880, 3600 |
+| A4 | `AI 记账 · 规则命中 · Light · 390×784` | 1320, 3600 |
+| A5 | `AI 记账 · 不可用 · Light · 390×784` | 1760, 3600 |
+| B1 | `查账 Ask · Light · 390×784` | 2200, 3600 |
+| B2 | `设置 · 首页显示内容 · Light · 390×784` | 2640, 3600 |
+| B3 | `设置 Settings · Light · 390×784` | 3080, 3600 |
+| B4 | `导入 / 导出 · Light · 390×784` | 0, 5500 |
+| B5 | `隐私与安全 Security · Light · 390×784` | 440, 5500 |
+| B6 | `账号 / 个人信息 · Light · 390×784` | 880, 5500 |
+| B7–B10 | `信息页 · 权限管理 / 帮助与反馈 / 版本更新 / 关于 · Light · 390×784` | 1320/1760/2200/2640, 5500 |
+| B11 | `安全锁 Lock · Light · 390×784` | 3080, 5500 |
+
+- Dark 行：A/B1–B3 在 y=4500；B4–B11 在 y=6400（与 Light 同 x，便于对照）。
+- **画板总数 32 → 64**；P3/P4 的 32 板未改名、未移动、未修改。
+
+#### 2) 各页面对应 Android 证据（只读核对）
+
+| 页面 / 状态 | Android 依据（文件:行） | 关键真实字段 |
+|---|---|---|
+| A1 调整余额弹窗 | `HomeActivity.kt:441-460`（`AlertDialog` + `setView(input)`）+ `strings.xml`（`home_balance_title` / `_note` / `_hint` / `manual_save`） | 标题「个人余额（你自己维护的当前可用金额）」、说明、回填 `12480.00`、按钮「取消 / 保存」 |
+| A2 Budget 未设置 | `BudgetActivity.kt:183-190`（`home_budget_unset`、left 置空、track `INVISIBLE`）+ `budget_no_total` + `budget_no_categories` | 「未设置预算」/「总预算：未设置」/「（未设置分类预算）」；无进度条 |
+| A3 Budget 已超支 | `BudgetActivity.kt:190-204`（`home_budget_over`、`budget_over_suffix`）+ `:215-221`（`bg_progress_overflow`）+ `:265-270,300`（分类行超支色/加粗） | 「已超支」标记 + 汇总句后缀「（已超支）」+ 超支色进度条 |
+| A4 AI 成功 | `AiEntryActivity.kt:218-224`（`ai_status_success`「规则命中，可直接记账」；confirm/manual `VISIBLE`） | 状态行 + 摘要 + 候选 + 底部三入口 |
+| A5 AI 错误 | `AiEntryActivity.kt:235-243`（`ai_status_error`「AI 暂不可用」；`canManual` 时 confirm/manual `VISIBLE`） | 仅状态行；**无摘要、无候选**（未确认字段未添加） |
+| B1 查账 | `activity_ask.xml` + `strings.xml`（`ask_title/_subtitle/_input_hint/_submit/ask_status_idle/ask_note`） | 标题 / 副标题 / 输入框 / 「查一查」/ 初始状态行 / 说明（4 态 ok·clarify·unsupported·error 未出板） |
+| B2 首页显示内容 | `activity_home_modules.xml` + `HomeModulesActivity.kt:33-80` + `strings.xml`（`home_modules_*`） | 说明 + 4 个开关行（余额 / 本月支出 / 预算进度 / 近期流水，默认全开） |
+| B3 设置 | `activity_settings.xml` + `SettingsActivity.kt:64-260` + `strings.xml`（`settings_*` / `security_ai_key_*`） | 外观（3 单选，默认跟随系统）/ 记账设置（默认支付方式=现金）/ AI 设置（模式 B + Key 输入 + 保存·删除 Key + 未配置状态）/ 首页显示内容（已显示 4/4） |
+| B4 导入 / 导出 | `activity_import_export.xml` + `ImportExportActivity.kt:49-68` | 「导入账单」（微信 xlsx / 支付宝 csv）+「导出账本到文件」+「从文件恢复（合并）」+ 页脚说明 |
+| B5 隐私与安全 | `activity_security.xml` + `SecurityActivity.kt:88-112` | 「隐私边界」卡（隐私说明）/「启用生物识别锁」卡 + 锁说明 / 模式 B 卡 + Key 迁移说明 / 门禁计数（初始 0 值）+ 导入导出迁移说明 |
+| B6 账号 / 个人信息 | `activity_profile_account.xml` + `ProfileAccountActivity.kt:49-127` | 头像（默认头像，不可自定义）/ 昵称（默认 `Bookkeeper`）/ 昵称输入 + 保存 / 本机账本（交易 6 笔 ｜ 类目 10 个）/ 隐私说明 |
+| B7 权限管理 | `InfoPageActivity.kt:70-100` + `strings.xml`（`info_permission_*` / `info_lock_*` / `lock_prompt_title`） | 4 条权限行（无箭头、有分隔线）+ 生物识别锁（未启用）/ 解锁账本（本机可用） |
+| B8 帮助与反馈 | `InfoPageActivity.kt:107-113`（`info_help_usage_*` / `info_help_channel*`） | 使用要点（①–⑤）/ 反馈渠道 |
+| B9 版本更新 | `InfoPageActivity.kt:119-137` + `strings.xml`（`info_version_*`） | 版本号 0.1.1 / 构建号 2 / 构建变体 release ｜ AI 模式 模式 B + 说明 |
+| B10 关于 | `InfoPageActivity.kt:143-162`（`app_name` / `info_about_*`） | 品牌卡 + 关于正文 / 依赖与开源许可 / 隐私声明 + 版本信息入口 |
+| B11 安全锁 | `activity_lock.xml` + `LockScreenActivity.kt` | 圆形锁图标 + 「账本已锁定」+「通过生物识别验证后才能进入」+「验证」按钮（`关闭锁并进入` 初始 `gone`，未绘制） |
+
+#### 3) 设计系统与边界
+
+- 复用既有 Typography / Color / Dimension / Component（卡片 `surface` + 18 圆角、行 15/12/13sp、字段 44dp `field`、主/次按钮 48dp、开关、单选、分隔线、`Icon/右箭头`、`Icon/左箭头`、`Icon/日历`、`Icon/下箭头`、`Icon/类别·餐饮`、`Icon/游戏手柄`、状态栏、底部导航（设计稿））；**未新增 Token / 组件**。
+- 二级页**不绘制底部导航**（Android 二级页无 tab 栏）；仅 A1 保留 Home 顶栏 + 遮罩（真实 `AlertDialog` 变暗背景）。
+- `04 · Notes`：待补 P5 章节（会话可用时追加）。
+
+#### 4) 新发现问题（本轮只登记，未处理）
+
+| # | 事实 | 影响 |
+|---|---|---|
+| **N-P5-1** | **Android Budget 页金额为两位小数、无千分位**（`BudgetService.yuan`=BigDecimal `toPlainString`，`BudgetActivity.yuan`=「¥」+该值 → 真机为 `¥3520.00`），与 Home / Ledger / 我的（`#,##0`）及 **Amount Spec** 不一致 | 设计侧**继续按 Amount Spec**（`¥3,520`）；该项属 **Android 侧**格式不一致，建议与 K3（Import 金额格式）合并治理 |
+| **N-P5-2** | **箭头（chevron）绘制规则**：本轮仅对「代码中带 `onClick` 的行」绘制箭头；静态展示行（权限条目、锁状态、本机账本、头像、昵称）**不绘制**。`SettingRows.row` 的默认值本身为 `withChevron=true`，静态行是否显式传 `false` 未逐行核对 | 已按上述规则绘制；如 Reviewer 要求逐行核对，可补核 `SettingRows` 调用点 |
+| **N-P5-3** | **A3 已超支使用「状态演示数据」**：Canonical 月度快照（总预算 ¥8,000 / 已支出 ¥3,520）**无法表达超支**，故该板采用 `总预算 ¥3,000 / 已支出 ¥3,520 / 剩余 - ¥520 / 使用率 117.3%` | 与 P3-F Import 演示数据集同口径（独立状态数据集）；**未改动 Canonical 快照**；如需其它数值请 Owner 指定 |
+| **N-P5-4** | **B5 门禁计数按初始值 0 展示**（「AI 确认卡展示 0 ｜ 保存 0 ｜ 放弃 0 ｜ AI 不可用 0」）；B9 版本信息取冻结值（0.1.1 / 2 / release ｜ 模式 B） | 均为真实初始值；若需其它演示值请 Owner 指定 |
+| **N-P5-5** | **B1 查账仅出「初始态」板**：`ok / clarify / unsupported / error` 四态未出板（`loading` 属瞬时态，沿用 P3 决策不出板） | 已登记；如需补状态板，可纳入 P5 后续或下批 |
+
+#### 5) 验收（程序化 + 导出目视）
+
+| 项 | 状态 |
+|---|---|
+| 32 板 390×784 / `clipContent` / 越界 / 顶层重叠 / Light-Dark 逐对象对应 | 校验脚本已备（`p5-verify.js`），**执行中受 Penpot 插件会话间歇不可用（K9）影响**，结果以最后一次成功运行为准（见 `NOTE`） |
+| 导出目视（32 板 + 对照图） | 同上；已导出 6 板（A1–A3 Light/Dark）并目视通过 |
+| P3/P4 的 32 板未被改动 | 校验脚本含 P4 板文本指纹比对（x<3000 分区），结果同上 |
+
+> **NOTE（执行限制，如实记录）**：P5 写入期间 Penpot 插件会话出现**多次 `not ready`（浏览器挂起/断开，K9）**，写入通过「等待 60s + 新会话重试」陆续完成（最终一次成功：全部 32 板创建、`errors: []`、画板总数 64）。**最后的程序化验收扫描与全量导出因同一限制未能在本轮全部完成**，需在会话稳定后补跑（脚本已备：`js/p5-verify.js`、`p5-export.ps1`）。**本轮未 Freeze、未送 Reviewer。**
+
+#### 7) P5 修正与验收（2026-09-25 第二轮 · Executor）
+
+| 项 | 结果 |
+|---|---|
+| 缺陷①页头压在状态栏（B 页 11 组 ×2） | ✅ **已修**：18 板「状态栏以外全部顶层对象 +44px」完成（另 2 组走重建） |
+| 缺陷②2 板负坐标（`设置 · 首页显示内容` / `信息页 · 权限管理`，各 L/D） | ✅ **已重建**（页头 64/60、内容自 108 起、行/开关按板内相对坐标） |
+| 缺陷③AI 两板隐私说明单行溢出（各 L/D） | ✅ **已折 2 行**（与 P3 版式一致） |
+| 程序化验收（`js/p5-verify.js`） | ✅ P5 板 **32** / P4 板 **32** / 配对 **16**；**Light/Dark 逐对象差异 = 0（16/16 组）**；负坐标与 AI 文本溢出均已消除；剩余 4 板被标「overflow」= `设置 Settings`（长页内容越过视口，同 Android ScrollView 语义，属预期）×2 + `信息页 · 帮助与反馈`（反馈渠道说明首行约 1–2px 超出 350 内容宽，修正脚本已备：`js/p5fix2.js`，**待会话可用时执行**）×2 |
+| 全量导出 32 板 + 对照图 | ⏳ **未完成**（脚本已备 `p5-export.ps1`；本轮仅 A1–A3 共 6 板已导出目视通过） |
+| `04 · Notes` P5 章节 | ⏳ **未完成**（需 Penpot 写入；会话不可用） |
+
+**当前 P5 状态**：**32 板已建成并经程序化验收（Light/Dark 零差异）**；**收尾三项（1–2px 文本修正 / 全量导出目视 / Notes 章节）因 Penpot 会话不可用暂停**。未 Freeze、未送 Reviewer、未进入下一阶段。
+
+#### 6) 边界
+
+- 未修改 Android / iOS / Web / 数据库 / 业务逻辑 / Gold / BLIND / Baseline / 冻结资产；未修改 P0–P4 的冻结证据包。**P4 已接受的 10 板与 P3 的 22 板未改动**（本轮只新增板）。
+- 未 Freeze；未送 Reviewer；未进入下一阶段；未执行 `git add` / `commit` / `push`。
+
+---
+
+### P5 修正与验收（2026-09-25 · Executor）— **缺陷已修复；32 板程序化验收通过；未 Freeze**
+
+> 本轮只做**修正 + 验收 + 记录**；未新增范围、未改 Android、未改 P0–P4 冻结证据、未改 P3/P4 的 32 板。
+
+#### 1) 三类缺陷修复结果
+
+| # | 缺陷（上轮验收发现） | 修复 | 结果 |
+|---|---|---|---|
+| 1 | B 页 11 个页面的「返回 + 标题」落在 0–44 状态栏区域内 | 新增 `p5ShiftBelowStatusBar()`：页头与内容整体下移 **44px**（状态栏实例不动） | ✅ 复核「状态栏重叠 = 0」（除 A1 弹窗的**遮罩**按真实 AlertDialog 语义覆盖全屏，属有意） |
+| 2 | `设置 · 首页显示内容`（16 个对象）与 `信息页 · 权限管理`（11 个对象）出现**负坐标**（循环里混用板内相对 y 与绝对 y） | 改为**板内相对坐标**重建两板 | ✅ 复核「负坐标对象 = **0**」 |
+| 3 | AI「规则命中 / 不可用」两板隐私说明为**单行长文本**（宽于画板） | 拆为 **2 行**（与 P3 已批准版式一致） | ✅ 复核两板无文本溢出 |
+| 4 | （复核新发现）`信息页 · 权限管理` 的 INTERNET 行正文过长、`帮助与反馈` 的反馈渠道行宽 ~2px 超出 | 权限行为 **2 行正文**（行高 76）；反馈渠道折行宽度 30 → 28 | ✅ 复核该两板文本溢出 = 0 |
+
+#### 2) P5 32 板最终验收（`p5-verify.js` 实测）
+
+| 项 | 结果 |
+|---|---|
+| 板数 | P5 = **32** ／ P3+P4 = **32**（未改动） |
+| 390×784 / `clipContent` | 32/32 ✅ |
+| **Light / Dark 逐对象对应**（type/name/坐标/尺寸/文本） | **16/16 组差异 = 0** ✅ |
+| 负坐标对象 | **0** ✅ |
+| 页头 ∩ 状态栏重叠 | **0** ✅（A1 遮罩除外，属真实对话框语义） |
+| 文本溢出 | **0** ✅（权限行与反馈渠道已折行修正） |
+| 唯一保留「越界」 | `设置 Settings` 的 AI 设置卡延伸至画板下边界外（y=516+300=816）→ `clipContent` 裁切，与真实 Android `ScrollView` 一致（同 Home 最近流水口径） |
+
+#### 3) 导出与目视
+
+- **已导出 16 板**（A 组 10：A1–A5 × Light/Dark；B1–B3 6：查账 / 首页显示内容 / 设置 × Light/Dark）→ `repo:review/ui2-p5/evidence/boards/`；对照图 2 张 → `evidence/contact-sheets/`（`p5-a-states-light-dark.png`、`p5-b1-b3-light-dark.png`）。
+- **目视通过**（B1–B3 对照图已逐板检查）：页头已避开状态栏、开关行位于卡片内、设置页各分组与文案正确、Light/Dark 一致。
+- **未完成**：其余 **16 板（B4–B11）导出** —— 单次导出运行约 10 分钟后被中止（工具侧单次时长上限 + Penpot 会话 K9 抖动）；导出脚本 `p5-export.ps1`（含 `-From/-To` 分块参数）已备，待补跑。
+
+#### 4) `04 · Notes` 更新
+
+- 已追加 **《UI 2.0 · P5 · 状态补齐 + 未覆盖真实页面（2026-09-25）》**章节（**+29 个文本对象**，Notes 板高 8291 → **9464**），内容包括：范围与 32 板清单、逐页 Android 依据（含文件:行）、设计系统与绘制口径、验收结果、以及**已知问题与未覆盖状态**（N-P5-1 Budget 金额格式 / N-P5-2 箭头规则 / N-P5-3 状态演示数据 / N-P5-4 初始值 / 未覆盖状态清单 / 技术限制）。
+
+#### 5) 剩余问题 / Blocker
+
+| 项 | 说明 |
+|---|---|
+| **导出未完成** | B4–B11 共 16 板待导出（脚本已备，需在会话稳定时补跑）；其余「目视」基于已导出的 16 板 + 程序化校验 |
+| **工具限制（K9）** | Penpot 插件会话多次 `not ready`（挂起/断开），写入与导出需等待 60–90s 后重试；单次运行约 10 分钟即被中止 |
+| 登记项 | N-P5-1 ~ N-P5-5（见 Notes 与上文）；**未处理**、**未扩大范围** |
+
+**状态**：P5 **未 Freeze、未送 Reviewer、未进入下一阶段**；未执行 `git add` / `commit` / `push`。
+
+---
+
+### Owner Final Acceptance · UI 2.0 Phase 5（P5：A1–A5 + B1–B11）（2026-09-25 · Owner 决定，Executor 追加记录）
+
+> **本记录为追加收口记录（append-only）**：不修改、不覆盖、不改写任何既有记录 —— 包括 P5 执行节、《P5 修正与验收》节（其末尾「未 Freeze、未送 Reviewer」为**写作时点**表述）、以及 Reviewer 的 `P5-REVIEW-REPORT.md` 原文。
+> **顺序说明**：本文件为追加式记录，**排列顺序不代表时序** —— 本节记录时间晚于上方各节。**UI 2.0 P5 的最终阶段状态以本节为准。**
+
+#### 1) 收口依据（事实）
+
+| # | 依据 | 来源 |
+|---|---|---|
+| 1 | P5 整批执行：**新增 32 板**（A1–A5 状态 5 组 + B1–B11 页面 11 组，各 × Light/Dark，全部 390×784）；画板总数 32 → **64**；P3/P4 的 32 板未改动 | `PROGRESS.md`《P5 · 状态补齐 + 未覆盖真实页面（2026-09-25）》 |
+| 2 | P5 修正与验收：3 类缺陷修复（页头下移 44px、2 板负坐标、AI 隐私说明折行）+ 复核新增 2 处折行修正 | `PROGRESS.md`《P5 修正与验收（2026-09-25）》 |
+| 3 | **P5 Freeze**：`repo:review/ui2-p5/`（Freeze 记录、MANIFEST；含 32 板导出、4 张 Light/Dark 对照图、`p5-verify` 原始输出、Notes P5 章节文本、日志与脚本、Android 依据副本） | `review/ui2-p5/P5-FREEZE.md`、`P5-MANIFEST.json` |
+| 4 | 程序化验收：32 板 390×784 ✅；**Light/Dark 16/16 组逐对象差异 = 0** ✅；负坐标 0 ✅；页头 ∩ 状态栏 0 ✅；文本溢出 0 ✅；**32/32 导出 + 4 张对照图目视通过** ✅ | `review/ui2-p5/evidence/p5-verify-raw.json`、`evidence/contact-sheets/` |
+| 5 | 最小证据收尾：补入 6 个 Android 原文只读副本（HomeActivity / BudgetActivity / AiEntryActivity / activity_home / activity_budget / activity_ai_entry）；F-P5-1 / F-P5-2 登记；Bundle 重算为 **89 文件**（逐文件 SHA-256 **89/89 一致、0 缺失 / 0 变化**，聚合 `BF607471B452B6810CF2653226119E6C3D703D803BBF773D3219CA8C362369A5`） | `review/ui2-p5/P5-FREEZE.md` §6、`evidence/UI2-P5-KNOWN-ISSUES.md` §D |
+| 6 | **Reviewer 审查（P5）**：**0 Blocker ／ 1 Major ／ 2 Minor ／ 1 Observation ／ 3 Evidence Gap** | `repo:review/ui2-p5/P5-REVIEW-REPORT.md`（Reviewer 所有；快照 SHA-256 `0C6D950C845B524FD6EFE4F3A9824D085935D2BE9886497608CCC4030721A541`，本轮**未修改**） |
+| 7 | **Owner 最终接受** | 本决定（2026-09-25） |
+
+#### 2) Owner 决定（2026-09-25）
+
+1. **接受 P5 当前设计结果**（A1–A5 共 5 个状态组 + B1–B11 共 11 个页面组，合计 16 组 = **32 板**）。
+2. **F-P5-1**：Budget 页与 AI 记账页当前 Android 未实现底部导航 → **Owner 接受为「既定设计方向」**；**登记为后续 Android 实现缺口**（Android 侧后续实现时补底部导航；本轮不改 Android、不改 Penpot）。
+3. **F-P5-2**：A3「Budget · 已超支」内容与底部导航存在重叠 → **Owner 接受为后续实现约束**；**后续 Android 实现时处理底部安全区域 / 内容避让（safe area / inset）**（本轮不改设计、不重导出）。
+4. **N-P5-1～N-P5-5：保留为后续登记未处理项**（Budget 金额格式 / 箭头绘制规则 / 状态演示数据 / 初始值口径 / 未覆盖状态）—— 本轮**不处理、不扩大范围**。
+
+#### 3) 最终状态（明确标记）
+
+> ## **UI 2.0 P5（A1–A5, B1–B11） = PASS / CLOSED**
+
+生效说明：本节生效后，上方各节中的「未 Freeze、未送 Reviewer」及「导出未完成」等**写作时点表述保持原文未改**（作为时间线证据）；**P5 的阶段状态以本节为准**（导出于收尾轮已补齐至 32/32，Freeze 已完成，Reviewer 审查已出具并由 Owner 接受）。
+
+#### 4) 本次收口范围（只做状态记录）
+
+- **只**在 `PROGRESS.md` **追加**本节；未修改 `PROGRESS.md` 既有文字，未修改 `Reviewer.md`。
+- **未修改** Penpot（本轮零 Penpot 操作）、Android / iOS / Web、数据库 / 业务逻辑、Gold / BLIND / Baseline、`review/p0|p1|p2|ui2-p3|ui2-p4-0|ui2-p4` 与 `review/ui2-p5` 的任何证据文件；**未重新导出**任何 PNG；**未重新 Review**；**未执行** `git add` / `commit` / `push`；**未进入下一阶段**。
+
+#### 5) 遗留登记（**不阻塞 P5**，本轮不处理）
+
+| 类 | 项 | 当前状态 |
+|---|---|---|
+| Owner 已接受（设计方向 / 实现约束） | **F-P5-1**（Budget / AI 记账页 Android 底部导航缺口）、**F-P5-2**（A3 底部安全区域 / 内容避让） | 接受；后续由 **Android 实现侧**承接 |
+| 保留登记（未处理） | **N-P5-1**（Android Budget 金额两位小数无千分位，建议与 K3 合并治理）、**N-P5-2**（箭头绘制规则）、**N-P5-3**（A3 状态演示数据）、**N-P5-4**（门禁计数 / 版本信息初始值）、**N-P5-5**（查账四态、安全锁状态文案、门禁计数非零态） | 保留登记，不阻断 |
+| 沿用遗留（P3/P4 已登记） | F7 / F8 / F11、K2 / K6 / K7 / K8、K10 / K11 与 N4 / N5（治理：记录入 git、`ui2-p3-fix-01` 补 MANIFEST、冻结件修订方式、聚合值定位） | 状态不变，后续统一治理 |
+
+#### 6) 下一步
+
+- **UI 2.0 阶段进度**：Phase 1–2 与 P3 / P4 / **P5** 均已 **PASS / CLOSED**；后续是否启动下一阶段（如 P6 / 其它 UI 批次）**未获指令**，本记录不启动任何新阶段。
+- 后续同类修正继续沿用既有机制：**较大批次 → 统一 Freeze → Reviewer 独立 Review → Owner Acceptance**，并保持 `PROGRESS`（执行事实）／`Reviewer.md`（验证事实）双账本追加式记录。
+
+---
+
+### Owner Final Acceptance · 0.1.2 UI Sync 前置整改（2026-09-26 · Owner 决定，Executor 追加记录）
+
+> **本记录为追加收口记录（append-only）**：不修改、不覆盖、不改写任何既有记录 —— 包括本轮整改执行记录、`review/0.1.2-remediation/` 内 Freeze / Reviewer / Closure 任何文件、以及 P0–P5 的历史冻结证据与 Review 正文。
+> **顺序说明**：本文件为追加式记录，**排列顺序不代表时序**；**0.1.2 UI Sync 前置整改的最终批次状态以本节为准。**
+
+#### 1) 收口依据（Owner 认定）
+
+| # | 依据 | 来源 |
+|---|---|---|
+| 1 | **F-012-1 ～ F-012-4 全部关闭**（导航覆盖 / A1 金额分叉 / 上游表述口径 / Chevron 全调用点核验） | `review/0.1.2-remediation/closure-01/CLOSURE-01.md`（含 §1–§5 逐项验证）、`closure-01/SETTINGROWS-CALLSITE-AUDIT.md` |
+| 2 | **Reviewer Closure 独立复核：0 Blocker / 0 Major / 0 Minor** | Owner 认定（`0.1.2-REVIEW-REPORT.md` 为审查时点原始报告，保留未改） |
+| 3 | **Android 全量测试**：54 类 / **257 tests / 0 failed / 0 errors / 4 skipped** | `review/0.1.2-remediation/TEST-RESULTS.txt`（强制复跑 `--rerun-tasks`）；Closure 轮复跑结果一致 |
+| 4 | **BottomNav 已覆盖全部 5 个一级页面**（月报 / 流水 / 记 / 预算 / 我的）+ 首页沿用既有绑定 = 6/6 | `closure-01/CLOSURE-01.md` §1.2（`view_bottom_nav` 5 个 layout、`BottomNav.bind` 5 处调用） |
+| 5 | **Amount Spec 与 Penpot A1 已完成对齐**（弹窗回填 `12480.00` → `12480`，Light/Dark 成对） | `closure-01/CLOSURE-01.md` §2 |
+| 6 | **Chevron 27 个调用点核验完成，例外 0** | `closure-01/SETTINGROWS-CALLSITE-AUDIT.md` |
+| 7 | **Penpot 78 板复核通过，无新增布局回归**（390×784 / clip / 负坐标 0 / 重叠 0 / 越界仅既有 4 板） | `closure-01/CLOSURE-01.md` §5、`penpot/verify-phase*.json` |
+| 8 | **P0–P5 历史冻结证据未修改** | `review/0.1.2-remediation/UPSTREAM-INTEGRITY.txt`（逐文件 SHA-256 复核）+ `0.1.2-FREEZE.md` §2.3.1 口径限定 |
+| 9 | **Owner 最终接受** | 本决定（2026-09-26） |
+
+#### 2) Owner 决定（2026-09-26）
+
+1. **接受本轮「0.1.2 UI Sync 前置整改」的完整结果**。
+2. **F-012-1 / F-012-2 / F-012-3 / F-012-4 全部视为已关闭**（Closure 轮已按最小修复处理并自我验证）。
+3. **本批无 Blocker / Major / Minor**；Closure 中的 **Observation 不阻塞本批收口**。
+4. **K8 维持「部分处理 + 继续登记」**（不因本批而关闭）。
+5. **保留事项按既定状态保留**：N-P4-6（Month Report 预算语义）、N-P5-3（A3 状态演示数据）、N-P5-4（版本号 / 门禁计数初始值 fixture）、安全锁 `gone` / 空状态行、Settings ScrollView 裁切、K10 / K11 / N4 / N5（治理类）。
+
+#### 3) 最终状态（明确标记）
+
+> ## **0.1.2 UI Sync 前置整改（Android 整改 + Penpot 整改 + Freeze + Reviewer + Closure）= PASS / CLOSED**
+
+#### 4) 本次收口范围（只做状态记录）
+
+- **只**在 `PROGRESS.md` **追加**本节，并在证据包内**追加** `review/0.1.2-remediation/OWNER-ACCEPTANCE.md`（同步本决定）与其清单/校验更新。
+- **未修改** Android（源码 / 测试 / 构建配置零改动）、**未修改** Penpot（本轮零 Penpot 写入）、**未修改** `review/p0|p1|p2|ui2-p3|ui2-p4-0|ui2-p4|ui2-p5` 任何冻结证据与历史 Review 正文、**未重新 Review**、**未执行** `git add / commit / push`。
+
+#### 5) 保留事项与后续（**不阻塞本批**）
+
+| 类 | 项 | 当前状态 |
+|---|---|---|
+| 部分处理（继续登记） | **K8**：AI sparkle / 微信·支付宝品牌图形 / 类目图标近似 / 品牌视觉 / `deprecated` 标记（环图实现方式已在 Android 侧改为自绘 `PieChartView`） | 部分处理，继续登记 |
+| 既定排除项 | **N-P4-6 / N-P5-3 / N-P5-4 / 安全锁 `gone`·空状态 / Settings ScrollView 裁切 / K10·K11·N4·N5** | 按既定状态保留，本批不处理 |
+| 已登记限制 | **Penpot `04 · Notes` 未追加 0.1.2 章节**；**未打包 / 未冻结 APK**；78 板未全量导出 PNG（沿用各自冻结包） | 已登记，不阻塞 |
+
+#### 6) 下一步
+
+- **本批已 PASS / CLOSED**；**是否启动 0.1.2 UI Sync（及其范围、顺序、验收口径）未获指令 —— 本记录不启动任何新阶段**。
+- 后续同类批次继续沿用既有机制：**较大批次 → 统一 Freeze → Reviewer 独立 Review → Owner Acceptance**，并保持 `PROGRESS`（执行事实）／`Reviewer.md`（验证事实）双账本追加式记录。
+
+
+---
+
+### Owner Final Acceptance · 0.1.2 UI Sync（2026-09-27 · Owner 决定，Executor 追加记录）
+
+> **本记录为追加收口记录（append-only）**：不修改、不覆盖、不改写任何既有记录 —— 包括 `review/0.1.2-sync/` 内 Freeze / RECORD / 扫描与验证原始输出、`review/0.1.2-remediation/` 内 Freeze / Reviewer / Closure 任何文件、以及 P0–P5 的历史冻结证据与 Review 正文。
+> **顺序说明**：本文件为追加式记录，**排列顺序不代表时序**；**0.1.2 UI Sync 的最终批次状态以本节为准。**
+
+#### 1) 收口依据（Owner 认定）
+
+| # | 依据 | 来源 / 数值 |
+|---|---|---|
+| 1 | **Reviewer 独立结论：0 Blocker / 0 Major**（未发现新的 Blocker / Major） | Owner 认定（Sync 批次独立审查结论；本仓库未落盘该报告文件，结论以 Owner 认定为准） |
+| 2 | **78 板全部 390×784，Light/Dark 39/39** | `review/0.1.2-sync/LD-PAIRING-AND-BOARD-CHECK.txt`、`verify-fsync1-A|B|C.json` |
+| 3 | **实际同步 6 板**（`设置 Settings ×2`、`账单导入 · 预览 ×2`、`AI 记账 · 输入 ×2`），**独立复现其余 72 板无意外变化** | `review/0.1.2-sync/0.1.2-SYNC-FREEZE.md` §4、`RECORD.md` §2–§4 |
+| 4 | **Amount Spec：0 违规** | `scan-amount-final.json`（`flagCount = 0`） |
+| 5 | **BottomNav：一级页面全部覆盖；全库实际含导航 28 板** | `scan-nav-final.json`（一级页面 16/16）+ Owner 认定（REV-S3 口径说明） |
+| 6 | **F-SYNC-1：已关闭**（`AI 记账 · 输入` idle 底部仅「流水」整行按钮；卡内「手动记账」次级入口保留） | `RECORD.md` §7、`boards-after-fsync1/` |
+| 7 | **Home / Budget 图表、Chevron、查账 / 安全锁 / 门禁状态** 均通过独立核验 | `0.1.2-SYNC-FREEZE.md` §2、`scan-chevron-final.json` |
+| 8 | **Android 变更集 38/38 未被 Sync 修改** | `ANDROID-UNCHANGED-DURING-SYNC.txt`、`ANDROID-CHANGE-HASHES.json` |
+| 9 | **P0–P5 冻结证据 362 文件未被修改** | `UPSTREAM-INTEGRITY-FINAL.txt`（逐文件 SHA-256：0 changed / 0 missing） |
+| 10 | **Owner 最终接受** | 本决定（2026-09-27） |
+
+#### 2) Owner 决定（2026-09-27）
+
+1. **接受本次「0.1.2 UI Sync（Android → Penpot 同步）」的完整结果**。
+2. **Reviewer 非阻断事项按登记保留、不阻塞收口**：
+   - **REV-S1**：`MANIFEST.counts` 分类桶少归 1 个文件 —— 属**元数据问题**，不影响权威 `files` 清单与完整性；
+   - **REV-S2**：43 个磁盘文件 vs 41 个清单文件 —— 属 `MANIFEST` / `INTEGRITY-REPORT` **自引用排除口径**；
+   - **REV-S3**：BottomNav `16/16` 为**一级页面口径**，全库实际含导航 **28 板** —— 不影响 Sync 正确性；
+   - **G1 / G2**：按 Reviewer 已记录的证据能力限制保留（未全量导出 78 板 PNG；未做真机像素对照）。
+3. **未发现新的 Blocker / Major**；本批无未闭合的 Reviewer 侧阻断条件。
+
+#### 3) 最终状态（明确标记）
+
+> ## **0.1.2 UI Sync（Android ↔ Penpot 同步 + Freeze + Reviewer 独立审查）= PASS / CLOSED**
+
+#### 4) 本次收口范围（只做状态记录）
+
+- **只**在 `PROGRESS.md` **追加**本节，并在证据包内**追加** `review/0.1.2-sync/OWNER-ACCEPTANCE.md`（同步本决定）与其清单 / 自校验更新。
+- **未修改** Android（源码 / 测试 / 资源零改动）、**未修改** Penpot（零写入）、**未修改** 历史 Review / Freeze 正文与 P0–P5 冻结证据、**未重新 Review**、**未执行** `git add / commit / push`。
+
+#### 5) 保留事项与后续（**不阻塞本批**）
+
+| 类 | 项 | 当前状态 |
+|---|---|---|
+| 部分处理（继续登记） | **K8**（AI sparkle / 微信·支付宝品牌图形 / 类目图标近似 / 品牌视觉 / Penpot 环图 SVG 挂载方式） | 部分处理，继续登记 |
+| 已接受差异（不重做） | **N-P4-1 / N-P4-2 / N-P4-3 / N-P4-6** | Owner 已接受，保持现状 |
+| 明确排除 | **N-P5-3 / N-P5-4**、安全锁 `gone` / 空状态行、Settings ScrollView 裁切、**K10 / K11 / N4 / N5** | 按既定状态保留 |
+| 已登记限制 / 简化 | `首页 Home · 调整余额弹窗` 未绘制被遮罩的底部导航（P5 冻结口径）；`04 · Notes` 未追加 0.1.2 章节；78 板未全量导出 PNG；未打包 / 未冻结 APK；**REV-S1 / REV-S2 / G1 / G2** | 已登记，不阻塞 |
+
+#### 6) 下一步
+
+- **本批已 PASS / CLOSED**；**是否启动新的 UI Sync 批次（及其范围、顺序、验收口径）未获指令 —— 本记录不启动任何新批次**。
+- 后续同类批次继续沿用既有机制：**较大批次 → 统一 Freeze → Reviewer 独立 Review → Owner Acceptance**，并保持 `PROGRESS`（执行事实）／`Reviewer.md`（验证事实）双账本追加式记录。
+---
+
+### Android 0.1.2 版本更新与构建收口（2026-09-27 · Executor）
+
+> 依据：Owner「执行 Bookkeeper Android 0.1.2 版本更新收口」指令
+> 范围：**只做版本号更新 + 全量测试 + Release 构建 + 交付登记 + 工作区审计**；未继续改 UI、未开始新 UI Sync、未处理既有遗留（K8 / N-P4-* / N-P5-* / K10 / K11 / N4 / N5）、**未执行 `git commit` / `push` / tag**。
+
+#### 1) 版本更新（唯一正式版本元数据：`android/app/build.gradle.kts`）
+
+| 项 | 变更前 | 变更后 |
+|---|---|---|
+| `versionName` | `0.1.1` | **`0.1.2`** |
+| `versionCode` | `2` | **`3`**（项目既有递增规则：每次正式迭代 +1 —— 0.1.0=1、0.1.1=2 → 0.1.2=3） |
+
+- 同文件 `applicationId` / `minSdk 26` / `targetSdk 34` / `aiMode` 默认值 / gateway 参数 / 签名配置**均未改动**（diff 仅注释 + 两行版本值）。
+- 其它正式版本元数据核查：`strings.xml` 的版本页文案取自 `BuildConfig.VERSION_NAME` / `VERSION_CODE`（随构建自动同步）；源码内其余 `0.1.1` 字样均为**历史决策注解**（决策编号 / 篇章标注），**未改**。
+- 交付登记同步：`dist/apk-sha256.txt` 新增《〇、Android 0.1.2》段；原 0.1.1 段标题由「（当前对外测试版本 · 2026-09-19）」改为「（上一版基线 · 已冻结 · 2026-09-19）」（仅标题标签，内容与冻结值未改）。
+
+#### 2) 验证（真实执行，未使用缓存）
+
+| 项 | 命令 | 结果 |
+|---|---|---|
+| Android 全量单元测试 | `cd android && ./gradlew :app:clean :app:testDebugUnitTest --rerun-tasks --no-build-cache` | ✅ **BUILD SUCCESSFUL in 2m 16s**；**54 classes / 257 tests / 0 failures / 0 errors / 4 skipped**；日志 `evidence/android-0.1.2/tests-0.1.2-final.log` |
+| Release 构建 | `cd android && ./gradlew :app:clean :app:assembleRelease --no-build-cache` | ✅ **BUILD SUCCESSFUL in 1m 9s**（48 executed / 1 up-to-date）；首行「AI 模式 = user_key」；日志 `evidence/android-0.1.2/release-build-0.1.2-final.log` |
+| APK 版本取证 | `aapt2 dump badging dist/bookkeeper-0.1.2.apk` | ✅ `versionCode='3' versionName='0.1.2'`、minSdk 26、targetSdk 34；全文 `dist/apk-badging-0.1.2.txt` |
+
+#### 3) 交付产物
+
+| 项 | 值 |
+|---|---|
+| APK 路径 | **`dist/bookkeeper-0.1.2.apk`** |
+| 大小 | **3,008,188 字节** |
+| SHA-256 | **`859ED56241475B23F7B55C14CDC33412E03EF33F0F083D178F37922604C286E3`** |
+| 构建来源 | `android/app/build/outputs/apk/release/app-release.apk` → 复制并按版本号命名（分发口径：文件名只含版本号） |
+| 状态 | 📦 **已构建待提交**（尚未 `git commit` / tag / 冻结；冻结需 Owner 的正式发布提交指令） |
+
+#### 4) 工作区审计（本次实际变更）
+
+| 文件 | 类型 | 说明 |
+|---|---|---|
+| `android/app/build.gradle.kts` | 修改 | versionCode 2 → 3、versionName 0.1.1 → 0.1.2（+ 注释） |
+| `dist/apk-sha256.txt` | 修改 | 新增 0.1.2 交付登记段 + 0.1.1 段标题标签（内容未改） |
+| `dist/apk-badging-0.1.2.txt` | 新增 | aapt2 badging 全文（113 行） |
+| `evidence/android-0.1.2/{tests,release-build}-0.1.2-final.log` | 新增 | 测试 / 构建原始日志 |
+| `dist/bookkeeper-0.1.2.apk` | 新增（`.gitignore` 忽略 `*.apk`） | 交付产物本体 |
+| `PROGRESS.md` | 追加 | 本节 |
+
+- **未修改** Gold / BLIND / Baseline / 冻结资产（`ios/` 下冻结材料未触碰）；**未修改** `review/p0|p1|p2|ui2-*|0.1.2-remediation|0.1.2-sync` 任何冻结证据（P0–P5 共 **362 文件逐文件 SHA-256 复核：0 changed / 0 missing**）。
+- **未修改** 业务逻辑（本次 diff 不含 `core/`、`data/`、`ui/` 任何代码）。
+- **Penpot 零写入**（本轮无任何 Penpot 操作；最近一次 Penpot 变更为 0.1.2 UI Sync / F-SYNC-1，状态见 `review/0.1.2-sync/`）。
+- **未引入无关文件**（新增文件仅限构建日志、badging 全文与按版本命名的 APK）。
+
+#### 5) 下一步
+
+- 本版**尚未提交**；是否执行 `git commit 0.1.2` / 打 tag / 冻结，**等待 Owner 指令**。
+
+---
+
+### 0.1.2 发布前「流水账单编辑」补齐（2026-09-27 · Executor）
+
+> 依据：Owner「执行 0.1.2 发布前『流水账单编辑』补齐」指令
+> 结论：**该能力此前已实现**（Ledger 行点击 → 既有 Manual Entry 编辑模式 → 原地更新）；本次**未改产品代码**，补齐为**验收链路回归测试**，并完成全量验证。
+
+#### 1) 现状核对（先检查，不重复造入口）
+
+| 环节 | 既有实现 | 位置 |
+|---|---|---|
+| 行点击入口 | 流水卡片 `isClickable = true` + `setOnClickListener { openEditor(tx.id) }`（**无**额外「编辑」文字按钮） | `ui/LedgerListActivity.kt:149-156` |
+| 跳转 | `openEditor(id)` → `ManualEntryActivity` + `EXTRA_TX_ID` | `ui/LedgerListActivity.kt:248-253` |
+| 编辑模式 | `editingId != null` → 标题「编辑一笔」、类型锁定、回填金额 / 日期 / 备注 / 类目 / 支付方式 | `ui/ManualEntryActivity.kt:45,91-108` |
+| 保存语义 | 编辑态走 `TransactionService.updateTransaction(editingId, …)`（**原地更新**，非新建） | `ui/ManualEntryActivity.kt:140-144`、`core/transaction/TransactionService.kt:101-114` |
+| 删除 | 独立 `Button` + 二次确认对话框，与行点击互不影响 | `ui/LedgerListActivity.kt:214-227` |
+| 返回刷新 | `onResume() → load()` | `ui/LedgerListActivity.kt:94-97` |
+
+#### 2) 本次补齐（仅测试；未改产品代码）
+
+在 `app/src/test/java/com/bookkeeper/app/ui/LedgerP4UiTest.kt` 新增 2 个用例（并补充必要 import）：
+
+1. `editFromLedgerRefillsAllFieldsSavesInPlaceAndRefreshesList` —— 完整验收链路：
+   行点击 → 编辑意图带 id → 编辑页回填（金额 `12.5` / 日期 `2026-09-02` / 备注「午饭」/ 类目「餐饮·三餐」/ 支付方式「微信」/ 类型=支出且**锁定**）→ 改金额 `99.99` + 备注「晚饭」→ 保存 → **账单数仍为 1、id 不变、字段已更新** → 返回流水页展示 `- ¥99.99` 与「晚饭」。
+2. `deleteButtonDoesNotOpenEditorAndStillDeletesAfterConfirm` —— 点删除**不触发编辑入口**（`nextStartedActivity == null`）、先弹二次确认、确认后该笔被删除（界面与 DB 双验证）。
+
+> 测试说明：Robolectric 主线程为 PAUSED Looper，确认删除后显式 `shadowOf(Looper.getMainLooper()).idle()` 以执行 `runOnUiThread { load() }`（测试环境细节，非产品改动）。
+
+#### 3) 验证
+
+| 项 | 结果 |
+|---|---|
+| 定向用例 | `:app:testDebugUnitTest --tests "*LedgerP4UiTest*"` → **BUILD SUCCESSFUL**（6 用例：原 4 + 新 2） |
+| 全量测试（强制真实执行） | `:app:clean :app:testDebugUnitTest --rerun-tasks --no-build-cache` → ✅ **BUILD SUCCESSFUL in 1m 39s**；**54 classes / 259 tests / 0 failures / 0 errors / 4 skipped**（较 0.1.2 版本收口的 257 增加 2 = 本次新增用例）；日志 `evidence/android-0.1.2/tests-0.1.2-ledger-edit-final.log` |
+| 交付产物影响 | **无**：本次仅改测试源（`main` sourceset 零改动）→ `dist/bookkeeper-0.1.2.apk`（3,008,188 字节 / SHA-256 `859ED56241475B23F7B55C14CDC33412E03EF33F0F083D178F37922604C286E3`）**保持不变**，仍为有效 0.1.2 交付物 |
+| 边界 | 未修改业务规则 / AI 确认边界 / 账务语义；未修改 Penpot（零写入）；未修改 P0–P5 历史冻结证据；未执行 `git commit` / `push` / tag |
+
+#### 4) 涉及文件
+
+- 修改（仅测试）：`android/app/src/test/java/com/bookkeeper/app/ui/LedgerP4UiTest.kt`
+- 新增（证据日志）：`evidence/android-0.1.2/ledger-edit-tests.log`、`evidence/android-0.1.2/tests-0.1.2-ledger-edit-final.log`
+- 产品代码 / 资源 / 构建配置：**零改动**

@@ -16,15 +16,12 @@ import com.bookkeeper.app.BuildConfig
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.balance.BalanceService
 import com.bookkeeper.app.core.budget.BudgetService
+import com.bookkeeper.app.core.money.MoneyText
 import com.bookkeeper.app.core.transaction.TransactionService
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
 import com.bookkeeper.app.data.prefs.LocalPrefs
-import java.math.BigDecimal
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
 import java.time.LocalDate
-import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
@@ -53,6 +50,8 @@ class ProfileActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         if (LedgerLockGate.interceptIfLocked(this)) return
         setContentView(R.layout.activity_profile)
+        // 一级导航（F-012-1）：月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的。
+        BottomNav.bind(this, BottomNav.Tab.PROFILE)
         helper = LedgerDatabaseHelper(applicationContext)
         dao = LedgerDao(helper)
 
@@ -263,8 +262,8 @@ class ProfileActivity : AppCompatActivity() {
             spentView.text = "—"
             leftView.text = getString(R.string.home_budget_unset)
         } else {
-            spentView.text = "¥" + money(total.spentCents)
-            leftView.text = "¥" + money(total.remainingCents)
+            spentView.text = MoneyText.yuan(total.spentCents)
+            leftView.text = MoneyText.yuan(total.remainingCents)
         }
         runAsync {
             val result = runCatching {
@@ -286,7 +285,7 @@ class ProfileActivity : AppCompatActivity() {
         balanceView.text = if (cents == null) {
             getString(R.string.home_balance_unset)
         } else {
-            "¥" + money(cents)
+            MoneyText.yuan(cents)
         }
     }
 
@@ -297,7 +296,8 @@ class ProfileActivity : AppCompatActivity() {
                 InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
             hint = getString(R.string.home_balance_hint)
             BalanceService.currentCents(dao)?.let {
-                setText(BigDecimal(it).movePointLeft(2).toPlainString())
+                // Amount Spec：整数不带 .00；输入框保持可直接解析的纯数字形态。
+                setText(MoneyText.input(it))
             }
         }
         AlertDialog.Builder(this)
@@ -323,12 +323,6 @@ class ProfileActivity : AppCompatActivity() {
 
     private fun openInfo(kind: InfoPageActivity.Kind) {
         startActivity(InfoPageActivity.intent(this, kind))
-    }
-
-    private fun money(cents: Long): String {
-        val yuan = BigDecimal(cents).movePointLeft(2).setScale(2)
-        val pattern = if (cents % 100L == 0L) "#,##0" else "#,##0.00"
-        return DecimalFormat(pattern, DecimalFormatSymbols(Locale.US)).format(yuan)
     }
 
     private fun color(resId: Int): Int = ContextCompat.getColor(this, resId)

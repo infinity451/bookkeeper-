@@ -17,6 +17,7 @@ import com.bookkeeper.app.core.classify.UserRuleMatch
 import com.bookkeeper.app.core.gate.GateCounters
 import com.bookkeeper.app.core.ai.UserKeyStore
 import com.bookkeeper.app.core.balance.BalanceService
+import com.bookkeeper.app.core.money.MoneyText
 import com.bookkeeper.app.core.model.TxType
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
@@ -104,6 +105,9 @@ class AiEntryActivity : AppCompatActivity() {
         // 0.1.1 决策 18 / 24 / v4.1②：本页只保留「手动记账」「流水」与 AI 候选确认链路；
         // 导入（唯一入口 = 我的 → 导入 / 导出）、月报 / 预算（底部导航）、数据（我的 → 隐私与安全）、
         // 查账（流水页右上角）四个跳转一律删除，不再在本页出现。
+        // 0.1.2 整改（F-P5-1）：AI 记账是一级页面 → 底部补一级导航（月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的），
+        // 当前页即「记」；跳转口径与首页完全一致，业务语义不变。
+        BottomNav.bind(this, BottomNav.Tab.RECORD)
         renderIdle()
         renderBalance()
         // 草稿恢复放在 renderIdle 之后，避免状态提示被覆盖（离线不丢输入）。
@@ -333,7 +337,8 @@ class AiEntryActivity : AppCompatActivity() {
                 android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
             hint = getString(R.string.home_balance_hint)
             BalanceService.currentCents(dao)?.let {
-                setText(java.math.BigDecimal(it).movePointLeft(2).toPlainString())
+                // Amount Spec：整数不带 .00；输入框保持可直接解析的纯数字形态。
+                setText(MoneyText.input(it))
             }
         }
         android.app.AlertDialog.Builder(this)
@@ -375,6 +380,6 @@ class AiEntryActivity : AppCompatActivity() {
         if (status != null) statusView.text = status
     }
 
-    private fun yuan(cents: Long): String =
-        "¥" + java.math.BigDecimal(cents).movePointLeft(2).stripTrailingZeros().toPlainString()
+    /** 展示用金额（Amount Spec §13：整数不带 `.00`、千分位、`¥` 后无空格）。 */
+    private fun yuan(cents: Long): String = MoneyText.yuan(cents)
 }

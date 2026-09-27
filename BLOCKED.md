@@ -28,6 +28,32 @@
 
 以上均为**上报项**：不自行降低门禁标准、不修改分母口径、不用内部测试或模拟器替代真实用户验证。
 
+## 当前阻塞（iOS · iOS-0 前置）
+
+5. **iOS 开发工具链缺失：本机没有 macOS / Xcode**（`IOS-D10` 的 Mac 子项尚未落定；领导已明确"真机后置、不阻塞前期开发"，
+   但**未提供 macOS/Xcode 环境**）。
+   - **实测证据（2026-09-13，本机只读探测）**：
+     - OS = Windows 10.0.26200 / AMD64；
+     - `xcodebuild`、`xcrun`、`swift`、`swiftc`、`clang` **均不存在**（`Get-Command` NOT FOUND）；
+     - `C:\`、`D:\` 下无任何 Xcode / iOS / Swift 相关目录；
+     - `~/.ssh/known_hosts` 只有 1 台主机 `8.148.147.230`（此前已核实为 Debian 服务器，**非 Mac**）；无 `~/.ssh/config`；
+     - 工程内没有任何 Mac/Xcode/远程 Mac 的记录或调用脚本（全仓检索 `claude|Xcode|macOS|Mac ` 仅命中 `IOS-TASKBOOK.md` 的前置条件段）。
+   - **为什么这会阻塞**：`IOS-TASKBOOK.md` 的 **iOS-0 验收 = "模拟器/真机启动成功 + 自检通过"**，
+     而 iOS 编译、XCTest、模拟器**全部依赖 macOS + Xcode**；在没有它们的机器上，
+     Swift 代码**无法编译、无法跑测试**，因此 iOS-0 起的任何"构建通过/测试通过"结论都**无法真实取得**。
+   - **执行纪律**：按"**不用'看起来能用'代替验收、不得伪造证据**"，本阶段**不产出未经验证的 iOS 工程/代码**，
+     如实登记阻塞，不自行降级验收标准。
+   - **需要领导提供（三选一）**：
+     ① 一台可用 **macOS**（装 Xcode 15+，可跑 iOS 16 Simulator）；
+     ② 可远程访问的 **Mac**（SSH / 远程桌面）或 **macOS CI runner**（含访问方式）；
+     ③ 明确"iOS 开发暂缓到某个时间点"的裁决。
+     **执行者不自行申请/采购云 Mac，也不自行安装任何未批准工具链。**
+   - **附带待裁决（不影响 iOS-0 的文档工作，但影响可验证范围）**：是否允许在 Windows 上安装 Swift 工具链，
+     仅用于**纯确定性核心**（金额/日期/分类/去重/报表与预算算术）的局部验证？
+     —— 这**不能替代 iOS 模拟器验收**（无 iOS SDK、无 SQLite3 模块、无 XCTest-on-iOS），
+     且属于新增开发工具，需先批准；**执行者不自行决定**。
+   - **不被本项阻塞、可继续做**：iOS 任务书/依赖登记/契约梳理/文档同步/证据整理（本轮已完成，见 `PROGRESS.md`）。
+
 （注：Stage 6 最小 Android 工具链已于 2026-09-09 经领导批准安装（选项 1）——JDK 17.0.16 / Gradle 8.7 /
 Android SDK Command-line Tools 12.0 / Platform android-34 / Build-Tools 34.0.0 / Platform-Tools 37.0.1，
 AGP 8.5.2 / Kotlin 1.9.24，运行时最小 AndroidX（core-ktx 1.13.1 / appcompat 1.7.0 / activity-ktx 1.9.0）；

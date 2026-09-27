@@ -1,0 +1,308 @@
+﻿{
+    "bundle":  "Bookkeeper P1 Retrospective Freeze Bundle",
+    "generatedAt":  "2026-09-22 19:14:54",
+    "repo":  "D:\\Learn\\bookkeeper",
+    "freezeHead":  "1a272b608697fbdd225415d63d11da46c794b000",
+    "p1Commits":  [
+                      "aab54f5",
+                      "82ac503",
+                      "cf0220c",
+                      "3fc08b4"
+                  ],
+    "p1Predecessor":  "4b2de9f (P0 closeout)",
+    "p1Baseline":  {
+                       "version":  "Android 0.1.0",
+                       "taskbook":  "v4.1 (9e25527 入库 / 4b2de9f 增补 §4 白名单)",
+                       "closeoutTaskbook":  "v4.2 (3fc08b4)"
+                   },
+    "counts":  {
+                   "totalFiles":  33,
+                   "referenceFiles":  26,
+                   "evidenceFiles":  6,
+                   "rootDocs":  1
+               },
+    "hashOrdering":  "相对路径 Ordinal 升序（[StringComparer]::Ordinal）后拼接 path:sha256",
+    "aggregateSha256":  "0934F11C2F41018CDDB04B1C796D0968D96E741D527D1A21E96DA1C4E757E78A",
+    "excludedSelfReferencingFiles":  [
+                                         "P1-MANIFEST.json",
+                                         "P1-FREEZE.md"
+                                     ],
+    "exclusionNote":  "P1-MANIFEST.json 与 P1-FREEZE.md 为自引用文件，不纳入清单与聚合哈希；如需校验请直接计算。",
+    "reviewerVerdict":  "Conditional Pass (2026-09-18)：无 P0/P1；1×P2-1（白名单越界，已由决策层追认并关闭）；5×P3",
+    "limitations":  [
+                        "P1 的 per-test XML 未归档 → 221 tests / 4 skipped 依赖 Reviewer 的 XML 统计记录，无法从归档原始复算",
+                        "P1 无阶段专属验收条款（任务书 §5 为整版验收）",
+                        "P1 未推送（Reviewer 记录 origin/master = 3f5e0f9）",
+                        "冻结资产校验脚本在 P1 无执行证据（无法确认是否运行/全绿）",
+                        "P1 归档目录当前已含 P3/P4/P5 新增文件；P1 新增归档只有 1 个（tests-0.1.1-p1.log）",
+                        "部分 P1 代码已被 P4 改写（ProfileActivity.kt @3b9fab5）→ 当前工作区 ≠ P1",
+                        "P1 阶段无视觉/真机证据（按计划属 P5）",
+                        "P0 Bundle 的聚合哈希使用不同排序口径，不可与本 Bundle 聚合值直接比较；P0 完整性以逐文件 SHA-256 判定"
+                    ],
+    "files":  [
+                  {
+                      "path":  "evidence/git-p1-commits.md",
+                      "type":  "git-evidence",
+                      "origin":  "generated in this task (read-only git commands)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  11115,
+                      "sha256":  "F316E954101D708F21D8F6EE280FC93CA70F497C911C6413DE096176AF96BE35"
+                  },
+                  {
+                      "path":  "evidence/p1-recompute-2026-09-22.md",
+                      "type":  "recompute",
+                      "origin":  "generated in this task (version / manifest / log / P0-bundle integrity)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  5339,
+                      "sha256":  "9A3DCF0FB8ABED696A2102D8F1D40599122F33C0B93BBCF76380CB76A3FF0839"
+                  },
+                  {
+                      "path":  "evidence/p1-section-vs-current.md",
+                      "type":  "diff-evidence",
+                      "origin":  "generated in this task (byte compare of P1 section)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  538,
+                      "sha256":  "C0F3B8DCC6953E68AD8839D8F2B6C475B5710515A6C780C007163331C91BD268"
+                  },
+                  {
+                      "path":  "evidence/p1-test-classes-at-aab54f5.md",
+                      "type":  "recompute",
+                      "origin":  "generated in this task (git ls-tree at aab54f5 / 4b2de9f)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  4828,
+                      "sha256":  "9FCB100C22C6BB7425ACAC355B6D1F4CC39C40A44D48F207AB620942D18003D8"
+                  },
+                  {
+                      "path":  "evidence/reviewer-p1-excerpt.md",
+                      "type":  "third-party-review",
+                      "origin":  "extracted verbatim from repo Reviewer.md (lines 3245-3361)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  11186,
+                      "sha256":  "259AF0F9504379459FBB2FFDF36C05D236023BE8585B5C5A6424678FA060C438"
+                  },
+                  {
+                      "path":  "evidence/tests-0.1.1-p1.log",
+                      "type":  "test-log(P1)",
+                      "origin":  "byte copy of repo evidence/android-0.1.1/tests-0.1.1-p1.log (introduced by aab54f5)",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  4633,
+                      "sha256":  "E7303753F71AED479CB1CDDD2F1E97FD6771EC76D5EF6BDD92EEDFE6E0766C40"
+                  },
+                  {
+                      "path":  "P1-REVIEW-BUNDLE.md",
+                      "type":  "entry-doc",
+                      "origin":  "authored in this task",
+                      "sourceCommit":  null,
+                      "sizeBytes":  25245,
+                      "sha256":  "23020EF167172FA1274204224D69EEEE6305D936A86E197083872C28EA6A65C2"
+                  },
+                  {
+                      "path":  "reference/ANDROID-0.1.1-TASKBOOK.v4.1-at-P1-start.md",
+                      "type":  "frozen-taskbook",
+                      "origin":  "git show 4b2de9f:ANDROID-0.1.1-TASKBOOK.md",
+                      "sourceCommit":  "4b2de9f",
+                      "sizeBytes":  31672,
+                      "sha256":  "AB0B63460D63A836A9380AA19BE1596EBBBF98C11B99BBDE6323ED65F9AB26DE"
+                  },
+                  {
+                      "path":  "reference/ANDROID-0.1.1-TASKBOOK.v4.2-at-P1-closeout.md",
+                      "type":  "frozen-taskbook(closeout)",
+                      "origin":  "git show 3fc08b4:ANDROID-0.1.1-TASKBOOK.md",
+                      "sourceCommit":  "3fc08b4",
+                      "sizeBytes":  32966,
+                      "sha256":  "FDB8C537C9453DF0C8DC1A3CAED914A493B4188D05CB0313F24B3EBAE4682CA0"
+                  },
+                  {
+                      "path":  "reference/android-AndroidManifest.at-P1-aab54f5.txt",
+                      "type":  "manifest",
+                      "origin":  "git show aab54f5:android/app/src/main/AndroidManifest.xml",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  4015,
+                      "sha256":  "47EDF4FAE0F5EE0878C0A7466C9D9C7BF3E49AC9E3ADE6FCE29D0B353BE38690"
+                  },
+                  {
+                      "path":  "reference/android-app-build.gradle.kts.at-P1-aab54f5.txt",
+                      "type":  "build-config",
+                      "origin":  "git show aab54f5:android/app/build.gradle.kts",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  5318,
+                      "sha256":  "EA6CC005C286CA17977A108E697AF77509C9E8DB3701C3E4A41A8C993CEE23FD"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.AppearanceSupport.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cAppearanceSupport.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  1025,
+                      "sha256":  "F5ACFC292380CA2DBC14414E0E8203531F751ADFA7377BE5F339A6EF7D2D6617"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.BookkeeperApp.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cBookkeeperApp.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  2069,
+                      "sha256":  "4179FF9C203C67AB644DC3751AD34595BD179482C8E8580411EAB37A397D11F8"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.HomeActivity.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cHomeActivity.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  14322,
+                      "sha256":  "DE00964D254E52D2CBE24568D3D1AD5E1CADA7F450683CBEF316676ED42ABDA5"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.HomeModulesActivity.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cHomeModulesActivity.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  3471,
+                      "sha256":  "42DD12B18E8EAF13B6DF5472E5A6B4CB0B170EBFA3FEE899E9D4DE82A958FEEA"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.ImportExportActivity.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cImportExportActivity.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  10786,
+                      "sha256":  "5929A9FDE7459DAC87AF47EC608083A16DD40BFF61A51A91D10347240D0E8F68"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.InfoPageActivity.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cInfoPageActivity.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  7166,
+                      "sha256":  "E89FD477D3FCA884450F782C4F21CA528F195E7EAB63E8791FA9AFB67EED4868"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.LocalPrefs.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cLocalPrefs.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  5214,
+                      "sha256":  "F18464544AE7A55B96D9418DB2BD86C8DC67C1EFA087948C8DACB2E77E359298"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.ManualEntryActivity.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cManualEntryActivity.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  8207,
+                      "sha256":  "C850ECC2A864159DC2ECAE3F8FC20E358814E9DB681345F5DA4B2055D38F170F"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.ProfileAccountActivity.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cProfileAccountActivity.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  6684,
+                      "sha256":  "94EC1238398278AC47D5F9A5E0E171DE5A6154D1849F0BE17234D66B64123D3B"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.ProfileActivity.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cProfileActivity.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  13211,
+                      "sha256":  "AD8C1E28574080F32290EA25DE0BF957792D3DB3FBC32F2CC4EDCBECAED6A981"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.SecurityActivity.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cSecurityActivity.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  4844,
+                      "sha256":  "CF33A565308D6F8A26373F32C1EE6AD978ABD7850F7D396BDCF11DD50438490F"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.SettingRows.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cSettingRows.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  7390,
+                      "sha256":  "3E186F3112F491D6EFCCF0B77B5FFE89651E54190FC9DA5D1AAF2C6F1D1F679D"
+                  },
+                  {
+                      "path":  "reference/code-at-P1/aab54f5.SettingsActivity.kt.txt",
+                      "type":  "code-at-P1",
+                      "origin":  "git show aab54f5: \u003cSettingsActivity.kt\u003e",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  12057,
+                      "sha256":  "96E800A40E56242F2EC88554EB5B51F0485FFBDA9B840FED9FF7509F695A07C1"
+                  },
+                  {
+                      "path":  "reference/layouts-at-P1/aab54f5.activity_home.xml.txt",
+                      "type":  "layout-at-P1",
+                      "origin":  "git show aab54f5: res/layout/activity_home.xml",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  18453,
+                      "sha256":  "F8B294C31D95ED504C3D76BEEBD0E661E3CADD176C3E18F9B0E1C748A5C91C56"
+                  },
+                  {
+                      "path":  "reference/layouts-at-P1/aab54f5.activity_import_export.xml.txt",
+                      "type":  "layout-at-P1",
+                      "origin":  "git show aab54f5: res/layout/activity_import_export.xml",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  1071,
+                      "sha256":  "8E1F350E2A94E3369F96EB8BDD669EC9271B9787FFFDD1393A6E3CDDD4647815"
+                  },
+                  {
+                      "path":  "reference/layouts-at-P1/aab54f5.activity_profile.xml.txt",
+                      "type":  "layout-at-P1",
+                      "origin":  "git show aab54f5: res/layout/activity_profile.xml",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  979,
+                      "sha256":  "707D5516B06AE786E5C85425D57FDD4B7858B84C5179D7D3A1C9F3D3A05DCDA8"
+                  },
+                  {
+                      "path":  "reference/layouts-at-P1/aab54f5.activity_security.xml.txt",
+                      "type":  "layout-at-P1",
+                      "origin":  "git show aab54f5: res/layout/activity_security.xml",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  3976,
+                      "sha256":  "656B6D0D048ACD12F8A73FC717BB71742FFB8DBDC001AD721EEE6336961AA7DE"
+                  },
+                  {
+                      "path":  "reference/layouts-at-P1/aab54f5.activity_settings.xml.txt",
+                      "type":  "layout-at-P1",
+                      "origin":  "git show aab54f5: res/layout/activity_settings.xml",
+                      "sourceCommit":  "aab54f5",
+                      "sizeBytes":  1044,
+                      "sha256":  "08140767DA02A30609D51C2FBCC57310D1550C03FDDD1680AE0C3893BC7115FA"
+                  },
+                  {
+                      "path":  "reference/PROGRESS.at-P1-closeout.full.md",
+                      "type":  "progress-at-P1",
+                      "origin":  "git show 3fc08b4:PROGRESS.md",
+                      "sourceCommit":  "3fc08b4",
+                      "sizeBytes":  140663,
+                      "sha256":  "FDC02C319E265D9FEAF916AA1513700D476EC3071562C1D3A3F30FA5778D17CB"
+                  },
+                  {
+                      "path":  "reference/PROGRESS-p1-section.at-closeout.md",
+                      "type":  "progress-p1-section",
+                      "origin":  "extracted from git 3fc08b4:PROGRESS.md",
+                      "sourceCommit":  "3fc08b4",
+                      "sizeBytes":  9848,
+                      "sha256":  "5884C2C776951D1E6FE31E95D767F3888517A1BAE99212717D900A667A0B06F0"
+                  },
+                  {
+                      "path":  "reference/PROGRESS-p1-section.current.md",
+                      "type":  "progress-p1-section-current",
+                      "origin":  "extracted from working-tree PROGRESS.md",
+                      "sourceCommit":  null,
+                      "sizeBytes":  9848,
+                      "sha256":  "5884C2C776951D1E6FE31E95D767F3888517A1BAE99212717D900A667A0B06F0"
+                  },
+                  {
+                      "path":  "reference/REVIEW-RULE.md",
+                      "type":  "project-rule",
+                      "origin":  "copy of repo REVIEW-RULE.md (unchanged since P0)",
+                      "sourceCommit":  null,
+                      "sizeBytes":  12495,
+                      "sha256":  "B50CE646722677FE7261086607CEA07A8E3CB66DF4208C07E0538C5491A11A2E"
+                  }
+              ]
+}

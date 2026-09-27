@@ -56,4 +56,8 @@
     <item name="page_back" type="id" />
     <item name="page_title" type="id" />
     <item name="info_content" type="id" />
+
+    <!-- 0.1.2 UI Sync 前置整改：一级导航（view_bottom_nav.xml）的原始 padding 记录位，
+         供 BottomNav 在底部系统栏 Insets 变化时累加而不重复叠加（F-P5-2）。 -->
+    <item name="inset_base_padding" type="id" />
 </resources>

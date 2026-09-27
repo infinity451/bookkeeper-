@@ -1,0 +1,10 @@
+matched total = 16
+OK   导入 ／ 导出 · Light · 390×784
+OK   隐私与安全 Security · Light · 390×784
+OK   账号 ／ 个人信息 · Light · 390×784
+OK   导入 ／ 导出 · Dark · 390×784
+OK   隐私与安全 Security · Dark · 390×784
+OK   账号 ／ 个人信息 · Dark · 390×784
+OK   信息页 · 权限管理 · Light · 390×784
+OK   信息页 · 帮助与反馈 · Light · 390×784
+chunk skip=0 first=8 -> OK=8 FAIL=0

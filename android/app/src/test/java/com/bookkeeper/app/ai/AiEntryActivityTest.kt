@@ -161,7 +161,17 @@ class AiEntryActivityTest {
         assertTrue("应保留手动记账入口：$labels", labels.contains("手动选类目"))
         assertTrue("应保留流水入口：$labels", labels.contains("流水"))
         assertTrue("应保留候选确认入口：$labels", labels.contains("确认记账"))
-        for (dropped in listOf("导入", "月报", "预算", "数据", "查账")) {
+        // 0.1.2 整改（F-P5-1）：一级导航接入后，「月报」「预算」以**底部 tab** 形式存在
+        // （与设计一致，跳转口径同首页）；正文/操作区仍不得出现导入 / 数据 / 查账入口。
+        assertTrue(
+            "底部一级导航应有「月报」tab：$labels",
+            activity.findViewById<View>(R.id.app_nav_report).visibility == View.VISIBLE,
+        )
+        assertTrue(
+            "底部一级导航应有「预算」tab：$labels",
+            activity.findViewById<View>(R.id.app_nav_budget).visibility == View.VISIBLE,
+        )
+        for (dropped in listOf("导入", "数据", "查账")) {
             assertFalse("AI 记账页不应再出现「$dropped」入口：$labels", labels.contains(dropped))
         }
 

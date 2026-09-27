@@ -1,0 +1,2 @@
+{"result":{"content":[{"type":"text","text":"{\n  \"result\": {\n    \"added\": 5,\n    \"startY\": 7456\n  },\n  \"log\": \"\"\n}"}]},"jsonrpc":"2.0","id":10010}
+

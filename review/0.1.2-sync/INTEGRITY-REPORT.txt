@@ -1,0 +1,14 @@
+# 0.1.2 UI Sync Freeze · 本包完整性校验（Owner Final Acceptance 追加后复核）
+
+时间: 2026-09-27
+清单: MANIFEST.json（files=42，含 2026-09-27 追加的 OWNER-ACCEPTANCE.md）
+方法: 按 files 数组顺序逐文件重算 SHA-256；再按 aggregateRule 重算聚合值
+
+逐文件: ok=42 changed=0 missing=0
+聚合值(声明): 96003aa66941b4f694b2c1e0929fb4ab421d51ebfb2e8ef5f3912692be380a58
+聚合值(重算): 96003aa66941b4f694b2c1e0929fb4ab421d51ebfb2e8ef5f3912692be380a58
+聚合一致: True
+
+结论: 本包自校验通过（0 changed / 0 missing，聚合一致）——含 Owner Final Acceptance 追加文件，既有文件内容未变
+
+口径备注（REV-S1/S2 保留为登记项）: counts 分类桶不含根级 ANDROID-CHANGE-HASHES.json（元数据桶归属，不影响权威 files 清单）；磁盘文件数 = 清单文件数 + 2（MANIFEST.json / INTEGRITY-REPORT.txt 自引用排除）

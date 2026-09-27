@@ -169,8 +169,9 @@ class HomeV1Test {
         assertTrue("最近流水应显示备注/商户：$rows", rows.contains("午饭"))
         assertTrue("最近流水应显示备注/商户：$rows", rows.contains("工资"))
         assertTrue("最近流水应显示一级类目：$rows", rows.contains("餐饮"))
-        assertTrue("支出应带减号：$rows", rows.contains("-¥100"))
-        assertTrue("收入应带加号：$rows", rows.contains("+¥50,000"))
+        // Amount Spec §13：符号与 ¥ 之间保留一个空格（`- ¥100` / `+ ¥50,000`）。
+        assertTrue("支出应带减号：$rows", rows.contains("- ¥100"))
+        assertTrue("收入应带加号：$rows", rows.contains("+ ¥50,000"))
         assertTrue("有流水时不显示空态文案", activity.findViewById<View>(R.id.home_recent_empty).visibility == View.GONE)
 
         controller.pause().stop().destroy()
@@ -263,7 +264,6 @@ class HomeV1Test {
         val nightBudgetText = 0xFFCFEBD9.toInt()
         // P4 首页 UI 2.0：余额改为**主色英雄卡**，卡内文字取 on_primary / on_primary_muted。
         val nightOnPrimary = 0xFF0B1F14.toInt()
-        val nightOnPrimaryMuted = 0xFFBFE3CE.toInt()
         assertEquals(nightBackground, ContextCompat.getColor(context, R.color.home_background))
         assertEquals(nightBudgetText, ContextCompat.getColor(context, R.color.on_primary_container))
 
@@ -276,9 +276,9 @@ class HomeV1Test {
             activity.findViewById<TextView>(R.id.home_balance).currentTextColor,
         )
         assertEquals(
-            "深色：主色卡内标签",
-            nightOnPrimaryMuted,
-            activity.findViewById<TextView>(R.id.home_hero_expense).currentTextColor,
+            "深色：品牌标语",
+            nightMuted,
+            activity.findViewById<TextView>(R.id.home_tagline).currentTextColor,
         )
         assertEquals(
             "深色：月份 chip 文字",
@@ -286,8 +286,8 @@ class HomeV1Test {
             activity.findViewById<TextView>(R.id.home_month_label).currentTextColor,
         )
         assertEquals(
-            "深色：调整余额入口（主色卡内）",
-            nightOnPrimary,
+            "深色：调整余额入口（主色卡内胶囊按钮）",
+            nightPrimary,
             activity.findViewById<TextView>(R.id.home_balance_action).currentTextColor,
         )
         assertEquals(

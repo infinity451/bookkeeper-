@@ -3,10 +3,14 @@ package com.bookkeeper.app.ui
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.graphics.Typeface
+import android.view.Gravity
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.classify.BuiltinRuleRepository
 import com.bookkeeper.app.core.classify.UserRuleMatch
@@ -15,10 +19,10 @@ import com.bookkeeper.app.core.importing.ImportPreview
 import com.bookkeeper.app.core.importing.ImportService
 import com.bookkeeper.app.core.importing.WechatParser
 import com.bookkeeper.app.core.model.ImportRecord
+import com.bookkeeper.app.core.money.MoneyText
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
 import java.io.File
-import java.math.BigDecimal
 import java.util.concurrent.Executors
 
 /**
@@ -34,7 +38,7 @@ class ImportActivity : AppCompatActivity() {
     private var records: List<ImportRecord> = emptyList()
 
     private lateinit var fileView: TextView
-    private lateinit var summaryView: TextView
+    private lateinit var summaryView: LinearLayout
     private lateinit var statusView: TextView
     private lateinit var confirmButton: Button
     private lateinit var cancelButton: Button
@@ -69,7 +73,7 @@ class ImportActivity : AppCompatActivity() {
         confirmButton.setOnClickListener { confirmImport() }
         cancelButton.setOnClickListener {
             records = emptyList()
-            summaryView.text = ""
+            clearSummary()
             statusView.text = getString(R.string.import_cancelled)
             confirmButton.isEnabled = false
         }
@@ -100,7 +104,7 @@ class ImportActivity : AppCompatActivity() {
                     onFailure = {
                         records = emptyList()
                         confirmButton.isEnabled = false
-                        summaryView.text = ""
+                        clearSummary()
                         statusView.text = getString(R.string.import_error, it.message ?: "")
                     },
                 )
@@ -118,7 +122,7 @@ class ImportActivity : AppCompatActivity() {
                     onFailure = {
                         records = emptyList()
                         confirmButton.isEnabled = false
-                        summaryView.text = ""
+                        clearSummary()
                         statusView.text = getString(R.string.import_error, it.message ?: "")
                     },
                 )
@@ -140,16 +144,99 @@ class ImportActivity : AppCompatActivity() {
 
     private fun preview(preview: ImportPreview, name: String) {
         fileView.text = getString(R.string.import_file, name)
-        val lines = listOf(
-            getString(R.string.import_total, preview.total),
-            getString(R.string.import_expense, preview.expenseN, yuan(preview.expenseSumCents)),
-            getString(R.string.import_income, preview.incomeN, yuan(preview.incomeSumCents)),
-            getString(R.string.import_duplicate, preview.duplicateN, yuan(preview.duplicateSumCents)),
-            getString(R.string.import_pending, preview.pendingN),
+        // K2（0.1.2 整改）：汇总区改为卡片 —— 标题 + 5 行「标签 / 值」，金额同样走 Amount Spec。
+        summaryView.removeAllViews()
+        summaryView.addView(
+            TextView(this).apply {
+                text = getString(R.string.import_summary_title)
+                textSize = 16f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(color(R.color.ink))
+                setPadding(0, 0, 0, dp(6))
+            },
         )
-        summaryView.text = lines.joinToString("\n")
+        summaryView.addView(
+            summaryRow(
+                getString(R.string.import_label_total),
+                preview.total.toString(),
+            ),
+        )
+        summaryView.addView(
+            summaryRow(
+                getString(R.string.import_label_expense),
+                getString(
+                    R.string.import_value_count_amount,
+                    preview.expenseN,
+                    yuan(preview.expenseSumCents),
+                ),
+            ),
+        )
+        summaryView.addView(
+            summaryRow(
+                getString(R.string.import_label_income),
+                getString(
+                    R.string.import_value_count_amount,
+                    preview.incomeN,
+                    yuan(preview.incomeSumCents),
+                ),
+            ),
+        )
+        summaryView.addView(
+            summaryRow(
+                getString(R.string.import_label_duplicate),
+                getString(
+                    R.string.import_value_count_amount,
+                    preview.duplicateN,
+                    yuan(preview.duplicateSumCents),
+                ),
+            ),
+        )
+        summaryView.addView(
+            summaryRow(
+                getString(R.string.import_label_pending),
+                getString(R.string.import_value_count, preview.pendingN),
+            ),
+        )
+        summaryView.visibility = android.view.View.VISIBLE
         statusView.text = getString(R.string.import_ready)
         confirmButton.isEnabled = true
+    }
+
+    /** 汇总卡一行：标签（12sp muted，左）+ 值（15sp bold ink，右）。 */
+    private fun summaryRow(label: String, value: String): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, dp(4), 0, dp(4))
+        addView(
+            TextView(this@ImportActivity).apply {
+                text = label
+                textSize = 12f
+                setTextColor(color(R.color.muted))
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f,
+                )
+            },
+        )
+        addView(
+            TextView(this@ImportActivity).apply {
+                text = value
+                textSize = 15f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(color(R.color.ink))
+            },
+        )
+    }
+
+    private fun color(resId: Int): Int = ContextCompat.getColor(this, resId)
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    /** 汇总卡清空：无预览时整块隐藏（与改造前的「空文本」语义一致）。 */
+    private fun clearSummary() {
+        summaryView.removeAllViews()
+        summaryView.visibility = android.view.View.GONE
     }
 
     private fun confirmImport() {
@@ -169,7 +256,7 @@ class ImportActivity : AppCompatActivity() {
                     onSuccess = {
                         statusView.text = getString(R.string.import_done, it.imported, it.skipped)
                         records = emptyList()
-                        summaryView.text = ""
+                        clearSummary()
                     },
                     onFailure = { statusView.text = getString(R.string.import_error, it.message ?: "") },
                 )
@@ -190,6 +277,6 @@ class ImportActivity : AppCompatActivity() {
         return if (lower.endsWith(".xlsx") || name.contains("微信")) "wechat" else "alipay"
     }
 
-    private fun yuan(cents: Long): String =
-        "¥" + BigDecimal(cents).movePointLeft(2).stripTrailingZeros().toPlainString()
+    /** 展示用金额（Amount Spec §13：整数不带 `.00`、千分位 —— K3 修复）。 */
+    private fun yuan(cents: Long): String = MoneyText.yuan(cents)
 }

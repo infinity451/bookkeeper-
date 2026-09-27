@@ -1,0 +1,500 @@
+{
+  "bundle": "Bookkeeper UI 2.0 P5 Freeze Bundle",
+  "generatedAt": "2026-09-25 22:28:41",
+  "repo": "D:\\Learn\\bookkeeper",
+  "freezeHead": "1a272b608697fbdd225415d63d11da46c794b000",
+  "scope": {
+    "batch": "P5 · 状态补齐（A）+ 未覆盖真实页面（B）",
+    "newBoards": "32（16 组 × Light/Dark，全部 390×784）",
+    "boardsA": "首页 Home·调整余额弹窗 / 预算 Budget·未设置 / 预算 Budget·已超支 / AI 记账·规则命中 / AI 记账·不可用",
+    "boardsB": "查账 Ask / 设置·首页显示内容 / 设置 Settings / 导入 / 导出 / 隐私与安全 Security / 账号 / 个人信息 / 信息页·（权限管理·帮助与反馈·版本更新·关于）/ 安全锁 Lock",
+    "untouched": "P3/P4 的 32 板、Design System（无新增 Token/组件）、Android、P0–P4 冻结证据",
+    "prerequisite": "P4 Owner Acceptance 2026-09-25（P4 = PASS / CLOSED）"
+  },
+  "counts": {
+    "totalFiles": 89,
+    "boards": 32,
+    "contactSheets": 4,
+    "logs": 14,
+    "scripts": 11,
+    "androidSources": 25,
+    "evidenceDocs": 3,
+    "rootDocs": 0
+  },
+  "hashOrdering": "以本文件 files 数组顺序为准（生成时 PowerShell Sort-Object -Property path -CaseSensitive）：逐项拼接 \"path:SHA256(大写)\" → 无分隔符连接 → 对 UTF-8 字节求 SHA-256",
+  "hashOrderingRecipe": "$j = Get-Content P5-MANIFEST.json -Raw | ConvertFrom-Json; $pairs = ($j.files | ForEach-Object { $_.path + \":\" + $_.sha256 }) -join \"\"; SHA256(UTF8($pairs)) —— 不改变数组顺序",
+  "aggregateSha256": "BF607471B452B6810CF2653226119E6C3D703D803BBF773D3219CA8C362369A5",
+  "excludedSelfReferencingFiles": [
+    "P5-MANIFEST.json",
+    "P5-FREEZE.md"
+  ],
+  "excludedReviewerFiles": [
+    {
+      "path": "P5-REVIEW-REPORT.md",
+      "note": "Reviewer 所有（P5 审查报告）；按 P4 惯例不纳入 Executor Bundle 清单；快照 SHA-256 记录于 P5-FREEZE.md §6.3"
+    }
+  ],
+  "verification": {
+    "boardsLightDarkPairs": "16/16 组逐对象差异 = 0",
+    "negativeCoordObjects": 0,
+    "headerStatusBarOverlaps": 0,
+    "textOverflows": 0,
+    "exports": "32/32 PNG",
+    "knownIssues": "N-P5-1～N-P5-5 登记未处理（见 evidence/UI2-P5-KNOWN-ISSUES.md）"
+  },
+  "limitations": [
+    "P5 为设计侧（Penpot）批次：无 Android 构建 / 测试证据",
+    "N-P5-1～N-P5-5 为登记未处理项（本轮按指令不处理）",
+    "设置 Settings 板的 AI 设置卡按真实 ScrollView 裁切（预期，非缺陷）",
+    "导出文件名中 「导入 / 导出」「账号 / 个人信息」的 “/” 以全角 “／” 代替（Windows 限制；Penpot 板名未改）",
+    "Penpot 插件会话 K9 抖动：写入/导出需重试；单次运行为 ~10 分钟后中止（B4 组曾中断，已分块补齐）",
+    "Penpot 不接受空字符串文本（本轮实测新增限制）"
+  ],
+  "files": [
+    {
+      "path": "evidence/boards/安全锁 Lock · Dark · 390×784.png",
+      "sizeBytes": 13454,
+      "sha256": "9B4009E6E5F0F1D56D01DF27BE14E0BB3A84793BC79DD6F8F910B8B715AEFF25"
+    },
+    {
+      "path": "evidence/boards/安全锁 Lock · Light · 390×784.png",
+      "sizeBytes": 13133,
+      "sha256": "BE8BEBA190C79473AEDD6810B4DA860D1169D928EF08B4F7A7A18E7764D4120D"
+    },
+    {
+      "path": "evidence/boards/查账 Ask · Dark · 390×784.png",
+      "sizeBytes": 33276,
+      "sha256": "6831E23EB59D7C05A9A9831EC2FEF0D1C5FCAD18E7B24B6D2F1A1C62474419B1"
+    },
+    {
+      "path": "evidence/boards/查账 Ask · Light · 390×784.png",
+      "sizeBytes": 32599,
+      "sha256": "FB49A01A5C5FADD499FABC88F7DEAC56BC93DD0829C94D94E461C3AB3FC7601C"
+    },
+    {
+      "path": "evidence/boards/导入 ／ 导出 · Dark · 390×784.png",
+      "sizeBytes": 34704,
+      "sha256": "484674AEC3C56065B496C6FE260CFDBE7CEBA943A0CA07C3857410865886E928"
+    },
+    {
+      "path": "evidence/boards/导入 ／ 导出 · Light · 390×784.png",
+      "sizeBytes": 34067,
+      "sha256": "4F50F3C9B2F62F8E618F015E211EF4A287D7214DEB93FDFB4132289CBE22F5EE"
+    },
+    {
+      "path": "evidence/boards/设置 · 首页显示内容 · Dark · 390×784.png",
+      "sizeBytes": 36597,
+      "sha256": "E2E4C9C244C7F1E1D44F8AA914131C0B39964B704C03BABF87BC6F76E8338EE1"
+    },
+    {
+      "path": "evidence/boards/设置 · 首页显示内容 · Light · 390×784.png",
+      "sizeBytes": 35807,
+      "sha256": "BEE3783EC3E874C69061CFE92E8978843715B2BF561E5BB910E507C73AFDF273"
+    },
+    {
+      "path": "evidence/boards/设置 Settings · Dark · 390×784.png",
+      "sizeBytes": 64565,
+      "sha256": "D88ADB966E66A4BFF8F40B77BFF39C9B86828061C810DA34E74BDE6A3F37B8E5"
+    },
+    {
+      "path": "evidence/boards/设置 Settings · Light · 390×784.png",
+      "sizeBytes": 62374,
+      "sha256": "1B1C9FE86D9B69D10D13ADC1C66841C2456DA0B436119BC2F3E6630114885AEE"
+    },
+    {
+      "path": "evidence/boards/首页 Home · 调整余额弹窗 · Dark · 390×784.png",
+      "sizeBytes": 27985,
+      "sha256": "4D8123D102CEF9870293803654E41ED992B18D4F62123D9AB2CFD967C71CFC2A"
+    },
+    {
+      "path": "evidence/boards/首页 Home · 调整余额弹窗 · Light · 390×784.png",
+      "sizeBytes": 27290,
+      "sha256": "78A1354AF74A4604C9320685FDC7227E52D2316BB5524E83BAB1219E5D084377"
+    },
+    {
+      "path": "evidence/boards/信息页 · 版本更新 · Dark · 390×784.png",
+      "sizeBytes": 28118,
+      "sha256": "C0157590729200C02430C8B0CCA29AD607C5D7D8CC1F26265854C77EA59F72D0"
+    },
+    {
+      "path": "evidence/boards/信息页 · 版本更新 · Light · 390×784.png",
+      "sizeBytes": 27542,
+      "sha256": "33A9DAF8FFBAE268DE4EE991AAE98F036F00E65D785F9A9AE15DBF5E8A2B6757"
+    },
+    {
+      "path": "evidence/boards/信息页 · 帮助与反馈 · Dark · 390×784.png",
+      "sizeBytes": 51409,
+      "sha256": "35174C8ACE674197BC217A56EE329ABF67151355CCE18DF7D93B71D0BF078703"
+    },
+    {
+      "path": "evidence/boards/信息页 · 帮助与反馈 · Light · 390×784.png",
+      "sizeBytes": 49402,
+      "sha256": "F54B9E58EA4584B40F5503A4217A20D065A998C69C1E28194FFCE54B97EACB07"
+    },
+    {
+      "path": "evidence/boards/信息页 · 关于 · Dark · 390×784.png",
+      "sizeBytes": 43104,
+      "sha256": "11CE6924B4960DA768E587063572C025073C86468E539E90E9B8BAA136286588"
+    },
+    {
+      "path": "evidence/boards/信息页 · 关于 · Light · 390×784.png",
+      "sizeBytes": 41201,
+      "sha256": "ADC09681BBCF1A2780235AF1C417A820AC528B9D2861FCE4F2A5A1C86C5009CB"
+    },
+    {
+      "path": "evidence/boards/信息页 · 权限管理 · Dark · 390×784.png",
+      "sizeBytes": 48094,
+      "sha256": "838DE4F200B2C73336EFDDEED8B28C9298C5A436B044DC4AF9750A10AABF8636"
+    },
+    {
+      "path": "evidence/boards/信息页 · 权限管理 · Light · 390×784.png",
+      "sizeBytes": 46493,
+      "sha256": "A0C14E349DD1DC35D97931AC773F3C3C4BFE582A4BADF7F4C42DA16922974E43"
+    },
+    {
+      "path": "evidence/boards/隐私与安全 Security · Dark · 390×784.png",
+      "sizeBytes": 73711,
+      "sha256": "A57341D07D1316305B187EBD4E883721F5E00600D6D70994CF89CDDDD934DBFF"
+    },
+    {
+      "path": "evidence/boards/隐私与安全 Security · Light · 390×784.png",
+      "sizeBytes": 70551,
+      "sha256": "909A3BB4E4E0D319B1729C26E636273F15625872615A64D235AE15B5CD4159B5"
+    },
+    {
+      "path": "evidence/boards/预算 Budget · 未设置 · Dark · 390×784.png",
+      "sizeBytes": 50123,
+      "sha256": "F4345E4742BF6FCE3BBECAE095BD6EE2F04756B9AE845886F3FD11E662D184CF"
+    },
+    {
+      "path": "evidence/boards/预算 Budget · 未设置 · Light · 390×784.png",
+      "sizeBytes": 49133,
+      "sha256": "08089552030691E41A38FDD18D98EB92BA6E6B9468F3A9CDF16B5535E68454DF"
+    },
+    {
+      "path": "evidence/boards/预算 Budget · 已超支 · Dark · 390×784.png",
+      "sizeBytes": 60180,
+      "sha256": "14D168140D73A09DAF40B10CDAC15EFD6770243A8FAEF2DA03C48742BBF13524"
+    },
+    {
+      "path": "evidence/boards/预算 Budget · 已超支 · Light · 390×784.png",
+      "sizeBytes": 58796,
+      "sha256": "EADD5EDA26B6BFF23F27D367F96E21D41CB648E8E336449FC93FE9A279D1E3C8"
+    },
+    {
+      "path": "evidence/boards/账号 ／ 个人信息 · Dark · 390×784.png",
+      "sizeBytes": 40202,
+      "sha256": "C34A7083D154325E3116312AB4BB5E6DCC2ABEA74812749272D65031A4D45D65"
+    },
+    {
+      "path": "evidence/boards/账号 ／ 个人信息 · Light · 390×784.png",
+      "sizeBytes": 39353,
+      "sha256": "1DFAFA6EC33883712D4B47822A99D0CB14BA53587225B72402C5E5B8665C3EDF"
+    },
+    {
+      "path": "evidence/boards/AI 记账 · 不可用 · Dark · 390×784.png",
+      "sizeBytes": 36984,
+      "sha256": "21FF9743EAE264B0F27C2233C9729061195DB70218A3CC75C6C90CC2B285F0F1"
+    },
+    {
+      "path": "evidence/boards/AI 记账 · 不可用 · Light · 390×784.png",
+      "sizeBytes": 36360,
+      "sha256": "36A3D8EEE2BCE749A88CE21C65B1BE42D40435F270B72ECFE4EB45C535C04684"
+    },
+    {
+      "path": "evidence/boards/AI 记账 · 规则命中 · Dark · 390×784.png",
+      "sizeBytes": 59240,
+      "sha256": "B9DCAA8D5E50BE39615489FA14FD2551AADB4227B80729B5CB9A4280EAD925B0"
+    },
+    {
+      "path": "evidence/boards/AI 记账 · 规则命中 · Light · 390×784.png",
+      "sizeBytes": 57736,
+      "sha256": "508680321BE663A7AAF898631352D5D0106B8241D9D3CF00A1244A5EACAEF8EA"
+    },
+    {
+      "path": "evidence/contact-sheets/p5-a-states-light-dark.png",
+      "sizeBytes": 221772,
+      "sha256": "05A74139C210C0D13A850508DEA0450E6D934341027C3CC29CE55ECB26D26447"
+    },
+    {
+      "path": "evidence/contact-sheets/p5-b1-b3-light-dark.png",
+      "sizeBytes": 263774,
+      "sha256": "3DB7B1AACCB3E3F021A64E851B1AEF29466430509C21E77C979E606F4E933E0D"
+    },
+    {
+      "path": "evidence/contact-sheets/p5-b4-b7-light-dark.png",
+      "sizeBytes": 214212,
+      "sha256": "5CCBF0896C960E3DABD2C8CC13D2973D2FA60F7B9586177ADE37BEF094BF76A5"
+    },
+    {
+      "path": "evidence/contact-sheets/p5-b8-b11-light-dark.png",
+      "sizeBytes": 143430,
+      "sha256": "5F18F5ADBE1DDCB1FBEA6B9CB260B9C364AE7E831E4251D067088B109EDFF839"
+    },
+    {
+      "path": "evidence/logs/log-batch-A1-A3.json",
+      "sizeBytes": 564,
+      "sha256": "5E5091217C9C951490EDFC3B0C5A60C8B74F0645422C792D67A08EE4C274CEAC"
+    },
+    {
+      "path": "evidence/logs/log-batch-A4-A5.json",
+      "sizeBytes": 496,
+      "sha256": "A92900782B7DC3AF1284D2AE94F5E3890C09BFA51C61FD5D854ABE76A44AC34C"
+    },
+    {
+      "path": "evidence/logs/log-batch-B1-B3.json",
+      "sizeBytes": 550,
+      "sha256": "AD2AFA5F34D7E110A5FAF5D3C6F5B59B4545C5D3BDC3B4FDA0E61773D1D812F4"
+    },
+    {
+      "path": "evidence/logs/log-batch-B4-B6.json",
+      "sizeBytes": 514,
+      "sha256": "DBB96C59202460871539167614657EEC1278B50742960C9791EB171647539C9C"
+    },
+    {
+      "path": "evidence/logs/log-batch-B7-B11.json",
+      "sizeBytes": 750,
+      "sha256": "9975CF414702F43DA1FD7AB75F7010AD49FA59CD977CEADE15C2E4EA97015552"
+    },
+    {
+      "path": "evidence/logs/log-export-attempt1.txt",
+      "sizeBytes": 230,
+      "sha256": "C5EED164EF3CD1D10FA9AFAACEA06E5BCA57BA00DE5A7957B29EC1C35558B09B"
+    },
+    {
+      "path": "evidence/logs/log-export-chunk1.txt",
+      "sizeBytes": 459,
+      "sha256": "D111569BB491282EC3E25A0307A68D312067F0EFFF317BF9003823E3404190C0"
+    },
+    {
+      "path": "evidence/logs/log-export-chunk2.txt",
+      "sizeBytes": 445,
+      "sha256": "0DFFD20DA8A494326132E9F057E3CEF255FFA828988B5BE7756F707CB993B648"
+    },
+    {
+      "path": "evidence/logs/log-fix-A4-A5.json",
+      "sizeBytes": 421,
+      "sha256": "C40A44F4FDE3E834D72D0D3EDCC28879E9D130CA3EEFB7F8424A160AB6E8C328"
+    },
+    {
+      "path": "evidence/logs/log-fix-B1-B3.json",
+      "sizeBytes": 500,
+      "sha256": "419EF1726DD6077AD62115FDC1C9DD3195DE8365D759AB38ACA54FFC7F04AAA3"
+    },
+    {
+      "path": "evidence/logs/log-fix-B4-B6.json",
+      "sizeBytes": 514,
+      "sha256": "97C97FB3DA9E2232E026DAED804C6164D4C8CC01AA24BB6D64F01297B3201F80"
+    },
+    {
+      "path": "evidence/logs/log-fix-B7-B11.json",
+      "sizeBytes": 750,
+      "sha256": "5D11E16428F04DE992AAAB430B73DA87AC0DB41F25476E765125D1A901A210EE"
+    },
+    {
+      "path": "evidence/logs/log-notes-append.json",
+      "sizeBytes": 167,
+      "sha256": "607AAF30D8A67A95AA555DB1A7756FF8FD42A5EE0672E43C1CC1FD313D2D79A2"
+    },
+    {
+      "path": "evidence/logs/log-notes-grow.json",
+      "sizeBytes": 219,
+      "sha256": "8D944C40F8622261DC07F8B4F1E09E02F9A9C091765CB6562A9C1C1496D41577"
+    },
+    {
+      "path": "evidence/p5-verify-raw.json",
+      "sizeBytes": 19109,
+      "sha256": "5F42C31C6C54CF4AF49D4DB22016E356DC64A0AA4E96CAEA2EB82F85E3EEC2C8"
+    },
+    {
+      "path": "evidence/PENPOT-NOTES-P5-TEXT.txt",
+      "sizeBytes": 8694,
+      "sha256": "7CD72180167053855A55D9E40894C6C5F34662B108E86812828A4A16D75F2CEB"
+    },
+    {
+      "path": "evidence/UI2-P5-KNOWN-ISSUES.md",
+      "sizeBytes": 4262,
+      "sha256": "0AA401FEDF50F1F590E05CF848DEDBA574DFE07C43B890CCD64A02E78F139540"
+    },
+    {
+      "path": "reference/android/activity_ai_entry.xml",
+      "sizeBytes": 9979,
+      "sha256": "2DB2E6C9AE1C8BABCDE6403A7C6183E3B35EB552F66747BD45FA999EC4C44978"
+    },
+    {
+      "path": "reference/android/activity_budget.xml",
+      "sizeBytes": 9886,
+      "sha256": "C53B5904C78CF9FECD40044056A2B4BFEC54B4D9285FBB79FD974CF434B12E2F"
+    },
+    {
+      "path": "reference/android/activity_home.xml",
+      "sizeBytes": 23972,
+      "sha256": "CDBE305CDCED93F143ECB881F766E6AB468277604CEEDAD32B7CF4E2F92E02DF"
+    },
+    {
+      "path": "reference/android/AiEntryActivity.kt",
+      "sizeBytes": 17082,
+      "sha256": "DF258E9F4BFA707DBB63E0FED65A64E6270B749FA719175E0D2CEAEF0B5E6310"
+    },
+    {
+      "path": "reference/android/android__activity_ask.xml",
+      "sizeBytes": 2515,
+      "sha256": "02BADD980788B5480EFB2A477EC44089EE3A697CA4E1A94CF1BA18DA80D82444"
+    },
+    {
+      "path": "reference/android/android__activity_home_modules.xml",
+      "sizeBytes": 1022,
+      "sha256": "17ED47D9259587C229279E981367002AE98E959BB44E202369A8F33097BE4D8D"
+    },
+    {
+      "path": "reference/android/android__activity_import_export.xml",
+      "sizeBytes": 1040,
+      "sha256": "FDA6BDFEFE8B94EF9D3C6C37D71C66ADD4A2B8340D059DC336D99B89F55FDB5F"
+    },
+    {
+      "path": "reference/android/android__activity_info_page.xml",
+      "sizeBytes": 1114,
+      "sha256": "A8251CEFF061B095F8F206864FD483FB982B599C2C06938174AE07FCD306382B"
+    },
+    {
+      "path": "reference/android/android__activity_lock.xml",
+      "sizeBytes": 1804,
+      "sha256": "6605C67B2A79B43FD2B0B6B18F55D125763225104C023CA1AFB1165FE0644C88"
+    },
+    {
+      "path": "reference/android/android__activity_profile_account.xml",
+      "sizeBytes": 1038,
+      "sha256": "B06A20A62E4818C1A92E680593EBB40696C3F3D5EA9099D2D4098F9B937CFC43"
+    },
+    {
+      "path": "reference/android/android__activity_security.xml",
+      "sizeBytes": 5106,
+      "sha256": "312EDB254DC0B6DD33E2E6AD5A94FB2A1F94C243EC887222057BD46CE1CEA470"
+    },
+    {
+      "path": "reference/android/android__activity_settings.xml",
+      "sizeBytes": 1013,
+      "sha256": "D4918FF517E46836EB247CDEC7BBD9F71651B5B81DC98C48CE1F6CA00021CECA"
+    },
+    {
+      "path": "reference/android/android__AskActivity.kt",
+      "sizeBytes": 5790,
+      "sha256": "64BD4F3F928556B06FA7C11A5778B145DE77DA3FAE18EFC58EE46FDA3D64D65A"
+    },
+    {
+      "path": "reference/android/android__HomeModulesActivity.kt",
+      "sizeBytes": 3475,
+      "sha256": "5C868E9F6226981CB3E297E6CF41BCB936690F218269D7FD9744672248E95413"
+    },
+    {
+      "path": "reference/android/android__ImportExportActivity.kt",
+      "sizeBytes": 10796,
+      "sha256": "3A8640CA2D44CA74EDD76406C5FC4B5AC78C648AC5C780664851A121FAC6DA0C"
+    },
+    {
+      "path": "reference/android/android__InfoPageActivity.kt",
+      "sizeBytes": 7233,
+      "sha256": "E973B58AA06E2948886B493E98E14413A3B3086838A87352ED4311C5FF839DB1"
+    },
+    {
+      "path": "reference/android/android__LockScreenActivity.kt",
+      "sizeBytes": 3111,
+      "sha256": "3F522D33263658FB8988D6CD50FA0360A4641F0CC7722E3983A87054F78A7CA1"
+    },
+    {
+      "path": "reference/android/android__ProfileAccountActivity.kt",
+      "sizeBytes": 6988,
+      "sha256": "A88FADD992A57ABA03C7E19EE0D77F57C54E8F923BFED168F7C6FC2A281D6526"
+    },
+    {
+      "path": "reference/android/android__SecurityActivity.kt",
+      "sizeBytes": 4829,
+      "sha256": "124954EB311C4DC25293D61D8E5675EEB06F9D52E2BB5FC271BD4F42B28832A3"
+    },
+    {
+      "path": "reference/android/android__SettingRows.kt",
+      "sizeBytes": 13560,
+      "sha256": "AB5F072098E046796BA194B502CB73040E8085291CAFEF9E20478691DEA4B312"
+    },
+    {
+      "path": "reference/android/android__SettingsActivity.kt",
+      "sizeBytes": 12657,
+      "sha256": "6F2C018EA6E5E5AE36F241608D0859787C7C0F6C41BB225629F21CFCC0772BB3"
+    },
+    {
+      "path": "reference/android/android__strings.xml",
+      "sizeBytes": 29269,
+      "sha256": "903252434F3DB1D878CDABF8D0559A8B9BCE375ED68B52AC504BB4B68D7CD48B"
+    },
+    {
+      "path": "reference/android/android__themes.xml",
+      "sizeBytes": 9245,
+      "sha256": "05DCD295F990D84977F4E646A1BBA477F7684527D1781F0637E37EFB2061B819"
+    },
+    {
+      "path": "reference/android/BudgetActivity.kt",
+      "sizeBytes": 14926,
+      "sha256": "9D2299A86BA2DE27FE4E06A7602337550C7851C8C39455C0B2DCD1CE6BF0E845"
+    },
+    {
+      "path": "reference/android/HomeActivity.kt",
+      "sizeBytes": 23090,
+      "sha256": "51CA3DECF55C5F618283AEA054B1998AFD4B8C59041DCA2D65EBDF8B90FF32CC"
+    },
+    {
+      "path": "reference/scripts/p5-export.ps1",
+      "sizeBytes": 2084,
+      "sha256": "DD813084545DE9C66A2B46CD44013EB422E0F8A00F1377AF492A21D853C52A25"
+    },
+    {
+      "path": "reference/scripts/p5-export2.ps1",
+      "sizeBytes": 2370,
+      "sha256": "6447811EFB3E31D2FBEE73927E4DC8D0BCA23251EDC56FE51BA70EF4A5F17CCC"
+    },
+    {
+      "path": "reference/scripts/p5-helpers.js",
+      "sizeBytes": 5917,
+      "sha256": "4EAFCA5ACB6607537679F2F1D8B0D3B44C7B6BBF504C8A864D963B8374C2016F"
+    },
+    {
+      "path": "reference/scripts/p5-notes.js",
+      "sizeBytes": 9066,
+      "sha256": "96AE33C212344A4E26BDEC9C959428719C48CB29552B90F928469FC22CB2B3CF"
+    },
+    {
+      "path": "reference/scripts/p5-run.ps1",
+      "sizeBytes": 1253,
+      "sha256": "BBE89E7A990BE55835F79CBB3EE87D0C2138660A5DB4A126E34AA3FE7F17FC1D"
+    },
+    {
+      "path": "reference/scripts/p5-verify.js",
+      "sizeBytes": 3667,
+      "sha256": "29CDF89DCA61CF8471C5885C7E37DBF217182648158C37F1A02AAC8E5380F520"
+    },
+    {
+      "path": "reference/scripts/p5a-states1.js",
+      "sizeBytes": 7680,
+      "sha256": "0AA24C0BDE852F306E6F735DFBADEDCB2951AA6D4739AB84B4D6BE9257FA77FF"
+    },
+    {
+      "path": "reference/scripts/p5a-states2.js",
+      "sizeBytes": 4236,
+      "sha256": "98279329A41998C8E508CC4F09638B25A3021BC27E7AC5D9A07CC75E88DF284B"
+    },
+    {
+      "path": "reference/scripts/p5b-pages1.js",
+      "sizeBytes": 5368,
+      "sha256": "35BF091CB15931C5A131B44A6466F09AD249F4E4223DC41FA1BE5F1C59DA4651"
+    },
+    {
+      "path": "reference/scripts/p5b-pages2.js",
+      "sizeBytes": 5284,
+      "sha256": "3AB7B43BE21B6DFB86C9B2A342803B0BB897B112A4FD4D95BD04F591EC37B403"
+    },
+    {
+      "path": "reference/scripts/p5b-pages3.js",
+      "sizeBytes": 7005,
+      "sha256": "57517FB6EC2A902061890E7DBC4AF33EC18DEFFD5D5753CF6318CE2F1B8323D9"
+    }
+  ]
+}

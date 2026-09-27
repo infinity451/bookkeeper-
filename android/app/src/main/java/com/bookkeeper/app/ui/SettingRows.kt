@@ -83,7 +83,11 @@ object SettingRows {
         subtitle: String? = null,
         value: String? = null,
         id: Int = View.NO_ID,
-        withChevron: Boolean = true,
+        /**
+         * 右箭头（chevron）显隐。`null` = **自动**：仅当 [onClick] 非空（该行真的可点击）时才绘制，
+         * 避免「不可点击的行带装饰性箭头」这类交互语义不一致（N-P5-2）。
+         */
+        withChevron: Boolean? = null,
         iconRes: Int? = null,
         dividerBefore: Boolean = false,
         onClick: (() -> Unit)? = null,
@@ -146,7 +150,7 @@ object SettingRows {
                 setTextColor(ContextCompat.getColor(activity, R.color.muted))
             })
         }
-        if (withChevron) {
+        if (withChevron ?: (onClick != null)) {
             row.addView(android.widget.ImageView(activity).apply {
                 setImageResource(R.drawable.ic_chevron_right)
                 setColorFilter(ContextCompat.getColor(activity, R.color.muted))

@@ -1,0 +1,267 @@
+﻿{
+    "boardCount":  32,
+    "boards":  [
+                   {
+                       "name":  "ææ¥ Month Report Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  38,
+                       "textFnv":  "4e82da210adc9874"
+                   },
+                   {
+                       "name":  "ææ¥ Month Report Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  38,
+                       "textFnv":  "4e82da210adc9874"
+                   },
+                   {
+                       "name":  "é¢ç® Budget Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  29,
+                       "textFnv":  "a1585aa40f1f7d22"
+                   },
+                   {
+                       "name":  "é¢ç® Budget Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  29,
+                       "textFnv":  "a1585aa40f1f7d22"
+                   },
+                   {
+                       "name":  "AI è®°è´¦ Â· è¾å\u0085¥ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  21,
+                       "textFnv":  "e081aca8155e918e"
+                   },
+                   {
+                       "name":  "AI è®°è´¦ Â· åéç¡®è®¤ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  27,
+                       "textFnv":  "dcbfc2142af2f97d"
+                   },
+                   {
+                       "name":  "AI è®°è´¦ Â· å·²è®°è´¦ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  21,
+                       "textFnv":  "582b5b6417ecc848"
+                   },
+                   {
+                       "name":  "AI è®°è´¦ Â· åéç¡®è®¤ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  27,
+                       "textFnv":  "dcbfc2142af2f97d"
+                   },
+                   {
+                       "name":  "AI è®°è´¦ Â· å·²è®°è´¦ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  21,
+                       "textFnv":  "582b5b6417ecc848"
+                   },
+                   {
+                       "name":  "æç My Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  32,
+                       "textFnv":  "31e94da02ec31494"
+                   },
+                   {
+                       "name":  "æç My Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  32,
+                       "textFnv":  "31e94da02ec31494"
+                   },
+                   {
+                       "name":  "AI è®°è´¦ Â· è¾å\u0085¥ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  21,
+                       "textFnv":  "e081aca8155e918e"
+                   },
+                   {
+                       "name":  "æµæ°´ Ledger Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  39,
+                       "textFnv":  "4839968816861088"
+                   },
+                   {
+                       "name":  "æµæ°´ Ledger Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  39,
+                       "textFnv":  "4839968816861088"
+                   },
+                   {
+                       "name":  "é¦é¡µ Home Â· é»è®¤ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  48,
+                       "textFnv":  "dfeb58a81a9c08f2"
+                   },
+                   {
+                       "name":  "é¦é¡µ Home Â· é¨åå\u0085³é­ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  37,
+                       "textFnv":  "b8796ee40dba531c"
+                   },
+                   {
+                       "name":  "é¦é¡µ Home Â· å\u0085¨é¨å\u0085³é­ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  13,
+                       "textFnv":  "714c953005390b5f"
+                   },
+                   {
+                       "name":  "é¦é¡µ Home Â· é»è®¤ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  48,
+                       "textFnv":  "dfeb58a81a9c08f2"
+                   },
+                   {
+                       "name":  "é¦é¡µ Home Â· é¨åå\u0085³é­ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  37,
+                       "textFnv":  "b8796ee40dba531c"
+                   },
+                   {
+                       "name":  "é¦é¡µ Home Â· å\u0085¨é¨å\u0085³é­ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  13,
+                       "textFnv":  "714c953005390b5f"
+                   },
+                   {
+                       "name":  "è®°è´¦ Â· æ°å¢ä¸ç¬ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  17,
+                       "textFnv":  "81e6b82c062be153"
+                   },
+                   {
+                       "name":  "è®°è´¦ Â· ç¼è¾ä¸ç¬ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  17,
+                       "textFnv":  "06132d440538e5a8"
+                   },
+                   {
+                       "name":  "è®°è´¦ Â· æ°å¢ä¸ç¬ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  17,
+                       "textFnv":  "81e6b82c062be153"
+                   },
+                   {
+                       "name":  "è®°è´¦ Â· ç¼è¾ä¸ç¬ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  17,
+                       "textFnv":  "06132d440538e5a8"
+                   },
+                   {
+                       "name":  "è´¦åå¯¼å\u0085¥ Â· ç©ºæ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  7,
+                       "textFnv":  "ce4cf9180a66285e"
+                   },
+                   {
+                       "name":  "è´¦åå¯¼å\u0085¥ Â· é¢è§ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  14,
+                       "textFnv":  "210570b82594dea8"
+                   },
+                   {
+                       "name":  "è´¦åå¯¼å\u0085¥ Â· æå Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  9,
+                       "textFnv":  "3b881f5c12fd87af"
+                   },
+                   {
+                       "name":  "è´¦åå¯¼å\u0085¥ Â· å¤±è´¥ Â· Light Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  8,
+                       "textFnv":  "ffeca0e814e46182"
+                   },
+                   {
+                       "name":  "è´¦åå¯¼å\u0085¥ Â· ç©ºæ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  7,
+                       "textFnv":  "ce4cf9180a66285e"
+                   },
+                   {
+                       "name":  "è´¦åå¯¼å\u0085¥ Â· é¢è§ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  14,
+                       "textFnv":  "210570b82594dea8"
+                   },
+                   {
+                       "name":  "è´¦åå¯¼å\u0085¥ Â· æå Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  9,
+                       "textFnv":  "3b881f5c12fd87af"
+                   },
+                   {
+                       "name":  "è´¦åå¯¼å\u0085¥ Â· å¤±è´¥ Â· Dark Â· 390Ã784",
+                       "w":  390,
+                       "h":  784,
+                       "textObjects":  8,
+                       "textFnv":  "ffeca0e814e46182"
+                   }
+               ],
+    "assertions":  {
+                       "ledgerHasAsk":  true,
+                       "ledgerNoKeywordSearch":  true,
+                       "ledgerHasPaging":  true,
+                       "ledgerHasDelete":  true,
+                       "ledgerHasFilters":  true,
+                       "homeBalanceTitle":  true,
+                       "homeNoMonthUsable":  true,
+                       "homeHasAdjust":  true,
+                       "homeNoSearch":  true,
+                       "homeNoEye":  true,
+                       "homeNoAiInsight":  true,
+                       "homeStates":  true,
+                       "homeRecent5":  5,
+                       "aiParseNotOneKey":  true,
+                       "aiCandidateFlow":  true,
+                       "aiManualKept":  true,
+                       "aiPrivacyReal":  true,
+                       "aiNoAutoPosting":  true,
+                       "myHasBalanceHero":  true,
+                       "myNoFakeId":  true,
+                       "myNoAccountWords":  true,
+                       "myEntryCount":  9,
+                       "manualTitles":  true,
+                       "manualAmountHint":  true,
+                       "manualNoYuanZero":  true,
+                       "manualCatPath":  true,
+                       "manualNoGrid":  true,
+                       "manualAutoCheckbox":  true,
+                       "manualNoTimeField":  true,
+                       "importStates":  true,
+                       "importHasFile":  true,
+                       "importHasSummary":  true,
+                       "importHasDone":  true,
+                       "importNoDrag":  true,
+                       "importNoPendingZero":  true,
+                       "canonicalHomeValues":  true
+                   }
+}

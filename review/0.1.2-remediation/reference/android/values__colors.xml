@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 语义色（浅色模式）。深色模式在 values-night/colors.xml 覆盖同名资源，
+         因此所有布局无需改动即随系统主题切换。 -->
+    <color name="ink">#1F2328</color>
+    <color name="muted">#6B7280</color>
+    <color name="paper">#F7F7F5</color>
+    <color name="status_bar">#1F2328</color>
+
+    <!-- 首页 V1（Material 3 风格）专用 token；其它页面继续用 ink/muted/paper，不受影响。 -->
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#EDF1EE</color>
+    <color name="home_background">#F5F6F3</color>
+    <color name="primary">#1F7A54</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#DBEFE2</color>
+    <color name="on_primary_container">#0F3320</color>
+    <color name="outline">#E3E7E3</color>
+    <!-- 预算进度条轨道：比卡片底色略深，保证浅色/深色下都能看清"已用 vs 剩余"。 -->
+    <color name="home_progress_track">#CFE3D6</color>
+
+    <!-- UI 2.0（P4）共享 token：主色卡渐变 / 主色卡内次要文字 / 超支态 / 输入底色 -->
+    <color name="primary_gradient_end">#2E9E6E</color>
+    <color name="on_primary_muted">#D8EFE2</color>
+    <color name="danger">#C0392B</color>
+    <color name="danger_container">#FBE9E7</color>
+    <color name="on_danger_container">#7A1F14</color>
+    <color name="field">#F1F3EF</color>
+
+    <!-- 品牌图标背景层：保持 Logo 原有白底（浅色/深色都不改）。 -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+
+    <!-- 0.1.2 整改：月报 / 首页「支出分类」环图与图例的类目色（与 P4 设计稿取值一致；
+         浅色 / 深色同源 —— 深色侧在 values-night 覆盖同名资源、取值相同）。 -->
+    <color name="cat_food">#F2637B</color>
+    <color name="cat_transport">#4A9BE8</color>
+    <color name="cat_shopping">#A96BE8</color>
+    <color name="cat_daily">#34C759</color>
+    <color name="cat_other">#8E9AA6</color>
+
+    <!-- 0.1.2 整改：预算页「专项预算」行首色块（P4 设计口径；深色同名覆盖）。 -->
+    <color name="tile_green">#E3F6EC</color>
+    <color name="tile_purple">#F1E9FD</color>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色模式（跟随系统）：与浅色同名的语义色，仅覆盖取值，不改布局与结构。 -->
+    <color name="ink">#E8EAED</color>
+    <color name="muted">#A6ADB4</color>
+    <color name="paper">#121417</color>
+    <color name="status_bar">#000000</color>
+
+    <!-- 首页 V1：深色下的同义 token。 -->
+    <color name="surface">#1A1D1B</color>
+    <color name="surface_variant">#262B28</color>
+    <color name="home_background">#121417</color>
+    <color name="primary">#8FD6AE</color>
+    <color name="on_primary">#0B1F14</color>
+    <color name="primary_container">#1C3126</color>
+    <color name="on_primary_container">#CFEBD9</color>
+    <color name="outline">#333A36</color>
+    <color name="home_progress_track">#2E4638</color>
+
+    <!-- UI 2.0（P4）共享 token：深色同名覆盖 -->
+    <color name="primary_gradient_end">#2F8F68</color>
+    <color name="on_primary_muted">#BFE3CE</color>
+    <color name="danger">#F08A7E</color>
+    <color name="danger_container">#3A1F1C</color>
+    <color name="on_danger_container">#F6C9C2</color>
+    <color name="field">#22261F</color>
+
+    <!-- 0.1.2 整改：类目环图 / 图例色与浅色同源（设计稿深色侧取值相同）。 -->
+    <color name="cat_food">#F2637B</color>
+    <color name="cat_transport">#4A9BE8</color>
+    <color name="cat_shopping">#A96BE8</color>
+    <color name="cat_daily">#34C759</color>
+    <color name="cat_other">#8E9AA6</color>
+
+    <!-- 0.1.2 整改：预算页专项预算是行首色块（深色侧按 P4 设计取值）。 -->
+    <color name="tile_green">#1E3A2C</color>
+    <color name="tile_purple">#2C2140</color>
+</resources>

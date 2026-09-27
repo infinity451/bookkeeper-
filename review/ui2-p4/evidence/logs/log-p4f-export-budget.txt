@@ -1,0 +1,3 @@
+found boards = 2
+OK   预算 Budget · Light · 390×784
+OK   预算 Budget · Dark · 390×784

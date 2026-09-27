@@ -6,16 +6,23 @@
   约束（决策 18 / 19 / 24 / v4.1②）：本页只保留「手动记账」「流水」与候选确认链路，
   导入 / 月报 / 预算 / 数据 / 查账 入口一律不出现；隐私文案保持既有真实口径，不改成「本地解析、不会上传」。
 -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 0.1.2 整改（F-P5-1）：AI 记账为一级页面 → 底部补一级导航（月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的）。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/home_background"
-    android:fillViewport="true">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
         <LinearLayout style="@style/PageHeader">
 
@@ -229,6 +236,10 @@
                 android:text="@string/ai_privacy_note"
                 android:textColor="@color/muted"
                 android:textSize="12sp" />
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+
+    <!-- 一级导航：月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的 -->
+    <include layout="@layout/view_bottom_nav" />
+</LinearLayout>

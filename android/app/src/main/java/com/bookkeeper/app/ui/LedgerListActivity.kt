@@ -19,6 +19,7 @@ import com.bookkeeper.app.core.category.CategoryCatalog
 import com.bookkeeper.app.core.model.TransactionPage
 import com.bookkeeper.app.core.model.TransactionRecord
 import com.bookkeeper.app.core.model.TxType
+import com.bookkeeper.app.core.money.MoneyText
 import com.bookkeeper.app.core.transaction.TransactionService
 import com.bookkeeper.app.data.db.LedgerDao
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
@@ -50,6 +51,8 @@ class LedgerListActivity : AppCompatActivity() {
         // Stage 6.7 门禁：启用生物识别锁且未验证时，不进账本页面。
         if (LedgerLockGate.interceptIfLocked(this)) return
         setContentView(R.layout.activity_ledger_list)
+        // 一级导航（F-012-1）：月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的。
+        BottomNav.bind(this, BottomNav.Tab.LEDGER)
         helper = LedgerDatabaseHelper(applicationContext)
         dao = LedgerDao(helper)
         catalog = dao.catalog()
@@ -195,7 +198,10 @@ class LedgerListActivity : AppCompatActivity() {
         container.addView(texts)
         container.addView(
             TextView(this).apply {
-                text = (if (tx.txType == TxType.INCOME) "+" else "-") + yuan(tx.amountCents)
+                // Amount Spec §13：交易金额统一带方向（`+ ¥800` / `- ¥28`）。
+                text = MoneyText.signed(
+                    if (tx.txType == TxType.INCOME) tx.amountCents else -tx.amountCents,
+                )
                 textSize = 15f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(color(if (tx.txType == TxType.INCOME) R.color.primary else R.color.ink))
@@ -262,16 +268,4 @@ class LedgerListActivity : AppCompatActivity() {
     private fun parseDate(text: String): LocalDate? =
         text.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
-    /**
-     * 展示用金额（与首页同一口径）：整数金额不带小数，有分则保留两位（参考图 ¥32.00 / ¥6.00 的两位写法）。
-     * 排序/求和一律由服务层负责，本方法只做展示格式化。
-     */
-    private fun yuan(cents: Long): String {
-        val yuan = java.math.BigDecimal(cents).movePointLeft(2).setScale(2)
-        val pattern = if (cents % 100L == 0L) "#,##0" else "#,##0.00"
-        return "¥" + java.text.DecimalFormat(
-            pattern,
-            java.text.DecimalFormatSymbols(java.util.Locale.US),
-        ).format(yuan)
-    }
 }

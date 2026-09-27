@@ -1,6 +1,23 @@
 # Bookkeeper 交付产物登记（版本基线）
 
-## 〇、Android 0.1.1（当前对外测试版本 · 2026-09-19）
+## 〇、Android 0.1.2（当前对外测试版本 · 2026-09-27）
+
+- 版本：**Bookkeeper Android 0.1.2**（versionName 0.1.2 / versionCode 3）
+- **唯一分发文件：`dist/bookkeeper-0.1.2.apk`**（3,008,188 字节）
+- SHA-256：`859ED56241475B23F7B55C14CDC33412E03EF33F0F083D178F37922604C286E3`
+- 构建命令：`cd android && ./gradlew :app:clean :app:assembleRelease --no-build-cache`（默认 `aiMode=user_key`；
+  日志 `evidence/android-0.1.2/release-build-0.1.2-final.log`，首行即「AI 模式 = user_key」）
+- 版本取证：`aapt2 dump badging` 全文见 `dist/apk-badging-0.1.2.txt`（versionCode 3 / versionName 0.1.2 / minSdk 26 / targetSdk 34）
+- 最终测试：`evidence/android-0.1.2/tests-0.1.2-final.log` → **54 classes / 257 tests / 0 failures / 0 errors / 4 skipped**
+  （`clean + :app:testDebugUnitTest --rerun-tasks --no-build-cache` 真实执行，2026-09-27）
+- 本版内容：0.1.1 全量能力 + **0.1.2 前置整改与 UI Sync**（Amount Spec 全局统一 / 一级导航 5 页统一 + Insets 避让 /
+  Home 月度支出环图 / Budget 环形进度与专项预算 / Chevron 与可点击语义一致 / 查账四态·安全锁·门禁非零状态板 /
+  导入汇总卡片化 / Penpot 78 板与 Android 对齐）
+- 备注：0.1.1 段登记保留在下文，作为上一版基线存档（其冻结基线 commit `0915bd6`、APK 与 SHA-256 均未改动）。
+- **状态：📦 已构建待提交（2026-09-27）** —— 本段为 0.1.2 交付登记，**尚未** `git commit` / 打 tag / 冻结；
+  冻结须待 Owner 的正式发布提交指令（届时另记冻结基线 commit 与冻结材料校验结果）。
+
+## 〇-1、Android 0.1.1（上一版基线 · 已冻结 · 2026-09-19）
 
 - 版本：**Bookkeeper Android 0.1.1**（versionName 0.1.1 / versionCode 2）
 - **唯一分发文件：`dist/bookkeeper-0.1.1.apk`**（2,992,592 字节）

@@ -1,0 +1,2 @@
+{"result":{"content":[{"type":"text","text":"{\n  \"result\": {\n    \"built\": [\n      \"预算 Budget · Light · 390×784 objects-ok\",\n      \"预算 Budget · Dark · 390×784 objects-ok\"\n    ],\n    \"errors\": [],\n    \"count\": 32\n  },\n  \"log\": \"\"\n}"}]},"jsonrpc":"2.0","id":10000}
+

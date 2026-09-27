@@ -1,181 +1,196 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  月报（一级页）：0.1.2 UI Sync 前置整改补齐底部一级导航（F-012-1）。
+  结构：页头/内容（ScrollView，weight=1）→ 底部一级导航（view_bottom_nav）。
+  约束：颜色取语义 token；导航为 ScrollView 的兄弟视图，内容不被遮挡。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/home_background"
-    android:fillViewport="true">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <TextView
-            style="@style/UiPageTitle"
-            android:text="@string/report_title" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/report_month"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="2"
-                android:hint="@string/report_month_hint"
-                android:inputType="text" />
-
-            <Button
-                android:id="@+id/report_view"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="@string/report_view" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/report_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:textColor="@color/muted"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/report_totals"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textColor="@color/ink"
-            android:textSize="17sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/report_comparison"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textColor="@color/ink"
-            android:textSize="14sp" />
-
-        <!-- P4 UI 2.0：支出 / 预算使用进度（未设置总预算时整块隐藏，不推算） -->
-        <LinearLayout
-            android:id="@+id/report_budget_card"
-            style="@style/UiCard"
-            android:layout_marginTop="12dp"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    style="@style/UiCardTitle"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:text="@string/home_budget_usage_label" />
-
-                <TextView
-                    android:id="@+id/report_budget_usage"
-                    style="@style/UiCaption"
-                    android:textColor="@color/primary"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <FrameLayout
-                android:id="@+id/report_budget_track"
-                style="@style/UiProgressTrack"
-                android:layout_marginTop="8dp">
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_progress_track" />
-
-                <View
-                    android:id="@+id/report_budget_fill"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_progress_fill" />
-            </FrameLayout>
+            android:orientation="vertical"
+            android:padding="20dp">
 
             <TextView
-                android:id="@+id/report_budget_pair"
-                style="@style/UiCaption"
-                android:layout_marginTop="6dp" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/report_expense_cats"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textColor="@color/ink"
-            android:textSize="14sp" />
-
-        <!-- P4 UI 2.0：支出分类自绘环形饼图 + 图例（零依赖，仅 Canvas） -->
-        <LinearLayout
-            style="@style/UiCard"
-            android:layout_marginTop="8dp">
+                style="@style/UiPageTitle"
+                android:text="@string/report_title" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
+                android:layout_marginTop="10dp"
                 android:orientation="horizontal">
 
-                <com.bookkeeper.app.ui.PieChartView
-                    android:id="@+id/report_pie"
-                    android:layout_width="132dp"
-                    android:layout_height="132dp" />
-
-                <LinearLayout
-                    android:id="@+id/report_pie_legend"
+                <EditText
+                    android:id="@+id/report_month"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_weight="2"
+                    android:hint="@string/report_month_hint"
+                    android:inputType="text" />
+
+                <Button
+                    android:id="@+id/report_view"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:orientation="vertical" />
+                    android:text="@string/report_view" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/report_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/report_totals"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/ink"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/report_comparison"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/ink"
+                android:textSize="14sp" />
+
+            <!-- P4 UI 2.0：支出 / 预算使用进度（未设置总预算时整块隐藏，不推算） -->
+            <LinearLayout
+                android:id="@+id/report_budget_card"
+                style="@style/UiCard"
+                android:layout_marginTop="12dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/UiCardTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/home_budget_usage_label" />
+
+                    <TextView
+                        android:id="@+id/report_budget_usage"
+                        style="@style/UiCaption"
+                        android:textColor="@color/primary"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/report_budget_track"
+                    style="@style/UiProgressTrack"
+                    android:layout_marginTop="8dp">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_progress_track" />
+
+                    <View
+                        android:id="@+id/report_budget_fill"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_progress_fill" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/report_budget_pair"
+                    style="@style/UiCaption"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/report_expense_cats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/ink"
+                android:textSize="14sp" />
+
+            <!-- P4 UI 2.0：支出分类自绘环形饼图 + 图例（零依赖，仅 Canvas） -->
+            <LinearLayout
+                style="@style/UiCard"
+                android:layout_marginTop="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.bookkeeper.app.ui.PieChartView
+                        android:id="@+id/report_pie"
+                        android:layout_width="132dp"
+                        android:layout_height="132dp" />
+
+                    <LinearLayout
+                        android:id="@+id/report_pie_legend"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/report_income_cats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/ink"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/report_trend"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/ink"
+                android:textSize="13sp" />
+
+            <!-- P4 UI 2.0：近 12 个月收支自绘柱状趋势（零依赖，仅 Canvas） -->
+            <com.bookkeeper.app.ui.TrendChartView
+                android:id="@+id/report_trend_chart"
+                android:layout_width="match_parent"
+                android:layout_height="140dp"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:id="@+id/report_alerts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/ink"
+                android:textSize="14sp" />
+
         </LinearLayout>
+    </ScrollView>
 
-        <TextView
-            android:id="@+id/report_income_cats"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/ink"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/report_trend"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textColor="@color/ink"
-            android:textSize="13sp" />
-
-        <!-- P4 UI 2.0：近 12 个月收支自绘柱状趋势（零依赖，仅 Canvas） -->
-        <com.bookkeeper.app.ui.TrendChartView
-            android:id="@+id/report_trend_chart"
-            android:layout_width="match_parent"
-            android:layout_height="140dp"
-            android:layout_marginTop="8dp" />
-
-        <TextView
-            android:id="@+id/report_alerts"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textColor="@color/ink"
-            android:textSize="14sp" />
-
-    </LinearLayout>
-</ScrollView>
+    <!-- 一级导航（F-012-1）：月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的 -->
+    <include layout="@layout/view_bottom_nav" />
+</LinearLayout>

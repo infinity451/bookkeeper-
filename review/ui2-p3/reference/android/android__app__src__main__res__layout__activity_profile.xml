@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 我的（一级页，0.1.1 决策 3 / 5）：顶部身份区 + 条目列表 + 底部说明卡，内容由 ProfileActivity 按数据填充。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/home_background"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/PageHeader">
+
+        <TextView
+            android:id="@+id/page_title"
+            style="@style/PageTitle"
+            android:text="@string/profile_title"
+            android:textSize="22sp" />
+
+        <ImageView
+            android:id="@+id/profile_settings_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:clickable="true"
+            android:contentDescription="@string/profile_row_settings"
+            android:focusable="true"
+            android:padding="2dp"
+            android:src="@drawable/ic_settings"
+            android:tint="@color/muted" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/profile_rows"
+            style="@style/PageContent" />
+    </ScrollView>
+</LinearLayout>

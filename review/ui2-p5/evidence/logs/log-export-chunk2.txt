@@ -1,0 +1,10 @@
+matched total = 16
+OK   信息页 · 版本更新 · Light · 390×784
+OK   信息页 · 关于 · Light · 390×784
+OK   安全锁 Lock · Light · 390×784
+OK   信息页 · 权限管理 · Dark · 390×784
+OK   信息页 · 帮助与反馈 · Dark · 390×784
+OK   信息页 · 版本更新 · Dark · 390×784
+OK   信息页 · 关于 · Dark · 390×784
+OK   安全锁 Lock · Dark · 390×784
+chunk skip=8 first=8 -> OK=8 FAIL=0

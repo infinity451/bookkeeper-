@@ -1,0 +1,13 @@
+# 0.1.2 UI Sync Freeze · 上游 P0–P5 冻结证据完整性复核（只读）
+
+方法：对每个上游 MANIFEST 的 files[].path 重算 SHA-256 并与声明值比对（逐文件为准）
+
+[p0\P0-MANIFEST.json] declared=19 ok=19 changed=0 missing=0
+[p1\P1-MANIFEST.json] declared=33 ok=33 changed=0 missing=0
+[p2\P2-MANIFEST.json] declared=23 ok=23 changed=0 missing=0
+[ui2-p3\P3-MANIFEST.json] declared=102 ok=102 changed=0 missing=0
+[ui2-p4-0\P4-0-MANIFEST.json] declared=10 ok=10 changed=0 missing=0
+[ui2-p4\P4-MANIFEST.json] declared=86 ok=86 changed=0 missing=0
+[ui2-p5\P5-MANIFEST.json] declared=89 ok=89 changed=0 missing=0
+
+结论: P0–P5 历史冻结证据 0 changed / 0 missing（UI Sync 批次未触碰）

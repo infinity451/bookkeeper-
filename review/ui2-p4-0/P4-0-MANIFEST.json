@@ -1,0 +1,123 @@
+﻿{
+    "bundle":  "Bookkeeper UI 2.0 P4-0 Freeze Bundle",
+    "generatedAt":  "2026-09-23 20:23:19",
+    "repo":  "D:\\Learn\\bookkeeper",
+    "freezeHead":  "1a272b608697fbdd225415d63d11da46c794b000",
+    "scope":  "P4-0 Baseline Consistency / 启动前置收口：月报+预算 4 板归属、预算 AI 真实语义修正、Home 可见性决定记录、Git/证据治理",
+    "counts":  {
+                   "totalFiles":  10,
+                   "referenceFiles":  2,
+                   "evidenceFiles":  6,
+                   "rootDocs":  2
+               },
+    "hashOrdering":  "相对路径 Ordinal 升序后拼接 path:sha256",
+    "aggregateSha256":  "CD1B68EF1B359699BE51F587FB5965E4FA96D20377DE764D975BA8906B1B8590",
+    "excludedSelfReferencingFiles":  [
+                                         "P4-0-MANIFEST.json",
+                                         "P4-0-FREEZE.md"
+                                     ],
+    "upstreamBundles":  [
+                            {
+                                "bundle":  "review/p0",
+                                "files":  19,
+                                "missing":  0,
+                                "changed":  0
+                            },
+                            {
+                                "bundle":  "review/p1",
+                                "files":  33,
+                                "missing":  0,
+                                "changed":  0
+                            },
+                            {
+                                "bundle":  "review/p2",
+                                "files":  23,
+                                "missing":  0,
+                                "changed":  0
+                            },
+                            {
+                                "bundle":  "review/ui2-p3",
+                                "files":  102,
+                                "missing":  0,
+                                "changed":  0
+                            }
+                        ],
+    "limitations":  [
+                        "P4-0 为状态与文案级批次：不含页面级像素比对（预算 AI 卡以重新导出 + 目视复核为证据）",
+                        "PROGRESS.md 的 P4-0 记录属未提交的工作区改动（无 git 版本）",
+                        "两份 UI 2.0 任务书与 review/* 证据包仍未纳入版本控制（见 GOVERNANCE.md）",
+                        "本次 Freeze 不覆盖 review/ui2-p3 与 review/ui2-p3-fix-01（各自独立冻结/留证）"
+                    ],
+    "files":  [
+                  {
+                      "path":  "evidence/budget-after/预算 Budget · Dark · 390×784.png",
+                      "type":  "board-png(after)",
+                      "origin":  "re-exported from Penpot after P4-0 fix",
+                      "sizeBytes":  39086,
+                      "sha256":  "74293A5D1E7C28A15A8C706506EEB709A2687E3579E5C7FAED9A03CD8CA24291"
+                  },
+                  {
+                      "path":  "evidence/budget-after/预算 Budget · Light · 390×784.png",
+                      "type":  "board-png(after)",
+                      "origin":  "re-exported from Penpot after P4-0 fix",
+                      "sizeBytes":  37682,
+                      "sha256":  "07D6107243FED22E727C7E6891FBBEDE7172455F748E73DD48E11BBD2349C25D"
+                  },
+                  {
+                      "path":  "evidence/contact-sheet-budget-ai-state.png",
+                      "type":  "contact-sheet",
+                      "origin":  "composed from budget-after",
+                      "sizeBytes":  64747,
+                      "sha256":  "810A433F08E7BCE20299232DBB909F7F335D1F2B6C7082516FB4CEFC70898F6B"
+                  },
+                  {
+                      "path":  "evidence/log-p4-0-btn-style.txt",
+                      "type":  "log",
+                      "origin":  "button/card fill comparison raw result",
+                      "sizeBytes":  650,
+                      "sha256":  "DFF046A4C59140E46DA04767A816D6E7483450F586BD58A9850951EF0EAA8B98"
+                  },
+                  {
+                      "path":  "evidence/log-p4-0-card-before.md",
+                      "type":  "log",
+                      "origin":  "pre-fix card inventory",
+                      "sizeBytes":  1016,
+                      "sha256":  "AF520E56A58DA62E5D2DE14173C37A5952F6A3838B1A0B3F6CE09C84E20FA494"
+                  },
+                  {
+                      "path":  "evidence/log-p4-0-fix.txt",
+                      "type":  "log",
+                      "origin":  "Penpot fix script raw result (removed/added/style)",
+                      "sizeBytes":  2321,
+                      "sha256":  "B3131E82BAA42C6C3A9F092FBBB08FAA5444CEC9420690C50BF59BD1D3F830EF"
+                  },
+                  {
+                      "path":  "GOVERNANCE.md",
+                      "type":  "doc(governance)",
+                      "origin":  "generated in P4-0 task (git/evidence governance)",
+                      "sizeBytes":  4260,
+                      "sha256":  "8F276360D2E7987B31389C547923DCDA98B20A5B195EE15CF58B2642B3BE6663"
+                  },
+                  {
+                      "path":  "README.md",
+                      "type":  "doc(scope)",
+                      "origin":  "authored in P4-0 task",
+                      "sizeBytes":  4048,
+                      "sha256":  "AF20253CE95133F7AB8F6EB7A1F6B4296D79C86A7A0954CF78F7533DF3C4CD95"
+                  },
+                  {
+                      "path":  "reference/BudgetActivity.kt",
+                      "type":  "android-source",
+                      "origin":  "copy of repo android/app/src/main/java/com/bookkeeper/app/ui/BudgetActivity.kt",
+                      "sizeBytes":  14926,
+                      "sha256":  "9D2299A86BA2DE27FE4E06A7602337550C7851C8C39455C0B2DCD1CE6BF0E845"
+                  },
+                  {
+                      "path":  "reference/REFERENCE-NOTES.md",
+                      "type":  "android-evidence-map",
+                      "origin":  "generated in P4-0 task (requestAdvice excerpt + strings + layout mapping)",
+                      "sizeBytes":  3186,
+                      "sha256":  "8468ADA2B1D6F4FE87ACC1CD9ADD193FDBDC25BB93E97820D65CBB3691D0CDFC"
+                  }
+              ]
+}

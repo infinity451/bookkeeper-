@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 0.1.1 P1：「我的 / 设置 / 首页显示内容 / 导入导出 / 信息页」的稳定控件 id（便于单测定位）。 -->
+
+    <item name="profile_rows" type="id" />
+    <item name="profile_avatar" type="id" />
+    <item name="profile_nickname" type="id" />
+    <item name="profile_tagline" type="id" />
+    <item name="profile_footer" type="id" />
+    <item name="profile_balance_adjust" type="id" />
+    <item name="profile_row_account" type="id" />
+    <item name="profile_row_settings" type="id" />
+    <item name="profile_row_import_export" type="id" />
+    <item name="profile_row_security" type="id" />
+    <item name="profile_row_permissions" type="id" />
+    <item name="profile_row_help" type="id" />
+    <item name="profile_row_version" type="id" />
+    <item name="profile_row_about" type="id" />
+
+    <item name="account_rows" type="id" />
+    <item name="account_avatar" type="id" />
+    <item name="account_nickname_value" type="id" />
+    <item name="account_nickname_input" type="id" />
+    <item name="account_nickname_save" type="id" />
+    <item name="account_ledger_info" type="id" />
+    <item name="account_status" type="id" />
+
+    <item name="settings_rows" type="id" />
+    <item name="settings_appearance_group" type="id" />
+    <item name="settings_appearance_system" type="id" />
+    <item name="settings_appearance_light" type="id" />
+    <item name="settings_appearance_dark" type="id" />
+    <item name="settings_default_pay" type="id" />
+    <item name="settings_ai_mode" type="id" />
+    <item name="settings_ai_key_box" type="id" />
+    <item name="settings_ai_key_input" type="id" />
+    <item name="settings_ai_key_save" type="id" />
+    <item name="settings_ai_key_delete" type="id" />
+    <item name="settings_ai_key_status" type="id" />
+    <item name="settings_home_modules_row" type="id" />
+    <item name="settings_status" type="id" />
+
+    <item name="home_modules_rows" type="id" />
+    <item name="home_module_balance" type="id" />
+    <item name="home_module_month_expense" type="id" />
+    <item name="home_module_budget_progress" type="id" />
+    <item name="home_module_recent" type="id" />
+    <item name="home_modules_status" type="id" />
+
+    <item name="import_export_rows" type="id" />
+    <item name="import_export_import_row" type="id" />
+    <item name="import_export_export" type="id" />
+    <item name="import_export_restore" type="id" />
+    <item name="import_export_status" type="id" />
+
+    <item name="page_back" type="id" />
+    <item name="page_title" type="id" />
+    <item name="info_content" type="id" />
+
+    <!-- 0.1.2 UI Sync 前置整改：一级导航（view_bottom_nav.xml）的原始 padding 记录位，
+         供 BottomNav 在底部系统栏 Insets 变化时累加而不重复叠加（F-P5-2）。 -->
+    <item name="inset_base_padding" type="id" />
+</resources>

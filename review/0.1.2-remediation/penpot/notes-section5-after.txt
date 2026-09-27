@@ -1,0 +1,16 @@
+":{"content":[{"type":"text","text":"{
+  \"result\": {
+    \"n\": 10,
+    \"body\": \"y723 w1000|· 因此环图与环形进度是 SVG 导入的矢量路径（Penpot 中可编辑、可换色），不是位图。\\\
+y745 w1000|· 限制：环图为「同容器内导入的 SVG」，不是原生 Path 节点；后续如需在 Penpot 内逐点编辑圆弧，需要 Penpot 修复 Path.content 或 createShapeFromSvg 的可重挂载性。\\\
+y767 w587|5 · 旧「仍未确定的设计项」清理（2026-09-25 · 0.1.2 UI Sync 前置整改）\\\
+y797 w1000|· 余额调整弹窗：已确定并出板（P5 A1，按 HomeActivity 真实 AlertDialog）；「记账确认页」已失效（AI 记账页 P3 确定的候选确认版式，无独立确认页）。\\\
+y819 w1000|· 我的二级页：已确定并出板（P5 B1–B11：账号 / 个人信息、设置、导入 / 导出、隐私与安全、信息页、安全锁）。\\\
+y841 w1000|· 月报「收入」「总览」分段：已失效（P4 Owner 决策：月报只保留「支出」消费分析，不恢复收入 / 总览；Android 亦无这两个分段）。\\\
+y863 w1000|· 导入结果界面：已确定（P3 账单导入 · 成功 / 失败；Android `import_done` 汇总 + `import_error` 失败态）。\\\
+y885 w1000|· 「我的」页 ID 占位值：已失效（不再展示任何账号 ID）；昵称默认 Bookkeeper 由账号页真实提供并可修改。\\\
+y907 w1000|· 分类色：已确定（cat_food / cat_transport / cat_shopping / cat_daily / cat_other；0.1.2 整改已把这 5 个色值落为 Android 语义 token）。\\\
+y929 w1000|· 分类九宫格逐项核对：已失效（P3 记账页按 Android CategorySeed 真实一级类目出板，旧参考图口径作废）。\"
+  },
+  \"log\": \"\"
+}"}]},"jsonrpc":"2.0","id

@@ -155,18 +155,20 @@ class DarkModeTest {
 
         val budget = Robolectric.buildActivity(BudgetActivity::class.java).setup()
         assertEquals("预算页背景", nightPaper, rootBackgroundColorOf(budget.get()))
-        // P4：预算页顶部「英雄卡」正文改用主色卡专用前景 token `on_primary`（深色下为深字，压在浅绿主色卡上）。
+        // P4（0.1.2 整改）：预算页顶部由「主色英雄卡」改为 surface 卡 —— 大数字 ink、提示行 muted。
         assertEquals(
-            "预算页英雄卡正文（P4 主色卡前景 token）",
-            ContextCompat.getColor(context, R.color.on_primary),
+            "预算页顶部卡提示行（surface 卡内 muted）",
+            nightMuted,
             budget.get().findViewById<TextView>(R.id.budget_progress).currentTextColor,
         )
+        assertEquals(
+            "预算页顶部卡大数字（surface 卡内 ink）",
+            nightInk,
+            budget.get().findViewById<TextView>(R.id.budget_hero_spent).currentTextColor,
+        )
         assertTrue(
-            "深色：主色卡正文与主色底对比不足",
-            abs(
-                luminance(ContextCompat.getColor(context, R.color.on_primary)) -
-                    luminance(ContextCompat.getColor(context, R.color.primary)),
-            ) > 0.4,
+            "深色：顶部卡正文与卡片底对比不足",
+            luminance(nightInk) - luminance(ContextCompat.getColor(context, R.color.surface)) > 0.5,
         )
         budget.pause().stop().destroy()
 

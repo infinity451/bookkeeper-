@@ -83,8 +83,9 @@
     <string name="nav_profile">我的</string>
     <string name="home_today">今天</string>
     <string name="home_yesterday">昨天</string>
-    <string name="home_amount_expense">-¥%1$s</string>
-    <string name="home_amount_income">+¥%1$s</string>
+    <!-- 0.1.2 整改（Amount Spec §13）：符号与 ¥ 之间保留一个空格，形如 `- ¥28` / `+ ¥8,000`。 -->
+    <string name="home_amount_expense">- ¥%1$s</string>
+    <string name="home_amount_income">+ ¥%1$s</string>
     <string name="home_tx_unclassified">未分类</string>
     <string name="home_budget_over">已超支</string>
 
@@ -368,4 +369,28 @@
     <string name="info_about_oss_body">AndroidX（core-ktx / appcompat / activity-ktx，Apache-2.0）；JUnit 与 Robolectric 仅测试期使用，不进入运行时。未引入 Material Components、Compose、图表库或图片库。</string>
     <string name="info_about_privacy_row">隐私声明（隐私与安全）</string>
     <string name="info_about_version_row">版本信息</string>
+
+    <!-- ===== 0.1.2 UI Sync 前置整改：Home 支出分类环图（P4 设计语义） ===== -->
+    <string name="home_month_expense_center">总支出</string>
+    <string name="home_expense_legend_format">%1$s %2$s%%</string>
+    <string name="home_expense_pie_desc">支出分类占比环图</string>
+
+    <!-- ===== 0.1.2 UI Sync 前置整改：预算页 P4 结构（专项预算 / 预算设置 / 三列 KPI） ===== -->
+    <string name="budget_month_chip_format">%1$d年%2$d月</string>
+    <string name="budget_section_special">专项预算</string>
+    <string name="budget_section_settings">预算设置</string>
+    <string name="budget_kpi_used">已用</string>
+    <string name="budget_kpi_left">剩余</string>
+    <string name="budget_special_amounts">%1$s / %2$s</string>
+    <string name="budget_ring_desc">分类预算使用率环形进度</string>
+
+    <!-- ===== 0.1.2 UI Sync 前置整改：导入汇总卡片（K2，标签 / 值分行） ===== -->
+    <string name="import_label_total">总行数</string>
+    <string name="import_label_expense">支出</string>
+    <string name="import_label_income">收入</string>
+    <string name="import_label_duplicate">重复（将跳过）</string>
+    <string name="import_label_pending">待分类（将归入其他）</string>
+    <string name="import_value_count_amount">%1$d 笔，%2$s</string>
+    <string name="import_value_count">%1$d 笔</string>
+    <string name="import_summary_title">导入汇总</string>
 </resources>

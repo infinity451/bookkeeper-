@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  P4 UI 2.0（0.1.2 UI Sync 前置整改）：预算页 —— 真正管理预算。
+
+  结构：页头（预算 + 月份 chip）→ 本月预算卡（额度 + 已用 / 剩余 / 使用率三列 + 总进度条）
+        → 专项预算（逐行卡片：类目 / 已用 ÷ 额度 / 环形进度 / 横向进度条；未设置类别不占位）
+        → 预算设置（总预算 / 分类预算的真实保存语义）→ AI 建议卡（UiSecondaryButton + 空文本位 + 隐私说明）
+        → 底部一级导航（`view_bottom_nav`：月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的）。
+
+  约束：颜色全部取语义 token；金额一律由 `MoneyText` 按 Amount Spec 渲染；本页零业务计算
+        （全部数字来自 `BudgetService`，UI 只做分 → 元文本）。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/home_background"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout style="@style/PageHeader">
+
+                <TextView
+                    android:id="@+id/budget_page_title"
+                    style="@style/UiPageTitle"
+                    android:text="@string/budget_title" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <!-- 月份 chip：只读展示（无点击语义 → 不绘制箭头） -->
+                <LinearLayout
+                    android:id="@+id/budget_month_chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_chip"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
+
+                    <TextView
+                        android:id="@+id/budget_month"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/ink"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/PageContent">
+
+                <!-- 状态 / 错误 / 加载提示（服务层与校验共用，空文本时高度为 0） -->
+                <TextView
+                    android:id="@+id/budget_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
+
+                <!-- 本月预算卡：额度 + 已用 / 剩余 / 使用率 + 总进度 -->
+                <LinearLayout
+                    style="@style/UiCard"
+                    android:layout_marginTop="10dp">
+
+                    <TextView
+                        style="@style/UiCardTitle"
+                        android:text="@string/home_budget_module_title" />
+
+                    <TextView
+                        android:id="@+id/budget_hero_spent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/ink"
+                        android:textSize="28sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/budget_kpi_used"
+                                android:textColor="@color/muted"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/budget_kpi_used_value"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textColor="@color/ink"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/budget_kpi_left"
+                                android:textColor="@color/muted"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/budget_hero_left"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textColor="@color/ink"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/home_budget_usage_label"
+                                android:textColor="@color/muted"
+                                android:textSize="11sp" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/budget_kpi_usage_value"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textColor="@color/primary"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/budget_hero_over"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:text="@string/home_budget_over"
+                                    android:textColor="@color/danger"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold"
+                                    android:visibility="gone" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/budget_hero_track"
+                        style="@style/UiProgressTrack"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_progress_track"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/budget_hero_fill"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_progress_fill" />
+
+                        <View
+                            android:id="@+id/budget_hero_rest"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent" />
+                    </LinearLayout>
+
+                    <!-- 服务层汇总句（未设置 / 超支等口径由 BudgetService + strings 决定，UI 只展示） -->
+                    <TextView
+                        android:id="@+id/budget_progress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- 专项预算：只列已设置预算的类别（未设置不占位） -->
+                <TextView
+                    android:id="@+id/budget_special_title"
+                    style="@style/UiSectionTitle"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/budget_section_special" />
+
+                <LinearLayout
+                    android:id="@+id/budget_categories"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/budget_orphans"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
+
+                <!-- 预算设置：Android 真实保存语义（通栏输入 + 通栏主按钮） -->
+                <TextView
+                    style="@style/UiSectionTitle"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/budget_section_settings" />
+
+                <LinearLayout style="@style/UiCard">
+
+                    <EditText
+                        android:id="@+id/budget_total_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_field"
+                        android:hint="@string/budget_total_hint"
+                        android:inputType="numberDecimal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:textColor="@color/ink"
+                        android:textColorHint="@color/muted"
+                        android:textSize="15sp" />
+
+                    <Button
+                        android:id="@+id/budget_save_total"
+                        style="@style/UiPrimaryButton"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/budget_save_total" />
+
+                    <Spinner
+                        android:id="@+id/budget_category"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_field"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp" />
+
+                    <EditText
+                        android:id="@+id/budget_category_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_field"
+                        android:hint="@string/budget_category_hint"
+                        android:inputType="numberDecimal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:textColor="@color/ink"
+                        android:textColorHint="@color/muted"
+                        android:textSize="15sp" />
+
+                    <Button
+                        android:id="@+id/budget_save_category"
+                        style="@style/UiPrimaryButton"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/budget_save_category" />
+                </LinearLayout>
+
+                <!-- AI 建议卡：真实初始态 = 通栏次级按钮 + 空文本位 + 隐私说明（标题仅成功后才出现） -->
+                <LinearLayout
+                    android:id="@+id/budget_advice_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_budget_card"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <Button
+                        android:id="@+id/budget_advice_button"
+                        style="@style/UiSecondaryButton"
+                        android:text="@string/budget_advice_button" />
+
+                    <TextView
+                        android:id="@+id/budget_advice_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textColor="@color/ink"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/budget_privacy_note"
+                        android:textColor="@color/muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 一级导航：月报 ｜ 流水 ｜ 记 ｜ 预算 ｜ 我的 -->
+    <include layout="@layout/view_bottom_nav" />
+</LinearLayout>

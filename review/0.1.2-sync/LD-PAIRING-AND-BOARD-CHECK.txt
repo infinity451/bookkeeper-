@@ -1,0 +1,15 @@
+# 0.1.2 UI Sync Freeze · Light/Dark 配对与板规模校验
+
+板总数: 78
+Light 板: 39
+Dark 板: 39
+配对缺口: 0
+重名板: 0
+
+390×784 / clipContent / 负坐标 / 越界（来自 verify-fsync1-A|B|C.json 逐板统计）:
+  phaseA boards=26 size/clip违规=0 负坐标板=0 越界板=2 首页 Home · 默认 · Light · 390×784over=37 ; 首页 Home · 默认 · Dark · 390×784over=37
+  overlaps=0
+  phaseB boards=22 size/clip违规=0 负坐标板=0 越界板=2 设置 Settings · Light · 390×784over=11 ; 设置 Settings · Dark · 390×784over=11
+  overlaps=0
+  phaseC boards=30 size/clip违规=0 负坐标板=0 越界板=0 
+  overlaps=0

@@ -1,0 +1,31 @@
+# 0.1.2 发布前「流水账单编辑」补齐 · 变更留痕（仅测试）
+#
+# 背景：`review/0.1.2-remediation/ANDROID-CHANGE-HASHES.json` 冻结了 0.1.2 整改批次的
+# 38 个变更文件哈希。本任务为「流水账单编辑」补齐验收链路回归测试，只改了 1 个**测试文件**，
+# 因此该文件在整改冻结清单中的哈希被本任务取代（其余 37 个文件哈希不变）。
+# 处理原则：**不改写已冻结的证据包**，改用本文件留痕（含前后哈希）。
+#
+# 变更文件: android/app/src/test/java/com/bookkeeper/app/ui/LedgerP4UiTest.kt
+#
+# freeze-time (review/0.1.2-remediation 记录):
+#   sha256 = 1f69336a5aceec94736761f8d2d4732dd7d40f3b2fb11f47c29e3937493cb3dd
+#   bytes  = 7492
+#
+# current (0.1.2 发布前补齐后):
+#   sha256 = 8bc258c42f07dfc9001bc6205bedc9438bc214622c9d7468ec84ce2b8bed1ff1
+#   bytes  = 14215
+#
+# 变更内容（测试 only）:
+#   + import: DialogInterface / Looper / EditText / Spinner / assertNull / ShadowAlertDialog
+#   + 用例 1: editFromLedgerRefillsAllFieldsSavesInPlaceAndRefreshesList
+#             （行点击 → 回填 → 保存原地更新 → 返回流水页刷新）
+#   + 用例 2: deleteButtonDoesNotOpenEditorAndStillDeletesAfterConfirm
+#             （删除入口独立 + 二次确认后落库删除）
+#   + 私有种子: seedEditableTransaction()
+#
+# 产品代码（main sourceset）/ 资源 / 构建配置: 零改动
+# 交付产物: dist/bookkeeper-0.1.2.apk 不受影响（仍为 3,008,188 字节 /
+#   SHA-256 859ED56241475B23F7B55C14CDC33412E03EF33F0F083D178F37922604C286E3）
+#
+# 全量测试（强制真实执行，2026-09-27）: 54 classes / 259 tests / 0 failures / 0 errors / 4 skipped
+#   日志: evidence/android-0.1.2/tests-0.1.2-ledger-edit-final.log

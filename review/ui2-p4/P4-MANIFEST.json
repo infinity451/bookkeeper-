@@ -1,0 +1,559 @@
+{
+  "bundle": "Bookkeeper UI 2.0 P4 Freeze Bundle",
+  "generatedAt": "2026-09-25 08:31:13",
+  "repo": "D:\\Learn\\bookkeeper",
+  "freezeHead": "1a272b608697fbdd225415d63d11da46c794b000",
+  "scope": {
+    "batch": "P4 · Home + Budget + Month Report 页面精修",
+    "boards": "10（首页 Home 默认/部分关闭/全部关闭 × Light/Dark、预算 Budget Light/Dark、月报 Month Report Light/Dark）",
+    "pageBaseline": "390×784；Light 为编辑源；Dark 由同一构建器 + Dark Token 映射生成",
+    "unchangedBoards": "22（AI 记账 6 / 我的 2 / 流水 Ledger 2 / 记账 4 / 账单导入 8）",
+    "prerequisite": "review/ui2-p4-0（P4-0 Freeze 2026-09-23 20:23:19）"
+  },
+  "counts": {
+    "totalFiles": 86,
+    "boards": 10,
+    "contactSheets": 4,
+    "closureFixBoards": 2,
+    "closureFixSheets": 1,
+    "evidenceDocs": 9,
+    "logs": 13,
+    "androidSources": 23,
+    "scripts": 21,
+    "referenceDocs": 2,
+    "rootDocs": 1
+  },
+  "hashOrdering": "以本文件 files 数组顺序为准（生成时使用 PowerShell Sort-Object -Property path -CaseSensitive，属区域性排序）：逐项拼接 \"path:SHA256(大写)\" → 无分隔符连接 → 对 UTF-8 字节求 SHA-256。注意：该顺序与严格 Ordinal 排序不同（例：区域性排序把 evidence/… 排在 P4-REVIEW-BUNDLE.md 之前；Ordinal 中 P(0x50) < e(0x65) 故应为 P4-… 在前）。",
+  "hashOrderingCorrection": "2026-09-24 P4 Review Fix 01：原表述「相对路径 Ordinal 升序」不准确，实际生成顺序为 files 数组顺序（见上）。详见 evidence/P4-REVIEW-FIX-01.md §3。",
+  "hashOrderingRecipe": "$j = Get-Content P4-MANIFEST.json -Raw | ConvertFrom-Json; $pairs = ($j.files | ForEach-Object { $_.path + \":\" + $_.sha256 }) -join \"\"; SHA256(UTF8($pairs)) —— 不改变数组顺序",
+  "aggregateSha256": "68B422F87EB33B6821434AE62F2D29FBD337EBB62B6171573EE33C098D9787CF",
+  "aggregateSha256OrdinalSort": "2CBC73E890926CEE4F3E251E1E6AF56696715490DB93DE42F9F8A3B659F3B78B",
+  "aggregateSha256Note": "aggregateSha256 = 权威值（files 数组顺序）；aggregateSha256OrdinalSort = 同一文件集按严格 Ordinal 升序重排后的参考值（仅作交叉核对，不作为权威值）",
+  "aggregateSha256Prior72Files": "8A74626B5AFAF448FA527A8C5E29515F0DE617DB4E1D4EE15F9126BC09E83A15（2026-09-24 12:45 生成、P4 Review Fix 01 修正前的 72 文件版本）",
+  "docRevisions": [
+    {
+      "date": "2026-09-24",
+      "id": "P4 Review Fix 01",
+      "summary": "记录级修正：① Home 支出环图登记为前向设计；② Home 首屏流水 2 → 0 变化记录；③ 聚合 SHA-256 生成规则更正（files 数组顺序为准）",
+      "filesChanged": "evidence/P4-REVIEW-FIX-01.md（新增）、P4-REVIEW-BUNDLE.md、P4-FREEZE.md、P4-MANIFEST.json 的说明字段"
+    },
+    {
+      "date": "2026-09-25",
+      "id": "P4 收口文档修正",
+      "summary": "依 Reviewer Fix-01 复审：N1 完整性计数更正为 78/78；N2 新增脚本计数更正为 3；N3 将 F1（Home 环图前向设计）补入权威已知问题清单 N-P4-7；F10 以追加式更新 PROGRESS 的 P4 状态",
+      "filesChanged": "evidence/P4-REVIEW-FIX-01.md、evidence/UI2-P4-KNOWN-ISSUES.md、P4-FREEZE.md、P4-MANIFEST.json 的说明字段、repo:PROGRESS.md（追加式）"
+    },
+    {
+      "date": "2026-09-25",
+      "id": "P4 Closure Fix 01",
+      "summary": "依 P4-FINAL-REVIEW.md（Conditional Pass）处理收口条件：F2 Budget 标题「专项预算→分类预算」；F3 Budget 顶卡「已用/剩余→已支出/还能花」；F6 P4-PAGE-CHANGES 基线口径更正；N7 Penpot Notes 计数复核确认已关闭并刷新快照",
+      "filesChanged": "Penpot 预算 Budget L/D（各 3 个文本对象）、evidence/P4-CLOSURE-FIX-01.md（新增）、evidence/closure-fix-01/**（新增 3 个）、evidence/PENPOT-NOTES-P4FIX-TEXT.txt（刷新）、evidence/P4-PAGE-CHANGES.md、evidence/UI2-P4-KNOWN-ISSUES.md、evidence/P4-REVIEW-FIX-01.md、reference/scripts/p4close-*.js、p4fix-notesnum2.js"
+    },
+    {
+      "date": "2026-09-25",
+      "id": "P4 Record Cleanup",
+      "summary": "依 P4-CLOSURE-FIX-REVIEW.md 的记录一致性修正：N-A PROGRESS 状态小节残留（77/77 待授权、F2/F3/F6 未处理）→ 追加取代说明；N-B P4-FREEZE §8.2 自相矛盾（32/32 vs 30/2）→ 按时点区分改写；N-C F2 依据改引 home_budget_categories_title（strings.xml:71，无冒号）；N-E PROGRESS 审查轮次 两轮→三轮；并登记 Owner 对 N-P4-1/2/3/6、K10/K11、N4/N5 的接受",
+      "filesChanged": "repo:PROGRESS.md、P4-FREEZE.md、P4-MANIFEST.json 的说明字段、evidence/P4-CLOSURE-FIX-01.md、evidence/UI2-P4-KNOWN-ISSUES.md"
+    }
+  ],
+  "excludedSelfReferencingFiles": [
+    "P4-MANIFEST.json",
+    "P4-FREEZE.md"
+  ],
+  "excludedReviewerFiles": [
+    {
+      "path": "P4-REVIEW-REPORT.md",
+      "note": "Reviewer 所有（写入时间 2026-09-24 13:17）；按 P4-0 惯例不纳入 Executor Bundle 清单，以免与 Reviewer 的后续更新冲突；其快照 SHA-256 记录于 P4-FREEZE.md §5"
+    },
+    {
+      "path": "P4-REVIEW-FIX-REVIEW-REPORT.md",
+      "note": "Reviewer 所有（Fix 01 复审报告，2026-09-24 晚）；同上不纳入清单；其快照 SHA-256 记录于 P4-FREEZE.md §5"
+    },
+    {
+      "path": "P4-FINAL-REVIEW.md",
+      "note": "Reviewer 所有（最终综合审查，结论 Conditional Pass，2026-09-25 08:05）；同上不纳入清单；其快照 SHA-256 记录于 P4-FREEZE.md §5"
+    },
+    {
+      "path": "P4-CLOSURE-FIX-REVIEW.md",
+      "note": "Reviewer 所有（Closure Fix 复审，2026-09-25；F2/F3/F6/N7 全部关闭，新增 N-A/N-B/N-C/N-D/N-E）；同上不纳入清单；其快照 SHA-256 记录于 P4-FREEZE.md §5"
+    }
+  ],
+  "upstreamBundles": [
+    {
+      "bundle": "review/p0",
+      "manifestFiles": 19,
+      "missing": 0,
+      "sha256Changed": 0
+    },
+    {
+      "bundle": "review/p1",
+      "manifestFiles": 33,
+      "missing": 0,
+      "sha256Changed": 0
+    },
+    {
+      "bundle": "review/p2",
+      "manifestFiles": 23,
+      "missing": 0,
+      "sha256Changed": 0
+    },
+    {
+      "bundle": "review/ui2-p3",
+      "manifestFiles": 102,
+      "missing": 0,
+      "sha256Changed": 0
+    },
+    {
+      "bundle": "review/ui2-p4-0",
+      "manifestFiles": 10,
+      "missing": 0,
+      "sha256Changed": 0
+    },
+    {
+      "bundle": "review/ui2-p3-fix-01",
+      "manifestFiles": 27,
+      "missing": 0,
+      "sha256Changed": 0,
+      "note": "无 MANIFEST（K11）；以 27 文件 mtime 全部为 2026-09-23 17:52–17:57 佐证未被触碰"
+    }
+  ],
+  "limitations": [
+    "本期为设计侧（Penpot）批次：无 Android 构建 / 测试证据",
+    "P4 的 10 板导出为状态快照；未做 P3 冻结证据那样的「逐像素差分」（已提供 Light/Dark 对照图与逐板目视核对）",
+    "Penpot 文件本身不在版本控制内（与既有口径一致）",
+    "UI 2.0 记录（PROGRESS 段、两份任务书、review/* 证据包）仍未纳入 git（K10）",
+    "本 Freeze 不覆盖 review/ui2-p3 与 review/ui2-p3-fix-01（各自独立留证，本轮仅做零变化校验）"
+  ],
+  "files": [
+    {
+      "path": "evidence/board-fingerprint-compare.txt",
+      "sizeBytes": 3300,
+      "sha256": "1FD67E5A3C45F4C036816EBBCDDAA48FCA523F15EAB02FA50E35512592F84F5F"
+    },
+    {
+      "path": "evidence/boards/首页 Home · 部分关闭 · Dark · 390×784.png",
+      "sizeBytes": 41214,
+      "sha256": "26A5FE2C8FFB8BED4693E3388667A21A0A50FC91B0F114B94ADDA5BCA9E554AE"
+    },
+    {
+      "path": "evidence/boards/首页 Home · 部分关闭 · Light · 390×784.png",
+      "sizeBytes": 40369,
+      "sha256": "FF167D7018C4017886B3F9B7C1BECD4F866ADB6A3980FAA8EDCBBECF49661ACD"
+    },
+    {
+      "path": "evidence/boards/首页 Home · 默认 · Dark · 390×784.png",
+      "sizeBytes": 55257,
+      "sha256": "812191E5AB162E15CBE1A19449F444FC1E8FABD1DD55601806F99A336453D798"
+    },
+    {
+      "path": "evidence/boards/首页 Home · 默认 · Light · 390×784.png",
+      "sizeBytes": 54205,
+      "sha256": "D86F4AB8F040A36F96A21D4999B7F1E1C354145E28F47D61EFEB3E2EA637C690"
+    },
+    {
+      "path": "evidence/boards/首页 Home · 全部关闭 · Dark · 390×784.png",
+      "sizeBytes": 28550,
+      "sha256": "B8C5C0F888AD41BB46AC95AF81A771F9CA287ECBEBE4D27496BCFFB200E01C7B"
+    },
+    {
+      "path": "evidence/boards/首页 Home · 全部关闭 · Light · 390×784.png",
+      "sizeBytes": 28136,
+      "sha256": "11C31616822BD1C43721B5B6E292FB74CD6D0C9CC4AB49AF2B6D5898BDDCD6EB"
+    },
+    {
+      "path": "evidence/boards/预算 Budget · Dark · 390×784.png",
+      "sizeBytes": 57927,
+      "sha256": "CD69C4E87C350AFAA8B533A50239959BF82228C4AE222ACAEFAB41B49B689879"
+    },
+    {
+      "path": "evidence/boards/预算 Budget · Light · 390×784.png",
+      "sizeBytes": 56461,
+      "sha256": "91AB86AB64F7791A16CE402EC9DBAB1DED38E321DB55C167EE39CE764C2E6EF4"
+    },
+    {
+      "path": "evidence/boards/月报 Month Report · Dark · 390×784.png",
+      "sizeBytes": 39741,
+      "sha256": "B9F685E1861A6BCD671AF28F80204C0CA82FDA256EFF100D5CEDA21ADDAB1187"
+    },
+    {
+      "path": "evidence/boards/月报 Month Report · Light · 390×784.png",
+      "sizeBytes": 38644,
+      "sha256": "41D8FE2E92CD1409D89A6122AA294DCCF0DA5355B3C55886E35779505F2C9AE0"
+    },
+    {
+      "path": "evidence/closure-fix-01/boards/预算 Budget · Dark · 390×784.png",
+      "sizeBytes": 58765,
+      "sha256": "3E781C6D94A3A0B42C97F8078CBE7A16C4B21104DFFC42DE85C985D80DF45FFF"
+    },
+    {
+      "path": "evidence/closure-fix-01/boards/预算 Budget · Light · 390×784.png",
+      "sizeBytes": 57275,
+      "sha256": "FB1CBD0E6D896722CC718C1A5C8B545C881DC189183223A79B5DC95E10F2388B"
+    },
+    {
+      "path": "evidence/closure-fix-01/budget-light-dark-after-closure-fix.png",
+      "sizeBytes": 101962,
+      "sha256": "3FFCB67E3F306C26EAF69161ACE8744F5BEA5949C37295B8B139039A323FD52D"
+    },
+    {
+      "path": "evidence/contact-sheets/budget-light-dark.png",
+      "sizeBytes": 100776,
+      "sha256": "8A457E62E395DCE9E962DDDBBAD014D96D7DACC0C269B2F3FD34B12727BF3BD2"
+    },
+    {
+      "path": "evidence/contact-sheets/home-light-dark.png",
+      "sizeBytes": 306776,
+      "sha256": "3E726912A8580DC24B18DAFB33CE277936915E7C7900DF2FFC00BE81C1BBA4BD"
+    },
+    {
+      "path": "evidence/contact-sheets/month-report-light-dark.png",
+      "sizeBytes": 74333,
+      "sha256": "C82BBD8D80B596A1B180EFDC17F0767125F141AC09B60BBF5636FFDA48549E48"
+    },
+    {
+      "path": "evidence/contact-sheets/p4-all-10-boards.png",
+      "sizeBytes": 277116,
+      "sha256": "0E1BC511BC209FF2081B086C5E126B29C91A3ED9DEA71436C356B42DFD4A0D6D"
+    },
+    {
+      "path": "evidence/logs/log-p4a-home-light-build.txt",
+      "sizeBytes": 379,
+      "sha256": "3894B89A71E77E9A28C69BAE260E74A33740D424D7C60E2EB5C8045997C40270"
+    },
+    {
+      "path": "evidence/logs/log-p4b-home-dark-build.txt",
+      "sizeBytes": 376,
+      "sha256": "E20B4176E2CD9D45EBB7090D6D3CC04CF25726ADB54F14C9F0EA31A86EE5A588"
+    },
+    {
+      "path": "evidence/logs/log-p4c-budget-build-v1-superseded.txt",
+      "sizeBytes": 304,
+      "sha256": "3417E939F3478E66EA2546CF42D907B6ED807A582BA5B580B4E696ABFF45D042"
+    },
+    {
+      "path": "evidence/logs/log-p4c-budget-build-v2.txt",
+      "sizeBytes": 305,
+      "sha256": "90091E6340268F77D7713AF03CBC4B29DA60768299147B3ED476B514B48B0A6A"
+    },
+    {
+      "path": "evidence/logs/log-p4close-round.txt",
+      "sizeBytes": 29687,
+      "sha256": "031F6D3FF214007BBC2CBE7894DECB66FFD053E6EB3650E060AFB2EA5B8A7953"
+    },
+    {
+      "path": "evidence/logs/log-p4d-report-edit.txt",
+      "sizeBytes": 1157,
+      "sha256": "CD7D034675217C39FC377CB076D0E2F2276DC8E98F2B3A856B306C2E002FDC57"
+    },
+    {
+      "path": "evidence/logs/log-p4f-export-budget.txt",
+      "sizeBytes": 99,
+      "sha256": "962B72B3ED72C71186EA06079C29CBDBE0363B1966ED0CC95310CE40E9AD8935"
+    },
+    {
+      "path": "evidence/logs/log-p4f-export-home.txt",
+      "sizeBytes": 333,
+      "sha256": "186696A2707CB160FF581B56D2B5D51B2DEFBACAF1D8476DBD004BAD76C17A01"
+    },
+    {
+      "path": "evidence/logs/log-p4f-export-report.txt",
+      "sizeBytes": 111,
+      "sha256": "CBC5B272B8E11D72C5FF324E5D7599D4FFD5DD1E23704899F3DBA42152EF28EB"
+    },
+    {
+      "path": "evidence/logs/log-p4fix-round.txt",
+      "sizeBytes": 15206,
+      "sha256": "C51E764E967764999202B8D7A5856CB2E701A0836067C085D8C85901B912C4E8"
+    },
+    {
+      "path": "evidence/logs/log-p4h-notes-append.txt",
+      "sizeBytes": 210,
+      "sha256": "B8F82A3DFBF83AC442965CCC87EE2B352F974E20416588D4377EA309237AE560"
+    },
+    {
+      "path": "evidence/logs/log-p4j-notes-grow.txt",
+      "sizeBytes": 219,
+      "sha256": "EFB9A3B4F140A106C63734B5F16633F928E513BCF5B4AC52F75648361A2298CE"
+    },
+    {
+      "path": "evidence/logs/log-p4k-notes-correction.txt",
+      "sizeBytes": 166,
+      "sha256": "E6FC405E8DD049C6658EB03229C8CC5C71E06716CF4DCD7F482115956ADBBE8A"
+    },
+    {
+      "path": "evidence/P4-CLOSURE-FIX-01.md",
+      "sizeBytes": 7530,
+      "sha256": "4D2F94D0246CFE88535F98BE84A5557988AECBC35321E5FE9F4CE2E8E731410E"
+    },
+    {
+      "path": "evidence/P4-PAGE-CHANGES.md",
+      "sizeBytes": 9330,
+      "sha256": "6E4266CD9FED303C73308516A5F70CBC85100483BD2038D9E6A86FD8521BC5BD"
+    },
+    {
+      "path": "evidence/P4-REVIEW-FIX-01.md",
+      "sizeBytes": 11107,
+      "sha256": "88AA9D8DDABFB2131A955BB53E60F118AA6FE470B0F814A50E3C4A1E868A0EC7"
+    },
+    {
+      "path": "evidence/PENPOT-BOARD-TEXT-FINGERPRINTS.json",
+      "sizeBytes": 10227,
+      "sha256": "D4EA0198F38F5EB6E5BE7F60ED0C4D7B84638F764F427FB0B29DBF9FFBCF227D"
+    },
+    {
+      "path": "evidence/PENPOT-LIVE-VERIFY-2026-09-24.json",
+      "sizeBytes": 8530,
+      "sha256": "CE994CE77FE7F685DA6E7C992B212807D128B2B80FA5A8F2575DF12FEE7261E3"
+    },
+    {
+      "path": "evidence/PENPOT-LIVE-VERIFY-2026-09-24.md",
+      "sizeBytes": 5976,
+      "sha256": "8AB2283F0914D6EE2574C95F4002E9F028496375EC8DFCFF0B6E2C2C6823B883"
+    },
+    {
+      "path": "evidence/PENPOT-NOTES-P4FIX-TEXT.txt",
+      "sizeBytes": 4420,
+      "sha256": "46E1D5A257E31A1F05B0AB5AAFFF5371A4C3D1034B47E9EB193C5D59E1C08CDE"
+    },
+    {
+      "path": "evidence/UI2-P4-KNOWN-ISSUES.md",
+      "sizeBytes": 8957,
+      "sha256": "02B48BAF7E10FFBB11F77333D8EC688EB2A1C13D81E31B2BACE165522C765ED3"
+    },
+    {
+      "path": "P4-REVIEW-BUNDLE.md",
+      "sizeBytes": 9951,
+      "sha256": "021DED91FE8D4C34C85BE35F8DCF78DFC25FC1808E842908D4AC930013F1E362"
+    },
+    {
+      "path": "reference/android/android__app__src__main__java__com__bookkeeper__app__core__budget__BudgetService.kt",
+      "sizeBytes": 11903,
+      "sha256": "AC22BDBC9760F61F9D53B9949D33FBE8C49CFA245004D44E7A58F1FAC7862020"
+    },
+    {
+      "path": "reference/android/android__app__src__main__java__com__bookkeeper__app__core__category__CategoryCatalog.kt",
+      "sizeBytes": 3993,
+      "sha256": "6B4677FF40CD921CB9E4FF0DDEAD4533FCC28545BC3A5F410494DEBD4AFFA2B0"
+    },
+    {
+      "path": "reference/android/android__app__src__main__java__com__bookkeeper__app__core__category__CategorySeed.kt",
+      "sizeBytes": 4279,
+      "sha256": "E5B4DA8E65F0B261797BF17A6C72A34E5D9A1A8AB4F98303DA4DBF7FFD638C3E"
+    },
+    {
+      "path": "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__BudgetActivity.kt",
+      "sizeBytes": 14926,
+      "sha256": "9D2299A86BA2DE27FE4E06A7602337550C7851C8C39455C0B2DCD1CE6BF0E845"
+    },
+    {
+      "path": "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__HomeActivity.kt",
+      "sizeBytes": 23090,
+      "sha256": "51CA3DECF55C5F618283AEA054B1998AFD4B8C59041DCA2D65EBDF8B90FF32CC"
+    },
+    {
+      "path": "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__PieChartView.kt",
+      "sizeBytes": 2373,
+      "sha256": "AA0C02C92DC88450E7ADF07026C4C64C94C8BFED27DCDA2E36BE0744CA46FA3D"
+    },
+    {
+      "path": "reference/android/android__app__src__main__java__com__bookkeeper__app__ui__ReportActivity.kt",
+      "sizeBytes": 12281,
+      "sha256": "48DA34E5B77F29354EF650B4DB8B973311173F1406A8599D2DF2C0F8EB60EE95"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__drawable__bg_budget_card.xml",
+      "sizeBytes": 234,
+      "sha256": "04BFD00DEABBF4B5D9199E613C0FEAC15CA71A04A3A9FB74274107227DF14B3E"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__drawable__bg_button_primary.xml",
+      "sizeBytes": 308,
+      "sha256": "8F9A9C6675CE4CC79B6A062A1CF3E122103E40E38BA2C296AF08D7EA2B19AD8B"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__drawable__bg_button_secondary.xml",
+      "sizeBytes": 301,
+      "sha256": "16FF127D27A26131B03AB2AE09E3DD17C8BD61E62A94412CBF598652F75C692B"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__drawable__bg_card_primary.xml",
+      "sizeBytes": 450,
+      "sha256": "DE2FCF539F6F5CDE3B3E17770BA5592DC9E75EDDBF9BB197397C7D4A40669671"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__drawable__bg_card.xml",
+      "sizeBytes": 224,
+      "sha256": "F536330D84AA2E3D82FD937719ABECF81C1596CA0C13259E7FF7A02D0EDF03EB"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__drawable__bg_field.xml",
+      "sizeBytes": 327,
+      "sha256": "9960EFB9374A56DD18B8DDB48BC0009FE1585E7ED4F83853953D406B1BAD23FB"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__drawable__bg_progress_fill.xml",
+      "sizeBytes": 225,
+      "sha256": "8B72343418FEF7BFEC71E4D8DB879EB755FD6E3ED356055F47649D23A9D721E6"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__drawable__bg_progress_overflow.xml",
+      "sizeBytes": 318,
+      "sha256": "B7544A4844BA4287B90825508958F0A40CB03D53E6B992D31EA21BCB6ED444C1"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__drawable__bg_progress_track.xml",
+      "sizeBytes": 237,
+      "sha256": "AD9DD397D50DF7107C6609F61E50CBA0B8AC4EFEC0CE8219AE3770B34535831F"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__layout__activity_budget.xml",
+      "sizeBytes": 9886,
+      "sha256": "C53B5904C78CF9FECD40044056A2B4BFEC54B4D9285FBB79FD974CF434B12E2F"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__layout__activity_home.xml",
+      "sizeBytes": 23972,
+      "sha256": "CDBE305CDCED93F143ECB881F766E6AB468277604CEEDAD32B7CF4E2F92E02DF"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__layout__activity_report.xml",
+      "sizeBytes": 6739,
+      "sha256": "A0717B6117BBA91A70AD7EC65CCD1A6EF36B3978619289E43D87A6FA3DD83D09"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__values__colors.xml",
+      "sizeBytes": 1621,
+      "sha256": "C2E2DA27440777B161B322D2E6BF32061801A6719ED956DC53CF74505E61570D"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__values__strings.xml",
+      "sizeBytes": 29269,
+      "sha256": "903252434F3DB1D878CDABF8D0559A8B9BCE375ED68B52AC504BB4B68D7CD48B"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__values__themes.xml",
+      "sizeBytes": 9245,
+      "sha256": "05DCD295F990D84977F4E646A1BBA477F7684527D1781F0637E37EFB2061B819"
+    },
+    {
+      "path": "reference/android/android__app__src__main__res__values-night__colors.xml",
+      "sizeBytes": 1186,
+      "sha256": "DF3510A81A8CB7B95D1F0FC1DD294EDCB11D1FB0C50002F7B00177AC9456716F"
+    },
+    {
+      "path": "reference/PREREQUISITE-P4-0.md",
+      "sizeBytes": 4510,
+      "sha256": "43CA96235EB7FC4EF9766E9B2842ED9341D8D69966F1866DB5BFF950E0E97092"
+    },
+    {
+      "path": "reference/REFERENCE-NOTES.md",
+      "sizeBytes": 6498,
+      "sha256": "9C051717924E0B9875DE1EFF8EDC91D5AD9D3873EAC3240B4B86E6C9614876A2"
+    },
+    {
+      "path": "reference/scripts/p4-compare-fingerprint.ps1",
+      "sizeBytes": 1609,
+      "sha256": "B112E2EE483487D99188D3A3E72CAE2BA82EB3595F36DBA8093AA53FDF2FA418"
+    },
+    {
+      "path": "reference/scripts/p4-compose.ps1",
+      "sizeBytes": 1205,
+      "sha256": "1E3FBA02CA599C41FC2993D00F4DB88DA9BC4EC127F90009A9090C960FBAF510"
+    },
+    {
+      "path": "reference/scripts/p4-export.ps1",
+      "sizeBytes": 2040,
+      "sha256": "036920CC60E4D669594F1083F249F7AF2E668B6F7DAEF5A6B878A90B8DA89C02"
+    },
+    {
+      "path": "reference/scripts/p4-parse.ps1",
+      "sizeBytes": 2703,
+      "sha256": "0DF88910F12B23FE154F99E39A862ECB5A80E92A14B7364B85ABC276E909022B"
+    },
+    {
+      "path": "reference/scripts/p4a-home-light.js",
+      "sizeBytes": 9164,
+      "sha256": "7C90F6D14F727D4754A45C200911C6239797BC106688F50BABCE294374F91031"
+    },
+    {
+      "path": "reference/scripts/p4b-home-dark.js",
+      "sizeBytes": 9179,
+      "sha256": "E7F65C77217CC66359D36EDC3B92266C2BF8C43F3C05DD0E6533D63AF330621F"
+    },
+    {
+      "path": "reference/scripts/p4c-budget.js",
+      "sizeBytes": 7025,
+      "sha256": "97FAC06E896F42D4C4B7E93C7203EE2795845B8B4E8428E22A3B712B47CD543B"
+    },
+    {
+      "path": "reference/scripts/p4close-budgettext.js",
+      "sizeBytes": 3231,
+      "sha256": "77F30451A14CC531DDC6842B35F59F017C6E7A24BF2474081C6D66DB9CA08814"
+    },
+    {
+      "path": "reference/scripts/p4close-scan.js",
+      "sizeBytes": 2160,
+      "sha256": "94F1B775E375E720DD00C71BABCE3BB577EEF3837E8A68CD1DFE5606DA4FA4FC"
+    },
+    {
+      "path": "reference/scripts/p4d-report.js",
+      "sizeBytes": 1617,
+      "sha256": "075E3AE0031154C06D0CE1C56A90183F9F4FBDAF22F9EDE43E3E22AAAFF2112B"
+    },
+    {
+      "path": "reference/scripts/p4e-verify.js",
+      "sizeBytes": 8915,
+      "sha256": "58E60D6BBEF6FBE88CBD6F191540995273A6BA2B3F7EC182E10D7FCF70071F0E"
+    },
+    {
+      "path": "reference/scripts/p4f-recheck.js",
+      "sizeBytes": 3406,
+      "sha256": "7011AF0F9CEDFEE46A0325016777D8DEF23CF59D34EEE618554A5C3A7D410CC4"
+    },
+    {
+      "path": "reference/scripts/p4fix-notes.js",
+      "sizeBytes": 4390,
+      "sha256": "D29AFF307F3C8B05FB209B7F62FF8E2CF425A580132CCF774138340599E57783"
+    },
+    {
+      "path": "reference/scripts/p4fix-notesdump.js",
+      "sizeBytes": 876,
+      "sha256": "34FC1918FF6DEF758D531A7969EBEE8B49EDDE278CFBFECFDF7F875826A0FBF0"
+    },
+    {
+      "path": "reference/scripts/p4fix-notesnum.js",
+      "sizeBytes": 948,
+      "sha256": "3DF905451BA3CE0E0767875C6DBBE51795B75F464433F7C7EBAEA78936ED1E74"
+    },
+    {
+      "path": "reference/scripts/p4fix-notesnum2.js",
+      "sizeBytes": 2105,
+      "sha256": "77F88EAA5BBA349F15D07F555BD0AB5FCA2B2D3E0ED27243011EEE46BFE805FA"
+    },
+    {
+      "path": "reference/scripts/p4g-fingerprint.js",
+      "sizeBytes": 1152,
+      "sha256": "09F206B8AB3E64D13DF65E4763BFD36C8B698F899E19FC129E0091568BFD7C65"
+    },
+    {
+      "path": "reference/scripts/p4h-notes.js",
+      "sizeBytes": 8476,
+      "sha256": "FC624ABCDA8C467EEF644E67A267193AC86D4A1B183830439A217EE0BAF86C70"
+    },
+    {
+      "path": "reference/scripts/p4i-notescheck.js",
+      "sizeBytes": 1006,
+      "sha256": "AF0E74A1017C7497D95B4B344F784613F98786B04CBAF4BD6805C1975FE4479E"
+    },
+    {
+      "path": "reference/scripts/p4j-notesgrow.js",
+      "sizeBytes": 818,
+      "sha256": "EFC7956175C35007EFB0AC2C9BDFEEFF4AA9D76F7F6B642462500B39F0C06951"
+    },
+    {
+      "path": "reference/scripts/p4k-notesfix.js",
+      "sizeBytes": 2312,
+      "sha256": "61117A5251CFB8F0C0273D28F0F8CBE58D94B5E25E87EB00286F90C06C46CBB3"
+    }
+  ]
+}

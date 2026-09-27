@@ -24,4 +24,15 @@
     <color name="danger_container">#3A1F1C</color>
     <color name="on_danger_container">#F6C9C2</color>
     <color name="field">#22261F</color>
+
+    <!-- 0.1.2 整改：类目环图 / 图例色与浅色同源（设计稿深色侧取值相同）。 -->
+    <color name="cat_food">#F2637B</color>
+    <color name="cat_transport">#4A9BE8</color>
+    <color name="cat_shopping">#A96BE8</color>
+    <color name="cat_daily">#34C759</color>
+    <color name="cat_other">#8E9AA6</color>
+
+    <!-- 0.1.2 整改：预算页专项预算是行首色块（深色侧按 P4 设计取值）。 -->
+    <color name="tile_green">#1E3A2C</color>
+    <color name="tile_purple">#2C2140</color>
 </resources>

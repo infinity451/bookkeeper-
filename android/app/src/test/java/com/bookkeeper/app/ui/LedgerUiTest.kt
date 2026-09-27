@@ -117,8 +117,9 @@ class LedgerUiTest {
         val controller = Robolectric.buildActivity(ImportActivity::class.java).setup()
         val activity = controller.get()
         activity.findViewById<Button>(R.id.import_pick).performClick()
-        val summary = activity.findViewById<TextView>(R.id.import_summary).text.toString()
-        assertTrue("预览应包含总行数，实际: $summary", summary.contains("总行数：5"))
+        // 0.1.2 整改（K2）：汇总区由纯文本改为卡片（逐行「标签 / 值」）→ 按子树汇总文本断言。
+        val summary = flatten(activity.findViewById<View>(R.id.import_summary))
+        assertTrue("预览应包含总行数，实际: $summary", summary.contains("总行数") && summary.contains("5"))
         assertTrue(summary.contains("重复（将跳过）"))
 
         activity.findViewById<Button>(R.id.import_confirm).performClick()
@@ -176,5 +177,12 @@ class LedgerUiTest {
         }
         walk(root)
         return out
+    }
+
+    /** 子树文本汇总（用于卡片式容器：TextView 取 text，ViewGroup 递归拼接）。 */
+    private fun flatten(view: View): String = when (view) {
+        is TextView -> view.text.toString()
+        is ViewGroup -> (0 until view.childCount).joinToString("\n") { flatten(view.getChildAt(it)) }
+        else -> ""
     }
 }
