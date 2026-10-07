@@ -1,6 +1,6 @@
 # Bookkeeper · 反向代理 + 自动 HTTPS（Caddy 2）
 #
-# 域名与证书邮箱从环境变量注入（deploy/.env，gitignored）；本文件不含任何 Secret。
+# 子域名（api.<已有主域名>）与证书邮箱从环境变量注入（deploy/.env，gitignored）；本文件不含任何 Secret。
 # 校验：docker compose run --rm caddy caddy validate --config /etc/caddy/Caddyfile
 #
 # 边界（本阶段）：只放行 /health；其他路径一律 404。

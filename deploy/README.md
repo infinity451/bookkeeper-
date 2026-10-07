@@ -1,21 +1,28 @@
 # Bookkeeper · 服务器基础设施部署手册（deploy/）
 
 > 属于「自动化服务器基础设施准备」工作流。
-> **当前状态：等待 Owner 提供服务器与域名后再执行本手册**（核查结论与阻塞见仓库根目录 `SERVER-INFRA-PLAN.md`）。
+> **当前状态：等待 Owner 提供 VPS 访问方式与 `api` 子域名的 DNS 解析后再执行本手册**（核查结论与阻塞见仓库根目录 `SERVER-INFRA-PLAN.md`）。
 
 ## 0. 目标链路
 
 ```text
-Internet → Domain(DNS) → Caddy(HTTPS + 反向代理) → backend(GET /health)
+已有主域名
+   ↓  DNS 增加 api 子域名
+api.<已有主域名>
+   ↓
+Bookkeeper Automation VPS → Caddy(HTTPS + 反向代理) → backend(GET /health)
 ```
 
 只证明这一条链路稳定工作；**不部署任何自动化记账业务**（自动化开发仍为 PAUSED）。
+本方案**使用已有主域名**，**不购买、不申请新的独立根域名**。
 
-## 1. 前置条件（当前缺失，需 Owner 提供 / 决定）
+## 1. 前置条件（当前缺失，需 Owner 确认 / 决定）
 
-- [ ] 服务器：公网 IP、SSH 登录方式（建议仅密钥）、Linux（Debian/Ubuntu 优先）
-- [ ] 域名：**具体域名值** + DNS 管理权限（A 记录指向服务器公网 IP）
-- [ ] 中国大陆服务器：域名需完成 **ICP 备案**，否则 80/443 无法对外提供服务
+- [ ] **已有主域名的具体值**（本方案在该域名下新增子域名，不申请新域名）
+- [ ] 该主域名的 **DNS 托管位置**，以及**谁可以修改 DNS**
+- [ ] DNS：新增 `api` 子域名解析，A 记录指向服务器公网 IP
+- [ ] **独立 VPS / 服务器**：公网 IP、SSH 访问方式（建议仅密钥）、Linux（Debian/Ubuntu 优先）
+- [ ] 中国大陆服务器：**主域名需已完成 ICP 备案**（子域名沿用主域名备案），否则 80/443 无法对外提供服务
 - [ ] 网络：安全组/防火墙放行 `22`（建议限制来源）、`80`、`443`
 
 ## 2. 服务器初始化（一次性，在服务器上执行）
@@ -44,7 +51,7 @@ cd /opt/bookkeeper
 cd deploy
 cp .env.example .env
 chmod 600 .env
-${EDITOR:-vi} .env        # 填 DOMAIN / ACME_EMAIL
+${EDITOR:-vi} .env        # DOMAIN 填 api.<已有主域名>；ACME_EMAIL 填证书通知邮箱
 
 # 3.3 构建并启动
 docker compose build
