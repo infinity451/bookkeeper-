@@ -56,3 +56,8 @@ ios/**/.swiftpm/
 ios/**/*.xcresult
 *.ipa
 *.dSYM/
+
+# 服务器基础设施（deploy/）：真实环境变量、运行日志、备份文件不入库
+deploy/.env
+deploy/logs/
+deploy/backups/

@@ -1,0 +1,5 @@
+# 服务器基础设施（deploy/ / server/）：Shell 脚本与容器定义必须保持 LF。
+# 否则在 Linux 服务器上会出现 "bad interpreter" 或解析错误
+# （本机 core.autocrlf=true 会把工作区文件转成 CRLF）。
+*.sh text eol=lf
+Dockerfile text eol=lf

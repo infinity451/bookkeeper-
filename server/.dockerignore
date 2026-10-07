@@ -1,0 +1,8 @@
+# 构建上下文排除（骨架阶段：任何数据/密钥都不进入镜像）
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+tests/
+*.md

@@ -1,0 +1,68 @@
+# Bookkeeper · 最小部署编排（「自动化服务器基础设施准备」工作流）
+#
+# 目标链路：Internet → Domain(DNS) → Caddy(HTTPS/反代) → backend(GET /health)
+#
+# 说明：
+# - 本编排【不启用数据库】：本阶段没有正式业务数据库（如未来确认需要 PostgreSQL，
+#   见 deploy/README.md「数据库备选」一节，按 Owner 确认后再启用）。
+# - 域名 / 邮箱 / 未来 Secret 一律从同目录 `.env` 读取（`.env` 已被 .gitignore 忽略，勿提交）。
+# - 本阶段只承载最小骨架（/health）；不包含任何自动化记账业务。
+
+name: bookkeeper
+
+services:
+  backend:
+    build:
+      context: ../server
+    image: bookkeeper-backend-skeleton:local
+    restart: unless-stopped
+    environment:
+      # 骨架阶段无业务配置；未来 Secret 一律经 deploy/.env 注入，不写入本文件
+      TZ: Asia/Shanghai
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    networks:
+      - web
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"    # 仅用于 HTTP → HTTPS 跳转与 ACME 校验
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?请在 deploy/.env 中设置 DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?请在 deploy/.env 中设置 ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data          # 证书与 ACME 账户（必须持久化）
+      - caddy_config:/config
+      - ./logs/caddy:/var/log/caddy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    networks:
+      - web
+
+networks:
+  web:
+
+volumes:
+  caddy_data:
+  caddy_config:

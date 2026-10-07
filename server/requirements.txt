@@ -1,0 +1,6 @@
+# Bookkeeper · 后端最小骨架依赖
+#
+# 与仓库根 requirements.txt 相同的已验证版本窗口（Stage 6 D10 依赖白名单纪律：
+# 新增依赖先写 BLOCKED.md 经裁决；本骨架不引入任何新依赖）。
+fastapi>=0.141.1,<0.142
+uvicorn>=0.52.4,<0.53
