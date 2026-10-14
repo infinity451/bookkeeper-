@@ -9,6 +9,21 @@
 - SQLAlchemy 2.x 模型 + Alembic 迁移（首次建模 6 张表）；
 - 系统类目 seed（与 Web/Android 冻结口径一致：16 个一级 / 91 个类目）。
 
+## API 一览（/api/v1）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/health` | 健康检查（无版本前缀，保留自骨架） |
+| POST | `/api/v1/auth/register` | 邮箱注册（唯一约束；密码 bcrypt 哈希存储） |
+| POST | `/api/v1/auth/login` | 邮箱登录 → JWT（含过期时间） |
+| GET | `/api/v1/users/me` | 当前用户信息（Bearer Token） |
+| GET | `/api/v1/transactions` / `/{id}` | 交易只读接口（D3：本版为空表） |
+| POST/GET | `/api/v1/candidates` / `/{id}` | 候选账单骨架接口（含 D6 身份字段） |
+| POST/GET | `/api/v1/import-tasks` / `/{id}` | 导入任务台账（无真实执行器） |
+
+> 鉴权：除注册/登录/健康检查外，均需 `Authorization: Bearer <token>`。
+> Worker：`app/workers/base.py` 仅定义接口骨架，任何真实导入/下载/解析执行器均未实现（D3/Phase 5 边界）。
+
 ## 边界（D1–D6 冻结）
 
 - 不上传账本数据（D3）：`transactions` 仅只读接口，表为空表起步；

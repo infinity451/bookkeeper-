@@ -14,7 +14,8 @@ from pathlib import Path
 
 SERVER_DIR = Path(__file__).resolve().parents[2]
 
-DEFAULT_DEV_TOKEN_SECRET = "dev-insecure-secret-change-me"
+# 仅用于本机开发/测试；长度 ≥32 字节以满足 HS256 密钥强度建议。
+DEFAULT_DEV_TOKEN_SECRET = "dev-insecure-secret-change-me-0123456789"
 
 
 @dataclass(frozen=True)
