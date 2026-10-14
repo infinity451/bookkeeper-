@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.bookkeeper.app.BuildConfig
 import com.bookkeeper.app.R
+import com.bookkeeper.app.core.account.AccountSession
 import com.bookkeeper.app.core.balance.BalanceService
 import com.bookkeeper.app.core.budget.BudgetService
 import com.bookkeeper.app.core.money.MoneyText
@@ -42,6 +43,8 @@ class ProfileActivity : AppCompatActivity() {
 
     private lateinit var nicknameView: TextView
     private lateinit var ledgerLine: TextView
+    /** 新增入口行「账号与登录」的右侧状态值（未登录 / 掩码邮箱）；行结构：文字块 / 值 / 箭头。 */
+    private var loginRowValue: TextView? = null
     private lateinit var balanceView: TextView
     private lateinit var spentView: TextView
     private lateinit var leftView: TextView
@@ -206,6 +209,17 @@ class ProfileActivity : AppCompatActivity() {
             getString(R.string.profile_row_account_desc),
             id = R.id.profile_row_account, onClick = { open(ProfileAccountActivity::class.java) },
         )
+        // Backend Foundation Phase 4（D4）：账号与登录 —— **唯一新增入口**（同卡片内新增一行，
+        // 不改动其它行的顺序与语义、不改动页面结构、不改动底部导航）。
+        val loginRow = SettingRows.row(
+            this, account, getString(R.string.profile_row_login),
+            getString(R.string.profile_row_login_desc),
+            value = "", // 占位：真实值在 refresh() 中按登录态刷新
+            id = R.id.profile_row_login,
+            onClick = { open(AccountLoginActivity::class.java) },
+            dividerBefore = true,
+        )
+        loginRowValue = loginRow.getChildAt(1) as? TextView
         SettingRows.row(
             this, account, getString(R.string.profile_row_settings),
             getString(R.string.profile_row_settings_desc),
@@ -256,6 +270,8 @@ class ProfileActivity : AppCompatActivity() {
 
     private fun refresh() {
         nicknameView.text = LocalPrefs.nickname(this)
+        loginRowValue?.text = AccountSession.maskedEmail(this)
+            ?: getString(R.string.profile_login_logged_out)
         val today = LedgerUiDependencies.todayOverride ?: LocalDate.now()
         renderBalance(BalanceService.currentCents(dao))
         val progress = BudgetService.budgetProgress(dao, dao.catalog(), today)

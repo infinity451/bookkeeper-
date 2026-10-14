@@ -395,4 +395,35 @@
     <string name="import_value_count_amount">%1$d 笔，%2$s</string>
     <string name="import_value_count">%1$d 笔</string>
     <string name="import_summary_title">导入汇总</string>
+
+    <!-- ===== Backend Foundation Phase 4（D4）：账号与登录（新增页面 + 单一入口，不改既有页面结构） ===== -->
+    <string name="profile_row_login">账号与登录</string>
+    <string name="profile_row_login_desc">后端账号（可选）：登录不上传任何账本数据</string>
+    <string name="profile_login_logged_out">未登录</string>
+
+    <string name="account_login_title">账号与登录</string>
+    <string name="account_login_email_hint">邮箱</string>
+    <string name="account_login_password_hint">密码</string>
+    <string name="account_login_submit">登录</string>
+    <string name="account_login_go_register">注册新账号</string>
+    <string name="account_login_scope_note">账号只用于未来的后端功能（可选）。账本仍只存本机：登录 / 注册都不上传、不同步任何账本数据，未登录也不影响任何本地记账功能。</string>
+    <string name="account_login_state_label">已登录</string>
+    <string name="account_login_state_desc">登录态只保存在本机，可随时退出</string>
+    <string name="account_login_logout">退出登录</string>
+    <string name="account_login_logout_done">已退出登录（只清除本机登录态，不影响账本数据）</string>
+    <string name="account_login_busy">正在登录…</string>
+    <string name="account_login_success">登录成功（登录态已保存在本机）</string>
+    <string name="account_login_register_success">注册成功，请登录</string>
+    <string name="account_login_empty_email">请输入邮箱</string>
+    <string name="account_login_empty_password">请输入密码</string>
+    <string name="account_login_invalid_email">邮箱格式不正确</string>
+
+    <string name="account_register_title">注册账号</string>
+    <string name="account_register_password_hint">密码（至少 8 位）</string>
+    <string name="account_register_confirm_hint">确认密码</string>
+    <string name="account_register_submit">注册</string>
+    <string name="account_register_note">注册只创建账号本身：不上传、不同步任何账本数据；成功后回到登录页手动登录。</string>
+    <string name="account_register_busy">正在注册…</string>
+    <string name="account_register_password_short">密码至少 8 位</string>
+    <string name="account_register_password_mismatch">两次输入的密码不一致</string>
 </resources>

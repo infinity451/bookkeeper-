@@ -83,6 +83,13 @@
         <activity
             android:name=".ui.InfoPageActivity"
             android:exported="false" />
+        <!-- Backend Foundation Phase 4（D4）：账号与登录 / 注册（新增页面，仅从「我的」新增入口进入）。 -->
+        <activity
+            android:name=".ui.AccountLoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.AccountRegisterActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

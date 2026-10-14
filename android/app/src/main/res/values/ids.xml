@@ -9,6 +9,7 @@
     <item name="profile_footer" type="id" />
     <item name="profile_balance_adjust" type="id" />
     <item name="profile_row_account" type="id" />
+    <item name="profile_row_login" type="id" />
     <item name="profile_row_settings" type="id" />
     <item name="profile_row_import_export" type="id" />
     <item name="profile_row_security" type="id" />
@@ -60,4 +61,20 @@
     <!-- 0.1.2 UI Sync 前置整改：一级导航（view_bottom_nav.xml）的原始 padding 记录位，
          供 BottomNav 在底部系统栏 Insets 变化时累加而不重复叠加（F-P5-2）。 -->
     <item name="inset_base_padding" type="id" />
+
+    <!-- 账号与登录（Backend Foundation Phase 4）：新增页面 id（不改动任何既有 id 语义）。 -->
+    <item name="account_login_rows" type="id" />
+    <item name="account_login_email" type="id" />
+    <item name="account_login_password" type="id" />
+    <item name="account_login_submit" type="id" />
+    <item name="account_login_go_register" type="id" />
+    <item name="account_login_status" type="id" />
+    <item name="account_login_state" type="id" />
+    <item name="account_login_logout" type="id" />
+    <item name="account_register_rows" type="id" />
+    <item name="account_register_email" type="id" />
+    <item name="account_register_password" type="id" />
+    <item name="account_register_confirm" type="id" />
+    <item name="account_register_submit" type="id" />
+    <item name="account_register_status" type="id" />
 </resources>
