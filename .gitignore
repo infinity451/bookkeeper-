@@ -61,3 +61,8 @@ ios/**/*.xcresult
 deploy/.env
 deploy/logs/
 deploy/backups/
+
+# AUTO-EMAIL-IMPORT POC：微信账单真实样本保护（仅限仓库根目录的样本文件；不全局忽略 zip/xlsx）
+/微信支付*账单流水文件*.zip
+/微信支付*账单流水文件*.eml
+/微信支付*账单流水文件*.xlsx
