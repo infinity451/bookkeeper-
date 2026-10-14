@@ -1,46 +1,58 @@
-"""Bookkeeper · 后端最小骨架（「自动化服务器基础设施准备」工作流）。
+"""Bookkeeper · 后端服务入口（Backend Foundation v1.2）。
 
-本服务当前只提供基础设施所需的最小能力：
+本服务提供：
+- ``GET /health``：机器可读健康检查（保留自最小骨架，行为不变）；
+- ``/api/v1/*``：账号体系与基础模型接口（D5 冻结前缀）。
 
-- ``GET /health``：机器可读健康检查（供 Docker / 反向代理 / 监控 / CI 使用）。
+边界（D1–D6 冻结）：
+- 不上传账本数据（D3）；transactions 仅有只读接口，且表为空表起步；
+- 不实现真实邮件导入流水线（Phase 5 仅接口骨架）；
+- 不实现 AI 自动入账、微信/手机号登录。
 
-边界（本阶段明确不实现，见仓库根目录 ``SERVER-INFRA-PLAN.md``）：
-
-- 不实现任何自动化记账业务接口（``/events``、``/parse``、``/candidate``、``/confirm`` 等）；
-- 不实现账本存储、账号、同步；
-- 未来 API namespace 预留在 ``/v1/``（**当前不注册任何路由**，仅保留挂载点注释）。
+说明：与骨架时期一致，不暴露交互式文档与 OpenAPI（最小攻击面）。
 """
+
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-APP_VERSION = "0.0.1-skeleton"
+from app.api.v1 import api_v1
+from app.core.config import load_settings
+from app.core.logging import setup_logging
+
+settings = load_settings()
+log_file = setup_logging(settings.log_dir, settings.log_level)
+logger = logging.getLogger("bookkeeper.backend")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    logger.info(
+        "backend started env=%s version=%s log=%s", settings.env, settings.app_version, log_file
+    )
+    if settings.uses_default_secret:
+        logger.warning(
+            "BK_TOKEN_SECRET 使用开发默认值：仅限本机开发/测试；正式环境必须设置随机密钥"
+        )
+    yield
+
 
 app = FastAPI(
     title="bookkeeper-backend",
-    version=APP_VERSION,
-    # 骨架阶段不暴露交互式文档与 OpenAPI（最小攻击面；后续按需放开）
+    version=settings.app_version,
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
+    lifespan=lifespan,
 )
 
-# ---------------------------------------------------------------------------
-# 预留：未来 API namespace 挂载点
-#
-#   from fastapi import APIRouter
-#   api_v1 = APIRouter(prefix="/v1")
-#   app.include_router(api_v1)
-#
-# 本阶段不注册任何 /v1 业务路由（自动化记账业务仍为 PAUSED）。
-# ---------------------------------------------------------------------------
+app.include_router(api_v1)
 
 
 @app.get("/health")
 def health() -> dict:
-    """最小健康检查：只回答「进程存活」。
-
-    返回固定结构 ``{"status": "ok"}``，供 Docker HEALTHCHECK、反向代理与
-    部署后验证脚本使用。未来若接入数据库，可在此追加 DB connectivity 检查
-    （必须是可机器判读的简单状态）。
-    """
+    """最小健康检查：只回答「进程存活」（保留自骨架子，行为不变）。"""
     return {"status": "ok"}

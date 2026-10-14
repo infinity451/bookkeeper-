@@ -66,3 +66,7 @@ deploy/backups/
 /微信支付*账单流水文件*.zip
 /微信支付*账单流水文件*.eml
 /微信支付*账单流水文件*.xlsx
+
+# Backend Foundation（server/）：本地运行产物与开发库不入库
+/server/logs/
+/server/*.db

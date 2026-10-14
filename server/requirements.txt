@@ -1,6 +1,14 @@
-# Bookkeeper · 后端最小骨架依赖
+# Bookkeeper · 后端依赖（Backend Foundation v1.2）
 #
-# 与仓库根 requirements.txt 相同的已验证版本窗口（Stage 6 D10 依赖白名单纪律：
-# 新增依赖先写 BLOCKED.md 经裁决；本骨架不引入任何新依赖）。
+# D1 冻结：Windows 原生部署 = Python 3.12 + FastAPI + PostgreSQL + Windows 服务。
+# 运行依赖（本文件）与测试依赖（requirements-dev.txt）分离：
+#   - VM 环境准备只需安装本文件；
+#   - 本机开发另装 requirements-dev.txt。
 fastapi>=0.141.1,<0.142
 uvicorn>=0.52.4,<0.53
+sqlalchemy>=2.0,<2.1
+alembic>=1.13,<2
+pyjwt>=2.8,<3
+bcrypt>=4.0,<5
+# PostgreSQL 驱动（psycopg 3）。本机开发允许 SQLite；正式 Backend 使用 PostgreSQL。
+psycopg[binary]>=3.1,<4

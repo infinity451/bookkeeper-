@@ -1,0 +1,4 @@
+# Bookkeeper · 后端测试依赖（仅本机开发/CI 使用；VM 运行环境不需要）
+-r requirements.txt
+pytest>=8,<9
+httpx>=0.27,<1
