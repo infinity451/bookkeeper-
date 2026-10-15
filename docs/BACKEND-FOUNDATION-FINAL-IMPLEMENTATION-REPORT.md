@@ -23,15 +23,17 @@
 
 **明确未做（冻结清单保持）**：账本上传/同步、账本数据迁移、真实邮件导入（IMAP/转发）、下载/解析/解密流水线、候选自动生成、AI 自动入账、微信/手机号登录、微服务化、Phase 6 部署测试。
 
-### 提交记录（3 个大批次，未做频繁小提交）
+### 提交记录（3 个开发批次 + 1 个配置批次 + 文档，未做频繁小提交）
 
 | 提交 | 内容 |
 |---|---|
 | `ea44841` | `feat(backend): Phase 1+2 后端基础与数据模型（配置/日志/健康检查/迁移/类目 seed）` |
 | `7b0a436` | `feat(backend): Phase 3+5 认证系统与 Candidate/ImportTask 接口骨架` |
 | `e66b8c8` | `feat(android): Phase 4 登录/注册接入（新增页面 + 单一入口，不改 UI 2.0 主体）` |
+| `eb22184` | `docs(backend-foundation): Phase 1-5 最终实施报告（等待统一 Review）` |
+| `ab28951` | `feat(config): Backend API 独立地址配置（-PbackendBaseUrl=，端口 8001）与端口口径同步` |
 
-> 本轮报告自身作为第 4 个提交（文档提交）。
+> 本报告的本次更新即提交 `0b28161`（`docs(backend-foundation): 报告更新（8001 端口与地址配置、测试结果、端口决策记录）`）。
 
 ---
 
@@ -63,6 +65,14 @@
   - `res/values/strings.xml`：新增文案（不改既有文案）。
 - 新增测试（5 个类 / 26 个用例）：`test/java/com/bookkeeper/app/account/{AccountSessionTest,HttpAccountApiTest,FakeAccountApi}.kt`、`test/java/com/bookkeeper/app/ui/{AccountLoginUiTest,AccountRegisterUiTest,ProfileLoginEntryTest}.kt`
 
+### 2.4 地址配置调整（2026-10-15 部署约束，独立提交）
+
+- Android 构建配置：`android/app/build.gradle.kts`（新增 `-PbackendBaseUrl=` → `BuildConfig.BACKEND_BASE_URL`；`-PgatewayBaseUrl=` 默认值与行为不变；两套地址口径写入构建注释）
+- Android 代码：`core/account/{AccountApi,AccountModels,HttpAccountApi}.kt`（新增 `me()` / `/api/v1/users/me` 请求，Bearer 头；错误码新增 `invalid_token`）、`core/account/AccountSession.kt`（掩码工具公开复用）、`ui/AccountDependencies.kt`（改用 `BACKEND_BASE_URL`）、`ui/AccountLoginActivity.kt`（已登录时尽力而为地校验服务端登录态）
+- Android 资源：`res/xml/network_security_config.xml`（注释补端口与「模拟器 10.0.2.2 / 真机白名单」口径）
+- Android 测试：新增 `BackendBaseUrlConfigTest.kt`；扩展 `HttpAccountApiTest`（+3）、`AccountLoginUiTest`（+2）、`FakeAccountApi`（`me`）
+- 文档与配置：`server/README.md`（端口约定表 + 启动/健康检查改 8001）、`server/.env.example`（端口约定注释）、`docs/BACKEND-FOUNDATION-TASKBOOK-v1.2.md`（防火墙端口 8001）、`docs/BACKEND-VM-PHASE0-DSH-PROMPT.md`（VM 侧：静态站保留 8000、API 绑定 8001、放行 8001、健康检查 8001）、`docs/BACKEND-PHASE0-ENV-REPORT.md`（顶部加端口归属覆盖声明，历史内容不改写）
+
 ---
 
 ## 3. 数据模型说明
@@ -87,6 +97,7 @@
 ## 4. API 列表
 
 统一前缀：`/api/v1/`（D5）；除注册 / 登录 / 健康检查外均需 `Authorization: Bearer <token>`。
+**服务端口（2026-10-15 Owner 定）：Backend API = 8001**（静态网站保留 8000；API 路径不变，Web 侧 `/api/ai/*`、`/api/gateway/*` 及部署地址不变）。
 
 | 方法 | 路径 | 说明 | 主要返回/错误 |
 |---|---|---|---|
@@ -129,11 +140,47 @@
 - 新页面同样接入 `LedgerLockGate`（与既有页面一致）；
 - 视觉复用既有 UI 2.0 组件（`SettingRows` 的卡片 / 输入框 / 主次按钮 / 说明文本）与语义色 token，未新增设计样式。
 
-### 5.4 真机联调说明（未执行）
+### 5.4 服务地址配置（新旧对照 · 2026-10-15 部署约束落实）
 
-默认地址为 `http://127.0.0.1:8000`（本机开发/模拟器口径）。真机联调需 `-PgatewayBaseUrl=` 指向可达地址：
-明文 HTTP 白名单当前只含 `127.0.0.1 / localhost / 10.0.2.2`（见 `res/xml/network_security_config.xml`），
-因此真机要么走 HTTPS，要么按既有说明把内测地址加入白名单 —— 属 Phase 6 范畴，本轮未做。
+**两套独立配置，互不影响**（Android 侧同一份构建只解析各自参数）：
+
+| 通道 | 用途 | 构建参数 | BuildConfig 字段 | **本轮默认值** | 端口 |
+|---|---|---|---|---|---|
+| **AI Gateway** | `/api/ai/*`、`/api/gateway/*`（AI 记账理解 / 预算建议 / 查账意图）；Web 侧路由与部署地址**不变** | `-PgatewayBaseUrl=` | `GATEWAY_BASE_URL` | `http://127.0.0.1:8000`（**保持既有默认，行为未改**） | 8000（静态站点） |
+| **Bookkeeper Backend API**（新） | 账号登录 / 注册 / 用户信息 `/api/v1/auth/*`、`/api/v1/users/me` | `-PbackendBaseUrl=` | `BACKEND_BASE_URL` | `http://10.0.2.2:8001`（**新增**） | **8001** |
+
+端口口径（Owner 2026-10-15 定）：**静态网站继续使用 8000**；**Backend API 使用 8001**；API 路径不变（`/health`、`/api/v1/*`）；
+Web 侧 `/api/ai/*`、`/api/gateway/*` 路由及其部署地址不变。此前 Phase 0 报告里的「静态站迁 8080 / 8000 让给 API」方案**已作废**（见该报告顶部覆盖声明）。
+
+**地址口径（务必区分，不要把 127.0.0.1 当成模拟器访问 Windows 主机的地址）**：
+
+| 场景 | 应使用的后端地址 | 说明 |
+|---|---|---|
+| Android 模拟器 → 本机开发机 | `http://10.0.2.2:8001` | `10.0.2.2` 是**模拟器内的宿主机回环别名**；`127.0.0.1` 在模拟器里指向模拟器自身 |
+| 真机（USB / 局域网）→ 开发机 | `http://<开发机局域网 IP>:8001` | 需该地址在 `res/xml/network_security_config.xml` 明文白名单内（现含 `127.0.0.1 / localhost / 10.0.2.2`）或改用 HTTPS |
+| 真机 / 开发机 → VM 部署 | `https://<域名>`（或 `http://192.168.5.121:8001` + 白名单） | VM 上需放行 8001 入站（限定 `192.168.5.0/24`），属 Phase 6 |
+| 纯本机联调（后端与客户端同机，如桌面版/测试） | `http://127.0.0.1:8001` | 只有在同一台机器上才成立 |
+
+**覆盖示例**：
+
+```powershell
+# 模拟器 + 本机后端（默认值即可，无需传参）：
+.\gradlew.bat :app:assembleDebug
+
+# 指向 VM / 内测：两条通道各自独立传参（改动 AI Gateway 地址不影响后端地址，反之亦然）
+.\gradlew.bat :app:assembleRelease `
+  -PbackendBaseUrl=https://api.<domain> `
+  -PgatewayBaseUrl=https://gw.<domain> -PgatewayToken=<token>
+```
+
+**验证证据（实跑）**：
+
+- 默认构建：生成的 `BuildConfig` 为 `BACKEND_BASE_URL = "http://10.0.2.2:8001"`、`GATEWAY_BASE_URL = "http://127.0.0.1:8000"`（两者互不影响）；
+- 注入构建：`:app:generateDebugBuildConfig -PbackendBaseUrl=https://api.staging.example.com -PgatewayBaseUrl=https://gw.staging.example.com`
+  → 两个字段分别变为注入值，随后已恢复默认口径；
+- 账号请求实际落点：`BackendBaseUrlConfigTest` 断言 `AccountDependencies.api()` 构造出的 `HttpAccountApi.baseUrl == BuildConfig.BACKEND_BASE_URL`。
+
+> 真机 / VM 真实链路联调仍未执行（Phase 6 范畴）。
 
 ---
 
@@ -171,16 +218,19 @@ cd D:\Learn\bookkeeper\server
 ```
 cd D:\Learn\bookkeeper\android
 .\gradlew.bat :app:testDebugUnitTest
-→ BUILD SUCCESSFUL：59 类 / 285 用例 / 0 失败 / 0 错误
+→ BUILD SUCCESSFUL：60 类 / 293 用例 / 0 失败 / 0 错误 / 4 skipped（既有可选 live 用例）
 ```
 
 | 项 | 数值 |
 |---|---|
 | 改动前基线 | 54 类 / 259 用例 / 0 失败 |
-| 本轮新增 | 5 类 / 26 用例（`AccountSessionTest` 5、`HttpAccountApiTest` 8、`AccountLoginUiTest` 7、`AccountRegisterUiTest` 3、`ProfileLoginEntryTest` 3） |
+| 本轮新增 | 6 类 / 34 用例：`AccountSessionTest` 5、`HttpAccountApiTest` 11、`AccountLoginUiTest` 9、`AccountRegisterUiTest` 3、`ProfileLoginEntryTest` 3、`BackendBaseUrlConfigTest` 3（地址配置分离） |
 | 既有用例回归 | 259 / 259 通过（无修改、无跳过） |
 
-新增用例覆盖：登录态保存/过期/退出/掩码；请求体只含 `email,password`、路径为 `/api/v1/auth/*`、不带网关令牌；409/401/422/404/坏 JSON/超时映射；未登录/已登录两种页面态；表单校验；注册失败保留页面；注册成功返回结果且**不自动登录**；「我的」新增入口存在、可跳转、状态随登录态变化且 8 个既有条目齐全。
+新增用例覆盖：登录态保存/过期/退出/掩码；请求体只含 `email,password`、路径为 `/api/v1/auth`、不带网关令牌；409/401/422/404/坏 JSON/超时映射；`/api/v1/users/me` 的 Bearer 头与错误映射；账号通道确实绑定 `BACKEND_BASE_URL`（与 `GATEWAY_BASE_URL` 分离）；未登录/已登录两种页面态；表单校验；注册失败保留页面；注册成功返回结果且**不自动登录**；「我的」新增入口存在、可跳转、状态随登录态变化且 8 个既有条目齐全。
+
+> 说明：本轮全量测试首次执行时 `SettingsUiTest.appearanceHasThreeOptionsAndPersistsWithImmediateEffect` 出现过 1 次失败，
+> 堆栈为 Robolectric/AppCompat 夜景模式重建的框架级竞态（该用例自身注释已声明此风险）；**隔离重跑通过、全量重跑通过**，与本轮改动无关，记为已知 flake。
 
 ### 6.4 Android 打包
 
@@ -195,6 +245,7 @@ cd D:\Learn\bookkeeper\android
 
 > 无冻结决策（D1–D6）变更；以下为需要 Reviewer 知晓的实现层差异。
 
+0. **端口与地址（2026-10-15 Owner 约束，覆盖 Phase 0 报告）**：静态网站保留 8000、Backend API 使用 8001；API 路径不变；Web 侧 `/api/ai/*`、`/api/gateway/*` 路由与部署地址不变；Android 新增独立参数 `-PbackendBaseUrl=`（默认 `http://10.0.2.2:8001`），`-PgatewayBaseUrl=` 行为保持不变。
 1. **开发库为 SQLite，PostgreSQL 未实测**：本机未安装 PostgreSQL，Phase 1–5 的模型与迁移在 SQLite 上验证（`requirements.txt` 含 psycopg，连接串由 `BK_DATABASE_URL` 决定）。PG 上的建表/迁移实测顺延至 Phase 6（D1 的 Windows 原生部署形态不变）。
 2. **Candidate / ImportTask 提供 POST 创建接口**：任务书 Phase 5 示例为「只读/占位接口」，验收要求「模型可 CRUD（测试数据）」，故实现 `POST + GET(+分页/过滤)`，未提供 `PUT/DELETE`。Worker 仍严格只有接口定义。
 3. **`/health` 无版本前缀**：与任务书 API 表一致（`/health` 保留自骨架，其余全部 `/api/v1/`）。
