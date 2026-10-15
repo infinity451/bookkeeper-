@@ -308,3 +308,31 @@ UI 2.0 主体、底部导航与既有页面结构均未改动（D4 保持）。
 | D5 `/api/v1/` 与 `/health` | ✅ 路径未变；仅新增两个错误码：`429 rate_limited`、`409 candidate_identity_conflict` |
 | D6 外部交易身份设计 | ✅ 唯一约束与索引落地；弱指纹（L3 `identity_key`）明确**不**作唯一身份 |
 | 端口口径（8000 静态站 / 8001 API / 5432 仅本机） | ✅ 未改动；本轮未操作 VM 与端口配置 |
+
+---
+
+## 8. 复核状态（2026-10-15 追加 · DSH 整改后独立复核）
+
+> 本节为**追加记录**，不修改上文任何历史结论。
+> 复核原文见 [`BACKEND-PHASE1-5-REREVIEW-REPORT.md`](./BACKEND-PHASE1-5-REREVIEW-REPORT.md)；
+> 状态汇总见 [`BACKEND-PHASE1-5-STATUS.md`](./BACKEND-PHASE1-5-STATUS.md)。
+
+- **结论：Phase 1–5 最终 PASS**（附 1 项待观察 + 1 项保留风险）；复核未发现整改后仍需阻断的新缺陷。
+- **复核基线**：`ecb692ccd579078aee7c70fc8a36a6f566aad017`（本地 = `origin/master`；VM 工作区与远程 **1569/1569** 文件 blob SHA 一致）。
+- **本文 §6「待 DSH 验证」清单的关闭情况**：
+
+| §6 条目 | 复核结果 |
+|---|---|
+| 1. PG 迁移全链路（中文 Windows + PostgreSQL 16.10） | ✅ 已关闭：`heads` → `upgrade` → `downgrade` → 再 `upgrade` 全部 exit=0，无 cp936 报错；该环境 `pytest -q` = **63 passed**（整改前同环境 `1 failed, 17 passed`） |
+| 2. PG 方言约束落地与重复唯一键拦截 | ✅ 已关闭：`uq_transactions_user_external_tx_id` / `uq_candidates_user_external_tx_id` 存在；`identity_key` 的 UNIQUE 索引数 = 0；同用户重复插入被拒（SQLSTATE 23505）且回查仍 1 条；跨用户同名与 NULL 多条允许 |
+| 3. PG 上的输入边界（262 字符邮箱 / 72·73 字节密码） | ✅ 已关闭：`LONG_EMAIL_STATUS=422`、`PWD72_STATUS=201`、`PWD73_STATUS=422`；候选落库 `pending`、重复 409 `candidate_identity_conflict` |
+| 4. 连接池长期运行 | ⏳ **未关闭**：仅参数级通过（`pre_ping=True` / `recycle=1800`）；长期空闲回收留 Phase 6 补证 |
+| 5. 限流真实表现 | ✅ 已关闭：登录第 11 次 **429**（Retry-After=57）、注册第 6 次 **429**（Retry-After=59） |
+| 6. Windows 服务托管与网络 | 🟡 部分关闭：8001 入站仅 `192.168.5.0/24` ✅、5432 已收敛为 `::1` / `127.0.0.1` ✅、静态站 8000 正常（HTTP 200 / 26451 bytes）✅；**服务托管本身仍未执行**（Phase 6） |
+| 7. 生产安全基线拒绝启动 | ✅ 已关闭：7 场景（含密钥 31/32 字节精确边界）全部符合预期，且生产基线不破坏正常注册/登录 |
+| 8. `.env` 服务化路径读取 | 🟡 部分关闭：`.env` 加载 9 项通过（BOM 可读、进程环境变量优先、非法行报错并给出行号、非 UTF-8 报错）；**服务启动路径下的实际读取**仍留 Phase 6 |
+| 9. 备份 / 恢复演练 | ⏳ 未执行（Phase 6 范围） |
+
+- **复核过程说明（留痕）**：首轮 PG 专项的 2 个 FAIL 经逐一查证**均为复核脚本自身问题**
+  （`subprocess` 捕获含中文的 psql 输出未指定 UTF-8 解码；外层格式化字符串占位符冲突），修正脚本后全部转为 PASS；实现侧无缺陷。
+- **I-6 保留风险与 I-11 待观察项**：状态与缓解措施见 §2.7 / §2.12 及状态记录文件；两者均**不影响** PASS 判定。
