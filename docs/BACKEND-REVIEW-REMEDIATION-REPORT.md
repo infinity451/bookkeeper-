@@ -317,6 +317,10 @@ UI 2.0 主体、底部导航与既有页面结构均未改动（D4 保持）。
 > 复核原文见 [`BACKEND-PHASE1-5-REREVIEW-REPORT.md`](./BACKEND-PHASE1-5-REREVIEW-REPORT.md)；
 > 状态汇总见 [`BACKEND-PHASE1-5-STATUS.md`](./BACKEND-PHASE1-5-STATUS.md)。
 
+> **更新（2026-10-15 追加）**：Phase 6（Windows 部署测试）已完成并通过部署验收（**PASS**）。
+> 上表 ④（I-11 长时间运行）、⑨（备份/恢复）等 Phase 6 范围事项的**最终状态**见
+> [`BACKEND-V1.2-STATUS.md`](./BACKEND-V1.2-STATUS.md) 与 [`BACKEND-PHASE6-DEPLOYMENT-REPORT.md`](./BACKEND-PHASE6-DEPLOYMENT-REPORT.md)。
+
 - **结论：Phase 1–5 最终 PASS**（附 1 项待观察 + 1 项保留风险）；复核未发现整改后仍需阻断的新缺陷。
 - **复核基线**：`ecb692ccd579078aee7c70fc8a36a6f566aad017`（本地 = `origin/master`；VM 工作区与远程 **1569/1569** 文件 blob SHA 一致）。
 - **本文 §6「待 DSH 验证」清单的关闭情况**：
