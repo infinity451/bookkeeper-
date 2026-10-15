@@ -2,6 +2,7 @@ package com.bookkeeper.app.account
 
 import com.bookkeeper.app.core.account.AccountApi
 import com.bookkeeper.app.core.account.LoginResult
+import com.bookkeeper.app.core.account.MeResult
 import com.bookkeeper.app.core.account.RegisterResult
 
 /**
@@ -14,9 +15,11 @@ class FakeAccountApi : AccountApi {
 
     var registerResult: RegisterResult = RegisterResult.Ok("user@example.com")
     var loginResult: LoginResult = LoginResult.Ok("token-1", "user@example.com", 3_600)
+    var meResult: MeResult = MeResult.Ok("user-1", "user@example.com", "active")
 
     val registerCalls = mutableListOf<Call>()
     val loginCalls = mutableListOf<Call>()
+    val meCalls = mutableListOf<String>()
 
     override fun register(email: String, password: String): RegisterResult {
         registerCalls.add(Call(email, password))
@@ -26,5 +29,10 @@ class FakeAccountApi : AccountApi {
     override fun login(email: String, password: String): LoginResult {
         loginCalls.add(Call(email, password))
         return loginResult
+    }
+
+    override fun me(token: String): MeResult {
+        meCalls.add(token)
+        return meResult
     }
 }

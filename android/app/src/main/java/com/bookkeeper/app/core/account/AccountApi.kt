@@ -12,4 +12,7 @@ interface AccountApi {
     fun register(email: String, password: String): RegisterResult
 
     fun login(email: String, password: String): LoginResult
+
+    /** 当前用户信息（用于校验登录态是否仍然有效）。 */
+    fun me(token: String): MeResult
 }

@@ -1,13 +1,41 @@
 import org.gradle.api.tasks.testing.Test
 import java.util.Properties
 
-// 正式测试（内测）服务器地址与 Gateway Token：由构建参数注入，**不写入源码**。
-// 构建内测包：./gradlew :app:assembleRelease -PgatewayBaseUrl=https://<host> -PgatewayToken=<token>
+// ── 服务地址配置（两套独立配置，互不影响）──────────────────────────────────────
+// 1) AI Gateway（沿用既有参数与默认值，**行为不变**）：-PgatewayBaseUrl=（端口 8000）
+// 2) Bookkeeper Backend API（账号登录 / 注册 / 用户信息；端口 8001）：-PbackendBaseUrl=
+//    —— 两者是不同入口：Web 侧 `/api/ai/*`、`/api/gateway/*` 路由及其部署地址保持不变；
+//       端口约定：静态站点 8000 ｜ Bookkeeper Backend API 8001。
+//
+// 地址口径（务必区分「模拟器/真机访问宿主机」与「VM 部署地址」）：
+//   - Android 模拟器 → 开发机：http://10.0.2.2:8001
+//     （10.0.2.2 是模拟器内的宿主机回环别名；**不要把 127.0.0.1 当成模拟器访问 Windows 主机的地址**，
+//      它指向模拟器自身，只有在「客户端与后端跑在同一台机器上」时才成立）
+//   - 真机（USB / 局域网）→ 开发机：http://<开发机局域网 IP>:8001
+//   - 真机 / 开发机 → VM 部署：https://<域名>（或 http://192.168.5.121:8001；
+//     明文 HTTP 需落在 res/xml/network_security_config.xml 白名单内）
+//
+// 构建内测包：
+//   ./gradlew :app:assembleRelease -PbackendBaseUrl=https://<backend-host> \
+//       -PgatewayBaseUrl=https://<gateway-host> -PgatewayToken=<token>
 // 未注入时保持本机开发默认值（默认值只用于开发与自动化测试）。
+val defaultGatewayBaseUrl = "http://127.0.0.1:8000"
+val defaultBackendBaseUrl = "http://10.0.2.2:8001"
 val gatewayBaseUrl: String =
-    (project.findProperty("gatewayBaseUrl") as String?) ?: "http://127.0.0.1:8000"
+    (project.findProperty("gatewayBaseUrl") as String?) ?: defaultGatewayBaseUrl
+val backendBaseUrl: String =
+    (project.findProperty("backendBaseUrl") as String?) ?: defaultBackendBaseUrl
 val gatewayToken: String =
     (project.findProperty("gatewayToken") as String?) ?: "dev-gateway-token-2026"
+
+logger.lifecycle(
+    "服务地址 = AI Gateway: $gatewayBaseUrl ｜ Backend API: $backendBaseUrl" +
+        if (backendBaseUrl == defaultBackendBaseUrl) {
+            "（Backend 为默认值：Android 模拟器经 10.0.2.2 访问 Windows 主机）"
+        } else {
+            ""
+        },
+)
 
 // AI 接入模式（Stage 6.8）：'gateway'（模式 A，正式方案，必须保留） | 'user_key'（模式 B，临时测试）。
 // 真实用户测试包默认 user_key；切回正式方案：-PaiMode=gateway（不需要改任何代码）。
@@ -45,6 +73,7 @@ android {
         versionCode = 3
         versionName = "0.1.2"
         buildConfigField("String", "GATEWAY_BASE_URL", "\"$gatewayBaseUrl\"")
+        buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrl\"")
         buildConfigField("String", "GATEWAY_TOKEN", "\"$gatewayToken\"")
         buildConfigField("String", "AI_MODE", "\"$aiMode\"")
     }

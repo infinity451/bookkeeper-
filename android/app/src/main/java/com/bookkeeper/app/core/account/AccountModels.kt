@@ -30,6 +30,13 @@ sealed class LoginResult {
     data class Failure(val code: String, val message: String) : LoginResult()
 }
 
+/** 当前用户信息结果（GET /api/v1/users/me，Bearer Token）。 */
+sealed class MeResult {
+    data class Ok(val userId: String, val email: String, val status: String) : MeResult()
+
+    data class Failure(val code: String, val message: String) : MeResult()
+}
+
 /** 客户端侧的输入校验（与后端 Pydantic 规则保持一致：邮箱格式、密码 ≥8 位）。 */
 object AccountValidation {
 

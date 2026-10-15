@@ -10,6 +10,12 @@
 | 执行账号 | DESKTOP-7I6UMLR\admin（Administrators 组成员，**当前会话未提权**） |
 | 报告落盘路径 | `D:\project\BACKEND-PHASE0-ENV-REPORT.md` |
 | 执行模式 | 全程只读；未安装、未变更、未提交任何内容 |
+
+> **端口归属更新（2026-10-15 Owner 决策，覆盖本报告 §B1 与"端口规划"）**
+>
+> 静态网站**继续使用 8000**（不迁移）；**Bookkeeper Backend API 使用 8001**；Web 侧 `/api/ai/*`、`/api/gateway/*` 路由及其部署地址不变。
+> 本报告记录的"方案 A：静态站点迁至 8080、8000 完整让给 API"**不再执行**——下文所有关于 8000 让位 / 8080 迁移 / 8000 入站放行的表述仅作为当时的历史记录保留。
+> 现行执行口径见 `BACKEND-VM-PHASE0-DSH-PROMPT.md`（已同步更新为 8001）与 `BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md`。
 | 架构基线 | Backend Foundation v1.2（决策 D1–D6 冻结） |
 
 ---

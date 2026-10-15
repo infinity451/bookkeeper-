@@ -17,6 +17,7 @@ import com.bookkeeper.app.R
 import com.bookkeeper.app.core.account.AccountSession
 import com.bookkeeper.app.core.account.AccountValidation
 import com.bookkeeper.app.core.account.LoginResult
+import com.bookkeeper.app.core.account.MeResult
 import java.util.concurrent.Executors
 
 /**
@@ -40,6 +41,8 @@ class AccountLoginActivity : AppCompatActivity() {
     private lateinit var status: TextView
     /** 当前渲染的是否为「已登录」视图（用于 onResume 只在登录态变化时重建，避免清空输入）。 */
     private var showingLoggedIn = false
+    /** 已登录视图里展示邮箱的右侧值（用于服务端校验回来后原地刷新）。 */
+    private var stateValueView: TextView? = null
     private var emailInput: EditText? = null
     private var passwordInput: EditText? = null
     private var submitButton: Button? = null
@@ -78,6 +81,7 @@ class AccountLoginActivity : AppCompatActivity() {
 
     private fun render() {
         rows.removeAllViews()
+        stateValueView = null
         emailInput = null
         passwordInput = null
         submitButton = null
@@ -129,7 +133,7 @@ class AccountLoginActivity : AppCompatActivity() {
     /** 已登录：掩码邮箱 + 退出登录。 */
     private fun renderLoggedIn() {
         val card = SettingRows.card(this, rows, topMarginDp = 4)
-        SettingRows.row(
+        val stateRow = SettingRows.row(
             this, card, getString(R.string.account_login_state_label),
             getString(R.string.account_login_state_desc),
             value = AccountSession.maskedEmail(this).orEmpty(),
@@ -137,12 +141,37 @@ class AccountLoginActivity : AppCompatActivity() {
             withChevron = false,
             onClick = null,
         )
+        // 行结构：文字块 / 右侧值（无箭头）。
+        val valueView = stateRow.getChildAt(1) as? TextView
+        stateValueView = valueView
         card.addView(
             SettingRows.secondaryButton(
                 this, R.id.account_login_logout, getString(R.string.account_login_logout),
             ) { logout() },
         )
         SettingRows.note(this, rows, getString(R.string.account_login_scope_note))
+        // 尽力而为：向 Backend API（-PbackendBaseUrl=）校验一次登录态，用服务端邮箱原地刷新展示。
+        verifySessionWithBackend(valueView)
+    }
+
+    /**
+     * 尽力而为的登录态校验（GET `/api/v1/users/me`，走 Backend Base URL）：
+     * 成功 → 用服务端邮箱刷新展示；失败（离线 / 令牌失效）→ 静默保留本地展示，
+     * 不影响本地记账功能，也不在这个只读校验里做自动登出。
+     */
+    private fun verifySessionWithBackend(valueView: TextView?) {
+        val token = AccountSession.token(this) ?: return
+        runAsync {
+            val result = AccountDependencies.api().me(token)
+            runOnUiThread {
+                val view = valueView ?: return@runOnUiThread
+                if (view !== stateValueView) return@runOnUiThread
+                if (!AccountSession.isLoggedIn(this)) return@runOnUiThread
+                if (result is MeResult.Ok && result.email.isNotBlank()) {
+                    view.text = AccountSession.maskEmail(result.email)
+                }
+            }
+        }
     }
 
     // ---------------- 行为 ----------------

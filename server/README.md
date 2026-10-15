@@ -9,6 +9,16 @@
 - SQLAlchemy 2.x 模型 + Alembic 迁移（首次建模 6 张表）；
 - 系统类目 seed（与 Web/Android 冻结口径一致：16 个一级 / 91 个类目）。
 
+## 端口约定（2026-10-15 Owner 定）
+
+| 服务 | 端口 | 说明 |
+|---|---|---|
+| Bookkeeper 静态网站 | **8000** | 保持原样，不迁移、不停用 |
+| Bookkeeper Backend API（本目录） | **8001** | `/health` 与 `/api/v1/*` 路径不变 |
+
+> Web 侧 `/api/ai/*`、`/api/gateway/*` 路由及其部署地址**不变**（属既有 Web/Gateway 通道，与本服务是不同入口）。
+> Android 侧对应构建参数：本服务用 `-PbackendBaseUrl=`，AI Gateway 仍用 `-PgatewayBaseUrl=`。
+
 ## API 一览（/api/v1）
 
 | 方法 | 路径 | 说明 |
@@ -47,11 +57,11 @@ py -3.12 -m venv .venv
 # 3) 初始化系统类目（幂等）
 .\.venv\Scripts\python.exe -m app.data.category_seed
 
-# 4) 启动服务（默认 127.0.0.1:8000）
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+# 4) 启动服务（Backend API 端口 8001；静态网站在 8000，两者互不影响）
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 
 # 5) 健康检查
-curl.exe -s http://127.0.0.1:8000/health   # {"status":"ok"}
+curl.exe -s http://127.0.0.1:8001/health   # {"status":"ok"}
 ```
 
 ## 测试

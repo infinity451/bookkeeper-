@@ -7,16 +7,19 @@ import java.net.SocketTimeoutException
 import java.net.URL
 
 /**
- * `/api/v1/auth` 的 `HttpURLConnection` 实现（零新增依赖，与 AI 网关客户端同风格）。
+ * Bookkeeper Backend API（`/api/v1/auth`、`/api/v1/users/me`）的 `HttpURLConnection` 实现
+ * （零新增依赖，与 AI 网关客户端同风格）。
  *
  * 边界（D3 / D5）：
  * - 只发送 `{email, password}`，不携带任何账本字段；
  * - 不使用 `X-Gateway-Token`（账号接口用 Bearer Token，网关令牌只属于 AI 转发通道）；
+ * - Base URL 来自 `-PbackendBaseUrl=`（端口 8001），与 `-PgatewayBaseUrl=`（端口 8000）相互独立；
  * - 失败映射为稳定错误码：`email_taken` / `invalid_credentials` / `invalid_input` /
- *   `timeout` / `unavailable` / `bad_response`。
+ *   `invalid_token` / `timeout` / `unavailable` / `bad_response`。
  */
 class HttpAccountApi(
-    private val baseUrl: String,
+    /** 后端 API Base URL（内部可见：供配置测试断言实际生效的地址）。 */
+    internal val baseUrl: String,
     private val connectTimeoutMs: Int = 5_000,
     private val readTimeoutMs: Int = 15_000,
 ) : AccountApi {
@@ -44,6 +47,16 @@ class HttpAccountApi(
                 }
             }
             is HttpOutcome.Failure -> LoginResult.Failure(outcome.code, outcome.message)
+        }
+
+    override fun me(token: String): MeResult =
+        when (val outcome = get(ME_PATH, token)) {
+            is HttpOutcome.Success -> MeResult.Ok(
+                userId = outcome.json.optString("id", ""),
+                email = outcome.json.optString("email", ""),
+                status = outcome.json.optString("status", ""),
+            )
+            is HttpOutcome.Failure -> MeResult.Failure(outcome.code, outcome.message)
         }
 
     private sealed class HttpOutcome {
@@ -85,14 +98,55 @@ class HttpAccountApi(
         }
     }
 
+    /** GET + Bearer Token（当前只用于 `/users/me`）。 */
+    private fun get(path: String, token: String): HttpOutcome {
+        val connection = try {
+            (URL(baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection)
+        } catch (error: IOException) {
+            return HttpOutcome.Failure("unavailable", error.message ?: "网络错误")
+        }
+        try {
+            connection.requestMethod = "GET"
+            connection.connectTimeout = connectTimeoutMs
+            connection.readTimeout = readTimeoutMs
+            connection.setRequestProperty("Authorization", "Bearer $token")
+
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (status !in 200..299) {
+                return failureFor(
+                    status, raw,
+                    unauthorizedCode = "invalid_token",
+                    unauthorizedMessage = "登录状态已失效，请重新登录",
+                )
+            }
+            val json = runCatching { JSONObject(raw) }.getOrElse {
+                return HttpOutcome.Failure("bad_response", "服务器返回不是 JSON")
+            }
+            return HttpOutcome.Success(json)
+        } catch (error: SocketTimeoutException) {
+            return HttpOutcome.Failure("timeout", "请求超时，请稍后再试")
+        } catch (error: IOException) {
+            return HttpOutcome.Failure("unavailable", error.message ?: "网络错误")
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     /** HTTP 错误 → 稳定错误码（与后端 `AuthError.code` / FastAPI detail 对齐）。 */
-    private fun failureFor(status: Int, raw: String): HttpOutcome.Failure {
+    private fun failureFor(
+        status: Int,
+        raw: String,
+        unauthorizedCode: String = "invalid_credentials",
+        unauthorizedMessage: String = "邮箱或密码不正确",
+    ): HttpOutcome.Failure {
         val detail = runCatching { JSONObject(raw).optString("detail", "") }.getOrDefault("")
         return when {
             status == 409 || detail == "email_taken" ->
                 HttpOutcome.Failure("email_taken", "该邮箱已注册")
             status == 401 || detail == "invalid_credentials" ->
-                HttpOutcome.Failure("invalid_credentials", "邮箱或密码不正确")
+                HttpOutcome.Failure(unauthorizedCode, unauthorizedMessage)
             // 后端 Pydantic 校验失败返回 422（detail 为数组）；客户端已先做同口径校验。
             status == 422 || detail == "invalid_input" ->
                 HttpOutcome.Failure("invalid_input", "邮箱格式或密码长度不符合要求")
@@ -106,5 +160,6 @@ class HttpAccountApi(
     companion object {
         const val REGISTER_PATH = "/api/v1/auth/register"
         const val LOGIN_PATH = "/api/v1/auth/login"
+        const val ME_PATH = "/api/v1/users/me"
     }
 }

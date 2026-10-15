@@ -8,6 +8,7 @@ import com.bookkeeper.app.R
 import com.bookkeeper.app.account.FakeAccountApi
 import com.bookkeeper.app.core.account.AccountSession
 import com.bookkeeper.app.core.account.LoginResult
+import com.bookkeeper.app.core.account.MeResult
 import com.bookkeeper.app.core.security.LedgerLock
 import com.bookkeeper.app.data.db.LedgerDatabaseHelper
 import org.junit.After
@@ -167,6 +168,28 @@ class AccountLoginUiTest {
             activity.findViewById<EditText>(R.id.account_login_email).text.toString(),
         )
         assertEquals("注册成功，请登录", status(activity))
+    }
+
+    @Test
+    fun loggedInStateRefreshesEmailFromBackendUsersMe() {
+        AccountSession.save(context, "tok-1", "local@example.com", 3_600)
+        api.meResult = MeResult.Ok("user-1", "server@example.com", "active")
+        val activity = launch().get()
+
+        assertEquals("登录态校验必须带本机 Token 请求 /users/me", listOf("tok-1"), api.meCalls)
+        val texts = collectTexts(activity.findViewById(R.id.account_login_state))
+        assertTrue("应以服务端邮箱刷新展示：$texts", texts.any { it == "s***@example.com" })
+    }
+
+    @Test
+    fun loggedInStateKeepsLocalEmailWhenBackendCheckFails() {
+        AccountSession.save(context, "tok-1", "local@example.com", 3_600)
+        api.meResult = MeResult.Failure("unavailable", "网络错误")
+        val activity = launch().get()
+
+        assertEquals(listOf("tok-1"), api.meCalls)
+        val texts = collectTexts(activity.findViewById(R.id.account_login_state))
+        assertTrue("校验失败（离线等）时保留本地掩码邮箱：$texts", texts.any { it == "l***@example.com" })
     }
 
     @Test

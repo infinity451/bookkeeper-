@@ -50,7 +50,7 @@ object AccountSession {
 
     /** 展示用掩码邮箱（`a***@example.com`）；未登录 → null。 */
     fun maskedEmail(context: Context): String? =
-        email(context)?.takeIf { isLoggedIn(context) }?.let(::mask)
+        email(context)?.takeIf { isLoggedIn(context) }?.let(::maskEmail)
 
     /** 清除登录态（退出登录只动本机登录态，不影响账本数据）。 */
     fun clear(context: Context) {
@@ -59,7 +59,8 @@ object AccountSession {
 
     private fun now(): Long = nowMillisProvider?.invoke() ?: System.currentTimeMillis()
 
-    private fun mask(email: String): String {
+    /** 掩码规则（公开给页面复用）：`a***@example.com`；无 `@` 时整体隐藏。 */
+    fun maskEmail(email: String): String {
         val at = email.indexOf('@')
         return if (at <= 0) "***" else email.substring(0, 1) + "***" + email.substring(at)
     }

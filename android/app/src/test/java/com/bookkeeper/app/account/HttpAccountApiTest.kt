@@ -2,6 +2,7 @@ package com.bookkeeper.app.account
 
 import com.bookkeeper.app.core.account.HttpAccountApi
 import com.bookkeeper.app.core.account.LoginResult
+import com.bookkeeper.app.core.account.MeResult
 import com.bookkeeper.app.core.account.RegisterResult
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -114,6 +115,38 @@ class HttpAccountApiTest {
         server.stop()
     }
 
+    @Test
+    fun meSendsBearerTokenToUsersMePath() {
+        val server = StubHttpServer(200, """{"id":"u-1","email":"user@example.com","status":"active"}""")
+        val result = server.api().me("tok-1")
+
+        assertTrue(result is MeResult.Ok)
+        val ok = result as MeResult.Ok
+        assertEquals("u-1", ok.userId)
+        assertEquals("user@example.com", ok.email)
+        assertEquals("active", ok.status)
+        assertEquals("/api/v1/users/me", server.lastPath)
+        assertEquals("GET", server.lastMethod)
+        assertEquals("Bearer tok-1", server.lastAuthorization)
+        server.stop()
+    }
+
+    @Test
+    fun meMapsExpiredOrMissingToken() {
+        val server = StubHttpServer(401, """{"detail":"invalid_token"}""")
+        val result = server.api().me("stale-token")
+        assertEquals("invalid_token", (result as MeResult.Failure).code)
+        server.stop()
+    }
+
+    @Test
+    fun meMapsBadJson() {
+        val server = StubHttpServer(200, "not-json")
+        val result = server.api().me("tok-1")
+        assertEquals("bad_response", (result as MeResult.Failure).code)
+        server.stop()
+    }
+
     /** 极简 HTTP/1.1 stub（仅测试用；不解码 chunked）。 */
     private class StubHttpServer(
         private val status: Int,
@@ -137,6 +170,10 @@ class HttpAccountApiTest {
 
         @Volatile
         var lastGatewayToken: String? = null
+            private set
+
+        @Volatile
+        var lastAuthorization: String? = null
             private set
 
         init {
@@ -189,6 +226,7 @@ class HttpAccountApiTest {
                 }
             }
             lastGatewayToken = headers["x-gateway-token"]
+            lastAuthorization = headers["authorization"]
             val length = headers["content-length"]?.toIntOrNull() ?: 0
             val bytes = ByteArray(length)
             var read = 0

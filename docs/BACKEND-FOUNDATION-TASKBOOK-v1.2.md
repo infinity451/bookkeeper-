@@ -81,7 +81,7 @@ Windows 10 专业版虚拟机（PVE）/ 4 vCPU / 32GB / 300GB / 内网 `192.168.
 **VM 上必须执行的检查清单（Phase 0 验收项）**：
 
 1. 系统与资源：系统版本 / 4 vCPU / 32GB / 300GB 与任务书一致；
-2. 网络：`ipconfig` 为 `192.168.5.121`；开发机与 Android 测试机可连通；防火墙放行规划（8000 端口，HTTPS 后续再定）；
+2. 网络：`ipconfig` 为 `192.168.5.121`；开发机与 Android 测试机可连通；防火墙放行规划（**Backend API 端口 8001**，2026-10-15 Owner 定：静态站点保留 8000 / API 使用 8001，Web 侧 `/api/ai/*`、`/api/gateway/*` 路由与部署地址不变；HTTPS 后续再定）；
 3. Python 3.12 可用，创建独立 venv；
 4. **PostgreSQL 安装方案确认**（官方 Windows 安装包，服务方式运行）；
 5. **Windows 服务托管方案确认**（NSSM 或等价工具 / 计划任务），确保开机自启；
