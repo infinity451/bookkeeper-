@@ -32,8 +32,10 @@
 | `e66b8c8` | `feat(android): Phase 4 登录/注册接入（新增页面 + 单一入口，不改 UI 2.0 主体）` |
 | `eb22184` | `docs(backend-foundation): Phase 1-5 最终实施报告（等待统一 Review）` |
 | `ab28951` | `feat(config): Backend API 独立地址配置（-PbackendBaseUrl=，端口 8001）与端口口径同步` |
+| （其后） | `docs(backend-foundation): 报告更新（8001 端口与地址配置、测试结果、端口决策记录）` —— 即本报告的本次更新 |
 
-> 本报告的本次更新即提交 `0b28161`（`docs(backend-foundation): 报告更新（8001 端口与地址配置、测试结果、端口决策记录）`）。
+> 说明：上表只列出稳定的历史提交哈希；"报告更新"提交与其后续的文档微调提交按提交信息识别
+> （`git log --oneline -- docs/BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md`）。
 
 ---
 
