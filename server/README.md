@@ -73,13 +73,37 @@ cd D:\Learn\bookkeeper\server
 
 ## 配置（环境变量，见 `.env.example`）
 
+**加载优先级（高 → 低）**：进程环境变量 → `server/.env` → 代码内默认值。
+`server/.env` **必须保存为 UTF-8**（其它编码会明确报错，不会静默忽略）；该文件已被 `.gitignore` 忽略，不得入库。
+Windows 服务（NSSM / 计划任务）部署建议直接用进程环境变量。
+
 | 变量 | 说明 | 默认 |
 |---|---|---|
-| `BK_ENV` | 运行环境标识 | `dev` |
+| `BK_ENV` | 运行环境标识（`dev` 之外的任何值都按"非 dev"执行安全基线） | `dev` |
 | `BK_DATABASE_URL` | 数据库连接串（SQLite/PostgreSQL 均可） | `sqlite:///./bookkeeper-dev.db` |
-| `BK_TOKEN_SECRET` | Token 签名密钥（正式环境必须替换） | 开发默认值 |
+| `BK_TOKEN_SECRET` | Token 签名密钥（非 dev 必须显式设置且 ≥32 字节） | 开发默认值 |
 | `BK_TOKEN_TTL_MINUTES` | Token 有效期（分钟） | `1440` |
 | `BK_LOG_DIR` / `BK_LOG_LEVEL` | 日志目录与级别 | `./logs` / `INFO` |
+| `BK_AUTH_LOGIN_RATE_LIMIT` | 登录限流：每 IP 每 60 秒允许的尝试次数 | `10` |
+| `BK_AUTH_REGISTER_RATE_LIMIT` | 注册限流：每 IP 每 60 秒允许的尝试次数 | `5` |
+
+### 安全基线（B-2 口径 A：启动即失败，不降级为告警）
+
+`BK_ENV != dev` 时，以下任一情况会让应用**拒绝启动**：
+
+- `BK_TOKEN_SECRET` 仍是仓库内公开的开发默认值，或少于 32 字节；
+- 未显式配置 `BK_DATABASE_URL`（禁止静默回落到 SQLite）。
+
+Token 侧同时强制要求 `exp` 与 `iat` 声明（缺失、过期、未来 `iat`、非 HS256 算法一律拒绝）。
+密码按 **UTF-8 字节数** 限制在 bcrypt 的 72 字节内，超限请求返回 422（不静默截断）。
+
+### 限流与连接池（部署边界）
+
+- 认证限流是**进程内**计数（单进程 uvicorn 口径），超出返回 `429 rate_limited` 并带 `Retry-After`；
+  若将来多 worker / 多实例或前置反向代理，需要外部共享存储与 `X-Forwarded-For` 口径（另行决策）；
+- SQLite 连接开启 `PRAGMA foreign_keys=ON`（与 PostgreSQL 的 CASCADE / SET NULL 行为一致）；
+- PostgreSQL 连接启用 `pool_pre_ping` 与 `pool_recycle=1800s`，适配 Windows 服务长期运行；
+  **尚未在真实 PostgreSQL 上做过长期运行验证**（属目标 VM 的部署测试范围）。
 
 ## 容器（保留，不启用；D1）
 
@@ -87,4 +111,5 @@ cd D:\Learn\bookkeeper\server
 
 ## 验证记录
 
-实现与验证证据见 `docs/BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md`（最终实施报告）。
+实现与验证证据见 `docs/BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md`（最终实施报告）；
+总 Review 的整改记录见 `docs/BACKEND-REVIEW-REMEDIATION-REPORT.md`（B-1 / B-2 / I-1 ～ I-12）。

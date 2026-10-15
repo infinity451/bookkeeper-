@@ -9,6 +9,13 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.models.login_identity import LoginIdentity
 from app.models.user import User
 
+# I-5：账号不存在时，仍然跑一次同成本的 bcrypt 校验，避免用响应时间区分
+# 「邮箱已注册」与「邮箱未注册」（账号枚举）。该哈希对应一次性随机口令，
+# 不是任何真实密码；只用于消耗与真实校验同等的计算量。
+DUMMY_PASSWORD_HASH = (
+    "$2b$12$KMev5J5IfCPEXphkr5iCIu1gIOTJdrfKdfuMDRKeFtQMyt/7iWctG"
+)
+
 
 class AuthError(Exception):
     def __init__(self, code: str, message: str):
@@ -63,7 +70,9 @@ def register(db: Session, email: str, password: str) -> User:
 
 def login(db: Session, email: str, password: str) -> tuple[User, str, int]:
     identity = find_email_identity(db, email)
-    if identity is None or not verify_password(password, identity.password_hash):
+    stored_hash = identity.password_hash if identity is not None else DUMMY_PASSWORD_HASH
+    password_ok = verify_password(password, stored_hash)
+    if identity is None or not password_ok:
         raise AuthError("invalid_credentials", "邮箱或密码不正确")
     user = db.get(User, identity.user_id)
     if user is None or user.status != "active":

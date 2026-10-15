@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models.candidate import Candidate
+from app.models.candidate import INITIAL_STATUS, Candidate
 from app.models.user import User
 from app.schemas.candidate import CandidateCreate
+
+
+class CandidateConflictError(Exception):
+    """同一用户的外部交易身份（external_tx_id）已存在 —— D6 幂等冲突。"""
 
 
 def create_candidate(db: Session, user: User, payload: CandidateCreate) -> Candidate:
@@ -22,10 +27,17 @@ def create_candidate(db: Session, user: User, payload: CandidateCreate) -> Candi
         amount_cents=payload.amount_cents,
         tx_date=payload.tx_date,
         remark=payload.remark,
-        status=payload.status,
+        # I-4：初始审核状态由服务端决定，客户端请求体里没有该字段。
+        status=INITIAL_STATUS,
     )
     db.add(candidate)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise CandidateConflictError(
+            "同一 external_tx_id 的候选已存在（每用户唯一）"
+        ) from exc
     db.refresh(candidate)
     return candidate
 

@@ -1,4 +1,8 @@
-"""候选账单 schema（身份字段对齐 POC v2 设计；D6）。"""
+"""候选账单 schema（身份字段对齐 POC v2 设计；D6）。
+
+I-4：审核状态由**服务端**决定（新建候选一律 `pending`），
+客户端不能通过请求体直接创建 `confirmed` / `rejected` 等已审核状态。
+"""
 
 from __future__ import annotations
 
@@ -21,7 +25,7 @@ class CandidateCreate(BaseModel):
     merchant_order_id: str | None = None
     remark: str | None = None
     batch_id: str | None = None
-    status: CandidateStatus = "pending"
+    # 注意：**没有** status 字段 —— 初始状态由服务端固定为 pending（见 candidate_service）。
 
     @field_validator("amount_cents")
     @classmethod

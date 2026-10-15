@@ -8,7 +8,16 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import (
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base, new_id, utcnow
@@ -16,7 +25,12 @@ from app.database.base import Base, new_id, utcnow
 
 class Transaction(Base):
     __tablename__ = "transactions"
+    # I-1（D6）：external_tx_id 为外部交易身份 → 每用户唯一；
+    # NULL 表示"无外部单号"（手工/导入未带单号），可存在多条（SQL 唯一约束不约束 NULL）。
     __table_args__ = (
+        UniqueConstraint(
+            "user_id", "external_tx_id", name="uq_transactions_user_external_tx_id"
+        ),
         Index("ix_transactions_user_date", "user_id", "tx_date"),
         Index("ix_transactions_external_tx_id", "external_tx_id"),
     )

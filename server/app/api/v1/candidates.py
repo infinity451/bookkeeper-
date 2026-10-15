@@ -10,6 +10,7 @@ from app.database.connection import get_db
 from app.models.user import User
 from app.schemas.candidate import CandidateCreate, CandidateListResponse, CandidateOut
 from app.services import candidate_service
+from app.services.candidate_service import CandidateConflictError
 
 router = APIRouter(prefix="/candidates", tags=["candidates"])
 
@@ -20,7 +21,11 @@ def create_candidate(
     current: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CandidateOut:
-    candidate = candidate_service.create_candidate(db, current, payload)
+    try:
+        candidate = candidate_service.create_candidate(db, current, payload)
+    except CandidateConflictError as exc:
+        # I-1/I-4：重复的外部交易身份在数据库层被唯一约束拦截，接口给出明确 409。
+        raise HTTPException(status_code=409, detail="candidate_identity_conflict") from exc
     return CandidateOut.model_validate(candidate)
 
 

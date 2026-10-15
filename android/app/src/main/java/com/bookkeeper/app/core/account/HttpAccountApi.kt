@@ -150,6 +150,9 @@ class HttpAccountApi(
             // 后端 Pydantic 校验失败返回 422（detail 为数组）；客户端已先做同口径校验。
             status == 422 || detail == "invalid_input" ->
                 HttpOutcome.Failure("invalid_input", "邮箱格式或密码长度不符合要求")
+            // I-7：后端认证接口新增轻量限流（429 + Retry-After），给出可读提示。
+            status == 429 || detail == "rate_limited" ->
+                HttpOutcome.Failure("rate_limited", "尝试过于频繁，请稍后再试")
             status == 404 ->
                 HttpOutcome.Failure("unavailable", "服务器未提供账号接口（HTTP 404）")
             else ->

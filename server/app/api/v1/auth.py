@@ -1,10 +1,16 @@
-"""认证接口：邮箱注册 / 邮箱登录（D5：/api/v1/auth/*）。"""
+"""认证接口：邮箱注册 / 邮箱登录（D5：/api/v1/auth/*）。
+
+I-7：注册 / 登录按客户端 IP 做轻量滑动窗口限流（进程内，单实例部署口径；
+详见 `app/core/rate_limit.py` 的部署边界说明）。
+"""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app.core import rate_limit
+from app.core.config import load_settings
 from app.database.connection import get_db
 from app.schemas.auth import LoginRequest, RegisterRequest, RegisterResponse, TokenResponse
 from app.services import auth_service
@@ -13,8 +19,31 @@ from app.services.auth_service import AuthError
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
+def _enforce_rate_limit(request: Request, scope: str, limit: int, window_seconds: float) -> None:
+    """超出配额 → 429 + Retry-After（错误码与网关侧 `rate_limited` 口径一致）。"""
+    host = request.client.host if request.client else "unknown"
+    allowed, retry_after = rate_limit.hit(f"{scope}:{host}", limit, window_seconds)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="rate_limited",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
 @router.post("/register", status_code=201, response_model=RegisterResponse)
-def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> RegisterResponse:
+def register(
+    payload: RegisterRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> RegisterResponse:
+    settings = load_settings()
+    _enforce_rate_limit(
+        request,
+        "auth_register",
+        settings.auth_register_rate_limit,
+        settings.auth_rate_limit_window_seconds,
+    )
     try:
         user = auth_service.register(db, payload.email, payload.password)
     except AuthError as exc:
@@ -28,7 +57,18 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> Registe
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+def login(
+    payload: LoginRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    settings = load_settings()
+    _enforce_rate_limit(
+        request,
+        "auth_login",
+        settings.auth_login_rate_limit,
+        settings.auth_rate_limit_window_seconds,
+    )
     try:
         _, token, expires_in = auth_service.login(db, payload.email, payload.password)
     except AuthError as exc:

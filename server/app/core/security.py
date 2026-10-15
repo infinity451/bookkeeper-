@@ -1,4 +1,10 @@
-"""认证安全设施：密码哈希（bcrypt）、Token（JWT/HS256）、当前用户依赖。"""
+"""认证安全设施：密码哈希（bcrypt）、Token（JWT/HS256）、当前用户依赖。
+
+安全口径：
+- bcrypt 输入上限 72 字节（I-8）：超过该长度的密码**明确拒绝**，
+  绝不做静默截断（截断会让长密码失去额外强度，且不同密码可能等价）。
+- Token 强制要求 `exp` 与 `iat` 声明（B-2 / S-1）：缺失任一即视为无效。
+"""
 
 from __future__ import annotations
 
@@ -15,14 +21,38 @@ from app.models.user import User
 
 ALGORITHM = "HS256"
 
+# bcrypt 的硬上限（字节）。注意：限制的是 UTF-8 编码后的**字节数**，不是字符数。
+MAX_PASSWORD_BYTES = 72
+
+# JWT 必须携带的声明（B-2）：缺 exp 的 token 等于永不过期，必须拒绝。
+REQUIRED_CLAIMS = ("exp", "iat")
+
+
+def password_bytes(password: str) -> bytes:
+    return (password or "").encode("utf-8")
+
+
+def is_password_within_bcrypt_limit(password: str) -> bool:
+    """UTF-8 编码后是否在 bcrypt 72 字节上限内。"""
+    return len(password_bytes(password)) <= MAX_PASSWORD_BYTES
+
 
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    raw = password_bytes(password)
+    if len(raw) > MAX_PASSWORD_BYTES:
+        raise ValueError(
+            f"密码超过 bcrypt 上限 {MAX_PASSWORD_BYTES} 字节（UTF-8 编码后）"
+        )
+    return bcrypt.hashpw(raw, bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(password: str, password_hash: str) -> bool:
+    raw = password_bytes(password)
+    if len(raw) > MAX_PASSWORD_BYTES:
+        # 注册路径已拒绝超限密码；此处一律判失败，避免"截断后相等"的假通过。
+        return False
     try:
-        return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
+        return bcrypt.checkpw(raw, password_hash.encode("utf-8"))
     except (ValueError, TypeError):
         return False
 
@@ -44,7 +74,12 @@ def create_access_token(user_id: str, settings: Settings | None = None) -> tuple
 def decode_token(token: str, settings: Settings | None = None) -> str | None:
     current = settings or load_settings()
     try:
-        payload = jwt.decode(token, current.token_secret, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            token,
+            current.token_secret,
+            algorithms=[ALGORITHM],
+            options={"require": list(REQUIRED_CLAIMS)},
+        )
     except jwt.PyJWTError:
         return None
     subject = payload.get("sub")

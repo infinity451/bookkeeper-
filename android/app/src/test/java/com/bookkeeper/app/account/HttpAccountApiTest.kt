@@ -100,6 +100,17 @@ class HttpAccountApiTest {
     }
 
     @Test
+    fun mapsRateLimited() {
+        // 后端认证限流（I-7）返回 429 + detail=rate_limited。
+        val server = StubHttpServer(429, """{"detail":"rate_limited"}""")
+        val result = server.api().login("user@example.com", "password-123")
+        val failure = result as LoginResult.Failure
+        assertEquals("rate_limited", failure.code)
+        assertEquals("尝试过于频繁，请稍后再试", failure.message)
+        server.stop()
+    }
+
+    @Test
     fun mapsBadJson() {
         val server = StubHttpServer(200, "not-json")
         val result = server.api().register("user@example.com", "password-123")
