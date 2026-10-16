@@ -49,3 +49,32 @@ def client(session_factory):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def client_factory(session_factory):
+    """返回工厂：`client_factory(peer_ip)` → 指定 TCP 对端地址的 TestClient（用于可信代理测试）。
+
+    与 `client` 夹具一致地覆盖数据库依赖；用完统一关闭并清理依赖覆盖。
+    """
+
+    def override_get_db():
+        db = session_factory()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    created: list[TestClient] = []
+
+    def make(peer: str = "testclient") -> TestClient:
+        test_client = TestClient(app, client=(peer, 50_000 + len(created)))
+        test_client.__enter__()
+        created.append(test_client)
+        return test_client
+
+    yield make
+    for test_client in created:
+        test_client.__exit__(None, None, None)
+    app.dependency_overrides.clear()

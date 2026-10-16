@@ -19,6 +19,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.core.client_ip import parse_trusted_proxies
+
 SERVER_DIR = Path(__file__).resolve().parents[2]
 ENV_FILE_NAME = ".env"
 
@@ -53,6 +55,8 @@ class Settings:
     auth_login_rate_limit: int
     auth_register_rate_limit: int
     auth_rate_limit_window_seconds: float
+    # 可信反向代理（IP/CIDR 列表）。**默认空 = 不信任任何请求头**（安全默认值）。
+    trusted_proxies: tuple[str, ...] = ()
 
     @property
     def is_dev(self) -> bool:
@@ -134,6 +138,11 @@ def load_settings() -> Settings:
 
     token_secret = _lookup("BK_TOKEN_SECRET", file_values) or DEFAULT_DEV_TOKEN_SECRET
 
+    try:
+        trusted_proxies = parse_trusted_proxies(_lookup("BK_TRUSTED_PROXIES", file_values))
+    except ValueError as exc:
+        raise ConfigurationError(f"BK_TRUSTED_PROXIES 配置非法：{exc}") from exc
+
     log_dir_raw = _lookup("BK_LOG_DIR", file_values) or "./logs"
     log_dir = Path(log_dir_raw)
     if not log_dir.is_absolute():
@@ -161,6 +170,7 @@ def load_settings() -> Settings:
             DEFAULT_AUTH_REGISTER_RATE_LIMIT,
         ),
         auth_rate_limit_window_seconds=AUTH_RATE_LIMIT_WINDOW_SECONDS,
+        trusted_proxies=trusted_proxies,
     )
     _validate_security_baseline(settings)
     return settings

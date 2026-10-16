@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from app.core import rate_limit
+from app.core.client_ip import resolve_client_ip
 from app.core.config import load_settings
 from app.database.connection import get_db
 from app.schemas.auth import LoginRequest, RegisterRequest, RegisterResponse, TokenResponse
@@ -19,10 +20,21 @@ from app.services.auth_service import AuthError
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-def _enforce_rate_limit(request: Request, scope: str, limit: int, window_seconds: float) -> None:
-    """超出配额 → 429 + Retry-After（错误码与网关侧 `rate_limited` 口径一致）。"""
-    host = request.client.host if request.client else "unknown"
-    allowed, retry_after = rate_limit.hit(f"{scope}:{host}", limit, window_seconds)
+def _enforce_rate_limit(
+    request: Request,
+    scope: str,
+    limit: int,
+    window_seconds: float,
+    trusted_proxies: tuple[str, ...] = (),
+) -> None:
+    """超出配额 → 429 + Retry-After（错误码与网关侧 `rate_limited` 口径一致）。
+
+    客户端身份按 `app/core/client_ip.py` 的信任边界解析：仅当 TCP 对端命中
+    `BK_TRUSTED_PROXIES` 时才采信 `X-Forwarded-For`，并从右向左取第一个不可信地址。
+    """
+    peer = request.client.host if request.client else None
+    identity = resolve_client_ip(peer, request.headers.get("x-forwarded-for"), trusted_proxies)
+    allowed, retry_after = rate_limit.hit(f"{scope}:{identity}", limit, window_seconds)
     if not allowed:
         raise HTTPException(
             status_code=429,
@@ -43,6 +55,7 @@ def register(
         "auth_register",
         settings.auth_register_rate_limit,
         settings.auth_rate_limit_window_seconds,
+        settings.trusted_proxies,
     )
     try:
         user = auth_service.register(db, payload.email, payload.password)
@@ -68,6 +81,7 @@ def login(
         "auth_login",
         settings.auth_login_rate_limit,
         settings.auth_rate_limit_window_seconds,
+        settings.trusted_proxies,
     )
     try:
         _, token, expires_in = auth_service.login(db, payload.email, payload.password)

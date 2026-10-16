@@ -86,6 +86,7 @@ Windows 服务（NSSM / 计划任务）部署建议直接用进程环境变量�
 | `BK_LOG_DIR` / `BK_LOG_LEVEL` | 日志目录与级别 | `./logs` / `INFO` |
 | `BK_AUTH_LOGIN_RATE_LIMIT` | 登录限流：每 IP 每 60 秒允许的尝试次数 | `10` |
 | `BK_AUTH_REGISTER_RATE_LIMIT` | 注册限流：每 IP 每 60 秒允许的尝试次数 | `5` |
+| `BK_TRUSTED_PROXIES` | **可信反向代理**（逗号分隔 IP/CIDR）。默认空 = **不信任任何请求头**；详见下方「限流与可信代理」 | 空 |
 
 ### 安全基线（B-2 口径 A：启动即失败，不降级为告警）
 
@@ -104,6 +105,20 @@ Token 侧同时强制要求 `exp` 与 `iat` 声明（缺失、过期、未来 `i
 - SQLite 连接开启 `PRAGMA foreign_keys=ON`（与 PostgreSQL 的 CASCADE / SET NULL 行为一致）；
 - PostgreSQL 连接启用 `pool_pre_ping` 与 `pool_recycle=1800s`，适配 Windows 服务长期运行；
   **尚未在真实 PostgreSQL 上做过长期运行验证**（属目标 VM 的部署测试范围）。
+
+#### 限流与可信代理（`BK_TRUSTED_PROXIES`）
+
+限流的计数键是「客户端 IP」。经反向代理（如 Caddy）后必须显式配置可信代理，否则**所有用户共享一个限流桶**：
+
+| 变量 / 参数 | 作用 |
+|---|---|
+| `BK_TRUSTED_PROXIES` | 仅当 **TCP 对端**命中该列表（精确 IP 或 CIDR）时，才采信 `X-Forwarded-For`；解析口径为**从右向左取第一个不可信地址**（与 uvicorn 内置算法一致）。默认空 = 完全不信任请求头 |
+| uvicorn `--no-proxy-headers` | **推荐**：关闭 uvicorn 自身对 `X-Forwarded-For` 的解析，使应用层成为唯一解析口径。即使未加该参数，两层算法一致、结果也一致，但口径应保持单一 |
+
+生产链路（外部 nginx → Caddy :8000 → 127.0.0.1:8001）的配置要求与当前阻塞项见
+`deploy/caddy/README.md` §6（**外部 nginx 源 IP 未确认前不得填写该变量**；严禁使用 `*`、盲信私网段或取 XFF 第一个地址）。
+
+回归测试：`tests/test_client_ip.py`（解析规则）与 `tests/test_auth_rate_limit.py`（端点级：未可信来源无法伪造身份、可信来源按真实客户端分桶）。
 
 ## 容器（保留，不启用；D1）
 

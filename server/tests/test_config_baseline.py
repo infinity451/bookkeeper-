@@ -135,3 +135,22 @@ def test_invalid_rate_limit_value_is_reported(isolated_server_dir, monkeypatch):
 
     with pytest.raises(ConfigurationError):
         load_settings()
+
+
+def test_trusted_proxies_defaults_to_empty(isolated_server_dir):
+    """安全默认值：未配置 BK_TRUSTED_PROXIES → 不信任任何请求头。"""
+    assert load_settings().trusted_proxies == ()
+
+
+def test_trusted_proxies_are_parsed(isolated_server_dir, monkeypatch):
+    monkeypatch.setenv("BK_TRUSTED_PROXIES", "127.0.0.1, 10.0.0.0/8")
+    assert load_settings().trusted_proxies == ("127.0.0.1/32", "10.0.0.0/8")
+
+
+@pytest.mark.parametrize("raw", ["*", "not-an-ip"])
+def test_invalid_trusted_proxies_are_rejected(isolated_server_dir, monkeypatch, raw):
+    monkeypatch.setenv("BK_TRUSTED_PROXIES", raw)
+
+    with pytest.raises(ConfigurationError) as error:
+        load_settings()
+    assert "BK_TRUSTED_PROXIES" in str(error.value)

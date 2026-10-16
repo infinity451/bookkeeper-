@@ -1,0 +1,39 @@
+# Bookkeeper · Caddy 配置（生产模板 / 8000 端口复用）
+#
+# 用途：在目标 Windows VM 上接管 8000 端口：继续提供静态网站，
+#       并把限定的 3 个 API 请求转发给 127.0.0.1:8001。
+#       对外网址不变：https://bookkeeper.windts.com/（TLS 由外部 nginx 终结，本机不做 TLS）。
+#
+# **本文件是模板**：切换到 8000 属于生产变更，须由 Owner 决策后由 DSH 执行（见 README「生产切换与回滚」）。
+#
+# 校验：caddy validate --config deploy/caddy/Caddyfile.production --adapter caddyfile
+#
+# 环境变量：
+#   BOOKKEEPER_SITE_ROOT    静态站点根目录（默认 C:\bookkeeper-site）
+#   BOOKKEEPER_API_UPSTREAM 后端上游（默认 127.0.0.1:8001；正式环境不要覆盖）
+
+{
+	admin off
+	auto_https off
+}
+
+http://:8000 {
+	root * {$BOOKKEEPER_SITE_ROOT:C:\bookkeeper-site}
+
+	route {
+		# 与 staging 完全一致的拒绝清单（两处修改请保持同步；local_verify 会对 staging 逐项验证）
+		@denied path_regexp denied "(?i)(^/config(/|$)|^/\.env(\.|$)|^/\.git/|^/\.DS_Store$|/(readme\.md|readme\.txt|start-server\.bat|start-server\.cmd|web\.config|\.htaccess)$|\.(bat|cmd|ps1|sh|ini|log|bak|old)$)"
+		respond @denied 404
+
+		# 仅这 3 个接口转发到后端（白名单，不用通配）。
+		@backend_api path /api/v1/auth/register /api/v1/auth/login /api/v1/users/me
+		reverse_proxy @backend_api {$BOOKKEEPER_API_UPSTREAM:127.0.0.1:8001}
+
+		# 其余 /api/* 一律 404。
+		@other_api path /api/*
+		respond @other_api 404
+
+		# 静态站点。
+		file_server
+	}
+}

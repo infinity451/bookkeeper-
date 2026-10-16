@@ -1,0 +1,43 @@
+# Bookkeeper · Caddy 配置（本机预验证 / staging）
+#
+# 用途：在 127.0.0.1:8899 上预验证「静态站点 + 限定 API 反代」的最终形态。
+#       - 仅回环监听（不对局域网暴露），不占用 8000；
+#       - 不开启 admin API（无 2019 管理端点）；
+#       - 不做 TLS（TLS 由外部 nginx 终结，本机验证走明文回环）。
+#
+# 校验：caddy validate --config deploy/caddy/Caddyfile.staging --adapter caddyfile
+# 运行：见 deploy/caddy/README.md
+#
+# 环境变量：
+#   BOOKKEEPER_SITE_ROOT    静态站点根目录（**必填**；正式环境为 C:\bookkeeper-site）
+#   BOOKKEEPER_API_UPSTREAM 后端上游（默认 127.0.0.1:8001；仅本机测试时覆盖，正式环境不要覆盖）
+
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:8899 {
+	# 未设置 BOOKKEEPER_SITE_ROOT 时退化为自解释的哨兵目录（静态请求全部 404，fail-closed）；
+	# 启动脚本 deploy/caddy/start-staging.ps1 会在此之前显式校验该变量。
+	root * {$BOOKKEEPER_SITE_ROOT:__SET_BOOKKEEPER_SITE_ROOT__}
+
+	route {
+		# 1) 明确拒绝下载的文件与目录。
+		#    依据：已知站点文件清单（README.md、start-server.bat、config/ 等）+ 常见敏感模式。
+		#    上线前必须按 C:\bookkeeper-site 的真实文件清单复核本清单（见 README「上线前检查」）。
+		@denied path_regexp denied "(?i)(^/config(/|$)|^/\.env(\.|$)|^/\.git/|^/\.DS_Store$|/(readme\.md|readme\.txt|start-server\.bat|start-server\.cmd|web\.config|\.htaccess)$|\.(bat|cmd|ps1|sh|ini|log|bak|old)$)"
+		respond @denied 404
+
+		# 2) 仅代理 Android 当前实际需要的 3 个接口（显式白名单，不使用 /api/* 通配）。
+		@backend_api path /api/v1/auth/register /api/v1/auth/login /api/v1/users/me
+		reverse_proxy @backend_api {$BOOKKEEPER_API_UPSTREAM:127.0.0.1:8001}
+
+		# 3) 其余 /api/* 一律 404 —— 未列入白名单的 API 绝不转发给后端。
+		@other_api path /api/*
+		respond @other_api 404
+
+		# 4) 静态站点（file_server 默认不开启目录列表）。
+		file_server
+	}
+}
