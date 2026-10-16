@@ -18,6 +18,8 @@
 }
 
 http://:8000 {
+	# 监听 :8000（所有接口）**是生产设计**：外部 nginx/隧道需要从本机之外访问 8000。
+	# 请勿为"收敛暴露面"在此添加 bind —— 该端口的访问控制由 VM 防火墙与外部 nginx 负责。
 	root * {$BOOKKEEPER_SITE_ROOT:C:\bookkeeper-site}
 
 	route {

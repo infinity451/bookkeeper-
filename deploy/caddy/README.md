@@ -21,7 +21,7 @@ PostgreSQL 5432：仅本机监听，不开放（本方案不涉及）
 |---|---|
 | `Caddyfile.staging` | **本机预验证**：只监听 `127.0.0.1:8899`，不对局域网暴露、不占用 8000 |
 | `Caddyfile.production` | **生产模板**：监听 `:8000`（对外继续提供静态站 + 限定 API 反代） |
-| `local_verify.py` | 本机可重复验证（仅标准库）：静态行为 / 拒绝清单 / API 白名单 / 透传 / XFF 对照实验 / 端到端限流身份 |
+| `local_verify.py` | 本机可重复验证（仅标准库）：**socket 级监听范围** / 静态行为 / 拒绝清单 / API 白名单 / 透传 / XFF 对照实验 / 端到端限流身份 |
 | `start-caddy.ps1` | 启动脚本（校验环境变量 → `caddy validate` → `caddy run`），默认跑 staging |
 | 本文件 | 配置说明、校验与启停、生产切换与回滚、可信代理链说明 |
 
@@ -45,7 +45,13 @@ PostgreSQL 5432：仅本机监听，不开放（本方案不涉及）
 3. **拒绝下载清单**：`README.md`、启动脚本（`*.bat/*.cmd/*.ps1/*.sh`）、`config/`、`.env*`、`.git/`、`.DS_Store`、`*.ini/*.log/*.bak/*.old`、`web.config`、`.htaccess`。
 4. **不开启目录列表**（`file_server` 默认行为，已实测 `/assets/sub/` → 404 不列目录）。
 5. **不开启 Caddy admin API**（`admin off`，无 2019 管理端点）；**不做 TLS**（`auto_https off`）。
-6. staging **只监听回环** `127.0.0.1:8899`；production 监听 `:8000`（该端口本身仍受 VM 防火墙与外部 nginx 约束）。
+6. staging **只监听回环** `127.0.0.1:8899` —— 由站点块内显式的 **`bind 127.0.0.1`** 保证（见下）；production 监听 `:8000`（**通配是生产设计**，该端口本身仍受 VM 防火墙与外部 nginx 约束）。
+
+> ⚠️ **`bind` 不能省略**：Caddyfile 站点地址（`http://127.0.0.1:8899`）里的主机名只是 **Host 匹配器**，
+> 并不限制监听接口；实测（含真实 Windows VM 复现）不写 `bind` 时 Caddy 会监听 **`:8899`（`0.0.0.0` / `::`，全接口）**，
+> 非回环 IP 也能访问。因此 staging 站点块内显式写明 `bind 127.0.0.1`，且验证脚本改为**读取 socket 监听表**判定监听范围
+> （不能只靠 HTTP 响应——通配监听同样会对回环请求返回 200）。
+> production 的 `http://:8000` **有意保持通配**（外部 nginx/隧道需从本机之外访问），请勿添加 `bind`。
 
 > ⚠️ **上线前必须做**：`Caddyfile.staging` 与 `Caddyfile.production` 的拒绝清单是**同一份正则**，两处修改须保持同步；
 > 并请按 `C:\bookkeeper-site` 的**真实文件清单**复核该清单（本次开发机无法看到该目录内容）。
@@ -75,6 +81,9 @@ python deploy\caddy\local_verify.py --caddy <caddy.exe> --backend-e2e --python <
 ```
 
 验证脚本的边界：站点根目录与 stub 后端都在**临时目录/回环地址**，结束时清理；不触碰生产库、不注册真实用户。
+
+其中「监听范围」一项为 **socket 级证据**（Windows 读 `netstat -ano`，POSIX 读 `/proc/net/tcp*`）并附第二重判据
+（尝试经本机**非回环**地址连接，必须不可达）；若把 staging 的 `bind` 去掉，这两项会立即失败（已用修复前配置做过反证）。
 
 ### 4.3 启动 / 停止（staging）
 

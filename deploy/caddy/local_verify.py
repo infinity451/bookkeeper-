@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import http.server
+import ipaddress
 import json
 import os
 import shutil
@@ -51,6 +52,86 @@ def port_in_use(host: str, port: int) -> bool:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
         probe.settimeout(0.5)
         return probe.connect_ex((host, port)) == 0
+
+
+def listening_addresses(port: int) -> tuple[set[str], str]:
+    """读取操作系统监听表，返回 (监听该端口的本地地址集合, 证据来源)。
+
+    仅凭 HTTP 响应无法证明监听范围（通配监听同样会对回环请求返回 200），
+    因此这里直接读 socket 监听表：Windows 用 `netstat -ano`，POSIX 用 /proc/net/tcp*。
+    """
+    addresses: set[str] = set()
+    if sys.platform == "win32":
+        output = subprocess.run(
+            ["netstat", "-ano"], capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+        ).stdout
+        for line in output.splitlines():
+            parts = line.split()
+            if len(parts) < 4 or parts[0].upper() != "TCP" or parts[-2].upper() != "LISTENING":
+                continue
+            local = parts[1]
+            host, _, local_port = local.rpartition(":")
+            if local_port != str(port):
+                continue
+            addresses.add(host.strip("[]"))
+        return addresses, "netstat -ano"
+
+    # POSIX：/proc/net/tcp（IPv4）与 /proc/net/tcp6（IPv6），st=0A 表示 LISTEN
+    proc_files = (("/proc/net/tcp", 4), ("/proc/net/tcp6", 6))
+    for path, version in proc_files:
+        try:
+            content = Path(path).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for line in content.splitlines()[1:]:
+            fields = line.split()
+            if len(fields) < 4 or fields[3] != "0A":
+                continue
+            raw_address, _, raw_port = fields[1].partition(":")
+            if int(raw_port, 16) != port:
+                continue
+            packed = bytes.fromhex(raw_address)
+            if version == 4:
+                addresses.add(str(ipaddress.ip_address(packed[::-1])))
+            else:
+                # /proc 中 IPv6 为 4 个 32 位小端字
+                words = [packed[index:index + 4][::-1] for index in range(0, 16, 4)]
+                addresses.add(str(ipaddress.ip_address(b"".join(words))))
+    if not addresses and not Path("/proc/net/tcp").exists():
+        raise RuntimeError("无法获取监听表（非 Windows 且无 /proc/net/tcp）")
+    return addresses, "/proc/net/tcp*"
+
+
+def non_loopback_ipv4_addresses() -> list[str]:
+    """本机非回环 IPv4 地址（用于探测通配监听是否可从局域网侧访问）。"""
+    candidates: set[str] = set()
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.settimeout(0.5)
+            probe.connect(("203.0.113.1", 9))  # 仅取路由，不发包
+            candidates.add(probe.getsockname()[0])
+    except OSError:
+        pass
+    try:
+        for address in socket.gethostbyname_ex(socket.gethostname())[2]:
+            candidates.add(address)
+    except OSError:
+        pass
+    return sorted(
+        address for address in candidates if not ipaddress.ip_address(address).is_loopback
+    )
+
+
+def non_loopback_reachable(port: int, timeout: float = 1.0) -> list[str]:
+    """尝试经本机非回环地址连接该端口；返回可连通的地址列表（空 = 仅回环可达）。"""
+    reachable: list[str] = []
+    for address in non_loopback_ipv4_addresses():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.settimeout(timeout)
+            if probe.connect_ex((address, port)) == 0:
+                reachable.append(address)
+    return reachable
 
 
 # --------------------------------------------------------------------------
@@ -496,6 +577,34 @@ def main() -> int:
         if not ready:
             print((workdir / "caddy.log").read_text(encoding="utf-8", errors="replace")[-800:])
             return 1
+
+        print("=== 2.5) 监听范围（socket 级证据；不以 HTTP 响应代替）===")
+        try:
+            addresses, source = listening_addresses(8899)
+        except RuntimeError as error:
+            record("读取 8899 监听表", False, str(error))
+        else:
+            record(
+                "读取 8899 监听表",
+                bool(addresses),
+                f"来源={source} 监听地址={sorted(addresses)}",
+            )
+            record(
+                "8899 未监听通配地址（0.0.0.0 / ::）",
+                not (addresses & {"0.0.0.0", "::"}),
+                f"got={sorted(addresses)}",
+            )
+            record(
+                "8899 仅监听回环地址 127.0.0.1",
+                addresses == {"127.0.0.1"},
+                f"got={sorted(addresses)}",
+            )
+        reachable = non_loopback_reachable(8899)
+        record(
+            "8899 经本机非回环地址不可达",
+            not reachable,
+            f"可连通地址={reachable}" if reachable else "无非回环可达路径",
+        )
 
         print("=== 2) 静态站点行为 ===")
         status, headers, body = http_call(base + "/")

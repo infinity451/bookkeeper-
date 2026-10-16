@@ -18,6 +18,11 @@
 }
 
 http://127.0.0.1:8899 {
+	# ⚠️ 必须显式 bind：Caddyfile 站点地址里的主机名只是 **Host 匹配器**，
+	# 并不限制监听接口；不写 bind 时 Caddy 会监听 :8899（0.0.0.0 / ::，全接口）。
+	# 该问题曾在真实 Windows VM 上被 DSH 复现（:::8899 可从非回环 IP 访问）。
+	bind 127.0.0.1
+
 	# 未设置 BOOKKEEPER_SITE_ROOT 时退化为自解释的哨兵目录（静态请求全部 404，fail-closed）；
 	# 启动脚本 deploy/caddy/start-staging.ps1 会在此之前显式校验该变量。
 	root * {$BOOKKEEPER_SITE_ROOT:__SET_BOOKKEEPER_SITE_ROOT__}
