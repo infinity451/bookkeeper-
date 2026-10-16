@@ -83,16 +83,16 @@
 
 | 文件 | 性质 |
 |---|---|
-| [`BACKEND-FOUNDATION-TASKBOOK-v1.2.md`](./BACKEND-FOUNDATION-TASKBOOK-v1.2.md) | 需方基线（Owner Approved） |
-| [`BACKEND-FOUNDATION-EXECUTION-PLAN.md`](./BACKEND-FOUNDATION-EXECUTION-PLAN.md) | 执行计划 |
-| [`BACKEND-PHASE0-ENV-REPORT.md`](./BACKEND-PHASE0-ENV-REPORT.md) | Phase 0 环境核实（含端口归属覆盖声明） |
+| [`BACKEND-FOUNDATION-TASKBOOK-v1.2.md`](../../taskbooks/BACKEND-FOUNDATION-TASKBOOK-v1.2.md) | 需方基线（Owner Approved） |
+| [`BACKEND-FOUNDATION-EXECUTION-PLAN.md`](../../plans/BACKEND-FOUNDATION-EXECUTION-PLAN.md) | 执行计划 |
+| [`BACKEND-PHASE0-ENV-REPORT.md`](../dsh/BACKEND-PHASE0-ENV-REPORT.md) | Phase 0 环境核实（含端口归属覆盖声明） |
 | [`BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md`](./BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md) | Phase 1–5 实施报告 |
-| [`BACKEND-PHASE1-5-REVIEW-REPORT.md`](./BACKEND-PHASE1-5-REVIEW-REPORT.md) | **整改前** Review（未通过结论，历史保留） |
-| [`BACKEND-FINAL-REPORT.md`](./BACKEND-FINAL-REPORT.md) | VM 环境准备 + 源码同步 + **整改前**总 Review 完整汇报 |
+| [`BACKEND-PHASE1-5-REVIEW-REPORT.md`](../dsh/BACKEND-PHASE1-5-REVIEW-REPORT.md) | **整改前** Review（未通过结论，历史保留） |
+| [`BACKEND-FINAL-REPORT.md`](../dsh/BACKEND-FINAL-REPORT.md) | VM 环境准备 + 源码同步 + **整改前**总 Review 完整汇报 |
 | [`BACKEND-REVIEW-REMEDIATION-REPORT.md`](./BACKEND-REVIEW-REMEDIATION-REPORT.md) | 集中整改报告（含 §8 复核状态） |
-| [`BACKEND-PHASE1-5-REREVIEW-REPORT.md`](./BACKEND-PHASE1-5-REREVIEW-REPORT.md) | **整改后**独立复核报告（PASS） |
+| [`BACKEND-PHASE1-5-REREVIEW-REPORT.md`](../dsh/BACKEND-PHASE1-5-REREVIEW-REPORT.md) | **整改后**独立复核报告（PASS） |
 | [`BACKEND-PHASE1-5-STATUS.md`](./BACKEND-PHASE1-5-STATUS.md) | Phase 1–5 阶段状态快照（其"Phase 6 尚未开始"为该时点口径） |
-| [`BACKEND-PHASE6-DEPLOYMENT-REPORT.md`](./BACKEND-PHASE6-DEPLOYMENT-REPORT.md) | **Phase 6 最终部署与验收报告（PASS）** |
+| [`BACKEND-PHASE6-DEPLOYMENT-REPORT.md`](../dsh/BACKEND-PHASE6-DEPLOYMENT-REPORT.md) | **Phase 6 最终部署与验收报告（PASS）** |
 | 本文件 | v1.2 总状态记录（Phase 1–6） |
 
 ---

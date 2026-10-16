@@ -1,8 +1,8 @@
 # Bookkeeper Android（Stage 6）
 
-Stage 6.0 工程骨架。口径以 `STAGE6-TASKBOOK.md` v1.2 与 Stage 1-5 冻结契约为唯一依据。
+Stage 6.0 工程骨架。口径以 `docs/taskbooks/STAGE6-TASKBOOK.md` v1.2 与 Stage 1-5 冻结契约为唯一依据。
 
-## 固定工具链（详见 `STAGE6-DEPENDENCIES.md`）
+## 固定工具链（详见 `docs/plans/STAGE6-DEPENDENCIES.md`）
 
 | 项 | 版本 | 位置 |
 |---|---|---|

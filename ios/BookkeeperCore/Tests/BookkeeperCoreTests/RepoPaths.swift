@@ -106,7 +106,7 @@ enum RepoPaths {
 
     /// 从边界文档里取"`路径`：SHA-256 `哈希`"或表格行（`路径` | `哈希`）形式的期望值。
     static func expectedHash(inBoundaryDocFor path: String) throws -> String? {
-        let text = try text("STAGE6-CROSSEND-VALIDATION-BOUNDARY.md")
+        let text = try text("docs/notes/STAGE6-CROSSEND-VALIDATION-BOUNDARY.md")
         let escaped = NSRegularExpression.escapedPattern(for: path)
         // 文档里两种写法都要支持：
         //   1) 表格行：| `路径` | `哈希` |

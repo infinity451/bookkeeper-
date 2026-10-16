@@ -1,14 +1,14 @@
 # Stage 6 · Web 基准 → App 跨端一致性验证边界（6.0 确认版 · 2026-09）
 
-> 依据：`STAGE6-TASKBOOK.md` v1.2 §4「确定性一致（跨端基准 = Web 冻结实现）」、
-> `STAGE6-REUSE-BOUNDARY.md` §三、`STAGE6-PLAN.md` v0.3 §六。
+> 依据：`docs/taskbooks/STAGE6-TASKBOOK.md` v1.2 §4「确定性一致（跨端基准 = Web 冻结实现）」、
+> `docs/notes/STAGE6-REUSE-BOUNDARY.md` §三、`docs/plans/STAGE6-PLAN.md` v0.3 §六。
 > 本文件在 6.0 只做**边界确认与基准固化**，不实现 6.1+ 的业务逻辑，也不修改任何冻结材料。
 
 ## 一、基准定义（不可变）
 
 - **口径基准 = Stage 1-5 已冻结的 Web 实现与冻结材料**（只读对照，不作为运行时代码复用；D2）。
 - **一致性判定 = 同一批构造输入下，App 与 Web 的确定性结果逐项相等（金额按分精确）。**
-- 任何“顺手改口径”= 契约变更 = 先写 `BLOCKED.md` 获批；不得为对齐 App 而修改 Web 冻结口径。
+- 任何“顺手改口径”= 契约变更 = 先写 `docs/notes/BLOCKED.md` 获批；不得为对齐 App 而修改 Web 冻结口径。
 
 ## 二、跨端一致性检查清单（6.1-6.6 逐项落地，6.0 只登记）
 
@@ -43,20 +43,20 @@
 | `testdata/STAGE2-GOLD-ALI-1Y.csv` | `865cd1c748740603e970edd3bc5be9db94df6b6ce6eea7e7085a98a105b24e37` |
 | `samples/REALDATA-BLIND-6M.csv` | `b885eb20dfe9aaef65002973a88ca85a0567ed56f1a49820a4249e1ecd3e533c` |
 | `samples/STAGE2-PARSE-BLIND-*.csv`（22 批，按文件名排序逐文件哈希拼接后再哈希） | `20bffc91b8e9f20de921704aa7fa6dedae0136cf64044346fae4b14d3a57cca1` |
-| `BLIND-REPORT-6M.md` | `41c12982dadef72fc48762f57cfe0fcbf29bfce9d60ec7f20ff05dca271641c7` |
-| `BASELINE-ALIGN-REVIEW.md` | `29cc653818254ef85399a208e1c6e8c2f080653f2f63c0c606fd567ea5c50d84` |
-| `S3-EVAL-BASELINE.md` | `a009580e238772fbf870ddc09036d93730d34b4997ac8b667df18810c51c813c` |
-| `NL-EVAL-50.md` | `cd961c1e4378d0d6240f82f9a2336a4f13d7669281c1df729c4df39600a8a40f` |
-| `ASK-EVAL-1.md` | `17ac016eb75c725b719b902fc956a4a0f0a531242dec01f26b5c2900371a3817` |
-| `S2-ACCEPT-REPORT.md` | `65eab2c260d259ed3589756b2bedb9723b84f41ed8fb731f49d057a680a2ff3f` |
-| `S3-EVAL-REPORT-3.md` | `807e8497b2085e2634a62f825983553228b664f4232ddc0eac7b89c201346677` |
+| `docs/reports/codex/BLIND-REPORT-6M.md` | `41c12982dadef72fc48762f57cfe0fcbf29bfce9d60ec7f20ff05dca271641c7` |
+| `docs/reports/codex/BASELINE-ALIGN-REVIEW.md` | `29cc653818254ef85399a208e1c6e8c2f080653f2f63c0c606fd567ea5c50d84` |
+| `docs/evidence/S3-EVAL-BASELINE.md` | `a009580e238772fbf870ddc09036d93730d34b4997ac8b667df18810c51c813c` |
+| `docs/evidence/NL-EVAL-50.md` | `cd961c1e4378d0d6240f82f9a2336a4f13d7669281c1df729c4df39600a8a40f` |
+| `docs/evidence/ASK-EVAL-1.md` | `17ac016eb75c725b719b902fc956a4a0f0a531242dec01f26b5c2900371a3817` |
+| `docs/reports/codex/S2-ACCEPT-REPORT.md` | `65eab2c260d259ed3589756b2bedb9723b84f41ed8fb731f49d057a680a2ff3f` |
+| `docs/reports/codex/S3-EVAL-REPORT-3.md` | `807e8497b2085e2634a62f825983553228b664f4232ddc0eac7b89c201346677` |
 
 ## 四、App 侧验证组织方式（6.1 起）
 
 - App 侧一致性用例放 `android/app/src/test/`（JVM + Robolectric，可无真机执行）；
 - 冻结输入从项目内只读引用（`testdata/`、`samples/` 已 gitignored，但本地存在）；
 - 每个一致性用例输出“Web 期望 vs App 实际”的逐条明细，作为 6.9 跨端一致性报告原始证据；
-- 若某口径无法在 App 侧等价实现，立即写 `BLOCKED.md`，不得自行改口径或降低验收。
+- 若某口径无法在 App 侧等价实现，立即写 `docs/notes/BLOCKED.md`，不得自行改口径或降低验收。
 
 ## 五、6.0 边界结论
 

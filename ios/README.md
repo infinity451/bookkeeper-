@@ -1,6 +1,6 @@
 # Bookkeeper iOS
 
-> 唯一任务来源：`IOS-TASKBOOK.md`（v1.1，已批准冻结）。
+> 唯一任务来源：`docs/taskbooks/IOS-TASKBOOK.md`（v1.1，已批准冻结）。
 > 本目录只放 iOS 侧实现与工具链，**不修改** Android 0.1.0、Web 冻结实现与冻结资产。
 
 ## 目录结构
@@ -41,7 +41,7 @@ cd ios/BookkeeperCore && swift test --parallel
 
 **不能**：iOS 编译、XCTest-on-iOS、Simulator、签名、真机 —— 这些**必须在 macOS + Xcode** 上执行。
 本机（Windows）无任何 iOS 工具链，因此 iOS-0 的"模拟器启动成功"验收**只能由 CI 产出**，
-在此之前不得声称已通过（见 `BLOCKED.md` 与 `PROGRESS.md`「iOS 阶段」）。
+在此之前不得声称已通过（见 `docs/notes/BLOCKED.md` 与 `PROGRESS.md`「iOS 阶段」）。
 
 ## CI（Codemagic，免费 macOS M2）
 

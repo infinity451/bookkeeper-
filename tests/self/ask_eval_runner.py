@@ -20,7 +20,7 @@ if str(_PROJECT_ROOT) not in sys.path:
 from app.services import llm as llm_svc  # noqa: E402
 from app.services.ask import ask_ledger  # noqa: E402
 
-_RAW_PATH = _PROJECT_ROOT / "ASK-EVAL-RAW.json"
+_RAW_PATH = _PROJECT_ROOT / "docs" / "evidence" / "ASK-EVAL-RAW.json"
 
 # tests/self 非包目录：按文件路径加载冻结样本/固定库模块。
 _DATA_PATH = Path(__file__).resolve().parent / "ask_eval_data.py"

@@ -11,7 +11,7 @@
 | 项目 | 值 |
 |---|---|
 | 状态 | **Phase 1–5：PASS**（DSH 整改后独立复核，2026-10-15） |
-| 复核依据 | [`BACKEND-PHASE1-5-REREVIEW-REPORT.md`](./BACKEND-PHASE1-5-REREVIEW-REPORT.md)（DSH《整改后独立复核报告》，原文入库） |
+| 复核依据 | [`BACKEND-PHASE1-5-REREVIEW-REPORT.md`](../dsh/BACKEND-PHASE1-5-REREVIEW-REPORT.md)（DSH《整改后独立复核报告》，原文入库） |
 | 源码基线（代码） | **`ecb692ccd579078aee7c70fc8a36a6f566aad017`**（DSH 复核时对齐的代码提交；VM 工作区与远程 **1569/1569 文件 blob SHA 逐字节一致**） |
 | 本次状态登记 | 仅**文档增量**（`docs/` 三个文件），不改变任何源码；代码内容仍与 `ecb692c` 一致 |
 | 基线包含提交 | `9927e7e`（B-1/B-2 + I-1～I-12 集中整改与回归测试）、`ecb692c`（整改报告） |
@@ -48,9 +48,9 @@
 | 阶段 | 证据（提交 / 文件） | 当时的结论（原文口径） |
 |---|---|---|
 | Phase 1–5 实施 | `ea44841` / `7b0a436` / `e66b8c8` / `eb22184` / `ab28951` / `0dec68d` / `5cbee07` | 实施完成，等待统一 Review（[实施报告](./BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md)） |
-| **整改前** Review | `5cbee07`；[`BACKEND-PHASE1-5-REVIEW-REPORT.md`](./BACKEND-PHASE1-5-REVIEW-REPORT.md)、[`BACKEND-FINAL-REPORT.md`](./BACKEND-FINAL-REPORT.md) | **未通过**：2 项阻断（B-1 迁移链路不可用 / B-2 生产安全基线）+ 重要项（首份报告记 10 项，完整版记 I-1～I-12）+ 建议项（13 / 22 项，两版口径）；测试实况 `1 failed, 17 passed`。**该结论作为历史记录保留** |
+| **整改前** Review | `5cbee07`；[`BACKEND-PHASE1-5-REVIEW-REPORT.md`](../dsh/BACKEND-PHASE1-5-REVIEW-REPORT.md)、[`BACKEND-FINAL-REPORT.md`](../dsh/BACKEND-FINAL-REPORT.md) | **未通过**：2 项阻断（B-1 迁移链路不可用 / B-2 生产安全基线）+ 重要项（首份报告记 10 项，完整版记 I-1～I-12）+ 建议项（13 / 22 项，两版口径）；测试实况 `1 failed, 17 passed`。**该结论作为历史记录保留** |
 | 集中整改 | `9927e7e`、`ecb692c`；[`BACKEND-REVIEW-REMEDIATION-REPORT.md`](./BACKEND-REVIEW-REMEDIATION-REPORT.md) | B-1、B-2 与 I-1～I-12 修复/增强；I-6 保留风险（不改契约）；S 系列未处理 |
-| **整改后**独立复核 | `ecb692c`；[`BACKEND-PHASE1-5-REREVIEW-REPORT.md`](./BACKEND-PHASE1-5-REREVIEW-REPORT.md) | **PASS**（附 1 项待观察 + 1 项保留风险）——即本状态记录的依据 |
+| **整改后**独立复核 | `ecb692c`；[`BACKEND-PHASE1-5-REREVIEW-REPORT.md`](../dsh/BACKEND-PHASE1-5-REREVIEW-REPORT.md) | **PASS**（附 1 项待观察 + 1 项保留风险）——即本状态记录的依据 |
 
 > 说明：上表的"未通过 → PASS"是**同一基线上的前后两次独立结论**，不是对历史结论的覆盖；两份报告均原文保留在 `docs/`。
 
@@ -98,13 +98,13 @@
 
 | 文件 | 性质 |
 |---|---|
-| [`BACKEND-FOUNDATION-TASKBOOK-v1.2.md`](./BACKEND-FOUNDATION-TASKBOOK-v1.2.md) | 需方基线（Owner Approved） |
-| [`BACKEND-FOUNDATION-EXECUTION-PLAN.md`](./BACKEND-FOUNDATION-EXECUTION-PLAN.md) | 执行计划 |
+| [`BACKEND-FOUNDATION-TASKBOOK-v1.2.md`](../../taskbooks/BACKEND-FOUNDATION-TASKBOOK-v1.2.md) | 需方基线（Owner Approved） |
+| [`BACKEND-FOUNDATION-EXECUTION-PLAN.md`](../../plans/BACKEND-FOUNDATION-EXECUTION-PLAN.md) | 执行计划 |
 | [`BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md`](./BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md) | Phase 1–5 实施报告 |
-| [`BACKEND-PHASE1-5-REVIEW-REPORT.md`](./BACKEND-PHASE1-5-REVIEW-REPORT.md) | **整改前** Review（未通过结论，历史保留） |
-| [`BACKEND-FINAL-REPORT.md`](./BACKEND-FINAL-REPORT.md) | VM 环境准备 + 源码同步 + **整改前**总 Review 完整汇报 |
+| [`BACKEND-PHASE1-5-REVIEW-REPORT.md`](../dsh/BACKEND-PHASE1-5-REVIEW-REPORT.md) | **整改前** Review（未通过结论，历史保留） |
+| [`BACKEND-FINAL-REPORT.md`](../dsh/BACKEND-FINAL-REPORT.md) | VM 环境准备 + 源码同步 + **整改前**总 Review 完整汇报 |
 | [`BACKEND-REVIEW-REMEDIATION-REPORT.md`](./BACKEND-REVIEW-REMEDIATION-REPORT.md) | 集中整改报告（含 §8 复核状态追加） |
-| [`BACKEND-PHASE1-5-REREVIEW-REPORT.md`](./BACKEND-PHASE1-5-REREVIEW-REPORT.md) | **整改后**独立复核报告（DSH 原文） |
+| [`BACKEND-PHASE1-5-REREVIEW-REPORT.md`](../dsh/BACKEND-PHASE1-5-REREVIEW-REPORT.md) | **整改后**独立复核报告（DSH 原文） |
 | 本文件 | Phase 1–5 状态记录（结论/SHA/风险/待观察项） |
 
 ### 6.2 本轮（状态同步）变更范围

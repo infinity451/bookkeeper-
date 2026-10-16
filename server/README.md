@@ -126,5 +126,5 @@ Token 侧同时强制要求 `exp` 与 `iat` 声明（缺失、过期、未来 `i
 
 ## 验证记录
 
-实现与验证证据见 `docs/BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md`（最终实施报告）；
-总 Review 的整改记录见 `docs/BACKEND-REVIEW-REMEDIATION-REPORT.md`（B-1 / B-2 / I-1 ～ I-12）。
+实现与验证证据见 `docs/reports/codex/BACKEND-FOUNDATION-FINAL-IMPLEMENTATION-REPORT.md`（最终实施报告）；
+总 Review 的整改记录见 `docs/reports/codex/BACKEND-REVIEW-REMEDIATION-REPORT.md`（B-1 / B-2 / I-1 ～ I-12）。

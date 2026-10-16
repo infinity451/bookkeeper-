@@ -3,7 +3,7 @@
 # 目的：在没有本机 Mac 的情况下，用 Codemagic 的**免费 macOS M2**额度完成 iOS 侧的
 # "工程可编译 + 测试真实执行"，作为 iOS-0 起各阶段的验收通道。
 #
-# 纪律（与 IOS-TASKBOOK.md v1.1 一致）：
+# 纪律（与 docs/taskbooks/IOS-TASKBOOK.md v1.1 一致）：
 # - 不写入任何凭据：Apple Developer Key / DeepSeek API Key / Gateway Token 都**不在本文件**；
 #   需要签名或 TestFlight 时，改用 Codemagic 的加密环境变量（`environment.groups`）注入，
 #   并在本文件里只引用变量名。
@@ -67,7 +67,7 @@ workflows:
           set -e
           if [ ! -d "$CM_BUILD_DIR/$IOS_PROJECT" ]; then
             echo "SKIPPED: $IOS_PROJECT not present yet."
-            echo "         iOS app target is pending（见 PROGRESS.md「iOS 阶段」与 BLOCKED.md）。"
+            echo "         iOS app target is pending（见 PROGRESS.md「iOS 阶段」与 docs/notes/BLOCKED.md）。"
             exit 0
           fi
           # 模拟器名称随 CI 镜像的 Xcode 版本变化，写死设备名会在环境变化时莫名失败 →

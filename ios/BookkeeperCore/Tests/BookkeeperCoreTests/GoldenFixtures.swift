@@ -35,7 +35,7 @@ enum GoldenError: Error, CustomStringConvertible {
 
 enum GoldenFixtures {
 
-    /// 主金标（由 Web 冻结实现机器生成，见 `STAGE6-CROSSEND-VALIDATION-BOUNDARY.md`）。
+    /// 主金标（由 Web 冻结实现机器生成，见 `docs/notes/STAGE6-CROSSEND-VALIDATION-BOUNDARY.md`）。
     static let mainGoldenPath = "android/app/src/test/resources/crossend/golden.json"
 
     /// 手动记账/导入金标（冻结资产，见同一份边界文档）。

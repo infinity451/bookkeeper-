@@ -2,8 +2,8 @@
 
 > 状态：**Phase 1–5 已实施完成，等待 Owner 统一 Review**
 > 执行模式：Continuous Development Mode（本机开发为主；VM 仅一次性环境准备 + Phase 6 部署测试）
-> 基线任务书：[`BACKEND-FOUNDATION-TASKBOOK-v1.2.md`](./BACKEND-FOUNDATION-TASKBOOK-v1.2.md)（Draft / Owner Approved，D1–D6 冻结）
-> 执行计划：[`BACKEND-FOUNDATION-EXECUTION-PLAN.md`](./BACKEND-FOUNDATION-EXECUTION-PLAN.md)
+> 基线任务书：[`BACKEND-FOUNDATION-TASKBOOK-v1.2.md`](../../taskbooks/BACKEND-FOUNDATION-TASKBOOK-v1.2.md)（Draft / Owner Approved，D1–D6 冻结）
+> 执行计划：[`BACKEND-FOUNDATION-EXECUTION-PLAN.md`](../../plans/BACKEND-FOUNDATION-EXECUTION-PLAN.md)
 > 报告时间：2026-10-15
 
 ---

@@ -1,6 +1,6 @@
 // 账本本地库的打开/迁移/seed/健康自检（系统 SQLite3，零第三方依赖）。
 //
-// 纪律（对齐 Android `LedgerDatabaseHelper` + `LedgerSchema`，与 `IOS-TASKBOOK.md` §四 iOS-1）：
+// 纪律（对齐 Android `LedgerDatabaseHelper` + `LedgerSchema`，与 `docs/taskbooks/IOS-TASKBOOK.md` §四 iOS-1）：
 // - **每个连接** `PRAGMA foreign_keys=ON`（删除保护/级联依赖它）；
 // - 迁移**逐版本显式执行**（1→2→3→4）：未实现的区间、版本回退一律**抛错**；
 // - **不允许**通过删除/重建数据库、静默重建 schema 来"绕过"迁移；

@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-BOUNDARY_DOC = REPO / "STAGE6-CROSSEND-VALIDATION-BOUNDARY.md"
+BOUNDARY_DOC = REPO / "docs" / "notes" / "STAGE6-CROSSEND-VALIDATION-BOUNDARY.md"
 
 # 已 gitignored、只在本地存在的只读输入（IOS-TASKBOOK §6.3 明确"不得入库"）。
 LOCAL_ONLY_PREFIXES = ("testdata/", "samples/")

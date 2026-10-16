@@ -1,7 +1,7 @@
 # Bookkeeper · 服务器基础设施部署手册（deploy/）
 
 > 属于「自动化服务器基础设施准备」工作流。
-> **当前状态：等待 Owner 提供 VPS 访问方式与 `api` 子域名的 DNS 解析后再执行本手册**（核查结论与阻塞见仓库根目录 `SERVER-INFRA-PLAN.md`）。
+> **当前状态：等待 Owner 提供 VPS 访问方式与 `api` 子域名的 DNS 解析后再执行本手册**（核查结论与阻塞见 `docs/plans/SERVER-INFRA-PLAN.md`）。
 
 ## 0. 目标链路
 
