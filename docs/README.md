@@ -9,7 +9,7 @@
 | 目录 | 放什么 | 数量 |
 |---|---|---|
 | `docs/taskbooks/` | **任务书**（Owner 批准的需方基线） | 7 |
-| `docs/reports/codex/` | **Codex 产出的汇报**：实施报告、整改报告、状态记录、各阶段验收/评估报告 | 14 |
+| `docs/reports/codex/` | **Codex 产出的汇报**：实施报告、整改报告、状态记录、各阶段验收/评估报告、专项调研报告 | 15 |
 | `docs/reports/dsh/` | **DSH 产出的汇报**：环境核实、总 Review、复核、部署验收 | 5 |
 | `docs/plans/` | 计划、技术规格、决策清单、依赖清单、执行提示词 | 11 |
 | `docs/evidence/` | 证据与评估材料（含原始数据 JSON、试点指南/表单） | 28 |
@@ -61,6 +61,7 @@
 | `docs/BACKEND-REVIEW-REMEDIATION-REPORT.md` | `docs/reports/codex/BACKEND-REVIEW-REMEDIATION-REPORT.md` |
 | `docs/BACKEND-V1.2-STATUS.md` | `docs/reports/codex/BACKEND-V1.2-STATUS.md` |
 | `docs/BACKEND-PHASE1-5-STATUS.md` | `docs/reports/codex/BACKEND-PHASE1-5-STATUS.md` |
+| （新增，无旧路径）`WECHAT-PAY-ACCESS-RESEARCH.md` | `docs/reports/codex/WECHAT-PAY-ACCESS-RESEARCH.md`（微信支付交易获取与开源项目调研，2026-10-16） |
 
 ### 2.3 `docs/reports/dsh/`（DSH 汇报）
 
