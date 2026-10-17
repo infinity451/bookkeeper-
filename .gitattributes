@@ -3,3 +3,7 @@
 # （本机 core.autocrlf=true 会把工作区文件转成 CRLF）。
 *.sh text eol=lf
 Dockerfile text eol=lf
+
+# Website deployment snapshot: preserve the exact bytes recorded in
+# website/SNAPSHOT-MANIFEST.md (do not apply CRLF conversion on checkout).
+website/** -text

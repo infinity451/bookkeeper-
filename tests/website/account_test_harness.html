@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Bookkeeper account test harness</title>
+</head>
+<body>
+<div id="page-status" hidden></div>
+
+<section id="logged-out">
+  <form id="register-form">
+    <input id="register-email">
+    <input id="register-password" type="password">
+    <input id="register-confirm" type="password" name="confirm">
+    <button id="register-submit" type="submit">注册</button>
+    <p id="register-status"></p>
+  </form>
+
+  <form id="login-form">
+    <input id="login-email">
+    <input id="login-password" type="password">
+    <button id="login-submit" type="submit">登录</button>
+    <p id="login-status"></p>
+  </form>
+</section>
+
+<section id="session-panel" hidden>
+  <p id="session-status"></p>
+  <button id="refresh-user" type="button">刷新</button>
+  <button id="logout" type="button">退出</button>
+  <dl>
+    <dd id="user-id"></dd>
+    <dd id="user-email"></dd>
+    <dd id="user-status"></dd>
+    <dd id="user-created"></dd>
+    <dd id="session-expiry"></dd>
+  </dl>
+</section>
+
+<pre id="test-results">RUNNING</pre>
+
+<script>
+window.__BK_ACCOUNT_TEST__ = true;
+window.__BK_ACCOUNT_TEST_TIMEOUT_MS__ = 25;
+
+window.__accountTestCalls = [];
+window.__accountTestHandler = null;
+
+window.fetch = function (url, options) {
+  window.__accountTestCalls.push({ url: url, options: options });
+  return window.__accountTestHandler(url, options);
+};
+</script>
+<script src="../../website/assets/account-test.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var results = [];
+  var calls = window.__accountTestCalls;
+  var currentHandler = window.__accountTestHandler;
+
+  function response(status, body, headers) {
+    var normalized = {};
+    Object.keys(headers || {}).forEach(function (key) {
+      normalized[key.toLowerCase()] = headers[key];
+    });
+    return {
+      ok: status >= 200 && status < 300,
+      status: status,
+      headers: {
+        get: function (name) {
+          return normalized[String(name).toLowerCase()] || null;
+        }
+      },
+      text: function () {
+        return Promise.resolve(body === null ? '' : JSON.stringify(body));
+      }
+    };
+  }
+
+  function ok(status, body, headers) { return response(status, body, headers); }
+  function fail(status, detail, headers) { return response(status, { detail: detail }, headers); }
+
+  function handlerFor(fn) {
+    window.__accountTestHandler = fn;
+  }
+
+  function reset() {
+    window.BookkeeperAccountTest.reset();
+    calls.length = 0;
+    window.__accountTestCalls.length = 0;
+    window.__accountTestHandler = null;
+  }
+
+  function setInput(id, value) {
+    document.getElementById(id).value = value;
+  }
+
+  function submit(id) {
+    document.getElementById(id).dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true })
+    );
+  }
+
+  function assert(condition, message) {
+    if (!condition) { throw new Error(message); }
+  }
+
+  function wait(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  async function waitFor(predicate, message) {
+    var started = Date.now();
+    while (Date.now() - started < 1500) {
+      if (predicate()) { return; }
+      await wait(10);
+    }
+    throw new Error(message || 'timeout waiting for DOM condition');
+  }
+
+  async function check(name, fn) {
+    reset();
+    try {
+      await fn();
+      results.push('PASS ' + name);
+    } catch (error) {
+      results.push('FAIL ' + name + ': ' + error.message);
+    }
+  }
+
+  async function loginWith(loginResponse, meResponse) {
+    handlerFor(function (url) {
+      if (url === '/api/v1/auth/login') { return loginResponse; }
+      if (url === '/api/v1/users/me') { return meResponse; }
+      throw new Error('unexpected URL: ' + url);
+    });
+    setInput('login-email', 'test@example.com');
+    setInput('login-password', 'password-123');
+    submit('login-form');
+  }
+
+  async function run() {
+    await check('register success returns to login form', async function () {
+      handlerFor(function () {
+        return ok(201, {
+          id: 'u-1',
+          email: 'test@example.com',
+          created_at: '2026-10-17T00:00:00'
+        });
+      });
+      setInput('register-email', 'Test@Example.com');
+      setInput('register-password', 'password-123');
+      setInput('register-confirm', 'password-123');
+      submit('register-form');
+      await waitFor(function () {
+        return document.getElementById('register-status').textContent.indexOf('注册成功') >= 0;
+      });
+      assert(document.getElementById('login-email').value === 'test@example.com', 'login email not prefilled');
+      assert(document.getElementById('session-panel').hidden, 'register must not login');
+      assert(calls.length === 1, 'register should call once');
+      var body = JSON.parse(calls[0].options.body);
+      assert(Object.keys(body).sort().join(',') === 'email,password', 'register body fields');
+    });
+
+    await check('duplicate email maps to 409', async function () {
+      handlerFor(function () { return fail(409, 'email_taken'); });
+      setInput('register-email', 'taken@example.com');
+      setInput('register-password', 'password-123');
+      setInput('register-confirm', 'password-123');
+      submit('register-form');
+      await waitFor(function () {
+        return document.getElementById('register-status').textContent === '该邮箱已注册';
+      });
+      assert(document.getElementById('session-panel').hidden, 'duplicate must not login');
+    });
+
+    await check('invalid input maps to 422', async function () {
+      handlerFor(function () { return fail(422, 'invalid_input'); });
+      setInput('register-email', 'valid@example.com');
+      setInput('register-password', 'password-123');
+      setInput('register-confirm', 'password-123');
+      submit('register-form');
+      await waitFor(function () {
+        return document.getElementById('register-status').textContent.indexOf('不符合要求') >= 0;
+      });
+    });
+
+    await check('wrong password maps to 401', async function () {
+      handlerFor(function () { return fail(401, 'invalid_credentials'); });
+      setInput('login-email', 'test@example.com');
+      setInput('login-password', 'wrong-password');
+      submit('login-form');
+      await waitFor(function () {
+        return document.getElementById('login-status').textContent === '邮箱或密码不正确';
+      });
+      assert(document.getElementById('session-panel').hidden, 'failure must not login');
+    });
+
+    await check('429 includes Retry-After seconds', async function () {
+      handlerFor(function () {
+        return fail(429, 'rate_limited', { 'Retry-After': '37' });
+      });
+      setInput('login-email', 'test@example.com');
+      setInput('login-password', 'password-123');
+      submit('login-form');
+      await waitFor(function () {
+        return document.getElementById('login-status').textContent.indexOf('37 秒') >= 0;
+      });
+    });
+
+    await check('login success stores token in memory and calls me', async function () {
+      handlerFor(function (url) {
+        if (url === '/api/v1/auth/login') {
+          return ok(200, { access_token: 'test-token-secret', token_type: 'bearer', expires_in: 86400 });
+        }
+        if (url === '/api/v1/users/me') {
+          return ok(200, {
+            id: 'u-1',
+            email: 'test@example.com',
+            status: 'active',
+            created_at: '2026-10-17T00:00:00'
+          });
+        }
+        throw new Error('unexpected URL: ' + url);
+      });
+      setInput('login-email', 'test@example.com');
+      setInput('login-password', 'password-123');
+      submit('login-form');
+      await waitFor(function () {
+        return !document.getElementById('session-panel').hidden &&
+          document.getElementById('user-email').textContent === 'test@example.com';
+      });
+      assert(calls.length === 2, 'login + me calls expected');
+      assert(calls[1].options.headers.Authorization === 'Bearer test-token-secret', 'Bearer header');
+      assert(document.body.innerText.indexOf('test-token-secret') < 0, 'token must not be rendered');
+      assert(location.href.indexOf('test-token-secret') < 0, 'token must not be in URL');
+      assert(localStorage.length === 0, 'localStorage must stay empty');
+      assert(sessionStorage.length === 0, 'sessionStorage must stay empty');
+      document.getElementById('logout').click();
+      await waitFor(function () { return !document.getElementById('logged-out').hidden; });
+      assert(document.getElementById('session-panel').hidden, 'logout must hide session');
+      assert(document.body.innerText.indexOf('test-token-secret') < 0, 'token must be gone');
+    });
+
+    await check('me 401 clears the in-memory session', async function () {
+      await loginWith(
+        ok(200, { access_token: 'stale-token', expires_in: 3600 }),
+        fail(401, 'invalid_token')
+      );
+      await waitFor(function () {
+        return document.getElementById('page-status').textContent.indexOf('登录状态已失效') >= 0;
+      });
+      assert(document.getElementById('session-panel').hidden, '401 must clear session');
+      assert(!document.getElementById('logged-out').hidden, '401 must show login form');
+    });
+
+    await check('missing token response is rejected', async function () {
+      handlerFor(function () { return ok(200, { expires_in: 3600 }); });
+      setInput('login-email', 'test@example.com');
+      setInput('login-password', 'password-123');
+      submit('login-form');
+      await waitFor(function () {
+        return document.getElementById('login-status').textContent.indexOf('未返回登录令牌') >= 0;
+      });
+      assert(document.getElementById('session-panel').hidden, 'missing token must not login');
+    });
+
+    await check('network failure is readable', async function () {
+      handlerFor(function () { throw new TypeError('Failed to fetch'); });
+      setInput('login-email', 'test@example.com');
+      setInput('login-password', 'password-123');
+      submit('login-form');
+      await waitFor(function () {
+        return document.getElementById('login-status').textContent.indexOf('网络异常') >= 0;
+      });
+    });
+
+    await check('request timeout is readable', async function () {
+      handlerFor(function (_url, options) {
+        return new Promise(function (_resolve, reject) {
+          options.signal.addEventListener('abort', function () {
+            var error = new Error('Aborted');
+            error.name = 'AbortError';
+            reject(error);
+          });
+        });
+      });
+      setInput('login-email', 'test@example.com');
+      setInput('login-password', 'password-123');
+      submit('login-form');
+      await waitFor(function () {
+        return document.getElementById('login-status').textContent.indexOf('请求超时') >= 0;
+      });
+    });
+
+    await check('client validation does not call fetch', async function () {
+      handlerFor(function () { throw new Error('fetch should not be called'); });
+      setInput('register-email', 'bad-email');
+      setInput('register-password', 'password-123');
+      setInput('register-confirm', 'password-123');
+      submit('register-form');
+      assert(calls.length === 0, 'invalid email must not fetch');
+      assert(document.getElementById('register-status').textContent === '邮箱格式不正确', 'invalid email message');
+    });
+
+    await check('logout clears session without a server request', async function () {
+      handlerFor(function (url) {
+        if (url === '/api/v1/auth/login') {
+          return ok(200, { access_token: 'logout-token', expires_in: 3600 });
+        }
+        return ok(200, { id: 'u-1', email: 'test@example.com', status: 'active' });
+      });
+      setInput('login-email', 'test@example.com');
+      setInput('login-password', 'password-123');
+      submit('login-form');
+      await waitFor(function () { return !document.getElementById('session-panel').hidden; });
+      var before = calls.length;
+      document.getElementById('logout').click();
+      await waitFor(function () { return !document.getElementById('logged-out').hidden; });
+      assert(calls.length === before, 'logout must not call the server');
+    });
+
+    var summary = results.filter(function (line) {
+      return line.indexOf('FAIL ') === 0;
+    }).length === 0
+      ? 'ACCOUNT_TEST_RESULTS: PASS ' + results.length + '/' + results.length
+      : 'ACCOUNT_TEST_RESULTS: FAIL ' + results.join(' | ');
+    document.getElementById('test-results').textContent = summary;
+  }
+
+  window.addEventListener('load', run);
+})();
+</script>
+</body>
+</html>

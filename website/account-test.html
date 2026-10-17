@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bookkeeper · 账号接口测试</title>
+<meta name="description" content="Bookkeeper 账号接口的独立联调页面：注册、登录、读取当前用户与退出。仅用于内测验证。">
+<meta name="theme-color" content="#F7F7F5">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/logo/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/logo/bookkeeper-logo.png">
+<link rel="stylesheet" href="assets/account-test.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/logo/bookkeeper-logo.png" alt="" width="30" height="30">
+      <span>Bookkeeper</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <span class="nav-badge">内部联调</span>
+      <a href="index.html">返回首页</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+  <section class="hero">
+    <span class="eyebrow">账号接口联调</span>
+    <h1>注册与登录测试</h1>
+    <p class="hero-lead">
+      独立验证 Bookkeeper Backend API 的邮箱注册、邮箱登录、当前用户查询和退出流程。
+      本页不是正式用户中心，也不包含邮箱验证、密码重置或云账本同步。
+    </p>
+  </section>
+
+  <section class="notice" aria-label="安全边界">
+    <strong>安全边界</strong>
+    <ul>
+      <li>只使用测试邮箱与一次性密码；不要输入真实账号凭据。</li>
+      <li>Token 只保存在当前页面内存中，不写入 URL、localStorage、sessionStorage 或日志。</li>
+      <li>刷新页面后需要重新登录；“退出”只清除本页内存中的登录态。</li>
+      <li>API 使用当前域名下的相对路径，沿用现有 HTTPS 443 入口；不访问 8443 或 8001。</li>
+    </ul>
+  </section>
+
+  <div id="page-status" class="status" role="status" aria-live="polite" hidden></div>
+
+  <section id="logged-out" class="forms-grid" aria-label="注册与登录">
+    <article class="panel">
+      <div class="panel-head">
+        <span class="step">01</span>
+        <div>
+          <h2>注册账号</h2>
+          <p>成功后返回登录区，不会自动登录。</p>
+        </div>
+      </div>
+
+      <form id="register-form" novalidate>
+        <label for="register-email">邮箱</label>
+        <input id="register-email" name="email" type="email" inputmode="email"
+               autocomplete="email" autocapitalize="none" spellcheck="false"
+               maxlength="255" placeholder="test@example.com" required>
+
+        <label for="register-password">密码</label>
+        <input id="register-password" name="password" type="password"
+               autocomplete="new-password" minlength="8" required>
+        <p class="field-hint">至少 8 位；后端按 UTF-8 字节限制 72 字节。</p>
+
+        <label for="register-confirm">确认密码</label>
+        <input id="register-confirm" name="confirm" type="password"
+               autocomplete="new-password" minlength="8" required>
+
+        <button id="register-submit" class="btn btn-primary" type="submit">注册</button>
+        <p id="register-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <span class="step">02</span>
+        <div>
+          <h2>登录账号</h2>
+          <p>登录成功后自动读取一次当前用户信息。</p>
+        </div>
+      </div>
+
+      <form id="login-form" novalidate>
+        <label for="login-email">邮箱</label>
+        <input id="login-email" name="email" type="email" inputmode="email"
+               autocomplete="username" autocapitalize="none" spellcheck="false"
+               maxlength="255" placeholder="test@example.com" required>
+
+        <label for="login-password">密码</label>
+        <input id="login-password" name="password" type="password"
+               autocomplete="current-password" minlength="8" required>
+
+        <button id="login-submit" class="btn btn-primary" type="submit">登录</button>
+        <p id="login-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="panel-footnote">
+        当前页面只在内存中保存 Token；关闭或刷新页面即失效。
+      </p>
+    </article>
+  </section>
+
+  <section id="session-panel" class="session-panel" aria-label="当前登录用户" hidden>
+    <div class="session-head">
+      <div>
+        <span class="eyebrow">已登录</span>
+        <h2>当前用户</h2>
+        <p id="session-status" class="session-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="session-actions">
+        <button id="refresh-user" class="btn btn-secondary" type="button">刷新当前用户</button>
+        <button id="logout" class="btn btn-danger" type="button">退出登录</button>
+      </div>
+    </div>
+
+    <dl class="user-grid">
+      <div>
+        <dt>用户 ID</dt>
+        <dd id="user-id">—</dd>
+      </div>
+      <div>
+        <dt>邮箱</dt>
+        <dd id="user-email">—</dd>
+      </div>
+      <div>
+        <dt>状态</dt>
+        <dd id="user-status">—</dd>
+      </div>
+      <div>
+        <dt>创建时间</dt>
+        <dd id="user-created">—</dd>
+      </div>
+      <div class="user-grid-wide">
+        <dt>本次登录有效期</dt>
+        <dd id="session-expiry">—</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="api-section" aria-label="调用的接口">
+    <div class="section-head">
+      <span class="eyebrow">接口清单</span>
+      <h2>本页只调用以下接口</h2>
+      <p>全部为当前域名下的相对路径；浏览器不需要跨域配置。</p>
+    </div>
+    <ul class="api-list">
+      <li><code>POST /api/v1/auth/register</code><span>邮箱注册</span></li>
+      <li><code>POST /api/v1/auth/login</code><span>邮箱登录</span></li>
+      <li><code>GET /api/v1/users/me</code><span>Bearer Token 读取当前用户</span></li>
+    </ul>
+  </section>
+
+  <noscript>
+    <p class="noscript">此页面需要 JavaScript 才能调用账号接口。</p>
+  </noscript>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <img src="assets/logo/bookkeeper-logo.png" alt="" width="26" height="26">
+    <span>Bookkeeper · 账号接口测试页</span>
+    <a class="foot-link" href="index.html">返回官网首页</a>
+  </div>
+</footer>
+
+<script src="assets/account-test.js"></script>
+</body>
+</html>
