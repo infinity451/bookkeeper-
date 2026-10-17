@@ -3,7 +3,7 @@
 | 字段 | 值 |
 |---|---|
 | 文档路径 | `docs/shared/PROJECT-STATUS-AND-ENV-MAP.md` |
-| 文档版本 | v1.5（2026-10-17 收录 TLS Test A 实机测试结果 §6.2 与无关运维异常台账 §11） |
+| 文档版本 | v1.6（2026-10-17 收录网站部署快照基线 §12；更正 §11.1 中 8000 端口状态为过时记录已被证伪） |
 | 来源环境 | Codex 开发机 `D:\Learn\bookkeeper`（Windows） |
 | 来源分支 | `shared/agent-sync`（基于 `master` `165604906a17317e4311c5c8b25623e7f718a83c`；本分支提交见 `SYNC-LOG.md`） |
 | 测试对象 | APK 指纹见 §4（C3A291…9A50A1 / F3B7F60F…78FE / AE43B417…8B4C8D） |
@@ -329,7 +329,7 @@ cmd /c "git cat-file blob <blob-hash> > <临时文件>"
 
 | 项 | 值 |
 |---|---|
-| 现象 | `Get-NetTCPConnection -State Listen -LocalPort 8000` 返回**无监听** |
+| ~~现象~~ **（已证伪，见下方复测更正）** | ~~`Get-NetTCPConnection -State Listen -LocalPort 8000` 返回**无监听**~~ → **实际复测仍正常监听** |
 | 历史状态 | 此前由 `python -m http.server 8000`（PID 16468）监听；该进程为**孤儿进程**（父 PID 6492 已退出），**无服务注册、无自启动**，属人工前台启动残留 |
 | 影响面 | 静态站点 `C:\bookkeeper-site` 对外不可用（443/8443 页面会 502）；**不影响** `BookkeeperAPI`（8001） |
 | 与 TLS Test A 的关系 | **无关**。Test A 的 API 走 8001，且测试窗口内 8000 已无监听。**不得**将其作为 Test A 证据或判读依据 |
@@ -337,5 +337,102 @@ cmd /c "git cat-file blob <blob-hash> > <临时文件>"
 | 本轮处置 | **未做任何修复**——未启动 `http.server`、未注册服务、未改防火墙或配置。按 Owner 指示后续单独决定 |
 | 待决事项 | 静态站是否恢复、以何种方式恢复（手工前台 / 计划任务 / 服务化）、是否需要访问日志 |
 
+#### 2026-10-17 17:20 复测更正（原「失去监听」判断已被证伪）
 
+| 项 | 复测结果 |
+|---|---|
+| 8000 监听状态 | **正常监听**（`0.0.0.0:8000` + `[::]:8000`，`netstat -ano` 交叉验证） |
+| 进程 | `python -m http.server 8000`，PID **16468**，启动 `2026-10-14 23:47:15` |
+| 进程性质 | **仍为孤儿进程**（父 PID 6492 已不存在）；**无服务注册、无自启动** |
+| 响应验证 | `GET http://127.0.0.1:8000/` → **HTTP 200**，26,451 B |
+| 采样可靠性 | 连续 3 次独立采样 + netstat 交叉验证，结果一致 |
+| 原判断处置 | 2026-10-17 16:29 记录的「无监听」**不再成立**，视为单次观测误差 |
 
+> **更正结论**：8000 端口**一直在正常监听**，此前「失去监听」的记录有误。
+> **仍成立部分**：该进程确为**孤儿进程**、**无服务注册、无自启动**，重启 VM 或结束进程后不会自动恢复。
+> **本轮未做任何修复**：未启动服务、未注册服务、未改配置、未重启。
+
+## 12. 网站部署快照基线（2026-10-17）
+
+> **正式基线位置**：`dsh/work` 分支 `website/` 目录，提交 **`175e81c06a30bc48cab19919ff913236c6653497`**
+> 本节仅为索引；**实际文件在 `dsh/work`，不在本共享分支**（避免大文件重复入库）。
+
+### 12.1 快照性质（重要区分）
+
+| 项 | 说明 |
+|---|---|
+| **这是** | **网站部署快照** —— 某一时刻 `C:\bookkeeper-site` 的实际文件集合 |
+| **这不是** | 完整的原始开发源码 |
+| 为何不是源码 | 该站点在 VM 上**无 Git 版本控制**（无 `.git`）；目录内**不含**构建脚本、源工程配置、依赖清单、发布历史 |
+| 价值 | 线上误改/误删时，可**逐字节恢复**到采集时刻 |
+
+### 12.2 快照内容
+
+| 项 | 值 |
+|---|---|
+| 采集来源 | VM `DESKTOP-7I6UMLR` / `192.168.5.121` 的 `C:\bookkeeper-site` |
+| 采集时间 | 2026-10-17 17:21 (+08) |
+| 文件总数 | **21**（20 入 Git + 1 个 APK 因 `.gitignore` 未入库） |
+| 总大小 | **4.777 MB** |
+| 未入 Git 的文件 | `downloads/bookkeeper-latest.apk`（`.gitignore` 第 42 行 `*.apk`） |
+| 采集方式 | 只读复制 + 逐文件 SHA-256 校验（20/20 一致） |
+| 线上是否改动 | **否**（未增删改任何文件，未重启服务） |
+
+### 12.3 关键文件指纹
+
+| 文件 | 大小(B) | SHA-256 |
+|---|---|---|
+| `index.html` | 26451 | `CCFE8481FAE9D85C259E0B8EFFB8ACCDE1B7EB1B2EEE8F91ADB2B47E75461791` |
+| `downloads/bookkeeper-latest.apk` | 3010332 | `AE43B417E76787A5298B3D0CDA7BECE7DF3F4C554114F18DEB6702DBCC8B4C8D` |
+| `versions/changelog.md` | 2479 | `346F1673625277B5268EDDE2B4C307DAC34DD14AAC3E47A5340B46FF38FBCBEC` |
+| `assets/logo/bookkeeper-logo.png` | 180582 | `9FA7D0BC0EEB246FC0E6F8D1A3E2F8DEA3641E3003AEFE1A29996FB886682704` |
+| `start-server.bat` | 2761 | `C6334D0C06379DC904D67D44B19E5C7CCC88555B03A69ADC00659839A51F3AAF` |
+| `config/server-config.bat` | 843 | `5662468BD869B1E87C66B7297BFA35E5A140FF055A6D2CDDE68AE4EC3534D506` |
+| `README.md` | 10574 | `8B9F9719727AF218C9802D204564E439D1C664D076F3895599D15DC01FA7DF49` |
+
+### 12.4 目录结构
+
+```
+C:\bookkeeper-site
+  index.html                       26,451 B
+  README.md                        10,574 B
+  start-server.bat                  2,761 B
+  assets/logo/                      bookkeeper-logo.png(180,582) favicon-64.png(5,897)
+  assets/screenshots/               14 张 PNG（ai/budget/home/ledger/profile/report × light|dark）
+  config/server-config.bat            843 B  （set PORT=8000）
+  downloads/bookkeeper-latest.apk   3,010,332 B  （未入 Git）
+  versions/changelog.md             2,479 B
+```
+
+### 12.5 APK 恢复边界
+
+| 项 | 值 |
+|---|---|
+| 是否在 Git | **否**（`.gitignore` 规则 `*.apk`） |
+| 独立备份位置 | `D:\project\_site-backup-20261017-172117\downloads\bookkeeper-latest.apk` |
+| **只从 Git 恢复的后果** | **缺少该 APK**，站点「下载」按钮将 404 |
+| 完整恢复方式 | `website/`（`dsh/work@175e81c`）**+** 上述独立备份的 APK |
+
+### 12.6 恢复方法
+
+```powershell
+# 1) 导出 website/ 到临时目录
+git -C D:\git-work\mini-clone archive 175e81c:website | tar -x -C <临时目录>
+
+# 2) 补回 APK（Git 中不存在）
+Copy-Item D:\project\_site-backup-20261017-172117\downloads\bookkeeper-latest.apk <临时目录>\downloads\
+
+# 3) 逐文件 SHA-256 校验，与 website/SNAPSHOT-MANIFEST.md 比对
+
+# 4) 先备份线上目录再覆盖（恢复需 Owner 授权）
+Copy-Item C:\bookkeeper-site C:\bookkeeper-site.bak.<时间戳> -Recurse
+```
+
+### 12.7 部署环境（仅供恢复参考）
+
+| 项 | 值 |
+|---|---|
+| 线上目录 | `C:\bookkeeper-site`（ACL：Authenticated Users 可 Modify） |
+| 服务方式 | `python -m http.server 8000`，手工前台进程，PID 16468，启动 `2026-10-14 23:47:15` |
+| 进程性质 | **孤儿进程**（父 PID 6492 已不存在）；**无服务注册、无自启动** |
+| 访问入口 | 域名 `bookkeeper.windts.com`（443，经外部 nginx 转发到 VM 8000） |
