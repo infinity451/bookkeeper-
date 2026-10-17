@@ -77,4 +77,8 @@
     <item name="account_register_confirm" type="id" />
     <item name="account_register_submit" type="id" />
     <item name="account_register_status" type="id" />
+    <item name="account_diagnostic_summary" type="id" />
+    <item name="account_diagnostic_report" type="id" />
+    <item name="account_diagnostic_copy" type="id" />
+    <item name="account_diagnostic_clear" type="id" />
 </resources>

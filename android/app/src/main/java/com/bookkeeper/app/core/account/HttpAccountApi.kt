@@ -5,6 +5,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
+import javax.net.ssl.HttpsURLConnection
 
 /**
  * Bookkeeper Backend API（`/api/v1/auth`、`/api/v1/users/me`）的 `HttpURLConnection` 实现
@@ -26,14 +27,26 @@ class HttpAccountApi(
 
     override fun register(email: String, password: String): RegisterResult =
         when (
-            val outcome = post(REGISTER_PATH, AccountValidation.normalizeEmail(email), password)
+            val outcome = post(
+                REGISTER_PATH,
+                AccountValidation.normalizeEmail(email),
+                password,
+                operation = "register",
+            )
         ) {
             is HttpOutcome.Success -> RegisterResult.Ok(AccountValidation.normalizeEmail(email))
             is HttpOutcome.Failure -> RegisterResult.Failure(outcome.code, outcome.message)
         }
 
     override fun login(email: String, password: String): LoginResult =
-        when (val outcome = post(LOGIN_PATH, AccountValidation.normalizeEmail(email), password)) {
+        when (
+            val outcome = post(
+                LOGIN_PATH,
+                AccountValidation.normalizeEmail(email),
+                password,
+                operation = "login",
+            )
+        ) {
             is HttpOutcome.Success -> {
                 val token = outcome.json.optString("access_token", "")
                 if (token.isBlank()) {
@@ -50,7 +63,7 @@ class HttpAccountApi(
         }
 
     override fun me(token: String): MeResult =
-        when (val outcome = get(ME_PATH, token)) {
+        when (val outcome = get(ME_PATH, token, operation = "me")) {
             is HttpOutcome.Success -> MeResult.Ok(
                 userId = outcome.json.optString("id", ""),
                 email = outcome.json.optString("email", ""),
@@ -64,34 +77,54 @@ class HttpAccountApi(
         data class Failure(val code: String, val message: String) : HttpOutcome()
     }
 
-    private fun post(path: String, email: String, password: String): HttpOutcome {
+    private fun post(
+        path: String,
+        email: String,
+        password: String,
+        operation: String,
+    ): HttpOutcome {
+        val targetUrl = baseUrl.trimEnd('/') + path
+        NetworkDiagnostics.begin(operation, "POST", targetUrl)
         val connection = try {
-            (URL(baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection)
+            NetworkDiagnostics.stage("创建连接")
+            (URL(targetUrl).openConnection() as HttpURLConnection)
         } catch (error: IOException) {
+            NetworkDiagnostics.failure(error)
             return HttpOutcome.Failure("unavailable", error.message ?: "网络错误")
         }
         try {
+            NetworkDiagnostics.stage("配置请求")
             connection.requestMethod = "POST"
             connection.connectTimeout = connectTimeoutMs
             connection.readTimeout = readTimeoutMs
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             val body = JSONObject().put("email", email).put("password", password).toString()
+            NetworkDiagnostics.stage("写入请求体")
             connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
 
+            NetworkDiagnostics.stage("等待响应（TCP/TLS/HTTP）")
             val status = connection.responseCode
+            NetworkDiagnostics.httpStatus(status)
+            recordTlsInfo(connection)
+            NetworkDiagnostics.stage("读取响应体")
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
             val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
             if (status !in 200..299) {
+                NetworkDiagnostics.finish("HTTP $status")
                 return failureFor(status, raw)
             }
             val json = runCatching { JSONObject(raw) }.getOrElse {
+                NetworkDiagnostics.finish("BAD_RESPONSE")
                 return HttpOutcome.Failure("bad_response", "服务器返回不是 JSON")
             }
+            NetworkDiagnostics.success()
             return HttpOutcome.Success(json)
         } catch (error: SocketTimeoutException) {
+            NetworkDiagnostics.failure(error)
             return HttpOutcome.Failure("timeout", "请求超时，请稍后再试")
         } catch (error: IOException) {
+            NetworkDiagnostics.failure(error)
             return HttpOutcome.Failure("unavailable", error.message ?: "网络错误")
         } finally {
             connection.disconnect()
@@ -99,22 +132,32 @@ class HttpAccountApi(
     }
 
     /** GET + Bearer Token（当前只用于 `/users/me`）。 */
-    private fun get(path: String, token: String): HttpOutcome {
+    private fun get(path: String, token: String, operation: String): HttpOutcome {
+        val targetUrl = baseUrl.trimEnd('/') + path
+        NetworkDiagnostics.begin(operation, "GET", targetUrl)
         val connection = try {
-            (URL(baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection)
+            NetworkDiagnostics.stage("创建连接")
+            (URL(targetUrl).openConnection() as HttpURLConnection)
         } catch (error: IOException) {
+            NetworkDiagnostics.failure(error)
             return HttpOutcome.Failure("unavailable", error.message ?: "网络错误")
         }
         try {
+            NetworkDiagnostics.stage("配置请求")
             connection.requestMethod = "GET"
             connection.connectTimeout = connectTimeoutMs
             connection.readTimeout = readTimeoutMs
             connection.setRequestProperty("Authorization", "Bearer $token")
 
+            NetworkDiagnostics.stage("等待响应（TCP/TLS/HTTP）")
             val status = connection.responseCode
+            NetworkDiagnostics.httpStatus(status)
+            recordTlsInfo(connection)
+            NetworkDiagnostics.stage("读取响应体")
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
             val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
             if (status !in 200..299) {
+                NetworkDiagnostics.finish("HTTP $status")
                 return failureFor(
                     status, raw,
                     unauthorizedCode = "invalid_token",
@@ -122,15 +165,27 @@ class HttpAccountApi(
                 )
             }
             val json = runCatching { JSONObject(raw) }.getOrElse {
+                NetworkDiagnostics.finish("BAD_RESPONSE")
                 return HttpOutcome.Failure("bad_response", "服务器返回不是 JSON")
             }
+            NetworkDiagnostics.success()
             return HttpOutcome.Success(json)
         } catch (error: SocketTimeoutException) {
+            NetworkDiagnostics.failure(error)
             return HttpOutcome.Failure("timeout", "请求超时，请稍后再试")
         } catch (error: IOException) {
+            NetworkDiagnostics.failure(error)
             return HttpOutcome.Failure("unavailable", error.message ?: "网络错误")
         } finally {
             connection.disconnect()
+        }
+    }
+
+    private fun recordTlsInfo(connection: HttpURLConnection) {
+        if (connection is HttpsURLConnection) {
+            val cipherSuite = runCatching { connection.cipherSuite }.getOrNull()
+            val peer = runCatching { connection.peerPrincipal?.name }.getOrNull()
+            NetworkDiagnostics.tls(cipherSuite, peer)
         }
     }
 

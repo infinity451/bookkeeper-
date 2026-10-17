@@ -13,6 +13,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.bookkeeper.app.BuildConfig
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.account.AccountSession
 import com.bookkeeper.app.core.account.AccountValidation
@@ -46,6 +47,7 @@ class AccountLoginActivity : AppCompatActivity() {
     private var emailInput: EditText? = null
     private var passwordInput: EditText? = null
     private var submitButton: Button? = null
+    private var diagnosticPanel: AccountDiagnosticPanel? = null
     private lateinit var registerLauncher: ActivityResultLauncher<Intent>
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,6 +87,7 @@ class AccountLoginActivity : AppCompatActivity() {
         emailInput = null
         passwordInput = null
         submitButton = null
+        diagnosticPanel = null
         showingLoggedIn = AccountSession.isLoggedIn(this)
         if (showingLoggedIn) renderLoggedIn() else renderForm()
         status = TextView(this).apply {
@@ -94,6 +97,9 @@ class AccountLoginActivity : AppCompatActivity() {
             setPadding(dp(4), dp(10), dp(4), 0)
         }
         rows.addView(status)
+        if (BuildConfig.DIAGNOSTIC_MODE) {
+            diagnosticPanel = AccountDiagnosticPanel(this, rows)
+        }
     }
 
     /** 未登录：登录表单 + 注册入口。 */
@@ -170,6 +176,7 @@ class AccountLoginActivity : AppCompatActivity() {
                 if (result is MeResult.Ok && result.email.isNotBlank()) {
                     view.text = AccountSession.maskEmail(result.email)
                 }
+                diagnosticPanel?.refresh()
             }
         }
     }
@@ -207,6 +214,7 @@ class AccountLoginActivity : AppCompatActivity() {
                     }
                     is LoginResult.Failure -> status.text = result.message
                 }
+                diagnosticPanel?.refresh()
             }
         }
     }

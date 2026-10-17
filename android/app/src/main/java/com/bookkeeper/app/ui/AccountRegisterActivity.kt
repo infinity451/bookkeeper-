@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.bookkeeper.app.BuildConfig
 import com.bookkeeper.app.R
 import com.bookkeeper.app.core.account.AccountValidation
 import com.bookkeeper.app.core.account.RegisterResult
@@ -37,6 +38,7 @@ class AccountRegisterActivity : AppCompatActivity() {
     private lateinit var passwordInput: EditText
     private lateinit var confirmInput: EditText
     private lateinit var submitButton: Button
+    private var diagnosticPanel: AccountDiagnosticPanel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,6 +82,9 @@ class AccountRegisterActivity : AppCompatActivity() {
             setPadding(dp(4), dp(10), dp(4), 0)
         }
         rows.addView(status)
+        if (BuildConfig.DIAGNOSTIC_MODE) {
+            diagnosticPanel = AccountDiagnosticPanel(this, rows)
+        }
     }
 
     override fun onDestroy() {
@@ -123,6 +128,7 @@ class AccountRegisterActivity : AppCompatActivity() {
                     }
                     is RegisterResult.Failure -> status.text = result.message
                 }
+                diagnosticPanel?.refresh()
             }
         }
     }

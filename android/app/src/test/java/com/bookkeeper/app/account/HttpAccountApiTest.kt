@@ -3,9 +3,11 @@ package com.bookkeeper.app.account
 import com.bookkeeper.app.core.account.HttpAccountApi
 import com.bookkeeper.app.core.account.LoginResult
 import com.bookkeeper.app.core.account.MeResult
+import com.bookkeeper.app.core.account.NetworkDiagnostics
 import com.bookkeeper.app.core.account.RegisterResult
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -155,6 +157,27 @@ class HttpAccountApiTest {
         val server = StubHttpServer(200, "not-json")
         val result = server.api().me("tok-1")
         assertEquals("bad_response", (result as MeResult.Failure).code)
+        server.stop()
+    }
+
+    @Test
+    fun failureReportRecordsPathAndStatusWithoutCredentials() {
+        NetworkDiagnostics.clear()
+        val server = StubHttpServer(401, """{"detail":"invalid_credentials"}""")
+        val result = server.api().login("user@example.com", "password-123")
+
+        assertEquals("invalid_credentials", (result as LoginResult.Failure).code)
+        val report = NetworkDiagnostics.formatReport(
+            buildId = "BK-TLSDIAG-20261017-A",
+            versionName = "0.1.2-tlsdiag.1",
+            versionCode = 4,
+            apiUrl = "https://bookkeeper.windts.com",
+        )
+        assertTrue(report.contains("/api/v1/auth/login"))
+        assertTrue(report.contains("HTTP 401"))
+        assertFalse(report.contains("password-123"))
+        assertFalse(report.contains("user@example.com"))
+        NetworkDiagnostics.clear()
         server.stop()
     }
 

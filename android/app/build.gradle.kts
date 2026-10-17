@@ -31,6 +31,19 @@ val gatewayBaseUrl: String =
     (project.findProperty("gatewayBaseUrl") as String?) ?: defaultGatewayBaseUrl
 val backendBaseUrlDebug: String = backendBaseUrlOverride ?: debugBackendBaseUrl
 val backendBaseUrlRelease: String = backendBaseUrlOverride ?: releaseBackendBaseUrl
+// TLS 诊断专用构建：只有显式传入 -PdiagnosticMode=true 时才启用诊断 UI 和唯一构建标识。
+// 正式包保持不变（versionCode 3 / 0.1.2）；诊断包用 versionCode 4 便于覆盖安装并保留数据。
+val diagnosticMode: Boolean =
+    (project.findProperty("diagnosticMode") as String?)?.toBoolean() ?: false
+val diagnosticBuildId: String =
+    (project.findProperty("diagnosticBuildId") as String?)?.trim().orEmpty()
+if (diagnosticMode) {
+    require(diagnosticBuildId.isNotBlank()) {
+        "诊断构建必须传入 -PdiagnosticBuildId=<唯一标识>"
+    }
+}
+val appVersionCode = if (diagnosticMode) 4 else 3
+val appVersionName = if (diagnosticMode) "0.1.2-tlsdiag.1" else "0.1.2"
 val gatewayToken: String =
     (project.findProperty("gatewayToken") as String?) ?: "dev-gateway-token-2026"
 
@@ -45,6 +58,11 @@ logger.lifecycle(
         " ｜ Backend API(release): $backendBaseUrlRelease" +
         if (backendBaseUrlOverride != null) "（已由 -PbackendBaseUrl 覆盖）" else "",
 )
+if (diagnosticMode) {
+    logger.lifecycle(
+        "TLS 诊断构建 = $diagnosticBuildId ｜ versionName=$appVersionName ｜ versionCode=$appVersionCode",
+    )
+}
 
 // AI 接入模式（Stage 6.8）：'gateway'（模式 A，正式方案，必须保留） | 'user_key'（模式 B，临时测试）。
 // 真实用户测试包默认 user_key；切回正式方案：-PaiMode=gateway（不需要改任何代码）。
@@ -76,15 +94,15 @@ android {
         applicationId = "com.bookkeeper.app"
         minSdk = 26
         targetSdk = 34
-        // 当前版本 0.1.2（项目既有递增规则：每次正式迭代 versionCode +1 —— 0.1.0=1、0.1.1=2 → 0.1.2=3）。
-        // 历史：0.1.1 任务书 v4.1 §5-18 曾将 versionCode 1 → 2、versionName 0.1.0 → 0.1.1。
-        // 口径不变：产物只用「版本号」命名，不再用日期/模式后缀；每次正式迭代必须递增这里的版本号。
-        versionCode = 3
-        versionName = "0.1.2"
+        // 正式版本保持 0.1.2/3；诊断构建显式提升为 4，便于同签名覆盖安装并保留 App 数据。
+        versionCode = appVersionCode
+        versionName = appVersionName
         buildConfigField("String", "GATEWAY_BASE_URL", "\"$gatewayBaseUrl\"")
         // BACKEND_BASE_URL 在 buildTypes 中按变体注入（见下方 debug / release）
         buildConfigField("String", "GATEWAY_TOKEN", "\"$gatewayToken\"")
         buildConfigField("String", "AI_MODE", "\"$aiMode\"")
+        buildConfigField("boolean", "DIAGNOSTIC_MODE", diagnosticMode.toString())
+        buildConfigField("String", "DIAGNOSTIC_BUILD_ID", "\"$diagnosticBuildId\"")
     }
 
     buildFeatures {
