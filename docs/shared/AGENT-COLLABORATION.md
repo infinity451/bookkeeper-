@@ -3,7 +3,7 @@
 | 字段 | 值 |
 |---|---|
 | 文档路径 | `docs/shared/AGENT-COLLABORATION.md` |
-| 文档版本 | v1.0（首版，2026-10-17） |
+| 文档版本 | v1.1（2026-10-17 修订：新增 §9「master 保护策略与分支纪律」，迁移自 `dsh/git-workflow-status` 的有效决策） |
 | 来源环境 | Codex 开发机 `D:\Learn\bookkeeper`（Windows） |
 | 来源分支 | `shared/agent-sync`（基于 `master` `165604906a17317e4311c5c8b25623e7f718a83c`；本分支提交见 `docs/shared/SYNC-LOG.md`） |
 | 测试对象 | 不适用（流程规范） |
@@ -70,3 +70,68 @@
 - `docs/shared/SYNC-LOG.md` — 共享发布与读取确认日志（仅追加）。
 - `dsh/git-workflow-status@c809e245` 中的 `docs/GIT-WORKFLOW-STATUS.md` — 既有 Git 工作流事实与 Owner 决策记录（未入 `master`；建议由 DSH 迁入 `dsh/work` 或 `shared/agent-sync`）。
 
+## 9. master 保护策略与分支纪律（迁移自 `dsh/git-workflow-status`）
+
+> **迁移说明**：本节内容源自 DSH 旧分支 `dsh/git-workflow-status` 的 `docs/GIT-WORKFLOW-STATUS.md`（最终版 341 行，commit `c809e245d2cfac99d138207718cb41415cf3ef90`）。该文件从未进入 `master`；为避免有效约束随分支沉没，经 DSH 逐条核验后整合于此。
+> **来源提交**：`0080820`（新增初版）/ `de1363a`（更正主分支保护表述为三层事实）/ `8c7b368`（收口核实 `master` 未受保护）/ `c809e24`（收口 Owner 决策并扩充强制纪律）。
+> 与 §2 / §3 / §4 重复的部分不再重述，本节只保留**新增且仍有效**的约束。
+
+### 9.1 事实前提：`master` 无任何技术保护（已核实，2026-10-16）
+
+| 层次 | 事实 | 证据状态 |
+|---|---|---|
+| ① 操作上未改变 `master` | 两次推送后远端 `master` 均为 `5e725d19…`，逐字符未变 | ✅ 已实测 |
+| ② GitHub 是否配置保护规则 | **不存在任何规则 → 未受保护**（REST `protected=false`；GraphQL `branchProtectionRules=0`、`rulesets=0`） | ✅ 已核实 |
+| ③ 是否存在技术拦截 | **不存在**（无规则即无拦截） | ✅ 已确认（依据 ② 的规则枚举；**未**执行推送探测） |
+
+> **关键区分**：层次 ① 为真**不能**推出 ② 或 ③。"本次未推送 `master`"不等于"存在机制拦截"，二者是不同命题。
+> 该私有仓库的保护功能受当前计划限制（相关 REST 接口返回 **403**，提示升级 GitHub Pro 或将仓库转为公开）。
+
+### 9.2 Owner 决策：方案 B —— 不启用技术保护（已确认，2026-10-16）
+
+| # | 决策 |
+|---|---|
+| 1 | **不升级 GitHub Pro** |
+| 2 | **不将私有仓库改为公开**（红线：不得为启用保护而改变数据暴露面） |
+| 3 | **接受 `master` 当前无技术保护这一事实** |
+| 4 | **依靠协作纪律控制风险**（即 §3 与 §9.4） |
+
+> **长期效力**：在 Owner 明确改变决策之前，**一律假定 `master` 无任何技术保护**。任何"服务端会拦下误操作"的假设均不成立。
+
+### 9.3 保留风险（已登记，未消除）
+
+GitHub **不会**技术性阻止持有写权限的凭据执行以下操作：
+
+| 操作 | 命令示例 | 服务端是否拦截 |
+|---|---|---|
+| 直接推送 | `git push origin master` | ❌ **不会** |
+| 强制推送 | `git push --force` / `--force-with-lease` | ❌ **不会** |
+| 删除分支 | `git push origin --delete master` | ❌ **不会** |
+
+一次误操作即可直接改写或删除主分支，且**无技术手段事后阻断**；只能依靠基线 SHA 比对发现非预期变更。
+
+### 9.4 补充禁令（在 §3 之上的显式条款）
+
+1. **禁止删除 `master`**（`git push origin --delete master`）。
+2. **"PR 已创建"不构成 Owner 批准**；合并 `master` 必须获得 Owner **明确的、事前的**批准，不得以流程已启动为由推定获准。
+3. **每次任务开始时先读取最新共享状态文档**（本节 + `PROJECT-STATUS-AND-ENV-MAP.md`），确认约束、未验证项与待办后再操作。
+4. **任务要求与本节冲突时暂停并请求 Owner 确认**，不得以"任务要求"为由绕过纪律。
+5. **目标分支已被他人推进时**（远端存在本地没有的提交）：**不得**擅自 `push --force`、`reset` 或丢弃他人提交；应先 `fetch` 核实、按快进流程处理，必要时向 Owner 确认。
+6. **DSH 不修改 `server/`、`android/` 等业务目录**（除任务明确要求外）。
+
+### 9.5 安全纪律（补充）
+
+1. 令牌、凭据、密码、私密配置**绝不写入**仓库文件、脚本、文档或日志。
+2. 令牌输入使用交互式安全流程，不粘贴到聊天、任务文本或普通脚本。
+3. **停止生产服务使用 `Stop-Service`**；**勿强杀 NSSM 包装进程**——会留下孤儿进程占用端口（此前已实际发生：`python -m http.server` 曾成为孤儿进程长期占用 8000 端口）。
+4. 生产目录 `D:\bookkeeper-backend` 与 Git 工作目录**分离**，互不混用。
+
+### 9.6 部分克隆环境下的操作禁忌（DSH 核查仓库专用）
+
+DSH 仓库为 `--depth 1` + `--filter=blob:none` + `sparse-checkout=docs`。以下操作需遍历全部 blob，会触发全量按需拉取（实测曾超时并遗留数 MB 临时包）：
+
+- ⛔ `git show --stat` / `--numstat`
+- ⛔ 全仓库 `git diff` / `git grep`
+- ⛔ 未限定路径的 `git checkout` / `git restore`
+
+✅ 推荐：`git cat-file -p <commit>:<path>`、`git ls-tree -r <commit>`、`git rev-parse <commit>:<path>`、`git sparse-checkout add <dir>`。
