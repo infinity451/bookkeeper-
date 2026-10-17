@@ -3,7 +3,7 @@
 | 字段 | 值 |
 |---|---|
 | 文档路径 | `docs/shared/PROJECT-STATUS-AND-ENV-MAP.md` |
-| 文档版本 | v1.2（2026-10-17 修订：DSH 长期分支切至 `dsh/work`；旧分支有效决策整合入协作规范 §9；新增 §3.1） |
+| 文档版本 | v1.3（2026-10-17 修订：登记 Owner 决定——`dsh/git-workflow-smoke-test` 保留归档、Git 配置漂移检查纳入例行核对） |
 | 来源环境 | Codex 开发机 `D:\Learn\bookkeeper`（Windows） |
 | 来源分支 | `shared/agent-sync`（基于 `master` `165604906a17317e4311c5c8b25623e7f718a83c`；本分支提交见 `SYNC-LOG.md`） |
 | 测试对象 | APK 指纹见 §4（C3A291…9A50A1 / F3B7F60F…78FE / AE43B417…8B4C8D） |
@@ -43,7 +43,7 @@
 | `codex/docs-reorg` | `6752e02` | 已完全合入 master（0 独立提交） | 已完成/已合入历史分支，保留 |
 | `codex/wechat-pay-research` | `1656049` | == master | 历史任务分支（已合入）；今后不再作为默认开发分支 |
 | `dsh/git-workflow-status`（origin） | `c809e245` | **4 个独立提交**（`0080820`/`de1363a`/`8c7b368`/`c809e24`） | **保留**；内容（`docs/GIT-WORKFLOW-STATUS.md` 与 Owner 决策记录）建议由 DSH 迁入 `dsh/work` 或 `shared/agent-sync`；本地同名指针 `8c7b368` 为陈旧（落后 origin 1） |
-| `dsh/git-workflow-smoke-test`（origin） | `d871cfc` | **1 个独立提交**（冒烟测试文件 397 字节） | 临时验证分支；**保留**，待 DSH/Owner 决定归档或删除 |
+| `dsh/git-workflow-smoke-test`（origin） | `d871cfc` | **1 个独立提交**（冒烟测试文件 397 字节） | **历史冒烟测试分支（Owner 已决定：保留归档）**——不删除、不合并、不改名、不重写历史；**不再作为日常工作分支**；相关决定无需反复请示 |
 
 > 审计说明：以上独立提交均**未**被合并进任何新分支；本任务未删除/改名/强推任何分支。
 
@@ -53,12 +53,24 @@
 |---|---|
 | DSH 长期工作分支 | **已启用 `dsh/work`**（本地创建并跟踪 `origin/dsh/work` = `1656049`；切换时 HEAD 由 `c809e24` → `1656049`，切换后工作区干净、领先/落后上游 `0 0`） |
 | 旧分支 `dsh/git-workflow-status` | **保留**（`c809e245`）；4 个独立提交 `0080820`/`de1363a`/`8c7b368`/`c809e24` **未合并进 `dsh/work`**，仍可通过该分支完整访问 |
-| 旧分支 `dsh/git-workflow-smoke-test` | **保留**（`d871cfc1`）；归档/删除处置仍待 Owner 决定 |
+| 旧分支 `dsh/git-workflow-smoke-test` | **保留归档**（`d871cfc1`）——Owner 已决定，见 §3.1.1；不再作为日常工作分支 |
 | 旧分支有效决策去向 | 已整合入 `docs/shared/AGENT-COLLABORATION.md` **§9**（master 无技术保护的事实与 Owner 决策、保留风险、补充禁令、安全纪律、部分克隆禁忌）；来源提交已在该节逐项标注 |
 | DSH 仓库 `remote.origin.fetch` | 原为 `+refs/heads/master:refs/remotes/origin/master`（**仅跟踪 master**，导致 `git switch -c --track origin/dsh/work` 报 `fatal: cannot set up tracking information; starting point … is not a branch`）；**已修正为** `+refs/heads/*:refs/remotes/origin/*` |
 
 > 说明：修正 refspec 属 DSH **本地仓库配置**，不涉及任何远程分支变更；修正后 DSH 各分支均获得正确的 `origin/*` 上游映射（此前 `dsh/git-workflow-status` 与 `dsh/git-workflow-smoke-test` 亦缺上游跟踪）。
 > 迁移原则：旧分支的四个提交**仅**提供「仍有效且需双方共同遵守」的决策，**不迁移其历史、不合并分支**；与现规范重复的内容不重述，已被现规范覆盖或过时的内容不迁移（详见 §3.1 末的对照说明）。
+
+#### 3.1.1 Owner 决定：历史冒烟测试分支归档处置（2026-10-17，已生效）
+
+| 项 | 决定 |
+|---|---|
+| 分支 | `dsh/git-workflow-smoke-test`（origin `d871cfc1003e7d4d8a7e954f74b73d643542b83f`） |
+| 处置 | **保留归档**（不删除、不合并、不改名、不重写历史） |
+| 保留内容 | 分支本身 + 其 397 字节冒烟测试文件（`DSH-GIT-WORKFLOW-SMOKE-TEST.md`） |
+| 定位 | **历史冒烟测试分支，不再作为日常工作分支** |
+| 后续 | 此事**已了结**，无需反复请求 Owner 决定 |
+
+> 该分支记录了 2026-10-15 Git 原生写入链路的首次端到端验证（提交 → 推送 → 远端 SHA 逐字符一致），保留它即保留了该验证的可追溯证据。
 
 ## 4. APK 清单（本机实测哈希 + 内容核验）
 
@@ -117,7 +129,7 @@
 1. VM 运行态三重证据：服务信息、PID/启动时间、运行目录文件哈希（与 `5e725d1`、`1656049` 对比）。
 2. 443/8443 → FastAPI 的后端日志证据行（时间窗、请求、状态码）并附入本共享分支。
 3. ~~`dsh/git-workflow-status` 的 4 个独立提交迁移决定~~ **（已处置，2026-10-17）**：经审计，四个提交均为同一文件 `docs/GIT-WORKFLOW-STATUS.md` 的迭代（228→267→291→341 行）；其中仍有效的决策已整合入 `AGENT-COLLABORATION.md` §9，**历史保留在旧分支、未合并**（详见 §3.1）。
-4. `dsh/git-workflow-smoke-test` 临时分支的归档/删除决定（Owner/DSH）。
+4. ~~`dsh/git-workflow-smoke-test` 临时分支的归档/删除决定~~ **（已决定，2026-10-17）**：Owner 决定**保留归档**——不删除、不合并、不改名、不重写历史；定位为历史冒烟测试分支，不再作为日常工作分支（详见 §3.1.1）。
 5. DSH 读取 `dist/` 内 APK 的方式说明（`git show` 或调整 sparse 范围）。
 
 ## 9. 下一步建议（供 Owner 决策）

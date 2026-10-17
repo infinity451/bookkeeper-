@@ -3,7 +3,7 @@
 | 字段 | 值 |
 |---|---|
 | 文档路径 | `docs/shared/AGENT-COLLABORATION.md` |
-| 文档版本 | v1.1（2026-10-17 修订：新增 §9「master 保护策略与分支纪律」，迁移自 `dsh/git-workflow-status` 的有效决策） |
+| 文档版本 | v1.2（2026-10-17 修订：新增 §10「Git 仓库配置漂移检查」，Owner 决定纳入 Git 相关任务开场例行核对） |
 | 来源环境 | Codex 开发机 `D:\Learn\bookkeeper`（Windows） |
 | 来源分支 | `shared/agent-sync`（基于 `master` `165604906a17317e4311c5c8b25623e7f718a83c`；本分支提交见 `docs/shared/SYNC-LOG.md`） |
 | 测试对象 | 不适用（流程规范） |
@@ -135,3 +135,52 @@ DSH 仓库为 `--depth 1` + `--filter=blob:none` + `sparse-checkout=docs`。以�
 - ⛔ 未限定路径的 `git checkout` / `git restore`
 
 ✅ 推荐：`git cat-file -p <commit>:<path>`、`git ls-tree -r <commit>`、`git rev-parse <commit>:<path>`、`git sparse-checkout add <dir>`。
+
+## 10. Git 仓库配置漂移检查（Git 相关任务的例行动作）
+
+> **来源**：Owner 决策（2026-10-17，已生效）。适用于 Codex 与 DSH 双方。
+> **背景**：2026-10-17 实际发生过一次配置漂移 —— DSH 核查仓库的 `remote.origin.fetch` 长期只配置 `master`（即 `+refs/heads/master:refs/remotes/origin/master`），导致 `git switch -c <branch> --track origin/dsh/work` 报 `fatal: cannot set up tracking information; starting point is not a branch`；且该命令在报错前已把 index 与工作区更新为目标提交内容、而 HEAD 未动，形成 HEAD 与工作区不一致的中间态。
+
+### 10.1 适用范围
+
+**必须执行**：涉及**分支、提交、推送、共享发布、跨 Agent 同步、仓库版本核对**的任务，在任务**开始时**做一次**轻量只读**检查。
+
+**不必执行**：与 Git 无关的普通任务（纯文档撰写、服务配置调整、日志分析等）**不要求**做完整检查。
+
+### 10.2 基础检查项（每次必查，只读）
+
+| # | 检查项 | 命令 | 关注点 |
+|---|---|---|---|
+| 1 | 仓库路径 | `git rev-parse --show-toplevel` | 是否在预期仓库 |
+| 2 | 当前分支 | `git rev-parse --abbrev-ref HEAD` | 是否与任务预期一致 |
+| 3 | HEAD | `git rev-parse HEAD` | 记录完整 hash，作为后续比对基线 |
+| 4 | 工作区 | `git status --porcelain=v1` | 应干净；若有改动须说明来源 |
+| 5 | 上游跟踪 | `git rev-parse --abbrev-ref @{upstream}` | 是否已正确建立 |
+| 6 | `remote.origin.fetch` | `git config --get-all remote.origin.fetch` | **是否覆盖任务涉及的全部分支**；推荐 `+refs/heads/*:refs/remotes/origin/*`，仅跟踪 `master` 会导致 `--track` 失败 |
+
+### 10.3 条件检查项（涉及下列情形时追加）
+
+| 涉及 | 追加检查 |
+|---|---|
+| 部分克隆 / 稀疏检出 | `git rev-parse --is-shallow-repository`、`git config --get remote.origin.partialclonefilter`、`git sparse-checkout list`、`core.sparseCheckoutCone` |
+| 读取共享文件或跨分支取文件 | 先用 `git cat-file -e <commit>:<path>` 探测对象是否已在本地（**不触发下载**），再决定用 `cat-file -p` 读取还是说明需按需拉取 |
+| 需要判断远程是否已前进 | `git ls-remote --heads origin`（只列 refs，不下载对象） |
+
+### 10.4 远程跟踪引用的时效性（强制）
+
+1. **本地 `origin/*` 只是上次 fetch 的快照，不等于实时远程状态。**
+2. 任何依赖「远程是否已前进 / 是否被他人推进」的判断，**必须先 `git ls-remote` 核验**。
+3. 若只能引用本地缓存，**必须在报告中明确标注其为缓存**，并给出该缓存的提交 hash。
+4. **不得**把本地缓存的 `origin/master` 直接当作当前远程 master 汇报（此前曾因此把旧基线当成最新基线，导致误判"证据不存在"）。
+
+### 10.5 发现异常时的处置（强制）
+
+1. **先报告**：说明异常项、实测值、预期值、可能影响范围。
+2. **除非任务明确授权，不自动执行**：
+   - 修改仓库配置（`git config`）
+   - `git fetch` / `git pull`
+   - 切换分支（`git switch` / `git checkout`）
+   - 清理对象库（`git gc` / `git prune`）
+3. 拟执行的修复动作须**单独列出**，由 Owner 判断是否授权执行。
+
+> 说明：本节确立的是**检查与报告义务**，不改变 §3 的分支纪律与 §9 的 master 保护禁令。
