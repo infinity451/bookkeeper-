@@ -4,7 +4,7 @@
 |---|---|
 | 快照来源 | VM DESKTOP-7I6UMLR / 192.168.5.121 的 `C:\bookkeeper-site` |
 | 快照时间 | 2026-10-17 17:24:18 (+08) |
-| 文件总数 | 20 |
+| 文件总数 | 21（20 入 Git + 1 个 APK 因 `.gitignore` 未入库） |
 | 总大小 | 4.777 MB |
 | 采集方式 | 只读复制 + 逐文件 SHA-256 校验（20/20 一致） |
 | 线上文件是否改动 | **否**（未增删改任何文件，未重启服务，未部署） |
@@ -58,6 +58,22 @@
 | `config/server-config.bat` | 843 | `5662468BD869B1E87C66B7297BFA35E5A140FF055A6D2CDDE68AE4EC3534D506` |
 
 > APK 说明：`downloads/bookkeeper-latest.apk` 为 **0.1.2 站点分发版**（`AE43B417E76787A5298B3D0CDA7BECE7DF3F4C554114F18DEB6702DBCC8B4C8D`，3,010,332 B），**不含账号模块**，不可用于注册/登录测试。本快照**未删除也未替换**该文件。
+
+## ⚠️ APK 未纳入 Git 的说明（重要）
+
+| 项 | 值 |
+|---|---|
+| 文件 | `downloads/bookkeeper-latest.apk` |
+| 大小 | 3010332 B |
+| SHA-256 | `AE43B417E76787A5298B3D0CDA7BECE7DF3F4C554114F18DEB6702DBCC8B4C8D` |
+| **是否在 Git 中** | **否** —— 被仓库根 `.gitignore` 第 42 行规则 `*.apk` 有意忽略 |
+| 忽略原因 | 仓库既有约定：`*.apk` / `*.aab` 等二进制构建产物**不入库**（体积大且非源码），参见 `.gitignore` 中「Stage 6 · Android 工具链与构建产物」段 |
+| 是否删除或替换 | **否** —— 线上文件保持原样，本快照未做任何增删改 |
+| **恢复来源** | **必须从独立备份目录取**：`D:\project\_site-backup-20261017-172117\downloads\bookkeeper-latest.apk`（SHA-256 已校验一致） |
+
+> **恢复完整性提示**：仅从 Git 的 `website/` 目录恢复会**缺少这一个 APK**，站点「下载」按钮将 404。
+> 完整恢复 = `website/`（Git）+ `downloads/bookkeeper-latest.apk`（独立备份）。
+> 校验方法：恢复后比对上述 SHA-256。
 
 ## 页面资源引用核验
 
