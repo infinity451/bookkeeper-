@@ -3,7 +3,7 @@
 | 字段 | 值 |
 |---|---|
 | 文档路径 | `docs/shared/PROJECT-STATUS-AND-ENV-MAP.md` |
-| 文档版本 | v1.7（2026-10-17 将网站部署快照镜像到共享分支 `website/`；原 §12 来源仍为 `dsh/work@175e81c`） |
+| 文档版本 | v1.8（2026-10-17 收录 Android TLS 诊断版登录测试 T0–T1 取证结果 §13） |
 | 来源环境 | Codex 开发机 `D:\Learn\bookkeeper`（Windows） |
 | 来源分支 | `shared/agent-sync`（基于 `master` `165604906a17317e4311c5c8b25623e7f718a83c`；本分支提交见 `SYNC-LOG.md`） |
 | 测试对象 | APK 指纹见 §4（C3A291…9A50A1 / F3B7F60F…78FE / AE43B417…8B4C8D） |
@@ -437,3 +437,40 @@ Copy-Item C:\bookkeeper-site C:\bookkeeper-site.bak.<时间戳> -Recurse
 | 服务方式 | `python -m http.server 8000`，手工前台进程，PID 16468，启动 `2026-10-14 23:47:15` |
 | 进程性质 | **孤儿进程**（父 PID 6492 已不存在）；**无服务注册、无自启动** |
 | 访问入口 | 域名 `bookkeeper.windts.com`（443，经外部 nginx 转发到 VM 8000） |
+
+## 13. Android TLS 诊断版 · 登录测试 T0–T1 取证（2026-10-17）
+
+> 完整报告：`docs/reports/dsh/BOOKKEEPER-TLS-DIAGTEST-T0T1-EVIDENCE.md`。本节为摘要。
+
+| 项 | 值 |
+|---|---|
+| 测试窗口 | 2026-10-17 **20:30–20:40（UTC+8）**，Owner 指定 |
+| 客户端构建 | **`BK-TLSDIAG-20261017-A`**（`0.1.2-tlsdiag.1` / versionCode 4） |
+| 目标 | `POST https://bookkeeper.windts.com/api/v1/auth/login` |
+| 客户端结果 | **FAILURE** — `javax.net.ssl.SSLException` / `Unable to parse TLS packet header`，堆栈指向 **TLS 握手路径，未获得 HTTP 响应** |
+| 执行次数 | **1 次**（未重试、未注册） |
+| **正式 T0** | **`2026-10-17 20:29:50.894`** |
+| **正式 T1** | **`2026-10-17 20:38:12.406`** |
+| stdout | 206 行 / 15,780 B / SHA-256 `67df9af6857d9d6a697787a37f2cff132fe0733cea50e2bf6df76dcff9d60e89`，**T0 = T1** |
+| stderr | 39 行 / 2,437 B / SHA-256 `490e786d392f09ee05caccf0af900ffc76d46c69bdf0346ae784e4c0d6de89bf`，**T0 = T1** |
+| **日志增量** | **0 行 / 0 字节 / SHA-256 未变** |
+| 服务 | Running，PID **12872**，启动 `2026-10-15 14:30:55`，**窗口内未重启** |
+| 窗口污染 | **无**（`chainprobe` 新增 0） |
+| 新增 `auth/login` / `auth/register` / `users/me` | **均 0** |
+
+**结论**：**窗口内 FastAPI 后端未观察到任何 HTTP 请求。**
+
+**⚠️ 证据边界（与结论同等重要）**
+
+| # | 不能断言 | 原因 |
+|---|---|---|
+| 1 | 请求未到达外部 nginx | nginx 日志不可达；到达 nginx 但 TLS 握手被拒时，FastAPI 同样零记录 |
+| 2 | 请求未离开手机 | 手机侧不可观测 |
+| 3 | nginx 或中间设备是根因 | 无中间层可见性 |
+| 4 | 已确定根因 | 本次仅证明"后端未观察到请求" |
+
+**已排除（不得计入本轮证据）**：此前网站端成功登录记录（第 204–206 行，写入于 `19:12:38`，早于 T0）；`stderr` 既有 `WARNING: Invalid HTTP request received.`（写入于 `11:34:40` 之前）；历史 `chainprobe` 记录；`405` 类方法错误记录。
+
+**待验证假设（三者本机均无法区分）**：A 请求到达 nginx 但 TLS 握手被拒；B 请求未离开手机；C 路径中间设备导致 TLS 记录异常。
+
+**推进所需外部证据**：① 外部 nginx 在 `20:29:50`–`20:38:12` 的 access/error/TLS 日志片段（**优先级最高，只读**）；② 手机侧 `logcat` 完整日志；③ 真正外部网络对 443 的独立验证。
