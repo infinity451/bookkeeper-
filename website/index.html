@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!--
+  Bookkeeper 官网（纯静态：HTML + CSS + 少量原生 JavaScript）
+
+  设计约定：
+  1. 下载按钮固定指向 downloads/bookkeeper-latest.apk —— 发布新版本时只替换这个文件，
+     页面代码不需要改动。
+  2. 版本号与更新日志的唯一来源是 versions/changelog.md（页面运行时读取并渲染）。
+  3. 安装包的大小与更新日期由浏览器读取该文件的响应头自动得出，同样不需要改代码。
+  4. 无构建步骤、无第三方依赖、无后端请求，整个目录可直接复制到任意 Windows 机器运行。
+-->
+
+<title>Bookkeeper · AI 辅助记账工具</title>
+<meta name="description" content="Bookkeeper 是一款 AI 辅助记账工具：用一句话整理账单草稿，支持手动记账、预算管理、月报分析与流水管理。点击下载 Android APK。">
+<meta name="theme-color" content="#F7F7F5">
+
+<link rel="icon" type="image/png" sizes="64x64" href="assets/logo/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/logo/bookkeeper-logo.png">
+
+<style>
+  /* 品牌色取自 Bookkeeper Android 项目 design token（primary / paper / ink / muted） */
+  :root{
+    --paper:#F7F7F5;
+    --surface:#FFFFFF;
+    --surface-soft:#F1F3F1;
+    --ink:#1F2328;
+    --muted:#6B7280;
+    --primary:#1F7A54;
+    --primary-strong:#186243;
+    --primary-soft:#E7F1EC;
+    --outline:#E3E7E3;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(31,35,40,.04), 0 12px 32px rgba(31,35,40,.06);
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#111413;
+      --surface:#191D1B;
+      --surface-soft:#202522;
+      --ink:#ECEFED;
+      --muted:#9BA5A0;
+      --primary:#2E9A6B;
+      --primary-strong:#3AB37F;
+      --primary-soft:#1C2C25;
+      --outline:#2A302D;
+      --shadow:0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.35);
+    }
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB",
+                "Microsoft YaHei", sans-serif;
+    font-size:16px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  img{ max-width:100%; display:block; }
+
+  a{ color:var(--primary); }
+  a:focus-visible,
+  button:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; border-radius:6px; }
+
+  h1,h2,h3,h4{ line-height:1.25; letter-spacing:-.02em; margin:0; }
+
+  .wrap{ width:100%; max-width:1080px; margin:0 auto; padding:0 20px; }
+
+  /* ---------- 顶部导航 ---------- */
+
+  .nav{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--outline);
+  }
+  .nav-inner{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    min-height:60px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:700;
+    color:var(--ink);
+    text-decoration:none;
+    letter-spacing:-.01em;
+    flex:none;
+  }
+  .brand img{ width:30px; height:30px; border-radius:8px; }
+  .nav-links{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    margin-left:auto;
+    font-size:14.5px;
+  }
+  .nav-links a{ color:var(--muted); text-decoration:none; }
+  .nav-links a:hover{ color:var(--ink); }
+  .nav-cta{
+    flex:none;
+    height:40px;
+    padding:0 16px;
+    border-radius:10px;
+    background:var(--primary);
+    color:#fff !important;
+    text-decoration:none;
+    font-size:14.5px;
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .nav-cta:hover{ background:var(--primary-strong); }
+  @media (max-width:720px){
+    .nav-links a:not(.nav-cta){ display:none; }
+  }
+
+  /* ---------- 通用区块 ---------- */
+
+  section{ padding:64px 0; }
+  section + section{ border-top:1px solid var(--outline); }
+
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:5px 12px;
+    border-radius:999px;
+    background:var(--primary-soft);
+    color:var(--primary);
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:16px;
+  }
+  .section-title{ font-size:clamp(24px, 3vw, 31px); }
+  .section-lead{
+    margin:12px 0 0;
+    color:var(--muted);
+    max-width:60ch;
+  }
+
+  /* ---------- 首页 Hero ---------- */
+
+  .hero{ padding:72px 0 56px; }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:48px;
+    align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(38px, 7vw, 60px);
+    margin:16px 0 6px;
+  }
+  .hero .tagline{
+    margin:0;
+    font-size:clamp(19px, 2.4vw, 24px);
+    font-weight:600;
+    color:var(--primary);
+  }
+  .hero .desc{
+    margin:20px 0 0;
+    color:var(--muted);
+    max-width:56ch;
+    font-size:17px;
+  }
+  .hero-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:28px;
+  }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    height:52px;
+    padding:0 24px;
+    border:0;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:600;
+    font-family:inherit;
+    text-decoration:none;
+    cursor:pointer;
+    transition:background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .btn-primary{ background:var(--primary); color:#fff; }
+  .btn-primary:hover{ background:var(--primary-strong); }
+  .btn-ghost{
+    background:var(--surface);
+    color:var(--ink);
+    border:1px solid var(--outline);
+  }
+  .btn-ghost:hover{ border-color:var(--primary); color:var(--primary); }
+  .btn svg{ flex:none; }
+
+  .hero-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 10px;
+    margin:24px 0 0;
+    padding:0;
+    list-style:none;
+    font-size:13.5px;
+    color:var(--muted);
+  }
+  .hero-meta li{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:5px 12px;
+    border:1px solid var(--outline);
+    border-radius:999px;
+    background:var(--surface);
+  }
+  .hero-meta b{ color:var(--ink); font-weight:600; }
+
+  .hero-shot{
+    justify-self:center;
+    width:min(320px, 100%);
+    margin:0;
+    padding:14px;
+    border:1px solid var(--outline);
+    border-radius:32px;
+    background:var(--surface);
+    box-shadow:var(--shadow);
+  }
+  .hero-shot img{
+    width:100%;
+    height:auto;                 /* 只按宽度等比缩放，保持截图原始比例，不拉伸 */
+    aspect-ratio:640 / 1138;
+    border-radius:20px;
+    border:1px solid var(--outline);
+  }
+  .hero-shot figcaption{
+    margin-top:10px;
+    text-align:center;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  /* 桌面端：加大右侧手机展示区（其余区块宽度与结构不变） */
+  @media (min-width:900px){
+    .hero .wrap{ max-width:1200px; }                          /* 仅 Hero 一节放宽，导航与其它区块仍是 1080 */
+    .hero-grid{ grid-template-columns:minmax(0, 1fr) minmax(0, 1.02fr); gap:48px; }
+    .hero-shot{ width:100%; max-width:460px; padding:16px; border-radius:38px; }
+    .hero-shot img{ border-radius:24px; }
+  }
+
+  /* ---------- 卡片网格 ---------- */
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(248px, 1fr));
+    gap:16px;
+    margin-top:28px;
+  }
+  .card{
+    padding:24px;
+    background:var(--surface);
+    border:1px solid var(--outline);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .card h3{ font-size:17.5px; margin-bottom:8px; }
+  .card p{ margin:0; color:var(--muted); font-size:15px; }
+
+  .icon{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:40px;
+    height:40px;
+    border-radius:11px;
+    background:var(--primary-soft);
+    color:var(--primary);
+    margin-bottom:14px;
+  }
+
+  .note{
+    margin-top:28px;
+    padding:18px 22px;
+    border:1px solid var(--outline);
+    border-left:4px solid var(--primary);
+    border-radius:12px;
+    background:var(--surface);
+    color:var(--muted);
+    font-size:14.5px;
+  }
+  .note strong{ color:var(--ink); }
+
+  /* ---------- 下载 ---------- */
+
+  .download-card{
+    display:grid;
+    gap:28px;
+    grid-template-columns:1fr;
+    margin-top:28px;
+    padding:32px;
+    background:var(--surface);
+    border:1px solid var(--outline);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+  }
+  @media (min-width:820px){
+    .download-card{ grid-template-columns:1.15fr .85fr; align-items:center; padding:40px; }
+  }
+  .download-card h3{ font-size:22px; margin-bottom:10px; }
+  .download-card p{ margin:0 0 22px; color:var(--muted); }
+  .spec{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14.5px;
+    background:var(--surface-soft);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .spec th,
+  .spec td{
+    padding:12px 16px;
+    text-align:left;
+    border-bottom:1px solid var(--outline);
+  }
+  .spec tr:last-child th,
+  .spec tr:last-child td{ border-bottom:0; }
+  .spec th{ color:var(--muted); font-weight:500; width:38%; }
+  .spec td{ font-variant-numeric:tabular-nums; }
+
+  .code{
+    display:inline-block;
+    padding:2px 7px;
+    border-radius:6px;
+    background:var(--surface-soft);
+    border:1px solid var(--outline);
+    font-family:ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size:13px;
+    word-break:break-all;
+  }
+
+  /* ---------- 更新日志 ---------- */
+
+  #changelog-body{ margin-top:28px; }
+  .release{
+    padding:26px 28px;
+    background:var(--surface);
+    border:1px solid var(--outline);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .release + .release{ margin-top:16px; }
+  .release-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    padding-bottom:14px;
+    margin-bottom:14px;
+    border-bottom:1px solid var(--outline);
+  }
+  .release-head h3{ font-size:19px; }
+  .badge{
+    padding:3px 10px;
+    border-radius:999px;
+    background:var(--primary);
+    color:#fff;
+    font-size:12px;
+    font-weight:600;
+  }
+  .release h4{
+    margin:18px 0 6px;
+    font-size:15px;
+    color:var(--ink);
+  }
+  .release ul{ margin:0; padding-left:20px; }
+  .release li{ color:var(--muted); font-size:15px; margin:4px 0; }
+  .release li strong{ color:var(--ink); }
+  .release p{ color:var(--muted); font-size:15px; margin:10px 0 0; }
+  .release code{
+    padding:1px 6px;
+    border-radius:5px;
+    background:var(--surface-soft);
+    font-family:ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size:13px;
+  }
+  .muted-block{ color:var(--muted); font-size:14.5px; }
+
+  /* ---------- 页脚 ---------- */
+
+  footer{
+    border-top:1px solid var(--outline);
+    padding:36px 0 48px;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .foot-inner{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .foot-inner img{ width:26px; height:26px; border-radius:7px; }
+  .foot-links{ margin-left:auto; display:flex; gap:16px; flex-wrap:wrap; }
+  .foot-links a{ color:var(--muted); text-decoration:none; }
+  .foot-links a:hover{ color:var(--ink); }
+  .foot-note{ margin:16px 0 0; max-width:70ch; }
+  .foot-icp{ margin:10px 0 0; font-size:13px; }
+  .foot-icp a{ color:var(--muted); text-decoration:none; }
+  .foot-icp a:hover{ color:var(--ink); text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <img src="assets/logo/bookkeeper-logo.png" alt="" width="30" height="30">
+      <span>Bookkeeper</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#features">功能介绍</a>
+      <a href="#changelog">更新日志</a>
+      <a class="nav-cta" href="downloads/bookkeeper-latest.apk" download>下载 APK</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ========== 首页 / Hero ========== -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Android 内测版</span>
+        <h1>Bookkeeper</h1>
+        <p class="tagline">AI 辅助记账工具</p>
+        <p class="desc">
+          一句话记一笔，AI 帮你整理成草稿；预算、月报一眼看清钱花在哪。
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="downloads/bookkeeper-latest.apk" download
+             aria-label="下载 Bookkeeper Android APK 安装包">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"></path>
+              <path d="M7 11l5 5 5-5"></path>
+              <path d="M4 20h16"></path>
+            </svg>
+            <span>下载 Android APK</span>
+          </a>
+          <a class="btn btn-ghost" href="#changelog">查看更新日志</a>
+        </div>
+
+        <ul class="hero-meta">
+          <li>最新版本 <b id="hero-version">—</b></li>
+          <li>安装包 <b id="hero-size">—</b></li>
+          <li>系统要求 <b>Android 8.0 及以上</b></li>
+          <li>无需账号即可使用</li>
+        </ul>
+      </div>
+
+      <figure class="hero-shot">
+        <img src="assets/screenshots/home-light.png" width="640" height="1138"
+             alt="Bookkeeper 首页：当前余额、本月支出与预算使用情况">
+        <figcaption>首页：余额、本月支出与预算进度</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ========== 功能介绍 ========== -->
+  <section id="features">
+    <div class="wrap">
+      <span class="eyebrow">功能介绍</span>
+      <h2 class="section-title">4 个核心功能，覆盖日常记账</h2>
+      <p class="section-lead">记录、管钱、复盘，需要的都在一个 App 里。</p>
+
+      <div class="grid">
+        <article class="card">
+          <div class="icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v3M12 17v3M4.9 7l2.1 2.1M17 14.9 19.1 17M4 12h3M17 12h3M4.9 17 7 14.9M17 9.1 19.1 7"></path>
+              <circle cx="12" cy="12" r="2.4"></circle>
+            </svg>
+          </div>
+          <h3>AI 辅助记账</h3>
+          <p>输入「昨天打车 18 元」这类口语化描述，AI 整理成一条待确认的草稿，确认后入账；不想用 AI 也可以自己填。</p>
+        </article>
+
+        <article class="card">
+          <div class="icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+            </svg>
+          </div>
+          <h3>手动记账</h3>
+          <p>金额、类别、日期自己填，几秒记一笔；流水里可按时间与类别筛选，随时点开修改或删除。</p>
+        </article>
+
+        <article class="card">
+          <div class="icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 12 12 3a9 9 0 0 1 7.8 4.5z"></path>
+            </svg>
+          </div>
+          <h3>预算管理</h3>
+          <p>设置月度总预算与分类预算，首页直接看到已花、还能花和预算进度，快超支时心里有数。</p>
+        </article>
+
+        <article class="card">
+          <div class="icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+              <path d="M8 2v4M16 2v4M3 10h18"></path>
+              <path d="M8 15h4"></path>
+            </svg>
+          </div>
+          <h3>月报分析</h3>
+          <p>按月汇总支出与收入、各分类占比，并提醒异常变化，一眼看清这个月的钱花在哪。</p>
+        </article>
+      </div>
+
+      <p class="note">
+        AI 只做辅助：解析结果会先给你一条草稿，确认后才入账；不想用 AI 时，手动记账同样完整可用。
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== 下载 ========== -->
+  <section id="download">
+    <div class="wrap">
+      <span class="eyebrow">下载</span>
+      <h2 class="section-title">下载 Android 版</h2>
+
+      <div class="download-card">
+        <div>
+          <h3>Bookkeeper · Android APK</h3>
+          <a class="btn btn-primary" href="downloads/bookkeeper-latest.apk" download
+             aria-label="下载最新版 Bookkeeper APK">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"></path>
+              <path d="M7 11l5 5 5-5"></path>
+              <path d="M4 20h16"></path>
+            </svg>
+            <span>下载最新版本 APK</span>
+          </a>
+        </div>
+
+        <table class="spec">
+          <caption style="position:absolute;left:-9999px;">安装包信息</caption>
+          <tbody>
+            <tr>
+              <th scope="row">最新版本</th>
+              <td id="spec-version">—</td>
+            </tr>
+            <tr>
+              <th scope="row">文件大小</th>
+              <td id="spec-size">—</td>
+            </tr>
+            <tr>
+              <th scope="row">更新日期</th>
+              <td id="spec-date">—</td>
+            </tr>
+            <tr>
+              <th scope="row">系统要求</th>
+              <td>Android 8.0（API 26）及以上</td>
+            </tr>
+            <tr>
+              <th scope="row">安装包类型</th>
+              <td>APK（内测签名）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 更新日志 ========== -->
+  <section id="changelog">
+    <div class="wrap">
+      <span class="eyebrow">更新日志</span>
+      <h2 class="section-title">版本更新记录</h2>
+      <div id="changelog-body" aria-live="polite">
+        <p class="muted-block">正在读取更新日志…</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-inner">
+      <img src="assets/logo/bookkeeper-logo.png" alt="" width="26" height="26">
+      <span>Bookkeeper · AI 辅助记账工具</span>
+      <nav class="foot-links" aria-label="页脚导航">
+        <a href="#features">功能介绍</a>
+        <a href="#download">下载 APK</a>
+        <a href="#changelog">更新日志</a>
+      </nav>
+    </div>
+    <p class="foot-note">
+      AI 记账结果会先给出草稿，需要你确认后才会入账。
+    </p>
+    <p class="foot-icp">
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2026147239号-1</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var CHANGELOG_PATH = 'versions/changelog.md';
+  var APK_PATH = 'downloads/bookkeeper-latest.apk';
+
+  /* ---------- 更新日志：极简 Markdown 渲染 ---------- */
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function inline(text) {
+    var out = escapeHtml(text);
+    out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+    return out;
+  }
+
+  // 把 changelog.md 转成发布卡片：每个 "## 标题" 是一张卡片，第一张标记为「最新」。
+  function renderChangelog(markdown) {
+    var lines = String(markdown)
+      .replace(/<!--[\s\S]*?-->/g, '')      // 维护用注释不显示
+      .replace(/\r\n?/g, '\n')
+      .split('\n');
+    var releases = [];
+    var current = null;
+    var openList = null;
+    var paragraph = [];
+
+    function closeList() {
+      if (openList && current) { current.html.push('</' + openList + '>'); }
+      openList = null;
+    }
+
+    function closeParagraph() {
+      if (paragraph.length && current) {
+        current.html.push('<p>' + inline(paragraph.join(' ')) + '</p>');
+      }
+      paragraph = [];
+    }
+
+    function closeBlocks() { closeList(); closeParagraph(); }
+
+    function openListOf(type) {
+      if (openList === type) { return; }
+      closeBlocks();
+      current.html.push('<' + type + '>');
+      openList = type;
+    }
+
+    function ensureRelease(heading) {
+      closeBlocks();
+      current = { title: heading, html: [] };
+      releases.push(current);
+    }
+
+    lines.forEach(function (raw) {
+      var line = raw.replace(/\s+$/, '');
+      var heading = line.match(/^##\s+(.*)$/);
+
+      if (heading) { ensureRelease(heading[1].trim()); return; }
+      if (/^#\s+/.test(line)) { return; }                    // 文档大标题不入卡片
+      if (/^\s*$/.test(line)) { closeBlocks(); return; }
+      if (/^---+$/.test(line)) { closeBlocks(); current = null; return; }
+      if (!current) { return; }                              // 第一个 "## " 之前的内容一律忽略
+
+      var sub = line.match(/^###\s+(.*)$/);
+      if (sub) { closeBlocks(); current.html.push('<h4>' + inline(sub[1].trim()) + '</h4>'); return; }
+
+      var bullet = line.match(/^\s*[-*]\s+(.*)$/);
+      if (bullet) {
+        openListOf('ul');
+        current.html.push('<li>' + inline(bullet[1]) + '</li>');
+        return;
+      }
+
+      var ordered = line.match(/^\s*\d+\.\s+(.*)$/);
+      if (ordered) {
+        openListOf('ol');
+        current.html.push('<li>' + inline(ordered[1]) + '</li>');
+        return;
+      }
+
+      // 列表项的续行（缩进但无标记）：并入上一条列表项
+      if (openList && current.html.length) {
+        var last = current.html.length - 1;
+        current.html[last] = current.html[last].replace(
+          /<\/li>$/,
+          ' ' + inline(line.trim()) + '</li>'
+        );
+        return;
+      }
+
+      closeList();
+      paragraph.push(line.trim());    // 连续正文行合并为同一段
+    });
+
+    closeBlocks();
+    if (!releases.length) { return ''; }
+
+    return releases.map(function (release, index) {
+      return '<article class="release">' +
+        '<div class="release-head">' +
+        '<h3>' + inline(release.title) + '</h3>' +
+        (index === 0 ? '<span class="badge">最新</span>' : '') +
+        '</div>' +
+        release.html.join('\n') +
+        '</article>';
+    }).join('\n');
+  }
+
+  // 从更新日志里取第一个版本号（形如 v0.1.2 / 0.1.2），作为「最新版本」展示。
+  function firstVersion(markdown) {
+    var match = String(markdown).match(/^##\s+[^\n]*?v?(\d+\.\d+(?:\.\d+)?)/m);
+    return match ? match[1] : '';
+  }
+
+  function applyVersion(version) {
+    if (!version) { return; }
+    var hero = document.getElementById('hero-version');
+    var spec = document.getElementById('spec-version');
+    if (hero) { hero.textContent = 'v' + version; }
+    if (spec) { spec.textContent = 'v' + version; }
+  }
+
+  function loadChangelog() {
+    var body = document.getElementById('changelog-body');
+    if (!body) { return; }
+
+    if (typeof fetch !== 'function') {
+      body.innerHTML = '<p class="muted-block">当前浏览器不支持自动读取，' +
+        '请直接查看 <a href="' + CHANGELOG_PATH + '">versions/changelog.md</a>。</p>';
+      return;
+    }
+
+    fetch(CHANGELOG_PATH, { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) { throw new Error('HTTP ' + response.status); }
+        return response.text();
+      })
+      .then(function (markdown) {
+        var html = renderChangelog(markdown);
+        if (!html) { throw new Error('更新日志内容为空'); }
+        body.innerHTML = html;
+        applyVersion(firstVersion(markdown));
+      })
+      .catch(function (error) {
+        body.innerHTML =
+          '<p class="muted-block">暂时无法自动读取更新日志（' + escapeHtml(error.message) +
+          '）。如果你是双击 index.html 打开的页面，请改用本地服务器访问，' +
+          '或直接查看 <a href="' + CHANGELOG_PATH + '">versions/changelog.md</a>。</p>';
+      });
+  }
+
+  /* ---------- 安装包信息：通过响应头获取大小与更新日期 ---------- */
+
+  function formatSize(bytes) {
+    if (!bytes) { return ''; }
+    var mb = bytes / 1024 / 1024;
+    return mb >= 1 ? mb.toFixed(1) + ' MB' : Math.round(bytes / 1024) + ' KB';
+  }
+
+  function loadApkInfo() {
+    if (typeof fetch !== 'function') { return; }
+
+    fetch(APK_PATH, { method: 'HEAD', cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) { throw new Error('HTTP ' + response.status); }
+
+        var size = formatSize(parseInt(response.headers.get('Content-Length') || '', 10));
+        var modified = response.headers.get('Last-Modified');
+
+        if (size) {
+          var heroSize = document.getElementById('hero-size');
+          var specSize = document.getElementById('spec-size');
+          if (heroSize) { heroSize.textContent = size; }
+          if (specSize) { specSize.textContent = size; }
+        }
+
+        if (modified) {
+          var date = new Date(modified);
+          if (!isNaN(date.getTime())) {
+            var text = date.getFullYear() + '-' +
+              String(date.getMonth() + 1).padStart(2, '0') + '-' +
+              String(date.getDate()).padStart(2, '0');
+            var specDate = document.getElementById('spec-date');
+            if (specDate) { specDate.textContent = text; }
+          }
+        }
+      })
+      .catch(function () { /* 拿不到就保留占位符，不影响下载 */ });
+  }
+
+  loadChangelog();
+  loadApkInfo();
+})();
+</script>
+
+</body>
+</html>
