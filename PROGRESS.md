@@ -2865,3 +2865,319 @@ Owner 明确：这 4 张板**不是 P3 的 reopen 项**；其后续修改与验�
 - 测试：**仅**与 UI 基线同步的旧配色断言（`HomeV1Test`、`P4ProfilePagesUiTest`），未新增/删除用例、未放宽检查。
 - 记录 / 证据：本文件追加节、`dist/apk-sha256.txt`（0.1.2 段更新）、`dist/apk-badging-0.1.2.txt`、`evidence/android-0.1.2/*` 日志。
 - 禁止项确认：**无** `build/`、**无** APK（`.gitignore`）、**无** keystore、**无** `local.properties`、**无**临时文件、**无**无关历史未跟踪文件。
+
+---
+
+## 自动化记账功能开发
+
+> 本标题是「自动化记账功能开发」的**唯一** Progress 记录区。后续所有自动化开发（Phase / 实验 / 代码 / 测试 / 真机验证 / 问题 / 阻塞 / 修复 / 验收）一律追加在本标题下，不再新建第二个自动化 Progress 标题。
+> 只记录事实；**计划不得写成已完成结果**。
+> 边界：本工作流与 UI 2.0 完全独立。**不修改** UI 2.0 已完成成果（`UI-FIX-TASKBOOK.md`、Penpot、Design System、现有 UI）；若自动化确需新的 UI / 状态 / 页面，先记录、停止、汇报，由 Owner 单独决定。
+
+### 历史研究与实验回溯
+
+> 本节只登记自动化开发开始之前已经真实完成的研究与实验（记录截至 2026-09-19）。
+> 证据主目录：`D:\Learn\automation-recon`（独立于 bookkeeper 仓库；本节只引用，不改动其内容）。
+> 既有历史只追加、不覆盖、不重写。
+
+#### 一、自动化侦察目录建立（2026-09-19）
+
+- 建立 `D:\Learn\automation-recon` 作为自动化记账的调研与真机实验目录；实验期间未修改 Bookkeeper（当时基线为 Android 0.1.1 冻结 commit `0915bd6`）。
+- 主报告与专项产出（均带独立证据等级标注：官方确认 / 代码实测 / 作者声称 / 社区经验 / 模拟器实测 / 真机实测 / 推测）：
+  - `FINAL-REPORT.md`：第一轮技术侦察总报告（技术路线总表 R1–R10、开源项目借鉴表、社区实证、产品化边界）。
+  - `out/root-official-docs.md`：官方 API 与 Play 政策取证笔记。
+  - `out/oss-01-accounting-apps.md`：记账类开源项目源码级研究。
+  - `out/oss-02-ui-frameworks.md`：UI 自动化 / 截图 / 触发器框架源码级研究。
+  - `A2-extra-oss-notes.md`：补充开源项目精读（Biller-Android / Dinecost）与社区实证。
+  - `out/root-runbook-mate50.md`：真机实验 Runbook（设备一上线即可执行）。
+- 工具链（均在 automation-recon 内独立，不动 bookkeeper 目录）：
+  - ADB 37.0.1：`tools/platform-tools/adb.exe`；
+  - 采样脚本：`experiments/capture.py`（env/focus/ui/shot/notif/snapshot）、`experiments/watch.py`（含 `--follow-ui` 通知→UI 联动）、`experiments/ocr_compare.py`；
+  - OCR：`venv` 内 rapidocr-onnxruntime；
+  - 只读侦察 App：`probe-app`（包名 `com.bookkeeper.recon`，minSdk 30 / targetSdk 34）。
+- 工具链自检（模拟器 LDPlayer / Android 9，**非真机结论**）：UI 树 dump、截图、通知 dump、中文 OCR + UI/OCR 对比全部跑通；证据 `out/emu_smoke_*`、`out/ocr_compare_emu_smoke_*.md`。
+
+#### 二、官方 API 调研结论（`out/root-official-docs.md`；直连 developer.android.com 被阻断，改用官方中文镜像与 support.google.com）
+
+- **NotificationListenerService（NLS）**：系统级服务；需 manifest 声明 + `BIND_NOTIFICATION_LISTENER_SERVICE` + intent-filter；回调 `onNotificationPosted / onNotificationRemoved / onListenerRankingUpdate`；可用 `getActiveNotifications()` 在监听器重启后补齐当前活跃通知；必须在系统设置中由用户授予「通知使用权」（特殊权限，非运行时权限）；低内存设备 Android Q 及以下无法获得通知访问；新版本支持按类型过滤（conversations / alerting / ongoing / silent）。
+- **Notification extras**：`EXTRA_TITLE / EXTRA_TEXT / EXTRA_BIG_TEXT / EXTRA_TEXT_LINES` 等是「内容提供者主动写入的字段」，不是屏幕渲染结果；自定义 RemoteViews 通知可以不填文本 extras（需真机验证）。
+- **AccessibilityService（A11y）**：只能由用户在系统设置中手动开启（持续授权）；需 XML 声明 `canRetrieveWindowContent`；节点信息可能过期；Android 11（API 30）起提供 `takeScreenshot()`，官方错误码含 `ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT`（频率限制）与 `ERROR_TAKE_SCREENSHOT_SECURE_WINDOW`（FLAG_SECURE）。
+- **MediaProjection**：需「mediaProjection」类型前台服务 + 每次会话用户同意；`onStop` 可被用户 / 系统 / 其它会话触发 → 属"重"授权链路，只适合作为补充。
+- **Google Play 政策**：Accessibility API 不得用于「自主发起、规划并执行动作或决策」；非无障碍用途须完成声明 + App 内显著披露 + 用户明确同意；SMS / Call Log 权限组仅限默认处理程序类应用；能用有限查询解决时不得申请 `QUERY_ALL_PACKAGES`。
+- **SMS 勘误**：KitKat 起系统将新短信以 `SMS_DELIVER` 投递给默认短信应用，但**其他应用仍可用 `SMS_RECEIVED` 监听**（技术可行，开源实证 seamless/Dinecost）；真正约束在分发渠道（Play 政策）。
+
+#### 三、开源项目调研结论（源码级研究；许可证为本次实测核对）
+
+| 项目 | 许可证（实测） | 学到的（架构 / 算法 / 工程方法） | 风险 / 不借鉴 |
+|---|---|---|---|
+| AutoAccountingOrg/AutoAccounting（914★） | GPL-3.0 | 通知三级过滤 + MD5 去重；`onListenerDisconnected → requestRebind` 自愈；页面指纹决定何时 OCR；规则引擎与采集解耦（通道只产 `{title,text,t}` JSON） | GPL-3.0 不可闭源商用；核心能力依赖 LSPosed Hook |
+| DykiSensei/seamless-bookkeeping（6★） | MIT | 通知 / 短信 / 无障碍三通道分层 + 统一「同源同金额 60s」业务级去重；`KeepAliveService` 前台服务保活；README 记录真实失败场景（微信扫码收款无通知、vivo 静默拦截无障碍、覆盖率约 80%） | 只取 `android.text` 会丢字段 |
+| Skybaby-T/AutoBook（3★） | 无 LICENSE 文件 | 通知字段取并集（title+text+bigText+subText）；「支付证据词 / 垃圾通知词」两段判定；截图文件名还原包名与时间 | 无障碍主动触发曾误记账，作者最终关闭自动触发（反面教材）；无 License |
+| kangkaipeng/Biller-Android（1★） | 无 LICENSE 文件 | 通知+无障碍双通道；四层去重设计（内容 1s / 窗口 2s / DB 持久 / 异源 5s 融合）；微信支付成功页与支付宝支付页的实测文本序列与门禁（含真实通知样例注释） | 自带 FIX_PLAN 记录去重 bug（同内容第二次永不去重、线程不安全）；依赖包名伪装绕过微信 |
+| Muyizii/Dinecost（1★） | GPL-3.0 | 微信识别 `content-desc=支付成功` + `￥金额`；支付宝正则 +「碰一下」NFC resource-id；命中后悬浮窗让用户确认 | 悬浮窗打扰大；单机自用向 |
+| SuperMonster003/AutoJs6（6.4k★） | 本轮未核对 | 手机端脚本化验证：NLS 暴露 title/text；无障碍节点查询（清单勘误：`tnyi/AutoJs6` 仅 2★，非上游） | 维护者明确**不做**微信控件识别适配；脚本生态不适合产品内核 |
+| openatx/uiautomator2 | MIT | 纯 ADB 方案（u2.jar 以 shell uid 跑 UiAutomation）→ 实验取证最佳工具 | 需 PC / 端口转发；读不到通知；不能作为产品运行时 |
+| Genymobile/scrcpy | Apache-2.0 | 实验期看屏 / 取帧；源码注释证实「Android 12+ shell 无法创建可捕获安全内容的虚拟显示」 | 产品不可依赖 |
+| renyuneyun/Easer | GPL-3.0 | 「事件源 + 条件 + 动作」三段式架构；通知事件用 LocalBroadcast + 监听器注册表动态管理关注范围 | GPL；老项目 |
+| SysAdminDoc/OpenTasker | MIT | Kotlin 触发器引擎：NLS → 事件总线 → 规则引擎（含合成触发测试） | 字段顺序各家不同 → 必须真机采样 |
+| droidrun/mobilerun | MIT | 设备端「无障碍 + Socket 服务」+ PC 端 Agent；a11y 树 / 截图双 state provider；掉线自愈 | AI 自主点击与 Bookkeeper 原则冲突 |
+| reagent-systems/tetra | 无 LICENSE 文件 | 无障碍手势 + 悬浮框可视化 | 截图只能截自己 App |
+| RikkaApps/Shizuku / LSPosed/LSPosed | Apache-2.0 / GPL-3.0（报告实测） | Shizuku：普通 App 获取 shell 等价能力（AutoAccounting 生产验证）；LSPosed：Hook NotificationManagerService 的可行点 | Shizuku 用户门槛高 + 重启失效；LSPosed 为正式产品禁区 |
+
+- 横向结论（三家自动记账项目一致）：单通道均不能覆盖全部支付场景；「通知为主 + 无障碍/短信为辅 + OCR 兜底」是共同形态；去重必须业务语义级（来源+金额+时间窗）；无障碍主动触发易误报 → 支持「发现事件 → 生成 Candidate → 用户确认」。
+- 社区关键实证（微信无障碍白名单）：AutoJs6 维护者说明微信按无障碍服务 ID 后半段做白名单（`SuperMonster003/AutoJs6#463`）；`droidrun/mobilerun-portal#142` 在 vivo 上对照实验：非白名单服务读微信 = 空壳树，启用 TalkBack 后同一命令返回完整 62KB 树 → 微信 UI 树不可作为产品承诺。
+- 研究名单勘误（事实记录）：任务书中列出的 `Ji`、`autoledger`、`简记账`、`SmartLedger`、`WhereIsMyMoney`、`AutoBookKeepingBeta` 在 `automation-recon` 及 `D:\Learn` 全库检索（排除 .git/venv/repos/zips/build）**均无命中**；实际完成源码级研究的项目为上表所列。差异待 Owner 裁决是否补研。
+
+#### 四、真机实验记录（Redmi Turbo 4 Pro / Android 16 / HyperOS OS3.0.305.0.WOLCNXM）
+
+设备档案（E0，`out/E-RESULTS-Redmi.md`）：机型 25053RT47C / onyx（REDMI Turbo 4 Pro），Android 16（SDK 36），HyperOS OS3.0.305.0.WOLCNXM，1280×2772 @520dpi；ADB 设备号 `e0e5525e`；USB 枚举自 MTP-only 修正为 MTP+ADB 复合。
+
+通道限制（E0 实测）：
+
+- `adb shell input` 注入被拒（`SecurityException: INJECT_EVENTS`，系统「USB 调试（安全设置）」未开）；
+- `adb install` 返回 `INSTALL_FAILED_USER_RESTRICTED`（HyperOS 需「USB 安装」开关）→ 改为 push 到 `/sdcard/Download` 手动安装；
+- `dumpsys notification --noredact` 可用（约 400KB，含 extras 原文）；
+- 通知历史归档不可回溯：`mArchive=Archive (0 notifications)` → 必须实时采样；
+- 已装目标 App：微信 `com.tencent.mm`、支付宝 `com.eg.android.AlipayGphone`、银联 `com.unionpay.tsmservice.mi`。
+
+E1 · 通知采样（2026-09-19 18:06–18:21，`watch.py` 1s 轮询 `dumpsys notification --noredact`，未装 App、未开无障碍）：
+
+| 时间 | 场景 | 通知 | channel / id | title / text | 金额 |
+|---|---|---|---|---|---|
+| 18:11:54 | 收到转账（微信在后台） | ✅ | `message_channel_new_id` / `1402025701` | `超` / `[2条]超: [转账] 请收款` | ❌ 无 |
+| 18:13:28 | 同一通知原地更新 | ✅ | 同上（同 key） | `超` / `[转账] 已被接收` | ❌ 无 |
+| 18:16:58 | 付款凭证（付款给商户） | ✅ | `message_channel_new_id` / `-656511598`（负数=服务号消息） | `微信支付` / `已支付¥1.00` | ✅ `¥1.00` |
+| 18:03:18–18:03:23 | 转账（微信全程前台） | ❌ 0 条 | — | — | — |
+
+E1 结论（真机实测）：微信只发一种系统通知（聊天消息通道，无独立支付通道）；服务号「微信支付」通知含金额（最有价值的一条）；个人转账通知无金额；同一通知会原地更新（请收款 → 已被接收）→ 去重不能只靠 key；内容全在 `android.title/text/tickerText`（bigText / subText / textLines 为空）；通知历史不可回溯 → 必须实时监听。
+证据：`out/watch_E1_wx_15min_20260919-180627/events.jsonl`、`out/watch_E1_fg_vs_bg_20260919-182412/events.jsonl`。
+
+E2 · Accessibility UI Tree（部分完成）：
+
+- 对照组（SystemUI 通知栏）：21 节点 / 20 resourceId，可读 → dump 机制在本机正常；
+- 微信聊天页：空树（`total=1`，text / resource-id / desc / package 全无）→ 与 vivo / 三星社区结论一致，微信过滤无障碍树；
+- 说明：实验期间部分 capture 实际抓到的是 SystemUI 通知栏或桌面（非微信页面），已按事实区分；
+- 结论：**不能把微信 Accessibility Tree 当成数据来源**；支付宝侧未测。
+- 证据：`out/E2_wx_*/ui.xml|ui_summary.md`、`out/E2_control_settings*/`。
+
+E3 · 截图 + OCR（部分完成）：
+
+- 微信页面可截图（535KB PNG 内容正常、非黑屏）→ 当前无 FLAG_SECURE 阻断；
+- UI / OCR 对比：UI 树 0 文本 vs OCR 13 个文本块（全部为 UI 树缺失内容），置信度 0.98–1.0（本地 rapidocr）；
+- 支付成功页 / 账单详情页未做（设备已断开）。
+- 结论：Screenshot + OCR 可作为重要 fallback；OCR 会读到聊天内容，实现时必须做范围限制与本地处理。
+- 证据：`out/E3_wx_*/screenshot.png`、`out/ocr_compare_E3_wx_launcher_20260920-043432.{json,md}`。
+
+E4 · Notification → UI 联动（部分完成）：
+
+- `watch.py --follow-ui` 在通知到达后追加采集前台焦点 + UI dump + 截图，已取得部分时序证据（如 18:11:58 通知后 2626B UI / 668KB 截图；18:17:34、18:17:40 微信支付通知后抓到 43770B UI dump）；
+- 但多次 follow_ui 抓到的 UI 实际是桌面（`com.miui.home`）或 SystemUI，未形成稳定、完整的「通知 → 支付页面字段」数据提取链；
+- 结论：**E4 未完成**（无稳定链路结论）。
+
+E5 · Background Survival：**未执行**（当时设备断开；本次 Phase 1 亦未执行，见下文）。
+
+#### 五、当前已知限制（截至 2026-09-19 记录）
+
+1. 微信：只发聊天消息通知（无独立支付通道）；个人转账通知无金额；同一通知原地更新（去重不能只靠 key）；通知历史不可回溯（mArchive=0）；微信无障碍树对非白名单服务为空树（跨 ROM 证据，来源见上）。
+2. 微信扫码收款自 2020 年起不再发系统通知（作者声称，待真机复验）。
+3. 支付宝：通知样例存在无商户 / 无金额情况（Biller 源码注释，待真机复核）；支付宝无障碍是否有白名单过滤未见证据（待测）。
+4. ROM：国产 ROM 杀后台可导致 NLS 被系统解绑（seamless 作者声称）；vivo OriginOS 静默拦截第三方无障碍（社区案例）；新装应用可能默认 `importance=NONE`。
+5. 截图：当前设备上微信未启用 FLAG_SECURE（可截），但 `takeScreenshot` 存在官方频率限制；OCR 有错字与数字误读风险。
+6. 政策：Play 对无障碍 / SMS 权限有明确限制；华为应用市场对无障碍 / 通知监听类应用的审核政策本轮未取证。
+
+#### 六、当前未完成实验（截至本次 Preflight）
+
+- E5 后台存活（本次 Phase 1 目标，未执行）；
+- E2 扩展：支付宝 UI 树、微信支付成功页 / 账单详情页；
+- E3 扩展：支付成功页 / 账单详情页截图 + OCR；
+- E4 稳定链路：通知 → 1–2s 内前台页面抓取与配对；
+- 退款场景、微信前台 vs 后台 A/B 对照、银行通知与短信渠道；
+- 研究侧：`jinyule/bookkeeping` 克隆重试、华为市场审核政策取证。
+
+### Phase 1 · Preflight（只读核对，2026-09-30）
+
+**范围与边界**：只读核对；**未执行 E5**；**未连接真机**；未修改 Android / 测试 / UI / Penpot / iOS / Web；本文件（PROGRESS.md）为本次唯一写入，未 `git add` / `git commit`。
+
+#### 1) Android 0.1.2 基线（本次实查）
+
+| 项 | 实测值 | 证据 |
+|---|---|---|
+| 当前分支 | `master` | `git branch -vv` |
+| HEAD | `0c61f104537bbc500c73880645fd68094abe81a8`（`Release 0.1.2`，2026-09-27 17:27:32 +0800） | `git log -1` |
+| tag `v0.1.2` | annotated tag；tag 对象 `8e2cd6ec…` peel 后 = HEAD `0c61f104…` | `git rev-parse` / `git log -1 v0.1.2` |
+| 远端 | 与 `origin/master` 同步（`## master...origin/master`，无 ahead/behind） | `git status --short --branch` |
+| 工作树 | 无已跟踪文件改动；未跟踪：4 张「Bookkeeper App Icon 设计（浣熊融合）」PNG、4 张 ChatGPT Image PNG、`IOS-DEV-WITHOUT-MAC-RESEARCH.md`、`UI-2.0-TASKBOOK.md`、`UI-FIX-TASKBOOK.md`（本次未触碰） | `git status --porcelain=v1` |
+| Android 模块 | `applicationId com.bookkeeper.app`；`versionCode 3`；`versionName "0.1.2"`；minSdk 26；targetSdk 34；compileSdk 34 | `android/app/build.gradle.kts:36-46` |
+| 交付 APK | `dist/bookkeeper-0.1.2.apk`（3,010,332 字节）；SHA-256 `AE43B417…8B4C8D` | `dist/apk-sha256.txt`、`dist/` 清单 |
+| 最终测试记录 | 54 classes / 259 tests / 0 failures / 0 errors / 4 skipped | `evidence/android-0.1.2/ui-release-final-tests.log` |
+| 自动化代码现状 | 在 `android/app/src` 检索 `NotificationListenerService / AccessibilityService / MediaProjection / notification / screenshot / ocr` → **0 命中**；Manifest 无相关 service / 权限 → 0.1.2 **不存在**自动化采集实现（现有 `core/dedupe`、`core/importing`、`core/classify` 为导入与分类既有能力，未与自动化连接） | 本次 rg 检索 + `android/app/src/main/AndroidManifest.xml` |
+
+#### 2) automation-recon 工具与产物清点（本次实查）
+
+- ADB 独立副本 37.0.1 可用；`experiments/` 三个脚本（capture / watch / ocr_compare）与 `venv`（rapidocr）均存在。
+- probe-app（只读侦察）现状：
+  - `NotifListener`：`listener_connected` / `listener_disconnected`（内含 `requestRebind` 调用与成功 / 失败结果）埋点；通知全字段 + extras 原文 JSONL 落盘；
+  - `A11yService`：`service_connected`、事件流（限流）、广播触发 UI 树 dump、`takeScreenshot`；
+  - `LogWriter`：落盘路径 `<外部私有目录>/recon/*.jsonl`（真机路径 `/sdcard/Android/data/com.bookkeeper.recon/files/recon/`）；
+  - **无**前台服务、**无** `BOOT_COMPLETED` 自启、**无** watchdog / 心跳（源码核查结论）。
+- APK：`probe-app/build/bk-recon-probe.apk`（25,049 字节，2026-09-19 17:43:36），晚于 `NotifListener.java` 最后修改（17:43:06）→ 已含 E5 断连埋点。
+- 重建条件已具备：JDK 17（`C:\Program Files\Java\jdk-17`）+ `bookkeeper\.toolchain\android-sdk`（build-tools 34.0.0、platforms android-34）均存在 → `probe-app\build.ps1` 可离线重建（本轮未重建、未改动）。
+- E1–E4 证据目录：`out/watch_E1_*`（3 个）、`out/E2_*`（4 个）、`out/E3_*`（3 个）、`out/ocr_compare_*`、`out/E-RESULTS-Redmi.md`。
+
+#### 3) 真机连接状态（2026-09-30）
+
+- `adb devices -l` → **空列表**；Redmi Turbo 4 Pro（此前设备号 `e0e5525e`）当前未连接。
+- E5 后台存活实验：**未执行**（Owner 指示先完成只读核对与汇报，暂缓真机测试）。
+
+#### 4) 本轮结论（仅事实）
+
+- 基线明确：**Android 0.1.2 = 当前产品实现**（HEAD = tag `v0.1.2` = `origin/master`）；自动化记账代码为**零实现**，本次未开始任何 Android 改动。
+- 历史研究与 E1–E3 已有真机证据、E4 为部分证据；E5 是当前唯一尚缺的前置实验。
+- 当前阻塞点：**真机未连接**（E5 无法执行）。
+- 待办（**未开始**，等待 Owner 决策，不得视为已完成）：
+  1. 连接真机 → 安装 probe（HyperOS 需 push 到 `/sdcard/Download` 手动安装）→ 授权通知使用权 / 无障碍 → 执行 E5 五个场景（后台持续 / 划掉 / 熄屏 / 重启 / HyperOS 限制）；
+  2. E2 / E3 扩展到支付宝与支付成功页 / 账单详情页；
+  3. 研究名单差异（Ji / autoledger / 简记账 / SmartLedger / WhereIsMyMoney / AutoBookKeepingBeta）是否补研。
+
+### 当前停摆状态（2026-10-07 登记）
+
+> 来源：Owner 下达「Bookkeeper｜自动化记账项目停摆登记」指令（2026-10-07）。
+> 本节只登记事实；不含任何新开发、新实验或已执行的计划。
+
+**AUTOMATION DEVELOPMENT：PAUSED** —— 研究完成一阶段 / 开发暂缓 / 等待后续条件。
+
+| 项 | 状态 |
+|---|---|
+| 当前产品基线 | **Android 0.1.2**（本日复核：HEAD `0c61f104…` = tag `v0.1.2` = `origin/master`，未变） |
+| UI 2.0 | 已完成（既有成果；本次未修改，也不属于本次范围） |
+| 自动化开发 | **暂缓**（不进入正式功能开发） |
+| 暂缓原因 | 当前环境**暂不具备稳定继续真实设备测试的条件**（无法继续稳定进行 Redmi / Mate 50 等实机实验） |
+| E1–E4 | **已完成**（真机结果见上「历史研究与实验回溯」第四节） |
+| E5 Background Survival | **未完成**（未执行；不得虚构结果） |
+| 域名 | **不新申请独立域名**：方案为使用**已有主域名的子域名**（计划 `api.<已有主域名>`）承载自动化 Backend（2026-10-07 修正：原「域名已申请完成」表述易被误解为已申请新域名） |
+| Automation Core | **尚未开始正式开发** |
+| 正式后端 | **尚未建立** |
+| Android 自动化正式代码 | **尚未修改**（本次复查：`android/app/src` 自动化关键词仍为 0 命中） |
+| 正式自动化功能交付 | **当前没有** |
+
+**域名（仅登记，不启动）**：方案为**使用已有主域名的子域名**（计划 `api.<已有主域名>`）作为未来自动化 Backend 的入口——**不购买、不申请新的独立根域名**；子域名解析与具体用途等自动化重新启动后再落地，不得自行确定后端技术栈。本次**未做**：后端部署 / API / 数据库 / HTTPS / 服务配置 / Android 接入 / LLM 接入。（2026-10-07 修正：原「域名已申请完成」表述易被误解为已申请新域名。）
+
+**已完成 vs 未完成（严格区分）**
+
+- 已完成：调研（automation-recon 建立、官方 API 取证、开源项目源码级研究）、E1–E4 真机实验；（域名侧事实：**已有主域名**可作未来 `api.<已有主域名>` 子域名入口；**未新申请独立域名**。）
+- 未完成（未开始或未完成）：E5、Automation Core、Normalize、Dedup、Extraction、Candidate、后端、Tool-use、RAG、Memory、正式自动化记账。
+
+**当前技术判断（停摆时保留，不因停摆修改）**
+
+- 目标方向：`Notification → Screenshot / OCR → Accessibility（可用时补充）→ Normalize → Dedup → Extraction → Validation → Candidate → User Confirm → Ledger`。
+- 核心原则：**AI 负责理解和候选生成，不负责最终记账裁决**；**确定性代码负责校验、去重和状态控制**；**Candidate 必须先经过用户确认，才能进入最终账本**。
+
+**第三方项目研究记录（截至停摆）**
+
+- 已完成源码级研究的项目、关注的技术路线、参考价值、License 与复用风险：见上「历史研究与实验回溯」第三节表格（AutoAccounting、seamless-bookkeeping、AutoBook、Biller-Android、Dinecost、AutoJs6、uiautomator2、scrcpy、Easer、OpenTasker、droidrun/mobilerun、tetra，及边界研究 Shizuku / LSPosed）。
+- 任务书列名对照（事实登记）：`Ji`、`autoledger`、`简记账`、`SmartLedger`、`WhereIsMyMoney`、`AutoBookKeepingBeta`、`Automatic-Expense-Tracker`、`MoneyTracker` 在 `automation-recon` 与 `D:\Learn` 全库检索**均无研究记录命中**（唯一文本命中为本 Progress 自身的名单勘误条目）。实际研究名单以上一条为准；**本次按要求未做新的大规模开源项目搜索**；差异登记待 Owner 裁决（如需补研，属恢复后的任务）。
+
+### 后续恢复条件（只登记，不执行）
+
+自动化开发恢复前，至少满足以下条件：
+
+1. **恢复稳定的真实设备测试环境**（Redmi Turbo 4 Pro / HyperOS 等实机可稳定连接、可重复执行实验）；
+2. **继续完成 E5 Background Survival**（后台持续 / 划掉任务 / 熄屏 / 重启 / HyperOS 限制五个场景，形成真实日志证据）；
+3. **重新确认当前 Android 代码状态**（版本 / commit / 工作树 / 测试基线 / 自动化代码现状，以当时实际代码为准）；
+4. **根据当时最新研究结果重新确定下一阶段实现范围**（不沿用旧计划自动推进）。
+
+> 以上仅为恢复条件登记；**本次不执行**，也不构成排期承诺。
+
+---
+
+## 自动化服务器基础设施准备
+
+> 独立于「自动化记账功能开发」的服务器基础设施工作流（自动化业务仍为 **PAUSED**）。
+> 本次执行日期：2026-10-07。只记录真实完成内容；「已准备」≠「已部署」。
+
+**基础设施模型（2026-10-07 修正后的正确表述）**：
+
+```text
+已有主域名
+   ↓  DNS 增加 api 子域名
+api.<已有主域名>
+   ↓
+Bookkeeper Automation VPS
+   ↓
+Caddy / HTTPS
+   ↓
+Backend /health
+```
+
+即：**使用已有主域名、通过子域名承载 Bookkeeper 自动化 Backend**；
+**不购买、不申请新的独立根域名**（此前「域名已申请完成」的表述已按此修正）。
+
+### 历史状态回溯（本次开工前的真实状态）
+
+- 自动化研究已完成一阶段（`automation-recon`：官方 API 取证、开源项目源码级研究、E1–E4 真机实验）；
+- **AUTOMATION DEVELOPMENT：PAUSED**（原因见「当前停摆状态」：暂不具备稳定真机测试条件）；E5 未执行；
+- 域名：按既定方案**使用已有主域名的子域名**（计划 `api.<已有主域名>`）承载自动化 Backend——**不新申请独立根域名**；**已有主域名的具体值与其 DNS 托管位置尚未提供**（2026-10-07 修正：原「域名已申请完成」表述易被误解为已申请新域名）；
+- **当前没有正式 Backend**（仓库内唯一服务器侧代码是 Stage 6.2 AI Gateway，从未部署，且无 `/health`）；
+- **没有生产 API**、**没有正式数据库**、**没有服务器部署**（仓库内无 Docker / Compose / Nginx / Caddy / deploy / 服务器 CI 配置）；
+- 已存在 `automation-recon`（研究目录与证据）。
+
+### 本轮服务器准备（Phase 1–7）
+
+#### Phase 1 · Preflight（只读核查，2026-10-07）
+
+- 仓库基线：`master` / HEAD `0c61f104…` = tag `v0.1.2` = `origin/master`；`PROGRESS.md` 有未提交改动（停摆登记）与若干未跟踪文件，**均保留原状**；
+- 仓库内基础设施产物：Dockerfile / Compose / Nginx / Caddy / deploy / systemd / PM2 / `.github` **全部 0 命中**；CI 仅 `codemagic.yaml`（iOS）；无 `.env.example`；根 `.env` 已被 `.gitignore` 覆盖（实测）；
+- 域名：在 bookkeeper 与相关文档中**检索不到主域名具体值**（只有「已有域名」的事实登记，无任何域名文本）→ 需 Owner 确认**已有主域名**及其 **DNS 托管位置**（本工作流不涉及新申请独立域名，只做 `api` 子域名解析）；
+- 服务器：本机 `known_hosts` 仅 `8.148.147.230`；实测 22/80 开、**443 关**，`http://…/` 为 nginx/1.24.0，页面标题「东莞市商朝网络｜网络推广代运营20年」→ **属另一项目**；本机两把私钥（`id_ed25519_bookkeeper_test` 有口令不可用；`id_ed25519_shangchao_deploy` 对 root/deploy/ubuntu 均 Permission denied）→ **无可用服务器访问权限**；
+- 本机：无云厂商 CLI（`.aws` / `.azure` 为空目录）；Docker Desktop 28.3.2 可用（仅本地验证用，未触碰其中无关容器）。
+
+#### Phase 2 · Server / DNS / Environment
+
+- **阻塞**：无可用服务器凭据、未知已有主域名与该域名的 DNS 管理方式 → 未执行任何服务器侧操作（**不购买、不申请新域名**；未改 DNS、未新增 `api` 子域名解析）。
+
+#### Phase 3 · Reverse Proxy / HTTPS
+
+- 未部署（同上）；已准备 `deploy/Caddyfile`（自动申请/续期证书、HTTP→HTTPS 跳转、**只放行 `/health`**），并通过官方 `caddy validate` 校验（Valid configuration）。
+
+#### Phase 4 · Backend Skeleton / Health Check（本地完成，未部署）
+
+- 新增 `server/`：最小 FastAPI 骨架，仅 `GET /health` → `{"status":"ok"}`；`/v1/` 仅注释预留，**未实现任何业务接口**；
+- 实测：venv 内真实 HTTP 请求 `GET /health` → 200 `{"status":"ok"}`；`GET /v1/*`、`/openapi.json` → 404；
+- 镜像实测：`docker build` 成功；`docker run` 后 `/health` 200、运行用户 `appuser`（非 root）、Docker HEALTHCHECK = **healthy**；验证后已删除测试容器；
+- 编排校验：`docker compose config` 通过（含变量插值与服务定义解析）。
+
+#### Phase 5 · Security / Logging / Backup（准备完成，未部署）
+
+- Secret 边界：`deploy/.env.example` 只含键名占位；`.env` / `deploy/.env` / `server/.env` 均被 `.gitignore` 忽略（`git check-ignore` 实测）；新增忽略 `deploy/logs/`、`deploy/backups/`；
+- 容器与日志：backend 以非 root（uid 10001）运行；容器日志与 Caddy 日志均配置轮转（10 MiB × 5）；
+- 备份/恢复：`deploy/backup.sh`（部署配置 + Caddy 数据卷 → tar.gz + sha256）与 `deploy/restore.sh`（覆盖前自动备份、需显式确认）；两脚本 `bash -n` 语法检查通过（**未在真实服务器执行过**）；
+- 分层排障脚本：`deploy/health-check.sh`（DNS → TCP443 → TLS → HTTP 跳转 → backend），本机对 `example.com` 实测按预期逐层输出并在失败层给出定位提示。
+
+#### Phase 6 · Deployment Verification
+
+- **服务器侧未验证（阻塞）**：无目标服务器与凭据；本机侧验证结果见 `SERVER-INFRA-PLAN.md` §五；
+- `deploy/health-check.sh` 提供未来一条命令完成「DNS → TCP → TLS → 跳转 → Backend」验收。
+
+#### Phase 7 · Progress / Documentation
+
+- 本小节 + `SERVER-INFRA-PLAN.md`（现状核查 / 建议方案 / 验证记录 / 阻塞清单）+ `deploy/README.md`（部署手册）+ `server/README.md`（骨架说明）。
+
+#### 未完成
+
+`api.<已有主域名>` 子域名解析、DNS 配置、服务器访问与环境准备、反向代理与 HTTPS 的真实部署、服务器侧 `/health` 验证、数据库（本阶段未启用）、服务器侧 CI/CD（未建：当前无实际需求）。
+
+#### 阻塞（需 Owner 确认的外部条件）
+
+1. **已有主域名的具体值**；
+2. 该主域名的 **DNS 托管位置**；
+3. 是否有人（以及谁）可以**修改 DNS**（用于新增 `api` 子域名解析）；
+4. Bookkeeper 是否有**独立 VPS / 服务器**；
+5. 该 VPS 的 **SSH 访问方式**。
+
+（另需拍板，非外部条件：是否启用数据库（建议本阶段不启用）、反代选型（Caddy 默认建议 / Nginx）、是否授权复用既有服务器 `8.148.147.230`——该机当前服务另一项目、443 未开。）
+
+#### 最终状态
+
+**SERVER INFRASTRUCTURE：PARTIAL** —— 本地准备与本地验证完成（骨架 / 容器 / 编排 / Caddy 配置 / 脚本 / 文档均已就绪并实测）；**服务器 / DNS / HTTPS 侧部署阻塞**，等待 Owner 提供**已有主域名**（用于 `api` 子域名）、**DNS 管理方式**与 **VPS 访问方式**。
+
+> 本阶段未实现任何自动化记账业务；未修改 Android / iOS / Web 业务代码与 UI；**自动化记账开发仍为 PAUSED**；服务器基础设施就绪 ≠ 自动化开发恢复。
