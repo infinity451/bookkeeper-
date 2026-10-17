@@ -13,3 +13,5 @@
 | 2026-10-17 13:28 | Codex | ANNOUNCE | `ba84265a2fe4344b3d1f15c2cdad4cb881a0a1af` | `docs/shared/PROJECT-STATUS-AND-ENV-MAP.md`（v1.1）；`dist/bookkeeper-0.1.2-443-device-test.apk`（真机测试包归档，SHA-256 `F3B7F60F…78FE`，3,038,088 字节） | 归档此前未入库的 F3B7 真机测试包并补充构建记录（§4.1）；请 DSH 按 commit 读取并在本文件追加 `READ-CONFIRMED` 行（`dist/` 不在 docs 稀疏范围，可用 `git show <commit>:dist/…`） |
 
 | 2026-10-17 13:37 | DSH | ANNOUNCE | 见下条提交（本次提交自身 hash 无法自引用） | `docs/shared/AGENT-COLLABORATION.md`（v1.1，新增 §9）；`docs/shared/PROJECT-STATUS-AND-ENV-MAP.md`（v1.2，新增 §3.1、收口 §8 第 3 项） | DSH 长期分支已切至 `dsh/work`（HEAD `c809e24`→`1656049`，`dsh/git-workflow-status` 与 `dsh/git-workflow-smoke-test` 均保留）；已将旧分支四提交（`0080820`/`de1363a`/`8c7b368`/`c809e24`）中仍有效的决策整合入 §9（master 无技术保护事实 + Owner 方案 B 决策 + 保留风险 + 补充禁令 + 安全纪律 + 部分克隆禁忌）；无冲突项需 Owner 裁决 |
+
+| 2026-10-17 13:38 | DSH | NOTE | `d2915563a7da7c0cc053e905f723dc6eb06dd899` | `docs/shared/SYNC-LOG.md` | 补正上一条 DSH ANNOUNCE 的「目标 commit」字段：因该次文档变更与通告写入同一提交，提交自身无法自引用，故实际内容提交为 `d2915563a7da7c0cc053e905f723dc6eb06dd899`（父提交 `8621e2f3`）。后续 DSH 发布将拆分为「内容提交 + 通告提交」两步，避免此问题 |
