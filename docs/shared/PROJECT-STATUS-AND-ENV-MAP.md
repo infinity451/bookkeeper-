@@ -3,6 +3,7 @@
 | 字段 | 值 |
 |---|---|
 | 文档路径 | `docs/shared/PROJECT-STATUS-AND-ENV-MAP.md` |
+| 文档版本 | v1.1（2026-10-17 修订：归档真机测试包 F3B7 + 补充构建记录与可追溯性） |
 | 来源环境 | Codex 开发机 `D:\Learn\bookkeeper`（Windows） |
 | 来源分支 | `shared/agent-sync`（基于 `master` `165604906a17317e4311c5c8b25623e7f718a83c`；本分支提交见 `SYNC-LOG.md`） |
 | 测试对象 | APK 指纹见 §4（C3A291…9A50A1 / F3B7F60F…78FE / AE43B417…8B4C8D） |
@@ -51,11 +52,24 @@
 | APK | 路径 | 大小 | 修改时间 | SHA-256 | 版本 | dex 中 BACKEND URL / 账号模块 | Git 跟踪 | 状态/证据 |
 |---|---|---|---|---|---|---|---|---|
 | 8443 测试包 | `dist/bookkeeper-0.1.2-8443-test.apk` | 3,038,240 | 2026-10-17 10:02:15 | `C3A291DE54AF059255FE895CB9290B7A68EC79061D92E0D1078127F0BD9A50A1` | 0.1.2 / 3 | `https://bookkeeper.windts.com:8443`；账号模块有 | **已跟踪**（blob `2c6a0b58…`，含于 `1656049`） | 已随 master/分支推送；**无真机安装/运行证据**；构建参数= `backendBaseUrl` 覆盖（证据：会话记录，未入库） |
-| 真机诊断对应包 | `android/app/build/outputs/apk/release/app-release.apk`（另有 `%TEMP%` 备份同哈希） | 3,038,088 | 2026-10-16 10:24:14 | `F3B7F60F4B68F9BB55055F8D1DBEF806A49EE8F9B3E1FB29DB65C1082CF478FE` | 0.1.2 / 3 | `https://bookkeeper.windts.com`（dex 无 `:8443`、无 `10.0.2.2`）；账号模块有 | **未跟踪**（`*.apk` 忽略，仅磁盘） | 曾交付测试者并尝试注册失败（`Unable to parse TLS packet header`）；**手机文件哈希未验证**；构建参数=默认 release（无覆盖记录） |
+| 真机诊断对应包 | `android/app/build/outputs/apk/release/app-release.apk`（另有 `%TEMP%` 备份同哈希）；**归档**：`dist/bookkeeper-0.1.2-443-device-test.apk`（本共享分支） | 3,038,088 | 2026-10-16 10:24:14 | `F3B7F60F4B68F9BB55055F8D1DBEF806A49EE8F9B3E1FB29DB65C1082CF478FE` | 0.1.2 / 3 | `https://bookkeeper.windts.com`（dex 无 `:8443`、无 `10.0.2.2`）；账号模块有 | **已跟踪**（`shared/agent-sync`；`master` 未含） | 曾交付测试者并尝试注册失败（`Unable to parse TLS packet header`）；**手机文件哈希未验证**；构建参数=默认 release（见 §4.1） |
 | 站点分发版 | `dist/bookkeeper-0.1.2.apk` | 3,010,332 | 2026-09-27 17:22:05 | `AE43B417E76787A5298B3D0CDA7BECE7DF3F4C554114F18DEB6702DBCC8B4C8D` | 0.1.2 / 3 | **无 backend URL；无账号模块**（早于账号功能） | 未跟踪 | 站点分发文件（`dist/apk-sha256.txt` 记录构建命令）；**不能用于注册/登录测试** |
 | 0.1.1 历史包 | `dist/bookkeeper-0.1.1.apk` | 2,992,592 | 2026-09-19 08:54:52 | `8BD0E5AA3C2570FD29F96FA7D624494D86AE487D1608A8557E0F4AF214DBBE19` | 0.1.1 / 2 | 不适用（早于账号功能） | 未跟踪 | 历史版本 |
 | 0.1.0 历史包 | `dist/bookkeeper-0.1.0.apk` | 2,898,244 | 2026-09-13 01:30:27 | `53979D98A6C1551919C9EF14546C21997C20F97A7CFAA1E45C80D3391E222E13` | 0.1.0 / 1 | 不适用 | 未跟踪 | 历史版本 |
 | Debug 包 | `android/app/build/outputs/apk/debug/app-debug.apk` | 4,007,366 | 2026-10-15 11:29:41 | `4AA3393C275B9774566CFDA1B25B7DE523D683BFE40B9B2E14923944D41DCB24` | 0.1.2 / 3 | 含 `10.0.2.2`（debug 配置） | 未跟踪 | 调试构建产物 |
+
+### 4.1 构建记录与可追溯性（2026-10-17 补充）
+
+| APK | 构建时间（文件 mtime） | 构建命令 / 参数与证据 | 源码树对应 | 构建日志 |
+|---|---|---|---|---|
+| C3A291（8443 测试包） | 2026-10-17 10:02:15 | `gw.ps1 :app:assembleRelease`；`ORG_GRADLE_PROJECT_backendBaseUrl=https://bookkeeper.windts.com:8443`；JDK17 / `--no-daemon --max-workers=2`（证据：构建会话输出，**未归档**） | 构建时分支尖 `9cb1e38`；`android/` 与 `master@1656049` 相同（`5e725d1..HEAD` 的 android 变更仅来自 `c8de7b8`） | 未归档 |
+| F3B7（真机测试包） | 2026-10-16 10:24:14 | 默认 release（无 `backendBaseUrl` 覆盖；dex 无 `:8443`/无 `10.0.2.2` 与该口径一致） | 构建发生在 `c8de7b8` 提交前约 90 秒，工作树已含其 `build.gradle.kts` 变更（release 默认 https）：与 `c8de7b8` 的 android 树一致，亦与 `master@1656049` 相同 | 未归档 |
+| AE43（站点分发版） | 2026-09-27 17:22:05 | `cd android && ./gradlew :app:clean :app:assembleRelease --no-build-cache`（记录于 `dist/apk-sha256.txt`，默认 `aiMode=user_key`） | 0.1.2 Release 提交（`4c59965`/`0c61f10` 前后）；不含账号模块 | 见 `evidence/android-0.1.2/*.log`（0.1.2 期构建/测试日志） |
+
+说明：
+- 三个 APK 均为「同名 0.1.2 / versionCode 3」，但内容不同；区分以 SHA-256 与 dex 内 `BACKEND_BASE_URL` 为准。
+- APK 非位级可复现（包含构建时间戳）；上述 SHA-256 用于标识**具体文件**。
+- `dist/` 不在 DSH 的 `sparse-checkout=docs` 范围内：读取归档 APK 请使用 `git show <commit>:dist/…` 或经 Owner 批准调整 sparse（只读）。
 
 ## 5. 真机测试记录（截至本快照）
 
@@ -72,7 +86,7 @@
 |---|---|---|
 | 1 | 最新已知 master 为 `165604906a17317e4311c5c8b25623e7f718a83c` | Codex 实测（本地 origin/master 一致） |
 | 2 | VM 后端仍对应旧基线 `5e725d1`，尚未部署最新 master 的服务端改动 | DSH 文件比对/Owner 同步；Codex 未直连验证 |
-| 3 | 真机诊断包 `F3B7F60F…78FE` 曾出现 `Unable to parse TLS packet header`；APK 未入库；手机文件与哈希一致性无法独立确认 | Owner 转述 + Codex 文件实测（APK 仅存本机磁盘） |
+| 3 | 真机诊断包 `F3B7F60F…78FE` 曾出现 `Unable to parse TLS packet header`；该 APK 未入 `master`，现已归档至 `shared/agent-sync`（`dist/bookkeeper-0.1.2-443-device-test.apk`）；手机文件与哈希一致性仍无法独立确认 | Owner 转述 + Codex 文件实测（本机磁盘 + 共享分支归档） |
 | 4 | 仓库中的 8443 测试 APK `C3A291DE…9A50A1` 已入库并推送；无充分证据证明已真机安装运行 | Codex 实测（git blob/推送/无设备记录） |
 | 5 | 站点分发包 `AE43B417…` 不含账号模块，不能作为注册登录测试包 | Codex 实测（dex 无 auth/register、无 AccountDependencies） |
 | 6 | 公网 443 与 8443 的探测请求均已通过后端日志证实能到达同一个 FastAPI 实例 | 来源：DSH 报告/Owner 同步；**具体日志行证据待 DSH 附入共享文档**（Codex 本机无法验证） |
