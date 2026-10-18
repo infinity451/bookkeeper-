@@ -99,7 +99,7 @@
           {
             "name": "authorization",
             "in": "header",
-            "required": false,
+            "required": true,
             "schema": {
               "anyOf": [
                 {
@@ -110,7 +110,8 @@
                 }
               ],
               "title": "Authorization"
-            }
+            },
+            "description": "Bearer 访问令牌。实测：缺失时返回 401 {\"detail\":\"missing_token\"}，因此实际为必需（FastAPI 原生生成结果标记为 required=false，已按实测修正）。"
           }
         ],
         "responses": {
@@ -134,7 +135,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     }
   },
@@ -305,6 +311,14 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "登录接口返回的 access_token。请求头格式：Authorization: Bearer <access_token>。注意：本项为文档补充声明——FastAPI 自动生成的 schema 中未声明该 security scheme，但生产实测缺失 token 时返回 401 missing_token，即实际必需。"
       }
     }
   },

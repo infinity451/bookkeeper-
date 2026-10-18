@@ -3,7 +3,7 @@
 | 字段 | 值 |
 |---|---|
 | 文档路径 | `docs/shared/PROJECT-STATUS-AND-ENV-MAP.md` |
-| 文档版本 | v1.9（2026-10-19 收录账号 API 离线文档数据 §14） |
+| 文档版本 | v1.10（2026-10-19 账号 API 文档准确性核查与修正：expires_in/Retry-After/证据来源/Bearer 声明） |
 | 来源环境 | Codex 开发机 `D:\Learn\bookkeeper`（Windows） |
 | 来源分支 | `shared/agent-sync`（基于 `master` `165604906a17317e4311c5c8b25623e7f718a83c`；本分支提交见 `SYNC-LOG.md`） |
 | 测试对象 | APK 指纹见 §4（C3A291…9A50A1 / F3B7F60F…78FE / AE43B417…8B4C8D） |
@@ -529,3 +529,23 @@ Copy-Item C:\bookkeeper-site C:\bookkeeper-site.bak.<时间戳> -Recurse
 - **未开放公网 8001**：防火墙入站规则仍仅 `192.168.5.0/24`；**未启用生产 Swagger**；**未修改 docs_url/openapi_url**
 - **未修改后端代码/配置、未重启、未部署、未执行任何注册/登录 POST**
 - **Try-it-out 风险已规避**：离线 JSON 与 Markdown 均不能发起真实请求；生产 `/docs` 保持 404
+
+### 14.4 准确性核查与修正（2026-10-19，DSH 实测 + 代码核查）
+
+对本节交付的两份文档做了四项准确性修正。**逐项证据如下：**
+
+| # | 修正项 | 原内容 | 修正为 | 证据 |
+|---|---|---|---|---|
+| 1 | `expires_in` 示例值 | `86400`（**臆测，无依据**） | `"<秒数，见下方说明>"` + 说明块 | `security.py` L61/L63/L71：`expires_in = token_ttl_minutes * 60`，单位为**秒**；但 `BK_TOKEN_TTL_MINUTES` 实际值属运行配置，**未读取** |
+| 2 | `Retry-After` 是否设置 | 此前**未确认**（仅在文档中提及 429） | 明确写入：**已设置**，单位秒，计算 `int(window_seconds - elapsed) + 1`，最小 1 | `auth.py` L30 `headers={"Retry-After": str(retry_after)}`；`rate_limit.py` L35–36 |
+| 3 | 错误码证据来源 | 未区分，易与实测混淆 | 新增 §6「错误码与证据来源对照」表，逐项标注 OpenAPI 声明/代码核查/历史记录/本轮实测，并明列**本轮未实测项** | 本轮核查 |
+| 4 | OpenAPI 的 Bearer 声明 | **缺失**：无 `securitySchemes`，`/users/me` 的 `security=None`，`authorization` 参数 `required=false` | 补充 `BearerAuth`（`type=http, scheme=bearer, bearerFormat=JWT`）；`/users/me` 加 `security:[{BearerAuth:[]}]`；`authorization` 改为 `required=true` | FastAPI 原生生成未声明该 scheme，但实测 `GET /api/v1/users/me` 无 token 返回 `401 missing_token` |
+
+**核查发现的生产代码事实（可作为后续依据）**
+
+- `expires_in` 单位 = **秒**，值 = `BK_TOKEN_TTL_MINUTES × 60`（`app/core/security.py` `create_access_token`）
+- 429 响应**确实携带 `Retry-After`**（秒），且**最小值 1**
+- 限流的「按代理聚合」限制**由代码注释直接记载**（`rate_limit.py` L5–6），非推测
+- `rate_limit.py` 在 `5e725d1` 为**进程内内存**实现（`dict` + `Lock` + `deque`），非外部存储
+
+**仍未确认的值**：`BK_TOKEN_TTL_MINUTES` 的实际数值（属运行环境配置，本轮未读取，文档中不给出固定数字）。

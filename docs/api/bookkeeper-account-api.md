@@ -106,15 +106,17 @@
 |---|---|---|---|---|
 | `access_token` | `string` | ✅ 是 | — | Bearer Token |
 | `token_type` | `string` | 否 | `bearer` | 固定为 `bearer` |
-| `expires_in` | `integer` | ✅ 是 | — | 有效期（秒） |
+| `expires_in` | `integer` | ✅ 是 | — | 有效期（**秒**），值 = `BK_TOKEN_TTL_MINUTES × 60`（**代码已核实**；具体数值见运行配置） |
 
 ```json
 {
   "access_token": "<token>",
   "token_type": "bearer",
-  "expires_in": 86400
+  "expires_in": "<秒数，见下方说明>"
 }
 ```
+
+> **`expires_in` 实际数值取决于服务端配置 `BK_TOKEN_TTL_MINUTES`**（计算方式已由代码核实：`expires_in = BK_TOKEN_TTL_MINUTES × 60`，单位**秒**）。该配置值属运行环境配置，**本轮未读取**，故不给出固定数字，请以实际响应为准。
 
 ### 错误响应
 
@@ -219,11 +221,45 @@ curl -sS https://bookkeeper.windts.com/api/v1/users/me \
 
 超限返回 **`429`**。
 
+### 429 的响应头（**代码已核实**）
+
+| 项 | 值 | 证据 |
+|---|---|---|
+| 响应头 | **`Retry-After`** | `app/api/v1/auth.py` L30：`headers={"Retry-After": str(retry_after)}` |
+| 单位 | **秒** | `app/core/rate_limit.py` L28：`返回 (是否放行, 建议的 Retry-After 秒数)` |
+| 计算 | `int(window_seconds - (now - bucket[0])) + 1`，再取 `max(1, ...)` | `rate_limit.py` L35–36 |
+| 语义 | **建议等待秒数**，最小 1 | 同上 |
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 37
+Content-Type: application/json
+
+{"detail":"rate_limited"}
+```
+
 > ⚠️ **重要**：当前所有外部请求经同一反向代理转发，后端看到的来源 IP **恒为 nginx 的地址**，因此**限流按代理聚合**——多用户共享同一配额。调试时请避免密集重试。
 
 ---
 
-## 6. OpenAPI 与实际行为的差异清单（必须知悉）
+## 6. 错误码与证据来源对照
+
+**每个状态码的证据强度不同，请勿混用：**
+
+| 状态码 | 接口 | 证据来源 | 强度 |
+|---|---|---|---|
+| `201` | register 成功 | **OpenAPI 自动生成**（`RegisterResponse`） | 强（代码声明） |
+| `200` | login 成功 | **OpenAPI 自动生成**（`TokenResponse`） | 强（代码声明） |
+| `200` | users/me 成功 | **OpenAPI 自动生成**（`UserMeResponse`） | 强（代码声明） |
+| `422` | 全部 | **OpenAPI 自动生成**（`HTTPValidationError`） | 强（代码声明） |
+| `401` | login 凭据错误 | **代码核查 + 历史记录**（`invalid_credentials` 分支） | 中 |
+| `401` | users/me 缺 token | **本轮实测**：`401 {"detail":"missing_token"}` | **强（实测）** |
+| `409` | register 邮箱已注册 | **代码核查 + 历史记录**（`email_taken`） | 中 |
+| `429` | login/register 限流 | **代码核查**（`auth.py` L23–30 + `rate_limit.py` L27–38）；`Retry-After` 头已由本轮代码核查确认 | 强（代码）/ 未实测触发 |
+
+> **本轮未实测项**：`401 invalid_credentials`、`409 email_taken`、`429 rate_limited` 的实际响应体与响应头均未通过真实请求触发（按约束不发送生产 POST）。标注「代码核查」或「历史记录」者，**均非本轮实测**。
+
+## 7. OpenAPI 与实际行为的差异清单（必须知悉）
 
 以下三处是**自动生成结果与生产实际行为不一致**的地方，均以实测为准：
 
@@ -235,7 +271,7 @@ curl -sS https://bookkeeper.windts.com/api/v1/users/me \
 
 ---
 
-## 7. 未包含的接口（已裁剪）
+## 8. 未包含的接口（已裁剪）
 
 本次导出**仅保留 3 个账号接口**。原生产 OpenAPI 中另有以下 7 个路径，**未包含在本文件内**：
 
@@ -253,7 +289,7 @@ curl -sS https://bookkeeper.windts.com/api/v1/users/me \
 
 ---
 
-## 8. 安全声明
+## 9. 安全声明
 
 - 本文件**不含**任何密码、Token、数据库地址、密钥或内部凭据
 - 示例中的 `email` 使用保留域名 `example.com`，`password`/`token` 均为占位符
