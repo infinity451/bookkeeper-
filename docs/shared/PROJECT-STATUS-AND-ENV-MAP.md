@@ -491,6 +491,16 @@ Copy-Item C:\bookkeeper-site C:\bookkeeper-site.bak.<时间戳> -Recurse
 | 交付文件② | `docs/api/bookkeeper-account-api.md`（8503 B / SHA-256 `C0E450C28AF7594E58A2B580B202DD4B6AD698B80C5B8891B11D78D41EF975A9`） |
 | 原始未过滤 JSON | 32,085 B / SHA-256 `FE03C7C9F74862E5623EBE3EC6B2EBD205A255BA1852FC0EC29ADDBC9671BAC8`（**不对外发布**） |
 
+> **⚠️ 哈希口径说明（重要）**：上述两个 SHA-256 对应**工作区 CRLF 版本**（`git checkout` 后落盘的文件）。
+> **Git blob 为 LF 版本**，字节数更小、哈希不同，但**内容等价**（仅换行符差异）：
+>
+> | 文件 | 工作区 CRLF | Git blob LF |
+> |---|---|---|
+> | JSON | 8,108 B / `F77F2F57…` | 7798 B / `04187C8B…` |
+> | MD | 8,503 B / `C0E450C2…` | 8238 B / `005F2EAA…` |
+>
+> 校验时请按**同一口径**比对：从 Git 取用 `git cat-file -p`（LF）或 checkout 后按工作区（CRLF），两者不可混用。
+
 **保留的 3 个接口**：`POST /api/v1/auth/register`、`POST /api/v1/auth/login`、`GET /api/v1/users/me`
 
 **已裁剪的 7 个路径**：`/api/v1/transactions`、`/api/v1/transactions/{transaction_id}`、`/api/v1/candidates`、`/api/v1/candidates/{candidate_id}`、`/api/v1/import-tasks`、`/api/v1/import-tasks/{task_id}`、`/health`
