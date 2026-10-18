@@ -3,7 +3,7 @@
 | 字段 | 值 |
 |---|---|
 | 文档路径 | `docs/shared/PROJECT-STATUS-AND-ENV-MAP.md` |
-| 文档版本 | v1.8（2026-10-17 收录 Android TLS 诊断版登录测试 T0–T1 取证结果 §13） |
+| 文档版本 | v1.9（2026-10-19 收录账号 API 离线文档数据 §14） |
 | 来源环境 | Codex 开发机 `D:\Learn\bookkeeper`（Windows） |
 | 来源分支 | `shared/agent-sync`（基于 `master` `165604906a17317e4311c5c8b25623e7f718a83c`；本分支提交见 `SYNC-LOG.md`） |
 | 测试对象 | APK 指纹见 §4（C3A291…9A50A1 / F3B7F60F…78FE / AE43B417…8B4C8D） |
@@ -474,3 +474,48 @@ Copy-Item C:\bookkeeper-site C:\bookkeeper-site.bak.<时间戳> -Recurse
 **待验证假设（三者本机均无法区分）**：A 请求到达 nginx 但 TLS 握手被拒；B 请求未离开手机；C 路径中间设备导致 TLS 记录异常。
 
 **推进所需外部证据**：① 外部 nginx 在 `20:29:50`–`20:38:12` 的 access/error/TLS 日志片段（**优先级最高，只读**）；② 手机侧 `logcat` 完整日志；③ 真正外部网络对 443 的独立验证。
+
+## 14. 账号 API 离线文档数据（2026-10-19）
+
+> **不开放生产 Swagger**：`main.py` 中 `docs_url`/`redoc_url`/`openapi_url` 仍为 `None`（硬编码，无环境判断）。本节为**离线导出**的只读文档数据，不含 Try-it-out 能力。
+
+| 项 | 值 |
+|---|---|
+| 数据来源 | 生产部署代码 **`5e725d1`** 的 `app.openapi()` 实际生成结果 |
+| 生成环境 | VM `D:\bookkeeper-backend\server`（生产运行目录，用生产 `.venv` Python 3.12.10） |
+| 生成方式 | 导入 `app.main:app` 并调用 `app.openapi()`，**未启动 uvicorn、未启动第二个服务实例** |
+| 生成时间 | **2026-10-19 00:26:36（UTC+08:00）** |
+| OpenAPI 版本 / 应用 | `3.1.0` / `bookkeeper-backend` `0.1.0-foundation` |
+| **过滤后接口数** | **3**（原 10 路径 / 12 操作） |
+| 交付文件① | `docs/api/bookkeeper-account-api.openapi.json`（8108 B / SHA-256 `F77F2F57A0E93B18076D3E492E68A0ABBBF46A0E8FE5E7872AA15B5F256B1826`） |
+| 交付文件② | `docs/api/bookkeeper-account-api.md`（8503 B / SHA-256 `C0E450C28AF7594E58A2B580B202DD4B6AD698B80C5B8891B11D78D41EF975A9`） |
+| 原始未过滤 JSON | 32,085 B / SHA-256 `FE03C7C9F74862E5623EBE3EC6B2EBD205A255BA1852FC0EC29ADDBC9671BAC8`（**不对外发布**） |
+
+**保留的 3 个接口**：`POST /api/v1/auth/register`、`POST /api/v1/auth/login`、`GET /api/v1/users/me`
+
+**已裁剪的 7 个路径**：`/api/v1/transactions`、`/api/v1/transactions/{transaction_id}`、`/api/v1/candidates`、`/api/v1/candidates/{candidate_id}`、`/api/v1/import-tasks`、`/api/v1/import-tasks/{task_id}`、`/health`
+
+### 14.1 一致性核验（DSH 实测）
+
+| 接口 | 只读 GET 实测 | 判定 |
+|---|---|---|
+| `/api/v1/auth/register` | **405 Method Not Allowed** | ✅ 路由存在（仅 POST） |
+| `/api/v1/auth/login` | **405 Method Not Allowed** | ✅ 路由存在（仅 POST） |
+| `/api/v1/users/me` | **401 `missing_token`** | ✅ 路由存在且要求认证 |
+
+**结论**：**3/3 与生产实际路由一致**。
+
+### 14.2 OpenAPI 与实际行为的三处差异（已在文档中补齐）
+
+| # | 差异 | OpenAPI 声明 | 实测行为 |
+|---|---|---|---|
+| 1 | `/users/me` 的 `authorization` 参数 | `required: false` | **缺失时 401，实际必需** |
+| 2 | 认证方案 | 全部 `security: (none)` | `/users/me` **实际要求 Bearer Token** |
+| 3 | 错误码集合 | 仅 `201/200/422` | **另有 `401`/`409`/`429`** |
+
+### 14.3 安全声明
+
+- 两份交付文件经 7 类敏感模式检查（真实密码/真实邮箱域名/postgres 连接串/BK_TOKEN_SECRET/Bearer token/内网 IP/公网 IP），**全部 0 命中**
+- **未开放公网 8001**：防火墙入站规则仍仅 `192.168.5.0/24`；**未启用生产 Swagger**；**未修改 docs_url/openapi_url**
+- **未修改后端代码/配置、未重启、未部署、未执行任何注册/登录 POST**
+- **Try-it-out 风险已规避**：离线 JSON 与 Markdown 均不能发起真实请求；生产 `/docs` 保持 404
