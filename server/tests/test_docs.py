@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from app.main import create_app
 from tests.helpers import make_test_settings
+
+SERVER_DIR = Path(__file__).resolve().parents[1]
+STATIC_DOCS_DIR = SERVER_DIR / "app" / "static-docs"
 
 
 def test_docs_are_disabled_by_default(tmp_path):
@@ -18,6 +23,8 @@ def test_docs_are_disabled_by_default(tmp_path):
         assert client.get("/docs").status_code == 404
         assert client.get("/redoc").status_code == 404
         assert client.get("/openapi.json").status_code == 404
+        assert client.get("/static-docs/swagger-ui.css").status_code == 404
+        assert client.get("/static-docs/SOURCES.md").status_code == 404
 
 
 def test_docs_are_enabled_by_config(tmp_path):
@@ -30,12 +37,39 @@ def test_docs_are_enabled_by_config(tmp_path):
         docs = client.get("/docs")
         redoc = client.get("/redoc")
         schema_response = client.get("/openapi.json")
+        swagger_js = client.get("/static-docs/swagger-ui-bundle.js")
+        swagger_css = client.get("/static-docs/swagger-ui.css")
+        redoc_js = client.get("/static-docs/redoc.standalone.js")
+        favicon = client.get("/static-docs/favicon.svg")
 
     assert docs.status_code == 200
     assert "swagger" in docs.text.lower()
+    assert "/static-docs/swagger-ui-bundle.js" in docs.text
+    assert "/static-docs/swagger-ui.css" in docs.text
+    assert "/static-docs/favicon.svg" in docs.text
     assert redoc.status_code == 200
     assert "redoc" in redoc.text.lower()
+    assert "/static-docs/redoc.standalone.js" in redoc.text
+    assert "/static-docs/favicon.svg" in redoc.text
+    assert "apiLogo" in redoc.text
+    assert '<script type="module">' in redoc.text
+    assert 'import { init } from "/static-docs/redoc.standalone.js"' in redoc.text
     assert schema_response.status_code == 200
+    assert swagger_js.status_code == 200
+    assert swagger_css.status_code == 200
+    assert redoc_js.status_code == 200
+    assert favicon.status_code == 200
+    assert swagger_js.headers["content-type"].startswith("text/javascript")
+    assert swagger_css.headers["content-type"].startswith("text/css")
+    assert redoc_js.headers["content-type"].startswith("text/javascript")
+    assert favicon.headers["content-type"].startswith("image/svg+xml")
+    with TestClient(app) as client:
+        assert client.get("/static-docs/SOURCES.md").status_code == 404
+    assert "cdn.jsdelivr.net" not in docs.text
+    assert "fastapi.tiangolo.com" not in docs.text
+    assert "fonts.googleapis.com" not in docs.text
+    assert "fonts.gstatic.com" not in docs.text
+    assert "cdn.redoc.ly" not in redoc.text
 
     schema = schema_response.json()
     assert "/health" in schema["paths"]
@@ -106,3 +140,23 @@ def test_openapi_declares_bearer_security_without_duplicate_header(tmp_path):
     assert "RegisterResponse" in schema["components"]["schemas"]
     assert "TokenResponse" in schema["components"]["schemas"]
     assert "UserMeResponse" in schema["components"]["schemas"]
+
+
+def test_documentation_assets_have_no_known_external_resource_references():
+    asset_names = [
+        "swagger-ui-bundle.js",
+        "swagger-ui.css",
+        "redoc.standalone.js",
+    ]
+    external_markers = [
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "cdn.jsdelivr.net",
+        "cdn.redoc.ly",
+        "unpkg.com",
+        "fastapi.tiangolo.com",
+    ]
+    for name in asset_names:
+        content = (STATIC_DOCS_DIR / name).read_text(encoding="utf-8", errors="ignore")
+        for marker in external_markers:
+            assert marker not in content, (name, marker)

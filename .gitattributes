@@ -7,3 +7,6 @@ Dockerfile text eol=lf
 # Website deployment snapshot: preserve the exact bytes recorded in
 # website/SNAPSHOT-MANIFEST.md (do not apply CRLF conversion on checkout).
 website/** -text
+
+# Vendored API documentation assets: preserve exact upstream bytes and hashes.
+server/app/static-docs/** -text

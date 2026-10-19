@@ -91,7 +91,7 @@ Windows 服务（NSSM / 计划任务）部署建议直接用进程环境变量�
 
 ### 交互式 API 文档（测试期）
 
-默认 `BK_ENABLE_API_DOCS=false`，三个文档路由均不存在。仅在测试阶段显式设置：
+默认 `BK_ENABLE_API_DOCS=false`，文档页面、OpenAPI schema 和本地静态资源路由均不存在。仅在测试阶段显式设置：
 
 ```dotenv
 BK_ENABLE_API_DOCS=true
@@ -105,7 +105,22 @@ BK_ENABLE_API_DOCS=true
 | `/redoc` | ReDoc |
 | `/openapi.json` | 完整 OpenAPI schema（包含全部 `/api/v1/*` 与 `/health`） |
 
-对外访问必须继续通过现有 HTTPS 域名的 443 入口，由外部网关只读转发这三个路径到 VM 的 8001；**不要开放公网 8001**。未确定外部 nginx 的源地址和代理规则前，不应把文档路径直接暴露给公网。正式环境默认关闭；若未来需要长期公开，需另行增加网关认证、IP 限制或关闭开关。
+Swagger UI 与 ReDoc 的脚本、样式和图标由本仓库 `app/static-docs/` 提供，
+页面运行时不依赖 jsDelivr、unpkg、Google Fonts 或 ReDoc CDN。固定版本、
+许可证、来源和 SHA-256 见 `app/static-docs/SOURCES.md`。启用文档时，
+外部网关除页面和 schema 外，还需允许以下四个静态资源路径：
+
+```text
+/static-docs/swagger-ui-bundle.js
+/static-docs/swagger-ui.css
+/static-docs/redoc.standalone.js
+/static-docs/favicon.svg
+```
+
+对外访问必须继续通过现有 HTTPS 域名的 443 入口，由外部网关只读转发这些
+路径到 VM 的 8001；**不要开放公网 8001**。未确定外部 nginx 的源地址和
+代理规则前，不应把文档路径直接暴露给公网。正式环境默认关闭；若未来需要
+长期公开，需另行增加网关认证、IP 限制或关闭开关。
 
 ### 安全基线（B-2 口径 A：启动即失败，不降级为告警）
 

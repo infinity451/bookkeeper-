@@ -14,11 +14,15 @@
 
 from __future__ import annotations
 
+import html
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.openapi.utils import get_openapi
+from fastapi.responses import FileResponse, HTMLResponse
 
 from app.api.v1 import api_v1
 from app.core.config import Settings, load_settings
@@ -27,6 +31,8 @@ from app.core.logging import setup_logging
 settings = load_settings()
 log_file = setup_logging(settings.log_dir, settings.log_level)
 logger = logging.getLogger("bookkeeper.backend")
+
+STATIC_DOCS_DIR = Path(__file__).resolve().parent / "static-docs"
 
 _EXTRA_RESPONSES = {
     ("/api/v1/auth/register", "post"): {
@@ -127,8 +133,8 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     application = FastAPI(
         title="bookkeeper-backend",
         version=current.app_version,
-        docs_url="/docs" if docs_enabled else None,
-        redoc_url="/redoc" if docs_enabled else None,
+        docs_url=None,
+        redoc_url=None,
         openapi_url="/openapi.json" if docs_enabled else None,
         lifespan=lifespan,
     )
@@ -138,6 +144,90 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     def health() -> dict:
         """最小健康检查：只回答「进程存活」（保留自骨架子，行为不变）。"""
         return {"status": "ok"}
+
+    if docs_enabled:
+        application.docs_url = "/docs"
+        application.redoc_url = "/redoc"
+
+        @application.get(
+            "/static-docs/swagger-ui-bundle.js", include_in_schema=False
+        )
+        def swagger_ui_bundle() -> FileResponse:
+            return FileResponse(
+                STATIC_DOCS_DIR / "swagger-ui-bundle.js",
+                media_type="text/javascript",
+            )
+
+        @application.get("/static-docs/swagger-ui.css", include_in_schema=False)
+        def swagger_ui_css() -> FileResponse:
+            return FileResponse(
+                STATIC_DOCS_DIR / "swagger-ui.css",
+                media_type="text/css",
+            )
+
+        @application.get(
+            "/static-docs/redoc.standalone.js", include_in_schema=False
+        )
+        def redoc_standalone_js() -> FileResponse:
+            return FileResponse(
+                STATIC_DOCS_DIR / "redoc.standalone.js",
+                media_type="text/javascript",
+            )
+
+        @application.get("/static-docs/favicon.svg", include_in_schema=False)
+        def docs_favicon() -> FileResponse:
+            return FileResponse(
+                STATIC_DOCS_DIR / "favicon.svg",
+                media_type="image/svg+xml",
+            )
+
+        @application.get("/docs", include_in_schema=False)
+        def swagger_ui() -> HTMLResponse:
+            response = get_swagger_ui_html(
+                openapi_url=application.openapi_url or "/openapi.json",
+                title=f"{application.title} - Swagger UI",
+                swagger_js_url="/static-docs/swagger-ui-bundle.js",
+                swagger_css_url="/static-docs/swagger-ui.css",
+                swagger_favicon_url="/static-docs/favicon.svg",
+            )
+            response.headers["Cache-Control"] = "no-store"
+            return response
+
+        @application.get("/redoc", include_in_schema=False)
+        def redoc_ui() -> HTMLResponse:
+            title = html.escape(application.title)
+            response = HTMLResponse(
+                content=f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title} - ReDoc</title>
+  <link rel="icon" type="image/svg+xml" href="/static-docs/favicon.svg">
+  <style>html,body,#redoc-container{{margin:0;padding:0;}}</style>
+</head>
+<body>
+  <div id="redoc-container"></div>
+  <script type="module">
+    import {{ init }} from "/static-docs/redoc.standalone.js";
+
+    init(
+      "/openapi.json",
+      {{
+        apiLogo: {{
+          url: "/static-docs/favicon.svg",
+          altText: "Bookkeeper",
+          href: "/docs"
+        }}
+      }},
+      document.getElementById("redoc-container")
+    );
+  </script>
+</body>
+</html>"""
+            )
+            response.headers["Cache-Control"] = "no-store"
+            return response
 
     application.openapi = lambda: _custom_openapi(application)
     return application
