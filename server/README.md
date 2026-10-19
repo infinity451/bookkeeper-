@@ -84,9 +84,28 @@ Windows 服务（NSSM / 计划任务）部署建议直接用进程环境变量�
 | `BK_TOKEN_SECRET` | Token 签名密钥（非 dev 必须显式设置且 ≥32 字节） | 开发默认值 |
 | `BK_TOKEN_TTL_MINUTES` | Token 有效期（分钟） | `1440` |
 | `BK_LOG_DIR` / `BK_LOG_LEVEL` | 日志目录与级别 | `./logs` / `INFO` |
+| `BK_ENABLE_API_DOCS` | 是否启用 `/docs`、`/redoc`、`/openapi.json`（**仅测试期显式开启**） | `false` |
 | `BK_AUTH_LOGIN_RATE_LIMIT` | 登录限流：每 IP 每 60 秒允许的尝试次数 | `10` |
 | `BK_AUTH_REGISTER_RATE_LIMIT` | 注册限流：每 IP 每 60 秒允许的尝试次数 | `5` |
 | `BK_TRUSTED_PROXIES` | **可信反向代理**（逗号分隔 IP/CIDR）。默认空 = **不信任任何请求头**；详见下方「限流与可信代理」 | 空 |
+
+### 交互式 API 文档（测试期）
+
+默认 `BK_ENABLE_API_DOCS=false`，三个文档路由均不存在。仅在测试阶段显式设置：
+
+```dotenv
+BK_ENABLE_API_DOCS=true
+```
+
+启用后可访问：
+
+| 路径 | 内容 |
+|---|---|
+| `/docs` | Swagger UI（支持 Authorize Bearer JWT 调试） |
+| `/redoc` | ReDoc |
+| `/openapi.json` | 完整 OpenAPI schema（包含全部 `/api/v1/*` 与 `/health`） |
+
+对外访问必须继续通过现有 HTTPS 域名的 443 入口，由外部网关只读转发这三个路径到 VM 的 8001；**不要开放公网 8001**。未确定外部 nginx 的源地址和代理规则前，不应把文档路径直接暴露给公网。正式环境默认关闭；若未来需要长期公开，需另行增加网关认证、IP 限制或关闭开关。
 
 ### 安全基线（B-2 口径 A：启动即失败，不降级为告警）
 

@@ -23,6 +23,7 @@ ENV_NAMES = (
     "BK_AUTH_REGISTER_RATE_LIMIT",
     "BK_LOG_DIR",
     "BK_LOG_LEVEL",
+    "BK_ENABLE_API_DOCS",
 )
 
 
@@ -43,6 +44,7 @@ def test_dev_defaults_are_allowed(isolated_server_dir):
     assert settings.token_secret == DEFAULT_DEV_TOKEN_SECRET
     assert settings.auth_login_rate_limit == config.DEFAULT_AUTH_LOGIN_RATE_LIMIT
     assert settings.auth_register_rate_limit == config.DEFAULT_AUTH_REGISTER_RATE_LIMIT
+    assert settings.enable_api_docs is False
 
 
 def test_production_rejects_public_default_secret(isolated_server_dir, monkeypatch):
@@ -145,6 +147,25 @@ def test_trusted_proxies_defaults_to_empty(isolated_server_dir):
 def test_trusted_proxies_are_parsed(isolated_server_dir, monkeypatch):
     monkeypatch.setenv("BK_TRUSTED_PROXIES", "127.0.0.1, 10.0.0.0/8")
     assert load_settings().trusted_proxies == ("127.0.0.1/32", "10.0.0.0/8")
+
+
+@pytest.mark.parametrize("raw", ["1", "true", "TRUE", "yes", "on"])
+def test_api_docs_flag_accepts_true_values(isolated_server_dir, monkeypatch, raw):
+    monkeypatch.setenv("BK_ENABLE_API_DOCS", raw)
+    assert load_settings().enable_api_docs is True
+
+
+@pytest.mark.parametrize("raw", ["0", "false", "FALSE", "no", "off"])
+def test_api_docs_flag_accepts_false_values(isolated_server_dir, monkeypatch, raw):
+    monkeypatch.setenv("BK_ENABLE_API_DOCS", raw)
+    assert load_settings().enable_api_docs is False
+
+
+def test_invalid_api_docs_flag_is_rejected(isolated_server_dir, monkeypatch):
+    monkeypatch.setenv("BK_ENABLE_API_DOCS", "sometimes")
+    with pytest.raises(ConfigurationError) as error:
+        load_settings()
+    assert "BK_ENABLE_API_DOCS" in str(error.value)
 
 
 @pytest.mark.parametrize("raw", ["*", "not-an-ip"])

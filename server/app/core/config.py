@@ -57,6 +57,8 @@ class Settings:
     auth_rate_limit_window_seconds: float
     # 可信反向代理（IP/CIDR 列表）。**默认空 = 不信任任何请求头**（安全默认值）。
     trusted_proxies: tuple[str, ...] = ()
+    # 交互式 API 文档（/docs、/redoc、/openapi.json）。安全默认关闭。
+    enable_api_docs: bool = False
 
     @property
     def is_dev(self) -> bool:
@@ -124,6 +126,19 @@ def _int_value(name: str, raw: str | None, default: int, minimum: int = 1) -> in
     return value
 
 
+def _bool_value(name: str, raw: str | None, default: bool = False) -> bool:
+    if raw is None:
+        return default
+    normalized = raw.strip().lower()
+    if normalized in {"1", "true", "yes", "on"}:
+        return True
+    if normalized in {"0", "false", "no", "off"}:
+        return False
+    raise ConfigurationError(
+        f"{name} 必须是布尔值（true/false/1/0/yes/no/on/off，当前={raw!r}）"
+    )
+
+
 def load_settings() -> Settings:
     file_values = _parse_env_file(env_file_path())
 
@@ -171,6 +186,11 @@ def load_settings() -> Settings:
         ),
         auth_rate_limit_window_seconds=AUTH_RATE_LIMIT_WINDOW_SECONDS,
         trusted_proxies=trusted_proxies,
+        enable_api_docs=_bool_value(
+            "BK_ENABLE_API_DOCS",
+            _lookup("BK_ENABLE_API_DOCS", file_values),
+            default=False,
+        ),
     )
     _validate_security_baseline(settings)
     return settings

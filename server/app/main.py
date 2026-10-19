@@ -9,7 +9,7 @@
 - 不实现真实邮件导入流水线（Phase 5 仅接口骨架）；
 - 不实现 AI 自动入账、微信/手机号登录。
 
-说明：与骨架时期一致，不暴露交互式文档与 OpenAPI（最小攻击面）。
+说明：交互式文档与 OpenAPI 由 ``BK_ENABLE_API_DOCS`` 控制，默认关闭。
 """
 
 from __future__ import annotations
@@ -18,9 +18,10 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.openapi.utils import get_openapi
 
 from app.api.v1 import api_v1
-from app.core.config import load_settings
+from app.core.config import Settings, load_settings
 from app.core.logging import setup_logging
 
 settings = load_settings()
@@ -28,31 +29,90 @@ log_file = setup_logging(settings.log_dir, settings.log_level)
 logger = logging.getLogger("bookkeeper.backend")
 
 
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    logger.info(
-        "backend started env=%s version=%s log=%s", settings.env, settings.app_version, log_file
+def _custom_openapi(application: FastAPI) -> dict:
+    """Add the real Bearer JWT contract without changing runtime auth behavior."""
+    if application.openapi_schema:
+        return application.openapi_schema
+
+    schema = get_openapi(
+        title=application.title,
+        version=application.version,
+        description=application.description,
+        routes=application.routes,
     )
-    if settings.uses_default_secret:
-        logger.warning(
-            "BK_TOKEN_SECRET 使用开发默认值：仅限本机开发/测试；正式环境必须设置随机密钥"
+    components = schema.setdefault("components", {})
+    components.setdefault("securitySchemes", {})["BearerAuth"] = {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+    }
+
+    for methods in schema.get("paths", {}).values():
+        for operation in methods.values():
+            if not isinstance(operation, dict):
+                continue
+            parameters = operation.get("parameters", [])
+            has_authorization_header = any(
+                parameter.get("in") == "header"
+                and parameter.get("name", "").lower() == "authorization"
+                for parameter in parameters
+            )
+            if not has_authorization_header:
+                continue
+            operation["security"] = [{"BearerAuth": []}]
+            operation["parameters"] = [
+                parameter
+                for parameter in parameters
+                if not (
+                    parameter.get("in") == "header"
+                    and parameter.get("name", "").lower() == "authorization"
+                )
+            ]
+            operation.setdefault("responses", {}).setdefault(
+                "401", {"description": "Missing or invalid Bearer token"}
+            )
+
+    application.openapi_schema = schema
+    return schema
+
+
+def create_app(settings_override: Settings | None = None) -> FastAPI:
+    """Build an app with the configured docs exposure; tests use this factory."""
+    current = settings_override or settings
+    app_log_file = setup_logging(current.log_dir, current.log_level)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        logger.info(
+            "backend started env=%s version=%s log=%s",
+            current.env,
+            current.app_version,
+            app_log_file,
         )
-    yield
+        if current.uses_default_secret:
+            logger.warning(
+                "BK_TOKEN_SECRET 使用开发默认值：仅限本机开发/测试；正式环境必须设置随机密钥"
+            )
+        yield
+
+    docs_enabled = current.enable_api_docs
+    application = FastAPI(
+        title="bookkeeper-backend",
+        version=current.app_version,
+        docs_url="/docs" if docs_enabled else None,
+        redoc_url="/redoc" if docs_enabled else None,
+        openapi_url="/openapi.json" if docs_enabled else None,
+        lifespan=lifespan,
+    )
+    application.include_router(api_v1)
+
+    @application.get("/health")
+    def health() -> dict:
+        """最小健康检查：只回答「进程存活」（保留自骨架子，行为不变）。"""
+        return {"status": "ok"}
+
+    application.openapi = lambda: _custom_openapi(application)
+    return application
 
 
-app = FastAPI(
-    title="bookkeeper-backend",
-    version=settings.app_version,
-    docs_url=None,
-    redoc_url=None,
-    openapi_url=None,
-    lifespan=lifespan,
-)
-
-app.include_router(api_v1)
-
-
-@app.get("/health")
-def health() -> dict:
-    """最小健康检查：只回答「进程存活」（保留自骨架子，行为不变）。"""
-    return {"status": "ok"}
+app = create_app(settings)

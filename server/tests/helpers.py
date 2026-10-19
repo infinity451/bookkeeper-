@@ -37,6 +37,7 @@ def make_test_settings(**overrides) -> Settings:
         auth_register_rate_limit=5,
         auth_rate_limit_window_seconds=60.0,
         trusted_proxies=(),
+        enable_api_docs=False,
     )
     values.update(overrides)
     return Settings(**values)
