@@ -4540,9 +4540,96 @@ APK 与 SHA-256 独立复算一致 / badging 独立复核一致）✓、冻结�
 
 ---
 
+## 后端 API 文档自托管（C2）
+
+### Review: 2026-10-19 · C2 自托管 Swagger UI / ReDoc（`52a055d`）
+
+- 基线：`shared/agent-sync` HEAD = `27fcb3549d54c1bd06e947270a90f9364d99cacc`（ANNOUNCE）；内容提交 `65969859bd0153889e385a3bf4ffe909ee13f6b5`；被审实现 `codex/work@52a055d8ea5dbef5a71bde03f5f7fa0fce4bee76`（上一基线 `59f873e0cbaa275aef1a934522c2b7d8fa9b267e`）
+- 任务书：无独立冻结任务书；审查依据为 Owner 本轮指令（六项要求）+ `docs/shared/BACKEND-API-DOCS-ENABLEMENT.md` + `docs/shared/AGENT-COLLABORATION.md` v1.2
+- 审查范围：仅 `59f873e..52a055d` 的 13 个文件与内容提交的文档差异；不回溯历史阶段
+- 结论：**Conditional Pass**
+
+#### 已确认
+
+- **Git 规范**：`ls-remote` 权威值 `shared/agent-sync` = `27fcb35`、`codex/work` = `52a055d`，与任务给定一致；`git merge-base --is-ancestor 6596985 27fcb35` 为真；内容提交仅改 1 个文档、ANNOUNCE 独立成提交 ⇒ **两步发布结构合规**；无 force-push、无历史改写、`master` 未动
+- **默认关闭**：构造器恒 `docs_url=redoc_url=None`，**4 条静态资源路由亦全部包在 `if docs_enabled:` 内**；实测关闭时 `/docs`、`/redoc`、`/openapi.json`、`/docs/oauth2-redirect`、4 个资源、`SOURCES.md` **全部 404**，`/health` 仍 200
+- **四路由设计**：采用**显式枚举**而非 `StaticFiles` 目录挂载 ⇒ 从根上消除目录泄漏面；4 路由 200 且 MIME 正确（`text/javascript`/`text/css`/`image/svg+xml`）
+- **目录不泄漏（要求 3 核心）**：文档启用状态下 `/static-docs/SOURCES.md`、`/static-docs/licenses/*`（3 个许可证）、`/static-docs/licenses/`、`/static-docs/`、`/static-docs`、`/static-docs/../SOURCES.md`、`%2e%2e`、`./` **全部 404**
+- **schema 未污染**：`paths` 仍为 10、无 `static-docs` 条目、`info.title` 仍 `bookkeeper-backend`
+- **资源溯源与字节校验（独立复算）**：以 `git ls-tree -l` blob 原始大小 + `core.autocrlf=false` 导出算 SHA-256，`swagger-ui-bundle.js`(1,587,262 / `3861EC4C…BD2F`)、`swagger-ui.css`(186,154 / `1AC324F7…2321`)、`redoc.standalone.js`(2,290,239 / `3F6AA8B1…98B6`) 与 SOURCES.md **逐位一致**；4 个许可证 11,358 / 55 / 4,606 / 1,130 B 亦一致
+- **ReDoc 补丁**：`cdn.redoc.ly` 出现 **0 次**、`/static-docs/favicon.svg` **2 次**（原 `logo-mini-full`/`logo-mini` 两分支），本地 2,290,239 < 上游 2,290,276（−37 B），与"短路径替换长 URL"方向一致，披露充分
+- **已消除的外部依赖**：`cdn.jsdelivr.net`、`fonts.googleapis.com`、`fonts.gstatic.com`、`fastapi.tiangolo.com`、`unpkg.com`、`cdn.redoc.ly`、`cdnjs.cloudflare.com` 在 3 个 JS/CSS 中**全部 0 次**
+- **ESM 判定**：`redoc.standalone.js` 末尾为 `})();export{RedocStandalone,hydrate,init};` ⇒ 确为 ES Module 且导出 `init`，`import { init }` 用法**正确**（本 Reviewer 初始疑点，已排除）
+- **业务零影响**：13 文件未触及 `app/api/**`、`security.py`、`rate_limit.py`、`client_ip.py`、`config.py`、`database`、`models`、`migrations`、`schemas`、`services`、`requirements*`；实测 `/health` 200、`/api/v1/users/me` 401 `missing_token`、`/api/v1/auth/login` 405、`transactions`/`candidates` 401 均与基线一致；**无 DB schema 变更**
+- **测试独立复跑（实际执行）**：生产同一 venv（Python 3.12.10 / pytest 8.4.2）→ **`100 passed, 1 warning in 37.32s`**，与文档声称 100 passed 一致；唯一 warning 为既有 Starlette/httpx 弃用告警
+- **`/docs/oauth2-redirect` 移除**：实测 404；文档已明确"本实现未注册该路由"、网关要求已从 4 条改为 **7 条**精确路径并移除该项 ⇒ **文档与实现一致**，不构成缺陷
+
+#### P0
+
+- 无
+
+#### P1
+
+- **P1-1 `/redoc` 默认启用 ReDoc 遥测，违反"消除运行时外网依赖"目标**
+  - 证据（bundle 静态代码分析）：端点常量 `` lce=`https://otel.cloud.redocly.com/v1/traces` ``；收集器 `mj` 以 `otel:{isProd:!0, ...}` 初始化；受管事件含 `com.redocly.page.viewed`/`page.time`/`performanceMetrics.collected`/`error.occurred`/`definition.loadFailed`；门控为 `Sj({...cfg, ...(disableTelemetry ? {disabled:!0} : {})})` ⇒ **不传 `disableTelemetry` 即启用**
+  - 本次 `/redoc` 调用 `init("/openapi.json", {apiLogo:{...}}, el)` **未传该选项**
+  - 影响：页面加载触发外网上报；外发内容为版本/specType/性能/错误，**不含凭据**；当前大陆网络下该请求大概率失败（本机实测 `cdn.jsdelivr.net` TLS 被重置）；**不阻断渲染**、**不影响默认关闭状态**（关闭时路由不存在）
+  - 判 P1 理由：本次变更（C2）唯一目的就是消除运行时外网依赖，该项使**核心目标未完全达成**，且与文档/测试声明矛盾
+- **P1-2 文档与测试作出"无残留外部依赖"的过度声明**
+  - `BACKEND-API-DOCS-ENABLEMENT.md`：「已知 CDN、Google Fonts、FastAPI 默认 favicon 地址在仓内资源中均无残留」；`server/README.md`：「页面运行时不依赖 jsDelivr、unpkg、Google Fonts 或 ReDoc CDN」
+  - 实际 `redoc.standalone.js` 仍含 `otel.cloud.redocly.com`（默认触发）与 `cdn.redocly.com`（条件触发）
+  - 新增测试 `external_markers` 仅含 6 项，**不含上述两项** ⇒ **测试通过不构成该声明的证据**
+
+#### P2
+
+- **P2-1** `cdn.redocly.com` 图标基址仍在 bundle 内（`font-awesome`/`code` 两个 base URL，出现 2 次）。本项目 schema 无 `x-tagGroups` ⇒ **不触发**；但与已替换的 `cdn.redoc.ly` 是**不同域名**，属条件性残留
+- **P2-2** headless Chrome 验证方法论不足以证明"无外网请求"：DNS 全阻断下请求立即失败，既不报"模块/资源加载错误"也不影响渲染 ⇒ 遥测类请求完全隐形。该验证有效证明了"渲染不依赖外部资源"，但**不能**推导"零外网请求"
+- **P2-3** 部署方式风险（**本 Reviewer 实际复现**）：用 `git archive <commit>:server`（子目录 tree）导出时，位于**仓库根**的 `.gitattributes` 未被加载，`-text` 失效，退回 `core.autocrlf=true` 转换 ⇒ `swagger-ui-bundle.js` +1 B、`swagger-ui.css` +2 B、`redoc.standalone.js` **+13,868 B**（恰等于各文件行数），SHA 全部不符。改用整仓归档或 `core.autocrlf=false` 后三者**精确一致**。建议部署清单写明导出方式，并在部署后对 3 个资源复算 SHA-256
+
+#### P3
+
+- **P3-1** ReDoc logo 的 `alt` 文本仍为 `redocly logo`（替换后保留）—— 仅无障碍文本
+- **P3-2** `swagger-ui-bundle.js` 含 20 个外部**超链接**域名（`datatracker.ietf.org` 30、`www.w3.org` 26、`rfc-editor.org` 12、`validator.swagger.io` 3 等），均为用户主动点击才访问，**非运行时自动加载** ⇒ 非缺陷，登记以免后续误判
+- **P3-3** `application.docs_url = "/docs"` 为构造后赋值，不影响路由（FastAPI 仅构造时用该属性），仅为属性可读/可断言，写法隐晦
+- **P3-4** 4 条静态资源路由未设 `Cache-Control`（页面已设 `no-store`）；`FileResponse` 自带 `ETag`/`Last-Modified`，可接受
+
+#### 需要领导决定
+
+1. **D1 P1-1/P1-2 处置方案**：A 最小修复（`disableTelemetry: true` + 测试补 `otel.cloud.redocly.com` + 文档校正）；B 接受现状但文档如实披露；C 对外只提供 `/docs` + `/openapi.json`，`/redoc` 不列入网关转发清单。**是否修复、选哪案由 Owner 决定**（Reviewer 倾向 A，但不代决）
+2. **D2 是否批准在 `BK_ENABLE_API_DOCS=false` 下先行部署代码**：技术上 P1-1 风险为零（关闭时 bundle 不加载），但部署动作本身需授权
+3. **D3 是否接受 P2-1 不作处理**（严格意义上"零外网引用"不成立）
+
+#### 独立验证
+
+- 远程/提交：`git fetch --prune` + `git ls-remote` + `git merge-base --is-ancestor` + `git log --oneline`（**未假定当前分支**，开场先核对 `dsh/work@175e81c`、工作树 0 条目、`remote.origin.fetch` 通配、shallow/sparse 形态）
+- 字节：`git ls-tree -r -l` 取 blob 原始大小；`git -c core.autocrlf=false archive` 导出后 `Get-FileHash -Algorithm SHA256`
+- 路由：scratch 树（`git archive` 整仓导出，**不含 `.env`**，67 受控文件 + 3 新增）内 `TestClient` 对 `docs_enabled=True/False` 双态探测 20+ 路径，覆盖目录/许可证/穿越 10 种尝试
+- 测试：`D:\bookkeeper-backend\.venv\Scripts\python.exe -m pytest -q`，cwd=scratch/`server` → `100 passed, 1 warning in 37.32s`
+- 外网依赖：对 3 个 JS/CSS 做全量 `https?://` 域名提取去重计数 + 对 `redoc.standalone.js` 做 `telemetry`(19)/`otel`(30)/`disableTelemetry`(6)/`otel.cloud.redocly.com`(1)/`cdn.redocly.com`(2) 定位与上下文提取
+- 生产只读核对：`BookkeeperAPI` Running、PID **12872**、`.env` 379 B / mtime `2026-10-15 13:14:53` 未变、`D:\bookkeeper-backend\server\app\static-docs` **不存在**
+
+#### 证据边界（宁缺勿错）
+
+- **P1-1 为 bundle 静态代码分析结论**，**未在真实浏览器抓包观察**该请求，也未运行 headless Chrome（本机无浏览器自动化工具链）。准确表述为「代码路径表明默认启用上报；未做网络层实测确认」
+- 未验证：资源文件缺失时的降级行为；`.gitattributes` 在其他 Git 客户端/部署工具下的表现（仅复现子目录归档一种）；外部网关链路任何环节
+- 所有"域名计数"结论基于**正则文本匹配**，非运行时网络行为
+
+#### 最小修复
+
+- P1-1：`/redoc` 的 `init()` options 追加 `disableTelemetry: true`（1 个键）；`test_docs.py` 增 1 条断言；`external_markers` 增 `otel.cloud.redocly.com`（建议同时增 `cdn.redocly.com`）
+- P1-2：随 P1-1 修复后校正措辞；或仅校正措辞并把 ReDoc 遥测如实披露
+- P2-3：部署清单写明导出方式 + 部署后复算 3 个资源 SHA-256
+
+#### 下一步
+
+- 执行者按 Owner 对 D1 的决定做最小修复 → 本 Reviewer 复审 → 通过后转 **Pass**
+- 本轮**只读**完成：未修改任何 `codex/*` 分支、未改测试、未修复问题、未部署、未重启服务、未改 `.env`/防火墙/网关、未开放公网端口、未合并 `master`
+
+---
+
 ## 审查历史完整性说明（2026-09-14）
 
-- 本文件已按阶段沉淀 **Stage 1 → Stage 6 → iOS-0 → 规则文件本身 → iOS-1/1a → iOS-1/1b（第一至第七批，含收口小结）→ iOS-2A → iOS-2B → iOS-2C → iOS-3（含修复复核）→ iOS-4（含修复复核）→ iOS-5（含修复复核）→ iOS-6 → iOS-7（含修复复核）→ iOS-8 → iOS-9 → Android 0.1.1 **P0（事后追溯审查，2026-09-22）** → Android 0.1.1 **P1（事后独立审查，2026-09-22）** → Android 0.1.1 P1（原第三方评审，2026-09-18）→ Android 0.1.1 **P2（事后独立审查，2026-09-22）** → Android 0.1.1 P2（原第三方评审，2026-09-18）→ Android 0.1.1 P3（含稳定性修复复核）→ Android 0.1.1 P4 → Android 0.1.1 P5（最终验收）→ **UI 2.0（Penpot）Phase 3（P3-A～F，2026-09-23，首次独立审查，结论 Conditional Pass）→ UI 2.0（Penpot）Phase 3 修复批次 01 复审（2026-09-23，结论 PASS）** ** 的历次 Review 结论，
+- 本文件已按阶段沉淀 **Stage 1 → Stage 6 → iOS-0 → 规则文件本身 → iOS-1/1a → iOS-1/1b（第一至第七批，含收口小结）→ iOS-2A → iOS-2B → iOS-2C → iOS-3（含修复复核）→ iOS-4（含修复复核）→ iOS-5（含修复复核）→ iOS-6 → iOS-7（含修复复核）→ iOS-8 → iOS-9 → Android 0.1.1 **P0（事后追溯审查，2026-09-22）** → Android 0.1.1 **P1（事后独立审查，2026-09-22）** → Android 0.1.1 P1（原第三方评审，2026-09-18）→ Android 0.1.1 **P2（事后独立审查，2026-09-22）** → Android 0.1.1 P2（原第三方评审，2026-09-18）→ Android 0.1.1 P3（含稳定性修复复核）→ Android 0.1.1 P4 → Android 0.1.1 P5（最终验收）→ **UI 2.0（Penpot）Phase 3（P3-A～F，2026-09-23，首次独立审查，结论 Conditional Pass）→ UI 2.0（Penpot）Phase 3 修复批次 01 复审（2026-09-23，结论 PASS）** → **后端 API 文档自托管（C2）（2026-10-19，结论 Conditional Pass，含 P1-1 遥测与 P1-2 过度声明）** ** 的历次 Review 结论，
   包含 **Fail（Stage 3 S3-P0/P1）** 与全部 **Conditional Pass** 记录，未删除、未改写、未提级。
   另：**UI 2.0（Penpot）** 为**独立工作流**（设计基线），与 `## Android 0.1.1`（应用代码阶段）**同名「P3」但不同义**；
   其审查见 `## UI 2.0（Penpot 设计基线）` 节：首次独立审查（2026-09-23）结论 **Conditional Pass**；
