@@ -4,9 +4,10 @@
 |---|---|
 | 文档路径 | `docs/shared/BACKEND-API-DOCS-ENABLEMENT.md` |
 | 来源分支 | `codex/work` |
-| 来源提交 | `52a055d8ea5dbef5a71bde03f5f7fa0fce4bee76`（C2 自托管文档资源） |
-| 基础实现提交 | `f3dca1e8b8af22ae5ea99f19d8d6461601a47985`；`59f873e0cbaa275aef1a934522c2b7d8fa9b267e` |
-| 目标 | 通过现有 HTTPS 域名 443 使用完全自托管的 Swagger UI、ReDoc 与 OpenAPI |
+| 来源提交 | `faecfb134bb2953719da78db75f9af88c8a1d871`（P1-1：禁用 ReDoc 遥测） |
+| 基础实现提交 | `52a055d8ea5dbef5a71bde03f5f7fa0fce4bee76`；`f3dca1e8b8af22ae5ea99f19d8d6461601a47985`；`59f873e0cbaa275aef1a934522c2b7d8fa9b267e` |
+| 目标 | 通过现有 HTTPS 域名 443 使用页面渲染资源自托管的 Swagger UI、ReDoc 与 OpenAPI |
+| Review 跟进 | 处理 DSH C2 Review P1-1；遥测禁用有代码和回归测试证据 |
 | 默认状态 | **关闭** |
 | 生产部署 | **未部署、未操作服务器、未修改外部 nginx** |
 
@@ -25,7 +26,7 @@ BK_ENABLE_API_DOCS=true
 | 路径 | 行为 |
 |---|---|
 | `/docs` | Swagger UI，可点击 Authorize 填入 Bearer JWT；脚本、样式、favicon 均从本地加载 |
-| `/redoc` | ReDoc；standalone ES Module 与图标均从本地加载 |
+| `/redoc` | ReDoc；standalone ES Module 与图标均从本地加载，并显式禁用遥测 |
 | `/openapi.json` | 完整 OpenAPI schema |
 | `/static-docs/swagger-ui-bundle.js` | 本地 Swagger UI bundle |
 | `/static-docs/swagger-ui.css` | 本地 Swagger UI 样式 |
@@ -84,9 +85,26 @@ ReDoc 本地化补丁仅替换上游 bundle 内两个 `https://cdn.redoc.ly/...`
 回退地址为 `/static-docs/favicon.svg`，其余代码未改。完整 npm 来源、tar
 校验、许可证和补丁说明见 `server/app/static-docs/SOURCES.md`。
 
+ReDoc 页面初始化配置已显式包含：
+
+```javascript
+disableTelemetry: true
+```
+
+该选项关闭 ReDoc 3.0.1 内置的 OpenTelemetry 遥测；相关配置由文档测试锁定。
+
 `.gitattributes` 对 `server/app/static-docs/**` 使用 `-text`，防止 Windows
-`core.autocrlf` 改变厂商文件字节或哈希。已知 CDN、Google Fonts、FastAPI
-默认 favicon 地址在仓内资源中均无残留。
+`core.autocrlf` 改变厂商文件字节或哈希。
+
+外部依赖口径：
+
+- 页面渲染所需脚本、样式和图标均已自托管；
+- ReDoc 遥测已通过 `disableTelemetry: true` 明确禁用；
+- 上游 bundle 内仍存在条件性外部 URL 字符串，例如
+  `otel.cloud.redocly.com`、`cdn.redocly.com`、文档链接和示例域名。字符串存在
+  不等于运行时一定发起请求，但不能据此声称 bundle 内没有任何外部 URL；
+- 现有静态资源测试只守护已登记的不期望 CDN/字体标记，不再使用“无残留外部
+  依赖”的无限定表述。
 
 ## 4. 测试证据
 
@@ -105,8 +123,9 @@ cd server
 - 默认关闭时文档静态资源也全部 404；
 - 显式开启时页面、schema 和四个本地资源均可用，且 MIME 类型正确；
 - Swagger/ReDoc 页面只引用 `/static-docs/`，ReDoc 使用 ES Module `init`；
+- ReDoc 初始化配置包含且仅包含一处 `disableTelemetry: true`；
 - `/static-docs/SOURCES.md` 等非公开文件返回 404；
-- 仓内三个主要 JS/CSS 资源不含已登记的外部 CDN、Google Fonts 标记；
+- 仓内三个主要 JS/CSS 资源不含已登记的不期望 CDN、Google Fonts 标记；
 - OpenAPI 声明 BearerAuth，受保护操作有 security 和 401，且不重复生成 authorization header；
 - 注册/登录成功响应 schema 分别引用 `RegisterResponse` / `TokenResponse`；
 - 配置真值/假值与非法值解析。
@@ -114,6 +133,7 @@ cd server
 文档专项测试：`4 passed`。另以 headless Chrome 在仅允许
 `127.0.0.1`、其他主机名全部解析失败的条件下实际加载 `/docs` 与 `/redoc`；
 两页均完成渲染并显示完整接口列表，浏览器控制台无模块或资源加载错误。
+该方式验证本地渲染资源完整，不等同于抓包证明“运行时零外网请求”。
 
 ## 5. DSH 网关路由要求（仅要求，未修改）
 
@@ -143,7 +163,7 @@ TLS 继续在现有外部 HTTPS 入口终止；**不得开放公网 8001**。在
 ## 6. 与当前生产版本的差异
 
 - VM 实际运行后端仍为 `5e725d1`；该版本的 `main.py` 将 `docs_url`、`redoc_url`、`openapi_url` 硬编码为 `None`。
-- 当前 `codex/work@52a055d` 已加入开关、完整 schema 和自托管资源；**尚未部署到 VM**。
+- 当前 `codex/work@faecfb1` 已加入开关、完整 schema、自托管资源与遥测禁用；**尚未部署到 VM**。
 - 因此当前生产 `/docs` 预期仍为 404，不能把本文件的测试结果当成公网已启用。
 - 是否启用测试期文档、在哪个网关暴露、由谁执行，需 Owner 决定后由 DSH 操作。
 
@@ -162,5 +182,6 @@ TLS 继续在现有外部 HTTPS 入口终止；**不得开放公网 8001**。在
 - 未关闭 HTTPS 校验，未增加明文 HTTP 入口；
 - 未部署、未重启服务、未修改外部 nginx；
 - 未执行真实注册/登录 POST；
+- 未将 bundle 中的条件性 URL 字符串等同于运行时请求，也未声称抓包级零外网请求；
 - 自托管验证仅在本机回环地址完成，不代表公网 443 网关链路已验证；
 - 外部网关切换仍需 Owner 批准和 DSH 执行。
