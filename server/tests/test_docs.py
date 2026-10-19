@@ -55,6 +55,7 @@ def test_openapi_declares_bearer_security_without_duplicate_header(tmp_path):
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT",
+        "description": "Login access_token; send Authorization: Bearer <access_token>.",
     }
     protected_paths = [
         "/api/v1/users/me",
@@ -79,6 +80,10 @@ def test_openapi_declares_bearer_security_without_duplicate_header(tmp_path):
     assert "BearerAuth" not in schema["paths"]["/api/v1/auth/login"]["post"].get(
         "security", []
     )
+    assert "409" in schema["paths"]["/api/v1/auth/register"]["post"]["responses"]
+    assert "429" in schema["paths"]["/api/v1/auth/register"]["post"]["responses"]
+    assert "401" in schema["paths"]["/api/v1/auth/login"]["post"]["responses"]
+    assert "429" in schema["paths"]["/api/v1/auth/login"]["post"]["responses"]
     assert (
         schema["paths"]["/api/v1/auth/register"]["post"]["responses"]["201"]["content"][
             "application/json"

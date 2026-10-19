@@ -28,6 +28,29 @@ settings = load_settings()
 log_file = setup_logging(settings.log_dir, settings.log_level)
 logger = logging.getLogger("bookkeeper.backend")
 
+_EXTRA_RESPONSES = {
+    ("/api/v1/auth/register", "post"): {
+        "409": "Email already registered (email_taken)",
+        "429": "Rate limited; retry after the Retry-After interval",
+    },
+    ("/api/v1/auth/login", "post"): {
+        "401": "Invalid email or password (invalid_credentials)",
+        "429": "Rate limited; retry after the Retry-After interval",
+    },
+    ("/api/v1/candidates", "post"): {
+        "409": "Candidate identity conflict",
+    },
+    ("/api/v1/candidates/{candidate_id}", "get"): {
+        "404": "Candidate not found",
+    },
+    ("/api/v1/import-tasks/{task_id}", "get"): {
+        "404": "Import task not found",
+    },
+    ("/api/v1/transactions/{transaction_id}", "get"): {
+        "404": "Transaction not found",
+    },
+}
+
 
 def _custom_openapi(application: FastAPI) -> dict:
     """Add the real Bearer JWT contract without changing runtime auth behavior."""
@@ -45,10 +68,11 @@ def _custom_openapi(application: FastAPI) -> dict:
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT",
+        "description": "Login access_token; send Authorization: Bearer <access_token>.",
     }
 
-    for methods in schema.get("paths", {}).values():
-        for operation in methods.values():
+    for path, methods in schema.get("paths", {}).items():
+        for method, operation in methods.items():
             if not isinstance(operation, dict):
                 continue
             parameters = operation.get("parameters", [])
@@ -57,6 +81,10 @@ def _custom_openapi(application: FastAPI) -> dict:
                 and parameter.get("name", "").lower() == "authorization"
                 for parameter in parameters
             )
+            for status, description in _EXTRA_RESPONSES.get((path, method), {}).items():
+                operation.setdefault("responses", {}).setdefault(
+                    status, {"description": description}
+                )
             if not has_authorization_header:
                 continue
             operation["security"] = [{"BearerAuth": []}]
