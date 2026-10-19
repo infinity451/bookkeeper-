@@ -214,6 +214,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     init(
       "/openapi.json",
       {{
+        disableTelemetry: true,
         apiLogo: {{
           url: "/static-docs/favicon.svg",
           altText: "Bookkeeper",

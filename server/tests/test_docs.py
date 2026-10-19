@@ -52,6 +52,8 @@ def test_docs_are_enabled_by_config(tmp_path):
     assert "/static-docs/redoc.standalone.js" in redoc.text
     assert "/static-docs/favicon.svg" in redoc.text
     assert "apiLogo" in redoc.text
+    assert "disableTelemetry: true" in redoc.text
+    assert redoc.text.count("disableTelemetry") == 1
     assert '<script type="module">' in redoc.text
     assert 'import { init } from "/static-docs/redoc.standalone.js"' in redoc.text
     assert schema_response.status_code == 200
@@ -142,7 +144,8 @@ def test_openapi_declares_bearer_security_without_duplicate_header(tmp_path):
     assert "UserMeResponse" in schema["components"]["schemas"]
 
 
-def test_documentation_assets_have_no_known_external_resource_references():
+def test_documentation_assets_have_no_unapproved_rendering_dependencies():
+    """Guard the known CDN/font markers without claiming every upstream URL string is absent."""
     asset_names = [
         "swagger-ui-bundle.js",
         "swagger-ui.css",

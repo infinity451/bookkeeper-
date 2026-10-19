@@ -105,10 +105,13 @@ BK_ENABLE_API_DOCS=true
 | `/redoc` | ReDoc |
 | `/openapi.json` | 完整 OpenAPI schema（包含全部 `/api/v1/*` 与 `/health`） |
 
-Swagger UI 与 ReDoc 的脚本、样式和图标由本仓库 `app/static-docs/` 提供，
-页面运行时不依赖 jsDelivr、unpkg、Google Fonts 或 ReDoc CDN。固定版本、
-许可证、来源和 SHA-256 见 `app/static-docs/SOURCES.md`。启用文档时，
-外部网关除页面和 schema 外，还需允许以下四个静态资源路径：
+Swagger UI 与 ReDoc 页面渲染所需的脚本、样式和图标由本仓库
+`app/static-docs/` 提供，不依赖 jsDelivr、unpkg、Google Fonts 或 ReDoc
+CDN；ReDoc 初始化时显式设置 `disableTelemetry: true`，不会发送遥测请求。
+bundle 内仍包含上游代码携带的条件性外部 URL 字符串，例如 ReDoc 的遥测
+端点；这些字符串不等同于页面运行时会发起网络请求。固定版本、许可证、
+来源和 SHA-256 见 `app/static-docs/SOURCES.md`。启用文档时，外部网关除
+页面和 schema 外，还需允许以下四个静态资源路径：
 
 ```text
 /static-docs/swagger-ui-bundle.js

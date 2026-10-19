@@ -59,6 +59,18 @@ Both were replaced byte-for-byte with `/static-docs/favicon.svg`. The page also
 passes a local `apiLogo`; the replacement ensures there is no remaining external
 logo fallback. No other ReDoc code was changed.
 
+## Runtime dependency boundary
+
+- All resources required to render `/docs` and `/redoc` are served locally from
+  the four explicit `/static-docs/` routes.
+- The ReDoc page passes `disableTelemetry: true`, so ReDoc telemetry is
+  explicitly disabled at initialization.
+- The upstream bundles contain conditional external URL strings used for
+  documentation links, examples, telemetry clients, or optional fallback
+  branches. For example, ReDoc includes `https://otel.cloud.redocly.com/v1/traces`;
+  the page explicitly passes `disableTelemetry: true`. A URL string in the
+  bundle is not evidence that the page requests it at runtime.
+
 ## Favicon
 
 `favicon.svg` is a Bookkeeper project asset authored for this integration; it is
