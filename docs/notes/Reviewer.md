@@ -4625,11 +4625,85 @@ APK 与 SHA-256 独立复算一致 / badging 独立复核一致）✓、冻结�
 - 执行者按 Owner 对 D1 的决定做最小修复 → 本 Reviewer 复审 → 通过后转 **Pass**
 - 本轮**只读**完成：未修改任何 `codex/*` 分支、未改测试、未修复问题、未部署、未重启服务、未改 `.env`/防火墙/网关、未开放公网端口、未合并 `master`
 
+### Re-review: 2026-10-19 · C2 P1 修复复核（`faecfb1`）
+
+- 复核基线：`shared/agent-sync` HEAD = `ffd8b5e1431397f7d3226694f0abf59a6816e21e`（ANNOUNCE）；内容提交 `50ee34cfcbf05e7c2bec6055f2f4ef5b3b864338`；被审修复 `codex/work@faecfb134bb2953719da78db75f9af88c8a1d871`（父提交 `52a055d8ea5dbef5a71bde03f5f7fa0fce4bee76`）
+- 任务书：无冻结任务书；依据 Owner 本轮定向复审指令（六项）
+- 审查范围：**仅** `52a055d..faecfb1` 的 4 个文件 与 `8916962..ffd8b5e` 的 2 个共享文件；不重做全量 Review、不评估已接受的 P2/P3
+- 结论：**PASS**
+
+#### 已确认
+
+- **Git 规范**：`ls-remote` 权威值 `codex/work`=`faecfb1`、`shared/agent-sync`=`ffd8b5e`，与任务给定一致；`merge-base --is-ancestor 50ee34c ffd8b5e` 为真、`8916962→50ee34c` 为真（未改写历史）；`faecfb1^`=`52a055d`（单提交增量、无夹带）；内容提交仅改 1 文档（+29/−8）、ANNOUNCE 仅改 SYNC-LOG（+2）⇒ **两步发布合规**；`master` 与 `dsh/work` 均未变
+- **P1-1 已关闭（代码 + 渲染 + 代码路径三重证据）**：
+  - `main.py` 净变更 **+1/−0**，仅在 `/redoc` 的 `init()` options 加入 `disableTelemetry: true`
+  - 渲染输出实测：`disableTelemetry` 出现 **1 次**、`"disableTelemetry: true"` 存在、`"false"` **不存在**、f-string `{{`→`{` 转义正确；`/docs` **不含**该键（正确，Swagger UI 无遥测）
+  - **代码路径**：`sce.init(e){ e.disabled || this.initialized || (this.config=e, this.initialized=!0, this.otelClient.init({...})) }` ⇒ 传 `disabled:true` 时**整段短路**，`config` 保持 `null`、**OTEL 客户端从不初始化**；随后 `send()` 首行 `if(!this.config?.otel.isProd) return;` ⇒ `!undefined`=true ⇒ **立即返回**。三条初始化路径（`R1`/`RedocStandalone`/`init()`）均以 `disableTelemetry` 门控传入 `disabled:!0`
+  - **vendor 字节未变**：`redoc.standalone.js` blob `53fe963b…`、`swagger-ui-bundle.js` `a1bbd0b8…`、`swagger-ui.css` `85943ae6…`、4 个 licenses、`favicon.svg` 在 BASE 与 FIX **完全相同** ⇒ 上轮字节/SHA-256 溯源**依然成立**（仅 `SOURCES.md` 2690→3328 B）
+- **P1-2 已关闭（文档逐项核实）**：删除原「均无残留」无限定表述；`README.md` 改为「**页面渲染所需**…不依赖」并主动披露「bundle 内仍包含上游代码携带的条件性外部 URL 字符串…不等同于页面运行时会发起网络请求」；`SOURCES.md` 新增 `## Runtime dependency boundary` 三段；共享 enablement 文档目标措辞改为「**页面渲染资源自托管**」、新增「外部依赖口径」4 条（含 `otel.cloud.redocly.com`/`cdn.redocly.com` 举例与「不能据此声称 bundle 内没有任何外部 URL」）、测试表述改为「只守护已登记的不期望 CDN/字体标记」、headless Chrome 段落补「**不等同于抓包证明运行时零外网请求**」、边界章节补相应声明
+- **回归测试有效（失败敏感性实测）**：新增 `assert "disableTelemetry: true" in redoc.text` 与 `assert redoc.text.count("disableTelemetry") == 1`；本 Reviewer 在 scratch 副本做两种篡改 —— **删除该行** → `1 failed, 3 passed`；**改为 `false`** → `1 failed, 3 passed`；恢复后正常 ⇒ 可拦截未来回退
+- **测试独立复跑（实际执行）**：
+  - 文档专项 `pytest tests/test_docs.py -v` → **`4 passed, 1 warning in 0.52s`**
+  - 完整后端 `pytest -q` → **`100 passed, 1 warning in 39.95s`**
+  - 均用生产同一 venv（`D:\bookkeeper-backend\.venv\Scripts\python.exe`，Python 3.12.10 / pytest 8.4.2）；测试树来自 `core.autocrlf=false` 整仓导出、不含 `.env`；唯一 warning 为既有 Starlette/httpx 弃用告警
+- **影响面**：4 个文件**零触及** `app/api/**`、`security.py`、`rate_limit.py`、`client_ip.py`、`config.py`、`database`、`models`、`migrations`、`schemas`、`services`、`requirements*` ⇒ 上轮「业务/认证/限流/DB/默认安全行为零影响」继续成立
+- **未扩大范围（要求 6）**：`cdn.redocly.com` 未替换（bundle blob 未变，仅文档披露）、`.gitattributes` 未改、`favicon.svg` 未改、`main.py` 其他行未动 ⇒ 未越界处理已接受的 P2-1/P2-3/P3-1
+
+#### P0
+
+- 无
+
+#### P1
+
+- 无（上轮 P1-1、P1-2 **均已关闭**）
+
+#### P2（剩余风险，非本次缺陷）
+
+- **R1** 上游耦合：`disableTelemetry` 语义依赖 `redoc@3.0.1`；若升级 ReDoc 且选项改名/语义变更，HTML 字面量测试仍会通过而遥测可能重新启用 ⇒ 升级时须复核 `sce.init()` 短路与 `send()` 首行逻辑并复算 bundle SHA-256
+- **R2** `cdn.redocly.com` 条件性残留（Owner 已接受；本项目 schema 无 `x-tagGroups` 不触发）
+- **R3** 「遥测不发送」结论基于 bundle 静态代码分析 + 渲染输出，**未做浏览器抓包实测**（本机无浏览器自动化工具链）；文档已如实标注该边界
+- **R5** 部署时子目录 `git archive` 会丢失根 `.gitattributes` 致资源 CRLF 污染与哈希不符（Owner 已接受，需部署清单约束）
+- **R6** 公网 443 网关链路仍未验证（`www.windts.com` 为无关站点、`api.windts.com` 全 502），属部署层阻断项
+
+#### P3
+
+- **R4** 次级路径 `sce.startSpan()` 以 `if(this.config?.disabled)` 短路，`config===null` 时不短路会调用 `otelClient.startSpan()`；因 `otelClient` 从未 init（无 provider）应为安全 no-op 且不产生网络请求，主入口 `send()` 已首行返回 ⇒ 记录备用
+
+#### 需要领导决定
+
+- **无**（本轮 P1 已关闭，判 PASS；R1/R2/R3/R5/R6 均属已登记或既有约定，不新增需裁决事项）
+
+#### 独立验证
+
+- 远程/提交：`git fetch --prune` + `git ls-remote` + `git merge-base --is-ancestor` + `git log --oneline` + `git rev-parse faecfb1^`（开场先核对 `dsh/work@175e81c`、工作树 0 条目、`remote.origin.fetch` 通配、shallow/sparse 形态，**未假定分支位置**）
+- 代码路径：对 `redoc.standalone.js` 提取 `mj=class extends sce` 定义、`sce=class` 定义、全部 `config?.disabled` 判断点（4 处）与 `init(e){e.disabled||…}` 短路逻辑、`send()` 首行
+- vendor 字节：`git ls-tree -r -l` 对比 BASE/FIX 的 blob 哈希（9 个静态资源全部一致）；`git rev-parse <ref>:<path>` 单独核对 `redoc.standalone.js`
+- 渲染验证：`git -c core.autocrlf=false archive faecfb1` 整仓导出（不含 `.env`）→ scratch 内 `TestClient(enable_api_docs=True)` 取 `/redoc`、`/docs`，正则提取 `<script type="module">` 块与 `init(` 调用
+- 失败敏感性：在 scratch 副本对 `main.py` 做「删除该行」「改为 false」两次篡改并跑 `pytest tests/test_docs.py`，随后还原并核对
+- 测试：`pytest tests/test_docs.py -v`（4 passed）与 `pytest -q`（100 passed），均用生产 venv
+- 生产只读核对：`BookkeeperAPI` Running、PID **12872** 存活、`server/.env` **379 B / mtime `2026-10-15 13:14:53` 未变**、`D:\bookkeeper-backend\server\app\static-docs` **不存在**
+
+#### 证据边界（宁缺勿错）
+
+- 「遥测不发送」为 **bundle 静态代码分析**结论，**未在真实浏览器抓包观察**，也未运行 headless Chrome
+- HTML 字面量断言不能证明「上游 ReDoc 真的响应该选项」；后者由代码路径分析覆盖，且随上游版本变化（R1）
+- 未验证 ReDoc 升级后的行为、未验证实际浏览器最终渲染外观
+
+#### 最小修复
+
+- 无（P1 已关闭，无需进一步修复）
+- 建议（非阻断）：ReDoc 升级时把「复核 `sce.init()` 短路 + `send()` 首行 + 复算 bundle SHA-256」写入 `SOURCES.md` 的升级检查项
+
+#### 下一步
+
+- **C2 转 Pass**；仍受部署层阻断（R6 网关未确认）约束，对外启用需 Owner 批准
+- 本轮**只读**完成：未修改 `codex/work`、未自行提交修复、未部署、未重启服务、未改生产 `.env`/网关/防火墙/端口、未合并 `master`；失败敏感性篡改仅在 scratch 副本且已还原
+
 ---
 
 ## 审查历史完整性说明（2026-09-14）
 
-- 本文件已按阶段沉淀 **Stage 1 → Stage 6 → iOS-0 → 规则文件本身 → iOS-1/1a → iOS-1/1b（第一至第七批，含收口小结）→ iOS-2A → iOS-2B → iOS-2C → iOS-3（含修复复核）→ iOS-4（含修复复核）→ iOS-5（含修复复核）→ iOS-6 → iOS-7（含修复复核）→ iOS-8 → iOS-9 → Android 0.1.1 **P0（事后追溯审查，2026-09-22）** → Android 0.1.1 **P1（事后独立审查，2026-09-22）** → Android 0.1.1 P1（原第三方评审，2026-09-18）→ Android 0.1.1 **P2（事后独立审查，2026-09-22）** → Android 0.1.1 P2（原第三方评审，2026-09-18）→ Android 0.1.1 P3（含稳定性修复复核）→ Android 0.1.1 P4 → Android 0.1.1 P5（最终验收）→ **UI 2.0（Penpot）Phase 3（P3-A～F，2026-09-23，首次独立审查，结论 Conditional Pass）→ UI 2.0（Penpot）Phase 3 修复批次 01 复审（2026-09-23，结论 PASS）** → **后端 API 文档自托管（C2）（2026-10-19，结论 Conditional Pass，含 P1-1 遥测与 P1-2 过度声明）** ** 的历次 Review 结论，
+- 本文件已按阶段沉淀 **Stage 1 → Stage 6 → iOS-0 → 规则文件本身 → iOS-1/1a → iOS-1/1b（第一至第七批，含收口小结）→ iOS-2A → iOS-2B → iOS-2C → iOS-3（含修复复核）→ iOS-4（含修复复核）→ iOS-5（含修复复核）→ iOS-6 → iOS-7（含修复复核）→ iOS-8 → iOS-9 → Android 0.1.1 **P0（事后追溯审查，2026-09-22）** → Android 0.1.1 **P1（事后独立审查，2026-09-22）** → Android 0.1.1 P1（原第三方评审，2026-09-18）→ Android 0.1.1 **P2（事后独立审查，2026-09-22）** → Android 0.1.1 P2（原第三方评审，2026-09-18）→ Android 0.1.1 P3（含稳定性修复复核）→ Android 0.1.1 P4 → Android 0.1.1 P5（最终验收）→ **UI 2.0（Penpot）Phase 3（P3-A～F，2026-09-23，首次独立审查，结论 Conditional Pass）→ UI 2.0（Penpot）Phase 3 修复批次 01 复审（2026-09-23，结论 PASS）** → **后端 API 文档自托管（C2）（2026-10-19，首次独立审查结论 Conditional Pass，含 P1-1 遥测与 P1-2 过度声明）→ C2 P1 修复复核（2026-10-19，结论 PASS，原 Conditional Pass 条目并存保留未删改）** ** 的历次 Review 结论，
   包含 **Fail（Stage 3 S3-P0/P1）** 与全部 **Conditional Pass** 记录，未删除、未改写、未提级。
   另：**UI 2.0（Penpot）** 为**独立工作流**（设计基线），与 `## Android 0.1.1`（应用代码阶段）**同名「P3」但不同义**；
   其审查见 `## UI 2.0（Penpot 设计基线）` 节：首次独立审查（2026-09-23）结论 **Conditional Pass**；
